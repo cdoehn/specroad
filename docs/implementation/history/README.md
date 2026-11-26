@@ -667,3 +667,9 @@
 - [Bundle 820 — Originalbytes der Markdown-Pläne aktuell prüfen](bundle-820-plan-source-freshness.md).
 
 - [Bundle 821 — Richtung des internen Relationslesers](bundle-821-plan-direction.md).
+
+- [Bundle 822 — Plan-Endpunkte in Relationsreviews](bundle-822-plan-review-schema.md).
+
+- [Bundle 823 — spezialisierte Reviewoperation mit Plan-Endpunkten](bundle-823-plan-review-operation.md).
+
+- [Bundle 824 — vollständige native Projektprüfung im Reviewtest](bundle-824-plan-review-validation.md).

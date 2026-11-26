@@ -133,11 +133,18 @@ def _type_fields(kind):
     return specifications[kind]
 
 
-def record_schema(kind, version=SCHEMA_VERSION):
+def record_schema(kind, version=SCHEMA_VERSION, *, plan_references=True):
     """Return a detached schema. It is not a workflow command or a write permit."""
     schema = artifact_common_schema(kind, version)
     contract = record_contract(kind)
     required, fields = _type_fields(kind)
+    if kind == "relation_review" and plan_references:
+        # Only review endpoints participate in the additive plan graph.
+        # Keep other records and historical migration schema bytes unchanged.
+        from .plan_schemas import _id as plan_id_schema
+        for endpoint in ("source_id", "target_id"):
+            fields[endpoint] = {"anyOf": [fields[endpoint],
+                plan_id_schema("implementation_plan"), plan_id_schema("plan_entry")]}
     schema["$id"] = contract.schema_id
     schema["$comment"] = "Local record fields only; no graph, payload integrity, review or publication approval."
     schema["x-specroad-validation-scope"] = contract.validation_scope

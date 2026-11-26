@@ -39,7 +39,7 @@
     "Owned explicit parsed artifact candidates from real CSV, NDJSON, ReqIF and ReqIFZ codecs; supplied mappings and complete creation envelopes; retained synthetic relation review with native status checks; explicit trusted test-host gates and publication authority. No authentic human approval is claimed.",
     "Complete actual source backup, explicit original native plan/report and external bindings; full target bytes, genuine host semantic services and no invented authority.",
     "Use only owned native test roots with actual backup/original evidence. No historical success record authorizes replay or restoration of a protected partial publication.",
-    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.f.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {
@@ -313,6 +313,16 @@
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
     "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
     "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_id]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_key]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[missing_target]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[qualified_owner]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[stored_derived]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[wrong_task_direction]",
+    "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
+    "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
+    "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
     "tests/test_snapshot_guard.py::test_complete_publication_has_only_normal_proof_and_read_only_repeat[merge]",
     "tests/test_snapshot_guard.py::test_complete_publication_has_only_normal_proof_and_read_only_repeat[migration]",
     "tests/test_snapshot_guard.py::test_completed_proof_damage_is_rejected_without_repair[completion-merge]",

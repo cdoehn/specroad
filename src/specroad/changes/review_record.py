@@ -19,6 +19,8 @@ def review_context(artifacts, source_id, relation_id):
     sources = tuple(SourceRelations(canonical_json_bytes(a)) for a in artifacts
         if a['artifact_type'] not in ('implementation_plan', 'plan_entry')) + projection_records(plans)
     state = {r.identity.id: r for r in sources}
+    if len(state) != len(sources):
+        raise TargetError('duplicate_artifact_id')
     if source_id not in state:
         raise TargetError('review_source_missing', pointer='/source')
     source = state[source_id]

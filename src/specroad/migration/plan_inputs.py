@@ -53,7 +53,8 @@ def target_contract():
     from ..model.configuration_schema import configuration_json_schema
     from ..changes.schema import change_plan_schema
     schemas = {kind: domain_schema(kind) for kind in DOMAIN_TYPES}
-    schemas.update({kind: record_schema(kind) for kind in RECORD_TYPES})
+    # The 0.2 contract predates plan endpoints; preserve its original hash.
+    schemas.update({kind: record_schema(kind, plan_references=False) for kind in RECORD_TYPES})
     schemas.update(project=configuration_json_schema(), profile=_builtin_core().data, change_plan=change_plan_schema(additive_migration=False))
     return {'schema_version': '0.2.0', 'contract_sha256': digest({
         'contract_version': 'migration-target-v1', 'schemas': schemas})}

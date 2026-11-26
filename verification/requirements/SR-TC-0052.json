@@ -21,7 +21,7 @@
   },
   "preconditions": [
     "Owned source artifact bytes and explicit synthetic relation records.",
-    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.f.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {
@@ -51,6 +51,16 @@
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
     "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
-    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding"
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_id]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_key]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[missing_target]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[qualified_owner]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[stored_derived]",
+    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[wrong_task_direction]",
+    "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
+    "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
+    "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
   ]
 }

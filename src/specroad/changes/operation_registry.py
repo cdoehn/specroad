@@ -114,8 +114,11 @@ def validate_operation(value, pointer=""):
     from ..model.versions import PLAN_TYPES
     if kind == 'create' and value['artifact'].get('artifact_type') in PLAN_TYPES:
         raise ChangePlanError('plan_native_command_required', pointer=pointer)
+    # Reviews read plan endpoints; their dedicated fold owns the new record.
+    # Generic plan mutations must still use the native Markdown authoring path.
     for name in ('source','target'):
-        if name in value and _reference(value[name],pointer+'/'+name).artifact_type in PLAN_TYPES:
+        if (kind != 'relation_review_record' and name in value
+                and _reference(value[name],pointer+'/'+name).artifact_type in PLAN_TYPES):
             raise ChangePlanError('plan_native_command_required', pointer=pointer+'/'+name)
     contract.validate_payload(value, pointer)
     return value

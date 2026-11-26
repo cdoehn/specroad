@@ -87,7 +87,7 @@ def ordered_children(references, parent_id):
     parent = next((source for source in references.sources if source.id == parent_id), None)
     if parent is None:
         raise ModelError("unknown_document_parent")
-    if parent.artifact_type not in ("document", "section"):
+    if parent.artifact_type not in ("document", "section", "implementation_plan", "plan_entry"):
         raise ModelError("document_parent_type_required")
     children = (edge for edge in references.relations
                 if edge.source.id == parent_id and edge.relation.type == "contains")

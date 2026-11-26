@@ -31,9 +31,12 @@ def projection_records(values, paths=None, hashes=None):
     if values:
         PlanProjectionInventory(values, id_prefix=values[0]['id'].split('-')[0])
     index = {v['id']: v for v in values}
+    _ownership(index)
     result = []
     for value in values:
         record = SourceRelations(canonical_json_bytes(value), path=paths.get(value['id']))
+        if any(edge.type in ('contains', 'plans', 'requires_entry') for edge in record.relations):
+            raise ModelError('plan_derived_relation_stored_twice', path=record.path)
         derived = []
         for position, child_id in enumerate(value['children']):
             child = index[child_id]
@@ -43,6 +46,9 @@ def projection_records(values, paths=None, hashes=None):
         for row in value.get('requirement_bindings', []):
             derived.append(_edge(row['relation_id'], 'plans', row['requirement_id']))
         object.__setattr__(record, 'relations', record.relations + tuple(Relation(record.identity, row) for row in derived))
+        keys = [(edge.type, edge.target) for edge in record.relations]
+        if len(keys) != len(set(keys)):
+            raise ModelError('duplicate_plan_relation_key', path=record.path)
         object.__setattr__(record, 'validation_scope', 'plan_markdown_projection_and_relations')
         object.__setattr__(record, 'carrier_sha256', hashes.get(value['id']))
         result.append(record)
@@ -113,3 +119,33 @@ def check_prerequisite_cycles(values):
                 raise ModelError('plan_prerequisite_missing')
             active.add(node); stack.append((node, True))
             stack.extend((child, False) for child in sorted(graph[node], reverse=True))
+
+
+def _ownership(index):
+    """Validate derived ownership also when callers supply isolated projections."""
+    parents = {}
+    for identity, value in index.items():
+        owner = value.get('plan_id', identity)
+        if owner not in index or index[owner]['artifact_type'] != 'implementation_plan':
+            raise ModelError('plan_owner_missing')
+        for child_id in value['children']:
+            child = index.get(child_id)
+            if (child is None or child['artifact_type'] != 'plan_entry'
+                    or child['parent_id'] != identity or child['plan_id'] != owner
+                    or child_id in parents):
+                raise ModelError('plan_ownership_mismatch')
+            parents[child_id] = identity
+    for identity, value in index.items():
+        if value['artifact_type'] != 'plan_entry':
+            continue
+        seen = set()
+        node = identity
+        while index[node]['artifact_type'] == 'plan_entry':
+            if node in seen:
+                raise ModelError('plan_ownership_cycle')
+            seen.add(node)
+            if node not in parents:
+                raise ModelError('plan_parent_missing')
+            node = parents[node]
+        if node != value['plan_id']:
+            raise ModelError('plan_ownership_mismatch')
