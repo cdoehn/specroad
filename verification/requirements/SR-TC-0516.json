@@ -33,7 +33,7 @@
   },
   "preconditions": [
     "Owned complete TargetModel, exact native ClosureBindings, explicit UTC evaluation time, stored/explicit native VerificationEvaluation and independent input bytes/roles. Trusted host supplies bound ModelGates and current human-review verification.",
-    "Bundle 819 21.g.R: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.C: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

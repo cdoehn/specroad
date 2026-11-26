@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 501 · **Stand:** 26. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
+**Planrevision:** 503 · **Stand:** 26. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -63,6 +63,8 @@ keine Installation, keinen Budgetreset und keine Produktbenutzungsfreigabe.
 [Korrektur 823](history/bundle-823-plan-review-operation.md) erhält 21.f.W (907/999 bestätigt) und behebt die nach der Recordbildung wirksame Operationssperre für Plan-Reviews. Der vollständige offene Rest aus 822 bleibt 21.f.R/C und 21.g.W/R/C mit unveränderten IDs, Rollen, Umfängen und eigenen Gates.
 
 [Korrektur 824](history/bundle-824-plan-review-validation.md) erhält 21.f.W (907/999 bestätigt) und korrigiert die fehlende Anbindung vollständiger Projektgates im Reviewtest. Produktdateien und alle bisherigen Oracles bleiben erhalten. Der vollständige offene Rest aus 823 bleibt 21.f.R/C und 21.g.W/R/C mit unveränderten IDs, Rollen, Umfängen und eigenen Gates.
+
+[Bundle 825](history/bundle-825-plan-observations.md) erhält die vier erfolgreichen Commits von 824 (911/999 bestätigt), repariert den offenen 21.g.C-Import und führt 21.h/21.i vollständig fort. Der ausdrücklich freigegebene native Checkpoint erhält alle Vorherbytes; jede der sieben Stages benötigt ihr eigenes Gate.
 
 ## Erhaltener Verlauf und frühere Auftragsbindungen bis Bundle 790
 
@@ -385,11 +387,11 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 501
+plan_revision: 503
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 911
-last_completed_plan_commit: 21.g.R
-next_plan_commit: 21.g.C
+implementation_plan_commits_completed: 912
+last_completed_plan_commit: 21.g.C
+next_plan_commit: 21.h.W
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 818
@@ -411,7 +413,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **911** abgeschlossene. Nächste Position **21.g.C**.
+Zielstand nach dem eigenen erfolgreichen Gate **912** abgeschlossene. Nächste Position **21.h.W**.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

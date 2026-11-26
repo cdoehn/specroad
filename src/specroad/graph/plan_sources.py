@@ -8,6 +8,7 @@ from ..model.errors import ModelError
 from ..model.plan_inventory import PlanProjectionInventory
 from ..storage.plan_markdown import PlanSource, parse_plan
 from .relation_values import SourceRelations, Relation
+from ._plan_dependencies import _children, _references
 
 
 def own_sources(sources):
@@ -92,14 +93,8 @@ def check_references(records):
 
 def prerequisite_graph(values):
     index = {v['id']: v for v in values if v['artifact_type'] in ('implementation_plan','plan_entry')}
-    graph = {}
-    for identity, value in index.items():
-        refs = list(value['prerequisites'])
-        if value['artifact_type'] == 'plan_entry':
-            refs += index[value['plan_id']]['prerequisites']
-        graph[identity] = {r['entry_id'] for r in refs} | {
-            child for child in value['children'] if index[child].get('required', True)}
-    return graph
+    return {identity: {ref['entry_id'] for _, ref in _references(index, identity)} |
+            set(_children(index, identity)) for identity in index}
 
 
 def check_prerequisite_cycles(values):

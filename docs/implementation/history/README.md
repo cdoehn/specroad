@@ -673,3 +673,5 @@
 - [Bundle 823 — spezialisierte Reviewoperation mit Plan-Endpunkten](bundle-823-plan-review-operation.md).
 
 - [Bundle 824 — vollständige native Projektprüfung im Reviewtest](bundle-824-plan-review-validation.md).
+
+- [Bundle 825 — Importkorrektur, Checkboxfortschritt und Planabdeckung](bundle-825-plan-observations.md).
