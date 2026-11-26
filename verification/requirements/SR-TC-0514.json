@@ -27,7 +27,7 @@
   },
   "preconditions": [
     "Explicit immutable source records; no live project completeness or review selection is assumed.",
-    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

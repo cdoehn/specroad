@@ -22,7 +22,7 @@
   },
   "preconditions": [
     "Owned temporary native project with two goals and a draft requirement, complete resource bindings, explicit human actor/source guards and actual writer/receipt services.",
-    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

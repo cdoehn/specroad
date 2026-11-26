@@ -18,7 +18,7 @@
     "scope": "Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
   "preconditions": [
-    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0053",
   "required_environment": {

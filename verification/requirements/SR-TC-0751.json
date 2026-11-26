@@ -18,7 +18,7 @@
     "scope": "Explicit AND prerequisites, derived required target completion, all blocker paths, transitive plan/parent edges, optional explicit targets, invalid graph witnesses and native checkbox gating. No ordinal assumptions, automatic status writes or worker start."
   },
   "preconditions": [
-    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.R: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0053",
   "required_environment": {
@@ -43,6 +43,18 @@
     "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
     "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",
     "tests/test_plan_readiness.py::test_only_explicit_a2_a5_b3_are_required_and_no_worker_or_file_changes",
-    "tests/test_plan_readiness.py::test_parent_target_uses_required_children_and_ignores_parent_checkbox"
+    "tests/test_plan_readiness.py::test_parent_target_uses_required_children_and_ignores_parent_checkbox",
+    "tests/test_plan_readiness_right.py::test_all_missing_and_wrong_owner_targets_are_retained_as_invalid_blockers",
+    "tests/test_plan_readiness_right.py::test_cycles_self_links_parent_dependencies_and_ambiguous_identities_cannot_be_ready[ambiguous]",
+    "tests/test_plan_readiness_right.py::test_cycles_self_links_parent_dependencies_and_ambiguous_identities_cannot_be_ready[cross_plan]",
+    "tests/test_plan_readiness_right.py::test_cycles_self_links_parent_dependencies_and_ambiguous_identities_cannot_be_ready[parent]",
+    "tests/test_plan_readiness_right.py::test_cycles_self_links_parent_dependencies_and_ambiguous_identities_cannot_be_ready[self]",
+    "tests/test_plan_readiness_right.py::test_deep_required_tree_uses_iterative_completion_and_keeps_full_blocker_path",
+    "tests/test_plan_readiness_right.py::test_explicit_optional_target_is_mandatory_even_when_parent_count_omits_it[False]",
+    "tests/test_plan_readiness_right.py::test_explicit_optional_target_is_mandatory_even_when_parent_count_omits_it[True]",
+    "tests/test_plan_readiness_right.py::test_manual_contradiction_can_be_explicitly_unchecked_without_touching_dependencies",
+    "tests/test_plan_readiness_right.py::test_parent_without_countable_required_work_never_synthesizes_completion[rows0]",
+    "tests/test_plan_readiness_right.py::test_parent_without_countable_required_work_never_synthesizes_completion[rows1]",
+    "tests/test_plan_readiness_right.py::test_transitive_plan_prerequisites_explain_every_path_to_same_open_target"
   ]
 }
