@@ -661,3 +661,9 @@
 - [Bundle 817 — Byteparser und eingefrorene Forcebefunde](bundle-817-force-boundary-correction.md).
 
 - [Bundle 818 — Bindungsfehler beim belegten Work-Lock](bundle-818-work-owner-binding.md).
+
+- [Bundle 819 — Gemeinsamer Plangraph und Startvoraussetzungen](bundle-819-plan-graph-readiness.md).
+
+- [Bundle 820 — Originalbytes der Markdown-Pläne aktuell prüfen](bundle-820-plan-source-freshness.md).
+
+- [Bundle 821 — Richtung des internen Relationslesers](bundle-821-plan-direction.md).

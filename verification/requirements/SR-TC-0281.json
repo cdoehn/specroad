@@ -3,7 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -11,15 +12,17 @@
   "open_items": [
     "Bind registered relation-status CLI/envelopes and authentic complete current project/history acquisition; integrate active review policy in remaining product assessments.",
     "Verify applicable supported-platform and full product acceptance contracts.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "`specroad relation status [<ID>]` MUSS alle Relationsreviewzustände einschließlich auslösender Revisionen, letzter Reviewentscheidung und erforderlicher Reparatur stabil sortiert ausgeben.",
-    "scope": "Owned read-only relation-status-v1 API reports stable incident-edge selection, current and reviewed endpoint revisions/hashes, controlling versus latest historical decision, hash-change causes, distinct required repairs, exact diagnostic positions and bound profile severity. No registered CLI, on-disk complete history acquisition or approval is claimed. R: compact and enriched APIs agree under active profile severity; protected structural and negative outcomes, exact history ties, passive metadata gaps, incident filtering and complete-input validation remain observable. Native rejection then confirmation and receipt retry leave the Requirement proposed/5 and byte-identical while the relation becomes current."
+    "scope": "Owned read-only relation-status-v1 API reports stable incident-edge selection, current and reviewed endpoint revisions/hashes, controlling versus latest historical decision, hash-change causes, distinct required repairs, exact diagnostic positions and bound profile severity. No registered CLI, on-disk complete history acquisition or approval is claimed. R: compact and enriched APIs agree under active profile severity; protected structural and negative outcomes, exact history ties, passive metadata gaps, incident filtering and complete-input validation remain observable. Native rejection then confirmation and receipt retry leave the Requirement proposed/5 and byte-identical while the relation becomes current. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
   "preconditions": [
-    "Owned complete supplied TargetModel with exact Core-first profile resources and field-valid passive review history; no host or history authenticity is inferred."
+    "Owned complete supplied TargetModel with exact Core-first profile resources and field-valid passive review history; no host or history authenticity is inferred.",
+    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {
@@ -37,11 +40,18 @@
   "steps": [
     "Observe independently expected machine-readable policy/status/repair values from actual profile composition and supplied model bytes; verify invalid policy rejection, immutable input and no write attempts.",
     "Compare legacy and enriched policy diagnostics; exercise structural/negative error floors and owned input boundaries; inspect actual native confirmation, unchanged proposed Requirement bytes and receipt replay.",
-    "Re-execute unchanged W/R behavioral oracles after extracting pure status row projection; retain public query behavior, error contracts, policy binding and absence of writes."
+    "Re-execute unchanged W/R behavioral oracles after extracting pure status row projection; retain public query behavior, error contracts, policy binding and absence of writes.",
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0281",
   "test_ids": [
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[source]",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[target]",
     "tests/test_relation_status_policy.py::test_audit_only_revision_difference_is_displayed_without_repair",

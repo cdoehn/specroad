@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-GRAPH-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.f.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Prepared complete 21.f stages require their own current Apply gates; no behavior tests ran in Dev.",
+    "Full 21.w/x integration, final exact-build resource evidence and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Planschritte und Tasks MÜSSEN optional viele-zu-viele verknüpfbar bleiben; eine Checkbox DARF NICHT einen Task oder dessen Done-/Verification-Status automatisch abschließen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
+  ],
   "primary_verification_id": "SR-VER-0053",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,17 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
-  "steps": [],
+  "steps": [
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0752",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding"
+  ]
 }

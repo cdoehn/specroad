@@ -3,7 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -11,15 +12,17 @@
   "open_items": [
     "Bind complete authentic/current project-history acquisition, registered CLI and full semantic validation/diagnostic gates; this supplied-snapshot observation grants no approval or write authority.",
     "Verify the applicable supported-platform and product-level acceptance contracts.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "SpecRoad MUSS für jede gespeicherte Relation den berechneten Reviewstatus `unreviewed`, `current`, `suspect` oder `invalid` aus Relationsinhaltshash und den beiden `relation_context_hash-v1` bestimmen, ohne diesen Status als zweite normative Kopie in der Relation zu speichern.",
-    "scope": "Pure deterministic Appendix J status for every stored relation in a supplied validated field inventory, plus a read-only query over TargetModel. Covers unreviewed/current/suspect/invalid, owned outputs, ordered history selection, no stored status and no approval. This is not complete-project validation or history authenticity proof. R: typed diagnostics retain protected error severity and distinguish review_outcome from structural invalid; supplied-snapshot query preserves exact source pointers and original severity under strict/fail-on policies. Additional precedence, lifecycle/audit and input-ambiguity regressions retain all W expectations."
+    "scope": "Pure deterministic Appendix J status for every stored relation in a supplied validated field inventory, plus a read-only query over TargetModel. Covers unreviewed/current/suspect/invalid, owned outputs, ordered history selection, no stored status and no approval. This is not complete-project validation or history authenticity proof. R: typed diagnostics retain protected error severity and distinguish review_outcome from structural invalid; supplied-snapshot query preserves exact source pointers and original severity under strict/fail-on policies. Additional precedence, lifecycle/audit and input-ambiguity regressions retain all W expectations. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
   "preconditions": [
-    "Owned complete field-valid endpoints and passive human review history; the native integration case uses an owned temporary project and actual publication receipt."
+    "Owned complete field-valid endpoints and passive human review history; the native integration case uses an owned temporary project and actual publication receipt.",
+    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {
@@ -36,11 +39,18 @@
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
-    "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries."
+    "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0276",
   "test_ids": [
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_artifact_sha256]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_revision]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[target_artifact_sha256]",

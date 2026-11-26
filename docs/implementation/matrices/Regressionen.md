@@ -110,3 +110,10 @@ und ab R `tests/test_force_operations_right.py`: reale Normal-/Force-Wirkung,
 beobachtete Eigentümer, erhaltene Marker, Work/Bundle, Vorherbytes, physische
 Fehler und vollständige passive Belege. Sämtliche bestehenden e1-Oracles
 bleiben verpflichtend; dies behauptet keine bereits bestandene Apply-Abnahme.
+
+
+R-78/R-80: [Bundle 819](../history/bundle-819-plan-graph-readiness.md) bindet
+native Graph-/Task-/Revieworacles und ausdrückliche Voraussetzungen mit
+Originalbytes und vollständigen Blockerpfaden. Die bestehenden alten Fälle
+und die noch folgenden Coverage-/Impact-/Gesamtabnahmen bleiben erhalten.
+Neue Fälle laufen ausschließlich in den jeweiligen Apply-Gates.

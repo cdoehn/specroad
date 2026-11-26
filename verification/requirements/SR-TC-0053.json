@@ -3,6 +3,7 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-PLAN-GRAPH-v1",
     "SR-FIX-RELATIONS-v1"
   ],
   "implementation_status": "partial",
@@ -10,15 +11,17 @@
   "method": "automated_behavior",
   "open_items": [
     "Integrate with complete graph, authoring/import and transaction gates; computed inverses and full project-level constraints follow later.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "SpecRoad MUSS die gespeicherten Kernbeziehungstypen `addresses`, `refines`, `derived_from`, `depends_on`, `conflicts_with`, `constrains`, `allocated_to`, `implemented_by`, `verified_by`, `produces`, `mitigates`, `scheduled_for`, `part_of`, `supersedes`, `duplicates`, `contains` und `references` sowie die berechnete inverse Sicht `superseded_by` unterstützen.",
-    "scope": "Relation fields and original source-byte preservation; no complete model approval or file publication."
+    "scope": "Relation fields and original source-byte preservation; no complete model approval or file publication. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
   "preconditions": [
-    "Owned source artifact bytes and explicit synthetic relation records."
+    "Owned source artifact bytes and explicit synthetic relation records.",
+    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0005",
   "required_environment": {
@@ -34,12 +37,19 @@
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
   "steps": [
-    "Load complete relation fields and inspect exact preserved data, identity and read-only effects."
+    "Load complete relation fields and inspect exact preserved data, identity and read-only effects.",
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0053",
   "test_ids": [
     "test_relations.RelationWorkTests.test_every_stored_core_type_is_loadable_without_claiming_matrix_validity",
-    "test_relations.RelationWorkTests.test_inverse_or_unknown_types_cannot_be_stored"
+    "test_relations.RelationWorkTests.test_inverse_or_unknown_types_cannot_be_stored",
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding"
   ]
 }

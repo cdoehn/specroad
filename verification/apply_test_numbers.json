@@ -30759,6 +30759,12 @@
     "tests/test_force_operations_right.py::test_extra_attempt_file_cannot_be_silently_ignored[receipts/unknown.json]",
     "tests/test_force_operations_right.py::test_extra_attempt_file_cannot_be_silently_ignored[unknown.json]",
     "tests/test_force_operations_right.py::test_missing_attempt_is_structured_not_success",
-    "tests/test_force_operations_right.py::test_passive_portable_proof_does_not_claim_current_old_source"
+    "tests/test_force_operations_right.py::test_passive_portable_proof_does_not_claim_current_old_source",
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding"
   ]
 }

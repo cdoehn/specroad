@@ -12,7 +12,7 @@ from ..security import SafetyViolation
 from ..storage.preflight_metadata import MetadataPhases
 from ..storage.project import ProjectSource
 from ..storage.relation_index import read_project_relation_views
-from ..storage.resource_discovery import current_json_paths
+from ..storage.resource_discovery import current_model_paths
 from ._show_projection import show_payload
 
 
@@ -31,7 +31,7 @@ def _verify_bound_sources(source, binding):
     # The public reader binds all artifact bytes, including unrelated and
     # relation-free sources. Recheck that observation after the final preflight.
     def paths():
-        return tuple(p for p in current_json_paths(source) if source.classify(p) is PathClass.ARTIFACT)
+        return tuple(p for p in current_model_paths(source) if source.classify(p) in (PathClass.ARTIFACT, PathClass.PLAN))
 
     source.check_current()
     if (str(source.boundary.root) != binding.source_root
@@ -41,7 +41,9 @@ def _verify_bound_sources(source, binding):
             or paths() != tuple(p for p, _ in binding.resources)):
         raise ModelError('show_source_changed')
     for path, digest in binding.resources:
-        if sha256(source.read_normative(path)).hexdigest() != digest:
+        raw = (source.read_plan_bytes(path) if source.classify(path) is PathClass.PLAN
+               else source.read_normative(path))
+        if sha256(raw).hexdigest() != digest:
             raise ModelError('show_source_changed', path=path)
     if paths() != tuple(p for p, _ in binding.resources):
         raise ModelError('show_source_changed')

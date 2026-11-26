@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 469 · **Stand:** 25. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
+**Planrevision:** 482 · **Stand:** 26. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -51,6 +51,12 @@ keine Installation, keinen Budgetreset und keine Produktbenutzungsfreigabe.
 [Korrektur 817](history/bundle-817-force-boundary-correction.md) erhält den bestätigten Klärungscommit von 816 und führt den vollständigen offenen 21.e2.W/R/C-Rest fort. 92 Testfehler verhindern den W-Abschluss; bestätigt bleiben 903/999 Positionen. Die folgenden Zielzähler benötigen jeweils ihr eigenes erfolgreiches Gate.
 
 [Korrektur 818](history/bundle-818-work-owner-binding.md) belegt den erfolgreichen W-Abschluss aus 817 (904/999 bestätigt) und korrigiert den einen verbliebenen R-Fehler. Der vollständige offene Rest bleibt 21.e2.R/C mit unveränderten Tests, Rollen und eigenen Gates; die folgenden Zielzähler sind bis dahin keine Erfolgsnachweise.
+
+[Bundle 819](history/bundle-819-plan-graph-readiness.md) belegt den sauberen Abschluss von 818 (906/999) und führt die vollständigen Gruppen 21.f und 21.g mit eigenen Gates fort. Zielzähler werden erst durch die jeweilige Apply-Abnahme wirksam.
+
+[Korrektur 820](history/bundle-820-plan-source-freshness.md) dokumentiert zwei Fehler im W-Gate von 819 und erhält den vollständigen Rest 21.f.W/R/C sowie 21.g.W/R/C. Kein Commit entstand; bestätigt bleiben 906/999 Positionen. Die folgenden Zielzähler benötigen unverändert jedes eigene erfolgreiche Apply-Gate.
+
+[Korrektur 821](history/bundle-821-plan-direction.md) behebt den einzelnen falschen internen Testparameter aus dem W-Gate von 820. Bestätigt bleiben 906/999 Positionen; der vollständige Rest 21.f.W/R/C und 21.g.W/R/C behält seine eigenen Gates und ursprünglichen Abnahmen.
 
 ## Erhaltener Verlauf und frühere Auftragsbindungen bis Bundle 790
 
@@ -373,11 +379,11 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 469
+plan_revision: 482
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 906
-last_completed_plan_commit: 21.e2.C
-next_plan_commit: 21.f.W
+implementation_plan_commits_completed: 907
+last_completed_plan_commit: 21.f.W
+next_plan_commit: 21.f.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 818
@@ -399,7 +405,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **906** abgeschlossene. Nächste Position **21.f.W**.
+Zielstand nach dem eigenen erfolgreichen Gate **907** abgeschlossene. Nächste Position **21.f.R**.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

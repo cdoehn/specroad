@@ -1,5 +1,21 @@
 {
   "definitions": {
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1": {
+      "kind": "Small isolated actual native pytest/legacy run, immutable original bytes and fresh input variants; no production evidence is synthesized.",
+      "provider": "tests/support/acceptance_catalog.py:seed,materialize"
+    },
+    "SR-FIX-ACCEPTANCE-OFFLINE-SECURITY-v1": {
+      "kind": "Real non-root Linux x86-64 kernel network filtering plus independent Python I/O attempt tripwires; native hostile input parsers, known offline analyzer packages and synthetic protected canaries/Git object state. No human/release approval or host configuration.",
+      "provider": "tests/support/network_isolation.py; tests/support/security_boundary.py; tests/support/import_security.py; tests/support/_analyzer_worker_fixture.py; tests/test_acceptance_security.py; tests/test_acceptance_security_right.py"
+    },
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1": {
+      "kind": "Actual hash-selected CPython 3.10–3.14, built module/PYZ, non-root Linux x86-64 no-site offline children, native transport return and separately authorized synthetic host review/dry-run/apply. Local configuration and human/release approval are not supplied. Each row retains complete native goal-only validation and exact incomplete/refused document_model/configuration validation of the unchanged roundtrip input; no missing service is a pass.",
+      "provider": "tests/test_acceptance_python_matrix.py; tests/test_acceptance_python_matrix_right.py; tests/support/network_isolation.py; tests/support/transport_return.py; tests/support/transport_receive.py; tests/support/python_matrix.py"
+    },
+    "SR-FIX-ACCEPTANCE-WORK-v1": {
+      "kind": "Complete native kernel oracles, exact saved Work tasks and byte outcomes; fresh built module/PYZ, real optional relation-cache hit, profile/soft-window parity and kernel-isolated offline children. Synthetic host inputs grant no product approval.",
+      "provider": "tests/test_acceptance_work_matrix.py; tests/test_acceptance_work_processes.py; tests/test_acceptance_work_matrix_right.py; tests/support/acceptance_work.py; tests/support/network_isolation.py"
+    },
     "SR-FIX-ANALYZER-CLI-v1": {
       "kind": "Actual small native projects and report files with complete independent input bindings; filesystem inventories, native faults and one verified partial. No output-layout or documentation oracle.",
       "provider": "tests/test_analyzer_cli.py:observation_files,outputs"
@@ -51,6 +67,10 @@
     "SR-FIX-ANALYZER-REQUEST-v1": {
       "kind": "Complete explicit synthetic analyzer entries, full subject values and binding, hashed context and selected settings. Independent JCS hash projection and separate analysis/write typed IDs; malformed nested values, entropy failures and an isolated actual process roundtrip. No project selector, native receipt, worker, report acceptance or Work resume is fabricated.",
       "provider": "tests/test_analyzer_requests.py:inputs,checksum"
+    },
+    "SR-FIX-ANALYZER-RESOURCES-v1": {
+      "kind": "Original historical reference observation plus exact-build genuine follow-up series; 1000 complete texts, warmup and five measured process pairs, unchanged scripts, full raw/export hash chains. Not a reviewed language corpus or release approval.",
+      "provider": "verification/fixtures/analyzer-resources-20261121;verification/fixtures/analyzer-resources-builds/<build_sha256>"
     },
     "SR-FIX-ANALYZER-SCORE-POLICY-v1": {
       "kind": "Controlled normalized score rankings, exact binary32 residual cases, invalid totals and independent twelve-place half-even/threshold oracles; real runtime matrix separately required.",
@@ -236,6 +256,10 @@
       "kind": "All seven stored ContentBlock kinds and declared alternative payload branches, original record bytes, standalone native payload schemas, local reference fields, owned source/record/payload/schema bindings and isolated Core/PYZ parity. No target resolution or payload execution.",
       "provider": "tests/support/records.py:block_value"
     },
+    "SR-FIX-CONTRACT-REGRESSIONS-v1": {
+      "kind": "Exact R-01..R-47 bindings; actual file/process/CLI paths with independent oracles. Review/services are synthetic; no human product approval.",
+      "provider": "verification/regressions.json; tests/support/requirement_approval.py"
+    },
     "SR-FIX-CORE-LINT-v1": {
       "kind": "Owned approved requirement, origin and verification sources with deliberate omissions; actual public lint and shipped profile minima, project write traps; no human approval or evidence authenticity.",
       "provider": "tests/support/core_lint.py:requirement_graph"
@@ -375,6 +399,10 @@
     "SR-FIX-EXCHANGE-MAPPINGS-v1": {
       "kind": "Owned v1 passive mapping rules and separate byte/hash-bound external registries. Explicit typed value tables, four mapping families, exact resource selection, namespace/revision identity, unmodified rest data and source bytes. Real model-root integration and isolated standard-library-only Core/PYZ execution with forbidden-I/O guards; no format parser, import publication, loss acceptance or approval claim. R variants add exact versions and canonical hashes, closed and illtyped inputs, typed nested values, strict JSON boundaries, unselected/overlapping collections, detached observations, passive model-root changes and legacy resource preservation. Test-local mutations preserve the original W fixtures.",
       "provider": "tests/support/exchange_mappings.py:mapping_value,fields_value,entry_value,registry_value"
+    },
+    "SR-FIX-FORCE-COMMON-v1": {
+      "kind": "Owned native JSON projects with original bytes, explicit synthetic actor/host inputs and direct normal/forced API/CLI outcomes. Complete resource bytes, unparseable targets, negative findings, exact request/receipt bindings and native failure boundaries. No invented host, reviewer or measurement success.",
+      "provider": "tests/support/force_cases.py; tests/test_force_contract.py; tests/test_force_native.py; tests/test_force_right.py"
     },
     "SR-FIX-GIT-OBJECT-SOURCE-v1": {
       "kind": "Owned temporary local Git repositories built as raw fixture objects without Git write commands; real system Git reads pinned commits, trees and blobs. Independent exact-byte and no-mutation oracles cover HEAD/refs/index/working/foreign data, raw encodings, hooks/filters/pagers, inherited Git environment, missing/corrupt objects and resource boundaries. No complete model, release approval, network or source execution is claimed.",
@@ -548,6 +576,10 @@
       "kind": "Synthetic native artifact/relation identities with explicit mapping projections, exact payload bytes and supplied UTC timestamps. Legacy unbound identities, original source bytes, aliases, distinct namespaces, duplicate and invalid input rejection, detached lookup observations, real model-root bindings and isolated Core/PYZ imports. No external source authenticity, complete format import, policy decision or publication is claimed. R cases add full native data roundtrips with nested unknown extensions, distinct document/case/Unicode/whitespace names, malformed native paths and bytes, exact explicit projections and UTC values, non-executed foreign hooks, and unchanged project bytes/modes after success or rejection.",
       "provider": "tests/support/import_identities.py:history; tests/support/relations.py:artifact,edge,external"
     },
+    "SR-FIX-NATIVE-PLAN-AUTHORING-v1": {
+      "kind": "Independently authored real UTF-8 Markdown carriers and native JSON projects, synthetic original measurements and explicit actor/service inputs; exact file effects and receipts. R adds multi-plan references, inherited prerequisites and actual process interruption at writer checkpoints. No production reviewers, measurements or approval claims.",
+      "provider": "tests/support/native_plan_authoring.py; tests/support/native_authoring_cases.py; tests/test_native_plan_authoring_right.py; tests/test_native_authoring_regressions.py"
+    },
     "SR-FIX-NDJSON-NATIVE-CODEC-v1": {
       "kind": "Synthetic complete native domain/record objects and prehashed regular Change Plans in explicit three-field NDJSON v1 envelopes. Literal wire/byte oracles, ordered mixed streams, duplicate revisions, detached original-byte observations and malformed envelopes/payloads verify passive processing. I/O/generation/execution traps and isolated Core/PYZ runs do not imply real actor approval or a whole import/export success.",
       "provider": "tests/support/ndjson_codec.py:envelope,plan_value;tests/support/domain.py:domain_value;tests/support/records.py:record_value;tests/test_ndjson_codec.py:wire"
@@ -591,6 +623,18 @@
     "SR-FIX-PATCHHARBOR-140-RUNTIME-v1": {
       "kind": "Original delivered PatchHarbor 1.4.0 PYZ and runtime metadata with pinned SHA-256; explicitly synthetic descriptor-only envelopes, not full Result or snapshot fixtures. Real isolated current-CPython imports and native public patch inspection using module/PYZ SpecRoad builds. Audit hooks reject shell/network/process effects. No host Apply, complete reference validation, proposal lifecycle or unavailable Python/platform success is claimed.",
       "provider": "tests/support/transport_runtime.py:envelope,native_patch,probe;tests/fixtures/patchharbor140/provenance.json"
+    },
+    "SR-FIX-PLAN-GRAPH-v1": {
+      "kind": "Small independently authored native Markdown/JSON carriers, exact stored-edge inventories and byte oracles; native synthetic review publication is not a real human approval.",
+      "provider": "tests/support/plan_graph.py; tests/test_plan_graph.py; tests/test_plan_graph_right.py"
+    },
+    "SR-FIX-PLAN-MODEL-v1": {
+      "kind": "Independently specified synthetic plan fields and identity pools; real public init/migration writer/backup/verification, configuration CLI and native source-byte inventories. No saved success labels, human approval or docs/layout assertions. Right stage adds legacy Baseline/Evidence originals and two actual distributions. Native init original, byte-exact preservation, closed journal grammar and unknown/active operational rejection; no authority inferred from old inode metadata.",
+      "provider": "tests/support/plan_models.py; tests/test_plan_model.py; tests/test_config_show.py; tests/test_plan_model_right.py; tests/test_plan_migration_originals.py"
+    },
+    "SR-FIX-PLAN-SOURCE-v1": {
+      "kind": "Independent authored UTF-8 plan carriers, exact expected projections and physical bytes; real native ProjectSource reads, no-op and minimal span candidates, current-file changes and native safety failures. Synthetic metadata only, no persisted approval or renderer oracle. Body indentation uses physical LF only; the Unicode separator case independently asserts exact authored input bytes before parsing.",
+      "provider": "tests/support/plan_sources.py; tests/test_plan_markdown.py; tests/test_plan_markdown_right.py"
     },
     "SR-FIX-PLANNING-BUILTIN-VIEWS-v1": {
       "kind": "Native owned Roadmap, Verification coverage and ReleaseReadiness contexts with actual stored/external selections, explicit synthetic host proofs and failed/missing gates. Read-only view adapters, exact source/model mismatch and forbidden-I/O observations. No rendered text or production human approval is an oracle.",
@@ -1036,6 +1080,10 @@
       "kind": "Owned source inventories and explicit policy selections; not authenticated bundle provenance or live project completeness.",
       "provider": "tests/support/boundary.py:selection"
     },
+    "SR-FIX-WRITE-FAULT-MATRIX-v1": {
+      "kind": "Owned real change/migration/merge clients, exact actual file-effect indices, SIGKILL and EIO/ENOSPC/EDQUOT boundaries; no repair or fabricated release. Fresh isolated interpreters receive exact owned native plans/source bytes and backup inputs; native checkpoint and exit-code oracles replace inherited multithreaded fork state and arbitrary fixture timeouts. Original prefixes, errors and byte assertions remain required.",
+      "provider": "tests/test_acceptance_write_matrix.py; tests/test_acceptance_write_matrix_right.py; tests/support/write_faults.py; tests/support/write_fault_process.py"
+    },
     "SR-FIX-WRITE-GUARD-v1": {
       "kind": "Owned native temporary Linux projects, real checked ordinary and snapshot plans, explicit synthetic host authority and original backup bytes. Actual guard, Create/Replace/Delete effects, receipts and process-loss boundaries. No supplied success reports, fixture execution in Dev, human approval or command-integration completion claim.",
       "provider": "tests/test_write_guard.py:setup,publish;tests/support/publication.py:prepared;tests/support/migration_transaction.py:setup"
@@ -1051,50 +1099,6 @@
     "verification-context-subjects": {
       "kind": "Owned requirement, verification and test subjects with immutable recorded Evidence bindings. Audit/workflow and semantic changes, exact effective product configurations, passive metadata, native rejection boundaries and isolated Core/PYZ parity. No authoritative run selection or verification success.",
       "provider": "tests/test_verification_context.py:subject"
-    },
-    "SR-FIX-ANALYZER-RESOURCES-v1": {
-      "kind": "Original historical reference observation plus exact-build genuine follow-up series; 1000 complete texts, warmup and five measured process pairs, unchanged scripts, full raw/export hash chains. Not a reviewed language corpus or release approval.",
-      "provider": "verification/fixtures/analyzer-resources-20261121;verification/fixtures/analyzer-resources-builds/<build_sha256>"
-    },
-    "SR-FIX-ACCEPTANCE-INVENTORY-v1": {
-      "provider": "tests/support/acceptance_catalog.py:seed,materialize",
-      "kind": "Small isolated actual native pytest/legacy run, immutable original bytes and fresh input variants; no production evidence is synthesized."
-    },
-    "SR-FIX-CONTRACT-REGRESSIONS-v1": {
-      "provider": "verification/regressions.json; tests/support/requirement_approval.py",
-      "kind": "Exact R-01..R-47 bindings; actual file/process/CLI paths with independent oracles. Review/services are synthetic; no human product approval."
-    },
-    "SR-FIX-WRITE-FAULT-MATRIX-v1": {
-      "provider": "tests/test_acceptance_write_matrix.py; tests/test_acceptance_write_matrix_right.py; tests/support/write_faults.py; tests/support/write_fault_process.py",
-      "kind": "Owned real change/migration/merge clients, exact actual file-effect indices, SIGKILL and EIO/ENOSPC/EDQUOT boundaries; no repair or fabricated release. Fresh isolated interpreters receive exact owned native plans/source bytes and backup inputs; native checkpoint and exit-code oracles replace inherited multithreaded fork state and arbitrary fixture timeouts. Original prefixes, errors and byte assertions remain required."
-    },
-    "SR-FIX-ACCEPTANCE-WORK-v1": {
-      "provider": "tests/test_acceptance_work_matrix.py; tests/test_acceptance_work_processes.py; tests/test_acceptance_work_matrix_right.py; tests/support/acceptance_work.py; tests/support/network_isolation.py",
-      "kind": "Complete native kernel oracles, exact saved Work tasks and byte outcomes; fresh built module/PYZ, real optional relation-cache hit, profile/soft-window parity and kernel-isolated offline children. Synthetic host inputs grant no product approval."
-    },
-    "SR-FIX-ACCEPTANCE-OFFLINE-SECURITY-v1": {
-      "provider": "tests/support/network_isolation.py; tests/support/security_boundary.py; tests/support/import_security.py; tests/support/_analyzer_worker_fixture.py; tests/test_acceptance_security.py; tests/test_acceptance_security_right.py",
-      "kind": "Real non-root Linux x86-64 kernel network filtering plus independent Python I/O attempt tripwires; native hostile input parsers, known offline analyzer packages and synthetic protected canaries/Git object state. No human/release approval or host configuration."
-    },
-    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1": {
-      "provider": "tests/test_acceptance_python_matrix.py; tests/test_acceptance_python_matrix_right.py; tests/support/network_isolation.py; tests/support/transport_return.py; tests/support/transport_receive.py; tests/support/python_matrix.py",
-      "kind": "Actual hash-selected CPython 3.10–3.14, built module/PYZ, non-root Linux x86-64 no-site offline children, native transport return and separately authorized synthetic host review/dry-run/apply. Local configuration and human/release approval are not supplied. Each row retains complete native goal-only validation and exact incomplete/refused document_model/configuration validation of the unchanged roundtrip input; no missing service is a pass."
-    },
-    "SR-FIX-PLAN-MODEL-v1": {
-      "provider": "tests/support/plan_models.py; tests/test_plan_model.py; tests/test_config_show.py; tests/test_plan_model_right.py; tests/test_plan_migration_originals.py",
-      "kind": "Independently specified synthetic plan fields and identity pools; real public init/migration writer/backup/verification, configuration CLI and native source-byte inventories. No saved success labels, human approval or docs/layout assertions. Right stage adds legacy Baseline/Evidence originals and two actual distributions. Native init original, byte-exact preservation, closed journal grammar and unknown/active operational rejection; no authority inferred from old inode metadata."
-    },
-    "SR-FIX-PLAN-SOURCE-v1": {
-      "provider": "tests/support/plan_sources.py; tests/test_plan_markdown.py; tests/test_plan_markdown_right.py",
-      "kind": "Independent authored UTF-8 plan carriers, exact expected projections and physical bytes; real native ProjectSource reads, no-op and minimal span candidates, current-file changes and native safety failures. Synthetic metadata only, no persisted approval or renderer oracle. Body indentation uses physical LF only; the Unicode separator case independently asserts exact authored input bytes before parsing."
-    },
-    "SR-FIX-NATIVE-PLAN-AUTHORING-v1": {
-      "provider": "tests/support/native_plan_authoring.py; tests/support/native_authoring_cases.py; tests/test_native_plan_authoring_right.py; tests/test_native_authoring_regressions.py",
-      "kind": "Independently authored real UTF-8 Markdown carriers and native JSON projects, synthetic original measurements and explicit actor/service inputs; exact file effects and receipts. R adds multi-plan references, inherited prerequisites and actual process interruption at writer checkpoints. No production reviewers, measurements or approval claims."
-    },
-    "SR-FIX-FORCE-COMMON-v1": {
-      "provider": "tests/support/force_cases.py; tests/test_force_contract.py; tests/test_force_native.py; tests/test_force_right.py",
-      "kind": "Owned native JSON projects with original bytes, explicit synthetic actor/host inputs and direct normal/forced API/CLI outcomes. Complete resource bytes, unparseable targets, negative findings, exact request/receipt bindings and native failure boundaries. No invented host, reviewer or measurement success."
     }
   },
   "fixture_format_version": 1,
@@ -1265,6 +1269,7 @@
     "SR-FIX-PATCHHARBOR-140-RUNTIME-v1",
     "SR-FIX-PATCHHARBOR-160-SNAPSHOT-v1",
     "SR-FIX-PATCHHARBOR-180-RUNTIME-v1",
+    "SR-FIX-PLAN-GRAPH-v1",
     "SR-FIX-PLAN-MODEL-v1",
     "SR-FIX-PLAN-SOURCE-v1",
     "SR-FIX-PLANNING-BOUNDARIES-v1",

@@ -14,17 +14,21 @@ from .target_values import TargetError
 
 
 def review_context(artifacts, source_id, relation_id):
-    state = {a['id']: a for a in artifacts}
+    from ..graph.plan_sources import projection_records
+    plans = [a for a in artifacts if a['artifact_type'] in ('implementation_plan', 'plan_entry')]
+    sources = tuple(SourceRelations(canonical_json_bytes(a)) for a in artifacts
+        if a['artifact_type'] not in ('implementation_plan', 'plan_entry')) + projection_records(plans)
+    state = {r.identity.id: r for r in sources}
     if source_id not in state:
         raise TargetError('review_source_missing', pointer='/source')
-    source = SourceRelations(canonical_json_bytes(state[source_id]))
+    source = state[source_id]
     matches = [r for r in source.relations if r.identity.id == relation_id]
     if len(matches) != 1:
         raise TargetError('review_relation_missing', pointer='/relation_id')
     relation = matches[0]
     if relation.target not in state:
         raise TargetError('review_target_missing', pointer='/target')
-    target = SourceRelations(canonical_json_bytes(state[relation.target]))
+    target = state[relation.target]
     return RelationReviewContext(relation, source, target)
 
 

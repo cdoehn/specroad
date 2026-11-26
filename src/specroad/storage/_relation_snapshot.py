@@ -11,7 +11,7 @@ from ..model.hashes import canonical_json_sha256
 from ..model.paths import PathClass
 from .project import ProjectSource
 from .relations import read_source_relations
-from .resource_discovery import current_json_paths
+from .resource_discovery import current_model_paths
 
 
 @dataclass(frozen=True)
@@ -43,8 +43,8 @@ class _RelationSnapshot:
 def _artifact_paths(source):
     # The existing safe enumerator covers configured normative trees. Only
     # artifact records can store these graph edges; profiles/rules are separate.
-    return tuple(path for path in current_json_paths(source)
-                 if source.classify(path) is PathClass.ARTIFACT)
+    return tuple(path for path in current_model_paths(source)
+                 if source.classify(path) in (PathClass.ARTIFACT, PathClass.PLAN))
 
 
 def _require_source(source):
@@ -60,12 +60,14 @@ def _check_snapshot_current(source, snapshot):
             or source.configuration.project_id != snapshot.binding.project_id
             or sha256(source.configuration_bytes).hexdigest() != snapshot.binding.configuration_sha256):
         raise ModelError("relation_index_project_mismatch")
-    paths = tuple(record.path for record in snapshot.records)
+    paths = tuple(path for path, _ in snapshot.binding.resources)
     if _artifact_paths(source) != paths:
         raise ModelError("relation_index_membership_changed")
-    for record in snapshot.records:
-        if source.read_normative(record.path) != record.source_bytes:
-            raise ModelError("relation_index_source_changed", path=record.path)
+    for path, digest in snapshot.binding.resources:
+        raw = (source.read_plan_bytes(path) if source.classify(path) is PathClass.PLAN
+               else source.read_normative(path))
+        if sha256(raw).hexdigest() != digest:
+            raise ModelError("relation_index_source_changed", path=path)
     if _artifact_paths(source) != paths:
         raise ModelError("relation_index_membership_changed")
     source.check_current()
@@ -74,11 +76,24 @@ def _check_snapshot_current(source, snapshot):
 def _capture_sources(source):
     _require_source(source)
     names = _artifact_paths(source)
-    records = tuple(read_source_relations(source, path) for path in names)
+    from ..graph.plan_sources import records as plan_records, check_references
+    records, plans, resources = [], [], []
+    for path in names:
+        if source.classify(path) is PathClass.PLAN:
+            plan = source.read_plan(path)
+            plans.append(plan)
+            raw = plan.source_bytes
+        else:
+            record = read_source_relations(source, path)
+            records.append(record)
+            raw = record.source_bytes
+        resources.append((path, sha256(raw).hexdigest()))
+    records = tuple(records) + plan_records(tuple(plans))
+    check_references(records)
     binding = RelationSourceBinding(
         source.configuration.project_id, str(source.boundary.root),
         source.boundary._root_identity, sha256(source.configuration_bytes).hexdigest(),
-        tuple((record.path, sha256(record.source_bytes).hexdigest()) for record in records))
+        tuple(resources))
     result = _RelationSnapshot(binding, records)
     _check_snapshot_current(source, result)
     return result

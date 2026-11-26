@@ -5,6 +5,7 @@
   ],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-PLAN-GRAPH-v1",
     "SR-FIX-RELATION-OBLIGATIONS-v1"
   ],
   "implementation_status": "partial",
@@ -16,15 +17,17 @@
   "open_items": [
     "Connect to complete project validation, effective profiles and lifecycle gates.",
     "Select authenticated/current relations reviews in the later dedicated review workflow.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Ein `approved` Requirement MUSS mindestens eine Herkunftsbeziehung `derived_from`, `refines` oder `addresses` besitzen.",
-    "scope": "Pure minima and hash inputs only. Lifecycle enforcement, effective profile composition and review selection remain later integration work."
+    "scope": "Pure minima and hash inputs only. Lifecycle enforcement, effective profile composition and review selection remain later integration work. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
   },
   "preconditions": [
-    "Explicit immutable source records; no live project completeness or review selection is assumed."
+    "Explicit immutable source records; no live project completeness or review selection is assumed.",
+    "Bundle 819 21.f.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0005",
   "required_environment": {
@@ -40,12 +43,19 @@
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
   "steps": [
-    "Evaluate relation minima and/or compute Appendix J projections from unchanged input bytes."
+    "Evaluate relation minima and/or compute Appendix J projections from unchanged input bytes.",
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0061",
   "test_ids": [
     "test_relation_obligations.ObligationWorkTests.test_each_origin_alternative_is_accepted",
-    "test_relation_obligations.ObligationWorkTests.test_incoming_origin_is_not_outgoing_origin"
+    "test_relation_obligations.ObligationWorkTests.test_incoming_origin_is_not_outgoing_origin",
+    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
+    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
+    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding"
   ]
 }

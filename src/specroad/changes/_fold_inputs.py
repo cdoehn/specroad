@@ -42,9 +42,10 @@ def _inventory(artifacts, reserved_artifact_ids):
 
 
 def _relation_inventory(state, reserved_relation_ids):
+    from ._review_outcome_gates import _sources as _review_sources
     # All current edges are checked once; no file or graph provider is invoked.
     refs = _at("/artifacts", RelationReferences,
-        tuple(SourceRelations(canonical_json_bytes(value)) for value in state.values()))
+        _review_sources(state.values()))
     _at("/artifacts", require_canonical_relations, refs)
     used = {edge.relation.identity.id for edge in refs.relations}
     for index, token in enumerate(_owned_sequence(reserved_relation_ids, "/reserved_relation_ids")):
