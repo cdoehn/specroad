@@ -22,7 +22,7 @@
   },
   "preconditions": [
     "Owned complete field-valid endpoints and passive human review history; the native integration case uses an owned temporary project and actual publication receipt.",
-    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

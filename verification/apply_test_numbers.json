@@ -30775,6 +30775,11 @@
     "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
-    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
+    "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
+    "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",
+    "tests/test_plan_readiness.py::test_only_explicit_a2_a5_b3_are_required_and_no_worker_or_file_changes",
+    "tests/test_plan_readiness.py::test_parent_target_uses_required_children_and_ignores_parent_checkbox"
   ]
 }

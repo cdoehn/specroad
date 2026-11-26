@@ -35,7 +35,7 @@
   },
   "preconditions": [
     "Owned current-project artifacts with explicit trace_depth, canonical complete relation references and protected hierarchies; no approval or atomic-snapshot claim.",
-    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0005",
   "required_environment": {

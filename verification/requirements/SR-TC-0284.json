@@ -48,7 +48,7 @@
   "preconditions": [
     "Owned complete current project artifacts and review records; Core review diagnostics, no effective profile or authentication claim.",
     "Native complete model, independently evaluated verification input and exactly one bound native code-state observation per code_ref.",
-    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

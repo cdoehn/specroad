@@ -21,7 +21,7 @@
   },
   "preconditions": [
     "Owned source artifact bytes and explicit synthetic relation records.",
-    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0005",
   "required_environment": {

@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-READINESS-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.g.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Prepared complete 21.g stages require their own current Apply gates; no behavior tests ran in Dev.",
+    "Full 21.w/x integration, final exact-build resource evidence and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Pläne und Einträge MÜSSEN ausdrückliche planübergreifende AND-Voraussetzungen aus qualifizierten stabilen Eintragsverweisen nach X.5 unterstützen, ohne Zwischenpunkte zu ergänzen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Explicit AND prerequisites, derived required target completion, all blocker paths, transitive plan/parent edges, optional explicit targets, invalid graph witnesses and native checkbox gating. No ordinal assumptions, automatic status writes or worker start."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 819 21.g.W: current native Core, independent synthetic projects, no production/human approval assumed."
+  ],
   "primary_verification_id": "SR-VER-0053",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,16 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
-  "steps": [],
+  "steps": [
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0750",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
+    "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
+    "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",
+    "tests/test_plan_readiness.py::test_only_explicit_a2_a5_b3_are_required_and_no_worker_or_file_changes",
+    "tests/test_plan_readiness.py::test_parent_target_uses_required_children_and_ignores_parent_checkbox"
+  ]
 }
