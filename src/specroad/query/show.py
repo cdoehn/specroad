@@ -12,7 +12,7 @@ from ..security import SafetyViolation
 from ..storage.preflight_metadata import MetadataPhases
 from ..storage.project import ProjectSource
 from ..storage.relation_index import read_project_relation_views
-from ..storage.resource_discovery import current_model_paths
+from ..storage._relation_snapshot import _artifact_paths
 from ._show_projection import show_payload
 
 
@@ -31,7 +31,7 @@ def _verify_bound_sources(source, binding):
     # The public reader binds all artifact bytes, including unrelated and
     # relation-free sources. Recheck that observation after the final preflight.
     def paths():
-        return tuple(p for p in current_model_paths(source) if source.classify(p) in (PathClass.ARTIFACT, PathClass.PLAN))
+        return _artifact_paths(source)
 
     source.check_current()
     if (str(source.boundary.root) != binding.source_root

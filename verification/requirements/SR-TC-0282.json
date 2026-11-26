@@ -22,7 +22,7 @@
   },
   "preconditions": [
     "Owned complete supplied TargetModel with exact Core-first profile resources and field-valid passive review history; no host or history authenticity is inferred.",
-    "Bundle 819 21.f.R: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

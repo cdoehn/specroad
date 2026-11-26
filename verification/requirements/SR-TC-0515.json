@@ -22,7 +22,7 @@
   },
   "preconditions": [
     "Owned temporary native project with explicitly supplied synthetic review history, composed profiles and trusted host-service fixtures; no real human authentication or genuine approval is claimed.",
-    "Bundle 819 21.f.R: current native Core, independent synthetic projects, no production/human approval assumed."
+    "Bundle 819 21.f.C: current native Core, independent synthetic projects, no production/human approval assumed."
   ],
   "primary_verification_id": "SR-VER-0021",
   "required_environment": {

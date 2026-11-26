@@ -5,9 +5,8 @@ module preserves other write gates, subject boundaries and approval invariants.
 It grants no publication authority and performs no storage operation.
 """
 from ..graph.relation_obligations import RelationObligations
-from ..graph.relations import SourceRelations
 from ..graph.review_status import RelationReviewStatuses
-from ..model.canonical import canonical_json_bytes, canonical_json_sha256
+from ..model.canonical import canonical_json_sha256
 from ..model.paths import artifact_path
 from ..model.record_contracts import SPECIAL_STATES
 from ..validation import ModelGate
@@ -19,11 +18,10 @@ WITHDRAWAL_GATE = 'extension:review-withdrawal'
 
 
 def _sources(artifacts):
-    from ..graph.plan_sources import projection_records
-    plans = [a for a in artifacts if a['artifact_type'] in ('implementation_plan','plan_entry')]
-    return tuple(SourceRelations(canonical_json_bytes(a),
-        path=artifact_path(a['artifact_type'], a['id'], a['id'].split('-')[0]))
-        for a in artifacts if a['artifact_type'] not in ('implementation_plan','plan_entry')) + projection_records(plans)
+    from ..graph.projected_records import from_values, PLAN_TYPES
+    artifacts = tuple(artifacts)
+    return from_values(artifacts, paths={a['id']: artifact_path(a['artifact_type'], a['id'],
+        a['id'].split('-')[0]) for a in artifacts if a['artifact_type'] not in PLAN_TYPES})
 
 
 def prepare_review_outcome_gates(model, operation, *, actor, planned_at):

@@ -135,17 +135,20 @@ def _ownership(index):
                     or child_id in parents):
                 raise ModelError('plan_ownership_mismatch')
             parents[child_id] = identity
+    roots = {identity:identity for identity,value in index.items() if value['artifact_type'] == 'implementation_plan'}
     for identity, value in index.items():
         if value['artifact_type'] != 'plan_entry':
             continue
         seen = set()
         node = identity
-        while index[node]['artifact_type'] == 'plan_entry':
+        while node not in roots:
             if node in seen:
                 raise ModelError('plan_ownership_cycle')
             seen.add(node)
             if node not in parents:
                 raise ModelError('plan_parent_missing')
             node = parents[node]
-        if node != value['plan_id']:
+        owner = roots[node]
+        if owner != value['plan_id']:
             raise ModelError('plan_ownership_mismatch')
+        roots.update((child,owner) for child in seen)

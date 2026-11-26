@@ -2,7 +2,6 @@
 
 These values carry no publication authority and perform no file mutations.
 """
-from ..graph.relations import SourceRelations
 from ..graph.review_context_values import RelationReviewContext
 from ..model.audit import actor as read_actor, new_artifact_audit
 from ..model.audit_values import UtcTimestamp
@@ -14,10 +13,8 @@ from .target_values import TargetError
 
 
 def review_context(artifacts, source_id, relation_id):
-    from ..graph.plan_sources import projection_records
-    plans = [a for a in artifacts if a['artifact_type'] in ('implementation_plan', 'plan_entry')]
-    sources = tuple(SourceRelations(canonical_json_bytes(a)) for a in artifacts
-        if a['artifact_type'] not in ('implementation_plan', 'plan_entry')) + projection_records(plans)
+    from ..graph.projected_records import from_values
+    sources = from_values(artifacts)
     state = {r.identity.id: r for r in sources}
     if len(state) != len(sources):
         raise TargetError('duplicate_artifact_id')
