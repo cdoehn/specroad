@@ -18,8 +18,8 @@
     "scope": "Explicit frozen requirement scope and native configuration applicability; distinct assignment/partial/full/current/implemented sets, alternative entry/claim paths, all contributors required, native stale context, R-79 500/1000, invalid and outside references separate, null empty denominator, read-only current source observation."
   },
   "preconditions": [
-    "Bundle 825 21.i.R: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
-    "Bundle 826 21.i.R: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
+    "Bundle 825 21.i.C: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
+    "Bundle 826 21.i.C: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
   ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
