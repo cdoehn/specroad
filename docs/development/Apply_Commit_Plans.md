@@ -143,7 +143,7 @@ Alte v1-Pakete, ihre Hashes, Stages und Logs werden nicht nachträglich ergänzt
 Bei der Planaufteilung bleibt die Pflicht zu tatsächlichen Änderungen an
 Spezifikation und Planeinstieg bestehen. Deren bisherige fachliche Inhalte
 liegen zusätzlich in geschlossenen Planpfaden: `milestones/M01.md` bis
-`M20.md`, `supplements/<1..20>-<a..z>.md`, `decisions/<kleinbuchstaben-ziffern-bindestriche>.md`,
+`M21.md`, `supplements/<1..21>-<a..z>.md`, `decisions/<kleinbuchstaben-ziffern-bindestriche>.md`,
 den fünf bestehenden Dateien in `matrices/`, `rules/Grundlagen.md`,
 `rules/C_Abnahme.md` und `audit/Audit_Nacharbeiten.md`, jeweils unter
 `docs/implementation/`. Das erste Zeichen einer Entscheidungskennung ist ein
@@ -153,6 +153,19 @@ erweitert keine fachliche Befugnis nach 2.4.3.1. Anweisungsdateien,
 Entwicklungsregeln, Historie, Produktcode und beliebige andere Dokumentpfade
 gehören weiterhin nicht in diesen Präfix. Vorherbytes, vollständige Restfolge,
 bytegleiche offene Klärungsziele, Budget und einzelne Gates bleiben gebunden.
+
+`verification/regressions.json` darf ebenfalls im Klärungspräfix enthalten
+sein, ausschließlich zum Neubinden seines obersten `specification_sha256`.
+Katalog und Spezifikation müssen als vorhandene Vorherdateien gebunden sein;
+der neue Hash muss den neuen Spezifikationsbytes entsprechen. Vorbereitung,
+Apply vor dem Ausbringen und Control bei der passiven Snapshot-Rekonstruktion
+vergleichen die vollständigen tatsächlichen Katalog-Vorherbytes: außer genau
+diesem Hashwert bleibt jedes Byte gleich, einschließlich Abnahmen, Test-IDs,
+Reihenfolge und Formatierung. Kein neuer Katalog und keine Zusatzfelder oder
+doppelten JSON-Schlüssel. Ein öffentlicher Plan ohne Payloads ersetzt diese
+Prüfung nicht; die Original-ZIP und nativen Snapshots bleiben erforderlich.
+Bei teilweise installiertem Präfix werden Vorherbytes neu gebunden, die
+ursprünglichen Zielbytes bleiben unverändert. [Reparatur 829](../implementation/history/bundle-829-clarification-catalog.md).
 
 Für die neue Ablage muss auch die geprüfte Control-Releasekopie die angepasste
 Pfadprüfung enthalten. Nach erfolgreichem Apply offline mit dessen Result

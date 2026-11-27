@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 526 · **Stand:** 27. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
+**Planrevision:** 527 · **Stand:** 27. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.109
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -10,6 +10,11 @@ Die Aufteilung vom 6. November 2026 ist ein reiner OFF-PLAN-Dokumentationsschrit
 Vor der Arbeit: [Projektregeln](../../DEVELOPMENT.md), [Grundlagen](rules/Grundlagen.md), [gemeinsame Arbeitsregeln](../development/Plan_Arbeitsregeln.md) und [Planpflege](AGENTS.md) lesen. Danach nur den betroffenen Meilenstein, seine verlinkten Ergänzungen und benötigten Matrizen lesen. Die Dateien bilden gemeinsam den vollständigen Plan.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
+
+[Bundle 829 — technische Klärungsvertragskorrektur](history/bundle-829-clarification-catalog.md)
+stellt vor 21.j die sichere Katalogbindung in Apply und Control her.
+Bundle 828 ist vollständig bestätigt; der Produktstand bleibt **918/999**,
+die nächste Position **21.j.W**. Der neue technische FIX erhält ein eigenes Gate.
 
 [IMPLEMENTATION-PLANS-791](decisions/implementation-plans-791.md) erweitert die
 Spezifikation und den vollständigen Rest. [M21](milestones/M21.md) umfasst
@@ -393,14 +398,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 526
+plan_revision: 527
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 918
 last_completed_plan_commit: 21.i.C
 next_plan_commit: 21.j.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 828
+last_completed_numbered_bundle: 829
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

@@ -250,6 +250,9 @@ def apply_stage(files, stage):
         mode, raw = files[name]
         if mode != '100644' or sha256(raw).hexdigest() != expected:
             fail('Stage preimage bytes or mode differ from the proven snapshot.')
+    if stage.get('role') == 'clarification' and 'verification/regressions.json' in stage['after']:
+        from .mixed_contract import validate_regression_catalog
+        validate_regression_catalog(stage, before=files['verification/regressions.json'][1])
     result = dict(files)
     for name, digest in stage.get('deletions', {}).items():
         raw = base64.b64decode(stage['delete_preimages'][name], validate=True)

@@ -151,6 +151,68 @@ def validate_continuation(previous, progress, data):
     return data
 
 
+def validate_regression_catalog(stage, *, before=None, public=False):
+    """Only rebind the existing catalog's hash; never change its other bytes.
+
+    Public progress contains hashes only. Its shape check is not admission:
+    Control rechecks the original full plan and native snapshots. Preparation,
+    live Apply and passive snapshot replay supply the actual preimage bytes.
+    """
+    name = 'verification/regressions.json'
+    spec = 'docs/specification/SpecRoad_Spezifikation.md'
+    if stage.get('role') != 'clarification' or name not in stage['after']:
+        return
+    if any(key not in stage['before'] or key not in stage['after'] for key in (name, spec)):
+        raise ValueError('Clarification catalog needs existing bound catalog and specification')
+    if public:
+        if 'payloads' in stage:
+            raise ValueError('Public clarification evidence cannot carry payloads')
+        return
+
+    def decode(encoded, expected):
+        limit = 32 * 1024 * 1024
+        if type(encoded) is not str or len(encoded) > ((limit + 2) // 3) * 4:
+            raise ValueError('Clarification payload exceeds its proof bound')
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > limit or base64.b64encode(raw).decode() != encoded or sha256(raw).hexdigest() != expected:
+            raise ValueError('Clarification payload bytes differ from their binding')
+        return raw
+
+    def envelope(raw):
+        def pairs(items):
+            result = {}
+            for key, value in items:
+                if key in result:
+                    raise ValueError('Duplicate clarification catalog key')
+                result[key] = value
+            return result
+        def constant(value):
+            raise ValueError('Nonfinite clarification catalog number')
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=pairs, parse_constant=constant)
+        if (type(value) is not dict or set(value) != {'format_version', 'specification_sha256', 'regressions'}
+                or type(value['format_version']) is not int or value['format_version'] != 1
+                or type(value['regressions']) is not list or not value['regressions']
+                or type(value['specification_sha256']) is not str
+                or not re.fullmatch('[0-9a-f]{64}', value['specification_sha256'])):
+            raise ValueError('Invalid clarification regression catalog envelope')
+        spans = list(re.finditer(rb'"specification_sha256"[ \t\r\n]*:[ \t\r\n]*"([0-9a-f]{64})"', raw))
+        if len(spans) != 1 or spans[0][1].decode() != value['specification_sha256']:
+            raise ValueError('Clarification needs one literal specification hash field')
+        return value['specification_sha256'], spans[0].span(1)
+
+    raw = decode(stage['payloads'][name], stage['after'][name])
+    new_spec = decode(stage['payloads'][spec], stage['after'][spec])
+    current_hash, _ = envelope(raw)
+    if current_hash != sha256(new_spec).hexdigest():
+        raise ValueError('Clarification catalog is not bound to the new specification')
+    if before is not None:
+        if type(before) is not bytes or len(before) > 32 * 1024 * 1024 or sha256(before).hexdigest() != stage['before'][name]:
+            raise ValueError('Clarification catalog preimage differs from the native source')
+        _, (start, end) = envelope(before)
+        if raw != before[:start] + current_hash.encode('ascii') + before[end:]:
+            raise ValueError('Clarification may only replace the catalog specification hash')
+
+
 def _plan_document(name):
     """Closed normative plan locations; never instructions, history or code."""
     return re.fullmatch(r'docs/implementation/(?:'
@@ -175,10 +237,11 @@ def _validate_roles(data):
         paths = set(data['stages'][0]['after'])
         required = {'docs/specification/SpecRoad_Spezifikation.md',
                     'docs/implementation/SpecRoad_Implementierungsplan.md'}
-        if not required <= paths or any(not (name in required or _plan_document(name) or name == 'verification/catalog.json'
+        if not required <= paths or any(not (name in required or _plan_document(name) or name in ('verification/catalog.json', 'verification/regressions.json')
                 or re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', name)) for name in paths):
             raise ValueError('Clarification must update specification and plan within the document/catalog scope')
         first = data['stages'][0]
+        validate_regression_catalog(first)
         # A failed Apply may already have installed the complete prefix.
         # Its exact targets/roles still need validate_continuation or the
         # native source_parent/remaining_roles proof; this is only shape validation.

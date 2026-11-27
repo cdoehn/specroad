@@ -9,6 +9,7 @@ import shlex
 import zlib
 
 from .bundle_apply import canonical, validate_bundle
+from .bundle_contract import validate_regression_catalog
 from .commit_tests import validate_plan
 from .identity import source_identity
 
@@ -28,6 +29,7 @@ def prepare_stage(before, after, paths, *, commit_id, message, test_plan, role=N
     plan['test_files'] = sorted(set(plan['test_files']) | changed_tests)
     validate_plan(plan, commit_id)
     prior, payloads, final, deletions, originals = {}, {}, {}, {}, {}
+    catalog_before = None
     for name in paths:
         relative = PurePosixPath(name)
         if (relative.is_absolute() or str(relative) != name
@@ -44,6 +46,8 @@ def prepare_stage(before, after, paths, *, commit_id, message, test_plan, role=N
         if os.path.lexists(old):
             old_raw = regular_bytes(old, deletion=not os.path.lexists(after/name))
             prior[name] = sha256(old_raw).hexdigest()
+            if name == 'verification/regressions.json':
+                catalog_before = old_raw
         path = after / name
         if os.path.lexists(path):
             if name in deletion_preimages:
@@ -69,6 +73,7 @@ def prepare_stage(before, after, paths, *, commit_id, message, test_plan, role=N
         result['role'] = role
     if deletions:
         result.update(deletions=deletions, delete_preimages=originals)
+    validate_regression_catalog(result, before=catalog_before)
     return result
 
 
@@ -98,7 +103,7 @@ def render_entrypoint(data, *, core_python):
         raise ValueError('An explicit installed PatchHarbor interpreter is required')
     driver = Path(__file__).with_name('bundle_apply.py').read_text()
     contract = Path(__file__).with_name('bundle_contract.py').read_text()
-    import_line = 'from .bundle_contract import canonical, validate_bundle, public_plan, remaining_commits, DELETION_CAPABILITY_PATH, DELETION_CAPABILITY\n'
+    import_line = 'from .bundle_contract import canonical, validate_bundle, public_plan, remaining_commits, DELETION_CAPABILITY_PATH, DELETION_CAPABILITY, validate_regression_catalog\n'
     if driver.count(import_line) != 1:
         raise ValueError('Unexpected Apply driver imports')
     delete_import = 'from .bundle_delete import delete_bound_file\n'

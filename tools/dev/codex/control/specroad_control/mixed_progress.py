@@ -21,7 +21,7 @@ def progress(result):
     progress_shape(final)
     if type(value.get('format_version')) is not int or value['format_version'] != 2:
         fail('A v4 request needs an explicit typed Apply plan.')
-    validate_roles(value)
+    validate_roles(value, public=True)
     ids = [s['commit_id'] for s in value['stages']]
     done = final.get('committed')
     if (type(done) is not list or len(done) > len(ids)

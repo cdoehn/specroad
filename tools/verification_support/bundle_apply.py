@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 
-from .bundle_contract import canonical, validate_bundle, public_plan, remaining_commits, DELETION_CAPABILITY_PATH, DELETION_CAPABILITY
+from .bundle_contract import canonical, validate_bundle, public_plan, remaining_commits, DELETION_CAPABILITY_PATH, DELETION_CAPABILITY, validate_regression_catalog
 from .bundle_delete import delete_bound_file
 
 
@@ -160,6 +160,8 @@ class NativeApply:
         if self.head() != head or not self.changed() <= scope:
             raise ValueError('Foreign changes or HEAD movement before stage')
         self.bytes_match(stage['before'])
+        if stage.get('role') == 'clarification' and 'verification/regressions.json' in stage['after']:
+            validate_regression_catalog(stage, before=(self.root / 'verification/regressions.json').read_bytes())
         for name in scope - set(stage['before']):
             if os.path.lexists(self.root / name):
                 raise ValueError('New stage path already exists: ' + name)

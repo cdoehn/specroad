@@ -681,3 +681,5 @@
 - [Bundle 827 — Speicherfehler und geordneter Worker-Startabbruch](bundle-827-worker-start-correction.md).
 
 - [Bundle 828 — Atomar ersetzte Teststatusdateien sicher lesen](bundle-828-atomic-status-read.md).
+
+- [Bundle 829 — Regressionskatalog im gebundenen Klärungspräfix](bundle-829-clarification-catalog.md).

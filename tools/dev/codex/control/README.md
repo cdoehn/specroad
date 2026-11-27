@@ -59,6 +59,15 @@ Es installiert `releases/<commit>/` und bindet die Unit an dessen geprüfte Byte
 Ein expliziter Wiederaufruf mit demselben Result kann einen unterbrochenen
 Releasewechsel abschließen. Ein Reloadfehler stellt die alte Zuordnung wieder
 her oder lässt eine sichtbare Startsperre zurück. Deploy startet nichts.
+
+Für Klärungspräfixe muss die installierte Releasekopie auch die im Quellstand
+vorhandenen M21-Planpfade und die begrenzte Hashneubindung von
+`verification/regressions.json` prüfen können. Die [Reparatur 829](../../../../docs/implementation/history/bundle-829-clarification-catalog.md)
+vergleicht alle übrigen Katalogbytes mit dem nativen Vorzustand und erhält
+offene Klärungszielbytes sowie Budgets. Quelländerungen allein aktualisieren
+keine installierte Kopie: erst erfolgreiches sauberes Apply, dann der explizite
+Offline-Deploy. Ein Start oder Resume bleibt eine getrennte Bedienentscheidung.
+
 Neue Einrichtung: erst `configure` mit explizitem Thread, Core und Seed-Result;
 danach `deploy` mit dem erfolgreichen integrierten Result. Keine erratene ID.
 
