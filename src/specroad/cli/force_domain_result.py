@@ -34,7 +34,7 @@ def schema():
     sha = {'type': 'string', 'pattern': r'^[0-9a-f]{64}(?![\s\S])'}
     text = {'type': 'string', 'minLength': 1}
     flag = {'type': 'boolean'}
-    return _object({'format_version': {'const': 'force-authoring-execution-v1'},
+    schema = _object({'plan_impacts':_array({'type':'object'}), 'plan_impact':{'type':'object'}, 'format_version': {'const': 'force-authoring-execution-v1'},
         'command_id': text, 'status': {'enum': ['success', 'forced']}, 'exit_code': {'const': 0},
         'dry_run': flag, 'replayed': flag, 'complete': {'const': True},
         'write_state': {'enum': ['not_committed', 'committed']}, 'plan_sha256': sha,
@@ -47,6 +47,8 @@ def schema():
         'report': {'type': 'object'}, 'diagnostics': _array({'type': 'object'}),
         'completion': _nullable({'type': 'object'}), 'approval_granted': {'const': False},
         'audit': {'type': 'object'}})
+    schema['required'] = [k for k in schema['required'] if k not in ('plan_impacts','plan_impact')]
+    return schema
 
 
 def _invoke(callback, *args, **options):

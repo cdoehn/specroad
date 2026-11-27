@@ -51,6 +51,10 @@ def _impact_steps(root, artifact_id, *, currentness=None, configuration_id=None)
                        'observation_sha256': snapshot.binding.sha256,
                        'validation_scope': 'artifact_fields_and_relation_review_status_only',
                        'atomic_snapshot': False}}
+        from ..graph.plan_impact import plan_impacts
+        report = plan_impacts([r.data for r in snapshot.records])
+        report['plan_impacts'] = [row for row in report['plan_impacts'] if row['requirement_id']==artifact_id]
+        payload.update(report)
         if origins:
             payload['force_provenance'] = origins
         if currentness is not None:

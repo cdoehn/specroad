@@ -18,7 +18,7 @@ from ..cli.results import CommandResult, FailureKind
 from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..runtime.controlled import _invocation
-from ..work._data_contract import _object, _parse
+from ..work._data_contract import _hash, _object, _parse
 from ..work._unit_window import UnitWindow
 from ..work.checkpoints import CheckpointStore
 from ..work.manifest import (WorkManifest, create_work_manifest, read_work_manifest,
@@ -84,12 +84,41 @@ def _merge(rows):
                                for name in _CHANGE_FIELDS})
 
 
+def _report_impact(report, target):
+    """Retain the expected observation, never restore a write capability.
+
+    Compare all three serialized views without replaying mapping or target
+    gates. As with the other retained results, this is data consistency,
+    not authentication of untrusted Work or permission to apply its plan.
+    """
+    metadata = report['plan_impact']
+    _require(type(metadata) is dict and type(metadata.get('complete')) is bool,
+             'invalid_import_work_plan_impact')
+    _object(metadata, ('format_version', 'mode', 'complete', 'reason', 'inputs',
+        'approval_granted', 'write_authorized') + (('comparison_basis',) if metadata['complete'] else ()))
+    _object(metadata['inputs'], ('before', 'after'))
+    for digest in metadata['inputs'].values():
+        _hash(digest)
+    _require(metadata['format_version'] == 'plan-impact-v1' and metadata['mode'] == 'expected'
+        and metadata['approval_granted'] is False and metadata['write_authorized'] is False
+        and type(report['plan_impacts']) is list
+        and all(type(row) is dict for row in report['plan_impacts'])
+        and ((metadata['reason'] is None and metadata['comparison_basis'] is True)
+             if metadata['complete'] else
+             (type(metadata['reason']) is str and bool(metadata['reason']) and not report['plan_impacts']))
+        and type(target.get('impact')) is dict
+        and all(canonical_json_bytes(report[key]) == canonical_json_bytes(target.get(key))
+                == canonical_json_bytes(target['impact'].get(key))
+                for key in ('plan_impacts', 'plan_impact')), 'invalid_import_work_plan_impact')
+
+
 def _report(report, rows, context, inputs):
     """Check retained data bindings, not authenticity or live write permission."""
     _object(report, ('format_version', 'binding', 'strategy', 'change_plan_id', 'input_sha256',
         'mapping_sha256', 'operations', 'created_ids', 'updated_ids', 'objects', 'skipped',
         'conflicts', 'losses', 'diagnostics', 'attachments', 'attachment_scope',
-        'target_model_root_sha256', 'target_assessment', 'change_plan', 'plan_valid', 'exit_code',
+        'target_model_root_sha256', 'target_assessment', 'plan_impacts', 'plan_impact',
+        'change_plan', 'plan_valid', 'exit_code',
         'candidate_origin', 'input_parsed', 'import_completed', 'execution_ready', 'write_authorized'))
     candidates, selected, options = inputs_service.supplied(context, inputs)
     changes = _merge(rows); resource = selected.resource
@@ -122,6 +151,7 @@ def _report(report, rows, context, inputs):
         and type(target['validation'].get('diagnostics')) is list
         and type(target['validation'].get('exit_code')) is int
         and 0 <= target['validation']['exit_code'] <= 7, 'invalid_import_work_target')
+    _report_impact(report, target)
     bound = {'strategy': options['strategy'], 'change_plan_id': options['change_plan_id'],
         'input_sha256': expected['input_sha256'], 'mapping_sha256': resource.sha256,
         'created_ids': sorted(o['result_id'] for o in changes.operations if o['op'] == 'create'),

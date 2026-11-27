@@ -12,11 +12,15 @@ def target_plan(sources, intent, actor, time, decisions):
         for path, raw in sorted(sources.before.items())
         if classify_path(path, sources.configuration) is PathClass.PLAN)
     compiled = deepcopy(intent)
-    require(not {'new_id', 'parent_relation_id'} & intent.keys(), 'plan_creation_ids_are_native', exit_code=2)
+    require(not {'new_id', 'parent_relation_id', 'rebind_targets'} & intent.keys(), 'plan_creation_ids_are_native', exit_code=2)
     if intent['command_id'] in ('plan.create', 'plan.entry.add'):
         kind = 'implementation_plan' if intent['command_id'] == 'plan.create' else 'plan_entry'
         compiled['new_id'] = sources.allocate(kind).id
         if kind == 'plan_entry': compiled['parent_relation_id'] = sources.relation().id
+    if intent['command_id']=='plan.rebind':
+        from .plan_rebind import targets
+        from ..changes.plan_impact import file_values
+        compiled['rebind_targets'] = targets(file_values(sources.before),intent)
     from .plan_operations import reduce_plan_intent
     try:
         reduce_plan_intent(originals, compiled, actor=actor, planned_at=time,

@@ -214,6 +214,8 @@ def validate_transaction(raw):
 class WriteCompletion:
     """Verified normal result data, never permission to remove a marker."""
     _raw: bytes
+    # Transient observation, deliberately absent from historic completion bytes.
+    _plan_impact: bytes | None = None
     @property
     def data(self):return parsed(self._raw)
     def __bool__(self):raise TypeError('Inspect the verified completion fields')

@@ -26,6 +26,11 @@ def test_dry_run_and_apply_retain_identical_plan_target_diff():
     actual=apply_change_plan(p,m,policy=POLICY,backend=store.backend)
     for k in ['plan','plan_sha256','diff','impact','diagnostics','expected_model_root','assessment']:
         assert actual.data[k]==preview.data[k]
+    assert actual.data['plan_impacts']==preview.data['plan_impacts']
+    assert preview.data['plan_impact']['mode']=='expected'
+    assert actual.data['plan_impact']=={**preview.data['plan_impact'],'mode':'actual'}
+    assert actual.data['assessment']['plan_impact']['mode']=='expected'
+    assert actual.data['assessment']['impact']['plan_impact']['mode']=='expected'
     assert actual.write_state=='committed' and preview.write_state=='not_committed'
     assert store.current.artifacts[0]['statement']=='Changed'
     assert store.current.artifacts[0]['revision']==a['revision']+1

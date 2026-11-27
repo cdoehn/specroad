@@ -683,3 +683,7 @@
 - [Bundle 828 — Atomar ersetzte Teststatusdateien sicher lesen](bundle-828-atomic-status-read.md).
 
 - [Bundle 829 — Regressionskatalog im gebundenen Klärungspräfix](bundle-829-clarification-catalog.md).
+
+- [Bundle 830 — Planimpact, Neubindung und gebundener Planungskontext](bundle-830-plan-impact-context.md).
+
+- [Bundle 831 — Import-Work und gebundene Impact-Ergebnisse korrigieren](bundle-831-impact-contracts.md).

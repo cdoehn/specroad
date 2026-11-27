@@ -19,11 +19,19 @@ def plan_observation_command(invocation):
         source = ProjectSource(invocation.resolved.project_root)
         project = {'project_root': str(source.boundary.root),
                    'project_id': source.configuration.project_id}
-        if command == 'plan.progress':
+        if command == 'plan.impact':
+            from ..query.plan_impact import _read_plan_impacts
+            observation = _read_plan_impacts(source, invocation.arguments['target'])
+        elif command == 'plan.progress':
             observation = _read_plan_progress(source, invocation.arguments['target'])
         else:
             observation = _read_plan_coverage(source, [invocation.arguments['target']],
                 configuration_id=invocation.options.get('--configuration'))
+        if command == 'plan.impact' and not observation['plan_impact']['complete']:
+            from .results import FailureKind
+            return CommandResult.failed(command, FailureKind.MODEL, complete=False, project=project,
+                details=read_details(), result={'format_version':'plan-observation-command-v1',
+                    'command_id':command,'observation':observation})
         return CommandResult(command, project=project, details=read_details(), result={
             'format_version':'plan-observation-command-v1', 'command_id':command,
             'observation':observation})
@@ -44,4 +52,4 @@ def plan_read_commands():
             handler_exit_codes=(0,2,3,4,5,6,7), diagnostic_codes=(
                 'CORE_MODEL','CORE_SECURITY','CORE_CONFLICT','CORE_ENVIRONMENT'),
             work=WorkContract('plan_observation', ('complete_current_plan_inventory',))))
-        for command in ('plan.progress','plan.coverage'))
+        for command in ('plan.progress','plan.coverage','plan.impact'))

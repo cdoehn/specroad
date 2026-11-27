@@ -2,10 +2,12 @@
 from ..force import operations_hash
 
 
-def _outcome(plan, report, force, *, dry_run=False, completion=None, replayed=False, command_id='change.apply'):
+def _outcome(plan, report, force, *, dry_run=False, completion=None, replayed=False, command_id='change.apply', impact=None):
+    from .plan_impact import completion_impacts
+    impact = completion_impacts(completion) if impact is None else impact
     data = plan.data
     state = 'not_committed' if completion is None else 'committed'
-    return {'format_version': 'force-authoring-execution-v1', 'command_id': command_id,
+    return {**impact, 'format_version': 'force-authoring-execution-v1', 'command_id': command_id,
         'status': 'forced' if force['used'] else 'success', 'exit_code': 0,
         'dry_run': dry_run, 'write_state': state, 'replayed': replayed, 'complete': True,
         'plan_sha256': plan.sha256, 'operations_sha256': operations_hash(data),

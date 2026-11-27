@@ -123,6 +123,8 @@ def _execution_inputs(model, command_id, operations, actor, planned_at, gates):
 
 
 def _audit(plan, command_id, *, dry_run, write_state, replayed=False):
+    from .plan_rebind import audit as rebind_audit
+    rebindings = [row for op in plan.data['operations'] if op['op']=='plan_edit' for row in rebind_audit(op)]
     value = plan.data
     return {'format_version': 'authoring-audit-v1', 'command_id': command_id,
         'command_class': 'normative_write', 'dry_run': dry_run,
@@ -132,7 +134,8 @@ def _audit(plan, command_id, *, dry_run, write_state, replayed=False):
         'planned_at': value['planned_at'], 'operations': value['operations'],
         'base_model_root_sha256': value['base']['model_root_sha256'],
         'target_model_root_sha256': value['expected_result']['model_root_sha256'],
-        'created_ids': _created_ids(value['operations']), 'approval_granted': False}
+        'created_ids': _created_ids(value['operations']), **({'rebindings': rebindings} if rebindings else {}),
+        'approval_granted': False}
 
 
 def preview_authoring_request(model, command_id, operations, *, actor, planned_at,

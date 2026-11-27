@@ -8,7 +8,7 @@ def check_schema():
     ids = {'type': 'array', 'items': text}
     native = {'type': 'object'}
     structures = validation_schema()['properties']
-    return _object(dict(format_version={'const': 'proposal-check-v1'}, passed={'type': 'boolean'},
+    schema = _object(dict(plan_impacts={'type':'array','items':native}, plan_impact=native, format_version={'const': 'proposal-check-v1'}, passed={'type': 'boolean'},
         observed_status=structures['observed_status'], eligible_transition={'enum': [None, 'checked']},
         binding=structures['binding'], proposal_sha256=_nullable(sha), context_sha256=_nullable(sha),
         target_model_root_sha256=_nullable(sha), target_sources_sha256=_nullable(sha),
@@ -22,3 +22,6 @@ def check_schema():
             cleanup={'enum': ['not_created', 'removed', 'retained', 'failed']})),
         full_semantic_validation={'type': 'boolean'}, approval_granted={'const': False},
         write_authorized={'const': False}, result_sha256=sha))
+
+    schema['required'] = [key for key in schema['required'] if key not in ('plan_impacts','plan_impact')]
+    return schema

@@ -91,6 +91,13 @@ def example(root, command):
         if name in ('plan.create','plan.update','plan.entry.add','plan.entry.update'):
             field = new_plan_fields() if name=='plan.create' else new_entry_fields() if name=='plan.entry.add' else {'title':'Changed'}
             put(root,'fields.json',jcs(field));request['options']['--input']=str(root/'fields.json')
+        if name=='plan.rebind':
+            from support.plan_coverage import requirement, binding
+            from support.plan_graph import put_value
+            req=requirement(51); put_value(root,req)
+            call(root,'plan.entry.update',target=ENTRY,fields={'requirement_bindings':[binding(req,51)]},request_id='fixture-binding')
+            fields={'binding_ids':[binding(req,51)['relation_id']],'reason':'Synthetic explicit re-evaluation'}
+            put(root,'fields.json',jcs(fields));request['options']['--input']=str(root/'fields.json')
         if name=='plan.remove':request['options']['--subtree']=True
         if name=='plan.entry.move':request['options'].update({'--parent':PLAN,'--target-plan':PLAN,'--position':'0'})
     else:

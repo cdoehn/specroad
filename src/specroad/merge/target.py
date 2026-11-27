@@ -56,7 +56,9 @@ def prepare_merge_target(metadata_raw, plan_raw, sources, *, history,
         # failure. A stale source must never leave an apparently current result.
         for role in ROLES:
             verify_observation(getattr(sources, role))
-    data = {'target_format_version': 'merge-target-validation-v1',
+    from ..changes.plan_impact import file_impacts
+    impact = file_impacts(sources.ours.files, files, mode='expected')
+    data = {**impact, 'target_format_version': 'merge-target-validation-v1',
         'metadata_candidate_sha256': expected_metadata_sha256,
         'input_plan_sha256': expected_plan_sha256,
         'source_bindings_sha256': sources.sha256,
@@ -78,7 +80,10 @@ def verify_merge_target(target_raw, metadata_raw, plan_raw, sources, *, history,
     current = prepare_merge_target(metadata_raw, plan_raw, sources, history=history,
         expected_metadata_sha256=expected_metadata_sha256,
         expected_plan_sha256=expected_plan_sha256, services=services)
-    if jcs(stored) != current.canonical_bytes:
+    compared = current.data
+    if not {'plan_impacts','plan_impact'} & stored.keys():
+        compared = {k:v for k,v in compared.items() if k not in ('plan_impacts','plan_impact')}
+    if jcs(stored) != jcs(compared):
         raise ModelError('merge_target_binding_mismatch')
     return current
 

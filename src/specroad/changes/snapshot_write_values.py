@@ -94,4 +94,5 @@ def result(write, *, current=False, evidence_current=False):
         approval_granted=False,receipts=done['receipts'])
     if is_merge(plan):
         data.update(validation=write['validation']['qualification'],evidence_currently_rechecked=evidence_current)
-    return data
+    from .plan_impact import historical_impacts
+    return {**data,**historical_impacts()}

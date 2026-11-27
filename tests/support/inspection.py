@@ -98,7 +98,7 @@ def command_example_inputs(root, command):
         from support.native_plan_authoring import example
         yield example(root, command)
         return
-    if command.command_id in ('plan.progress','plan.coverage'):
+    if command.command_id in ('plan.progress','plan.coverage','plan.impact'):
         from support.native_plan_authoring import setup, PLAN
         target = PLAN
         if command.command_id == 'plan.coverage':

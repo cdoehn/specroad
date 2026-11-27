@@ -59,6 +59,7 @@ def _operation(intent, record):
 
 
 def _result(operation, completion, *, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     record = operation.data['record']
     return {'format_version': '1.0.0', 'command_id': 'relation.review',
         'review_id': record['id'], 'relation_id': record['relation_id'],
@@ -66,7 +67,7 @@ def _result(operation, completion, *, replayed=False):
         'decision': record['decision'], 'review_state': record['review_state'],
         'maturity': record['maturity'], 'revision': record['revision'],
         'path': artifact_path('relation_review', record['id'], record['id'].split('-')[0]),
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data}
+        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion)}
 
 
 def _preflight_context(model, intent):

@@ -46,10 +46,11 @@ def read_artifact_update_input(artifact, *, input, cwd=None, stdin=None,
 
 
 def _result(operation, completion, *, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     return {'format_version': '1.0.0', 'command_id': 'artifact.update',
         'artifact_id': operation.data['target'], 'no_change': completion is None,
         'write_state': 'not_committed' if completion is None else 'committed',
-        'replayed': replayed, 'completion': None if completion is None else completion.data}
+        'replayed': replayed, 'completion': None if completion is None else completion.data, **completion_impacts(completion)}
 
 
 def _replay(source, request, operation):

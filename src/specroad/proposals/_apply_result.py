@@ -4,7 +4,7 @@ from ._check_report import _now
 from .values import SPECIFICATION_SCOPE
 
 
-def _result(operations, completion, audit, *, dry_run=False, replayed=False):
+def _result(operations, completion, audit, *, dry_run=False, replayed=False, impact=None):
     from ..changes.values import ChangeOperation
     from ..cli.result_schemas import validate_result_document
     control = operations[-1]
@@ -20,7 +20,9 @@ def _result(operations, completion, audit, *, dry_run=False, replayed=False):
     audit.update(proposal_id=control['target'], base={'scope_descriptor': SPECIFICATION_SCOPE, 'model_root_sha256': control['base_model_root_sha256']},
         ended_at=_now(), outcome='dry_run' if dry_run else 'replayed' if replayed else 'committed',
         created_ids=sorted(created), changed_ids=sorted(affected - created), removed_ids=[])
-    value = dict(format_version='proposal-apply-v1', proposal_id=control['target'],
+    from ..changes.plan_impact import completion_impacts
+    impact = completion_impacts(completion) if impact is None else impact
+    value = dict(**impact, format_version='proposal-apply-v1', proposal_id=control['target'],
         revision=control['expected_revision'] + 1, content_revision=control['content_revision'],
         content_sha256=control['content_sha256'], base_model_root_sha256=control['base_model_root_sha256'],
         change_plan_sha256=control['change_plan_sha256'], proposal_status='applied', maturity='applied',

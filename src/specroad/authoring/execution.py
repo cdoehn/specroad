@@ -16,6 +16,7 @@ from .plans import _operations, _execution_inputs, _audit, _OPERATIONS
 
 
 def _result(audit, completion, *, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     return {'format_version': 'authoring-execution-v1',
         'command_id': audit['command_id'], 'dry_run': False,
         'exit_code': 0, 'write_state': audit['write_state'],
@@ -23,6 +24,7 @@ def _result(audit, completion, *, replayed=False):
         'plan_sha256': audit['plan_sha256'],
         'target_model_root_sha256': audit['target_model_root_sha256'],
         'audit': audit, 'completion': None if completion is None else completion.data,
+        **completion_impacts(completion),
         'approval_granted': False}
 
 
@@ -44,6 +46,9 @@ def _replay(source, request, command_id):
                 'actor', 'planned_at', 'base_model_root_sha256', 'target_model_root_sha256')},
             'operations': value['authoring_binding']['operations'],
             'created_ids': resolution['created_ids'], 'approval_granted': False}
+        from .plan_rebind import audit as rebind_audit
+        rebindings = [row for op in audit['operations'] if op['op']=='plan_edit' for row in rebind_audit(op)]
+        if rebindings: audit['rebindings'] = rebindings
         completion = read_transaction_completion(source, transaction)
         proof.check()
         return _result(audit, completion, replayed=True)

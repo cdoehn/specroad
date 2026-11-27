@@ -59,6 +59,7 @@ def _operation(intent, record, withdrawals):
 
 
 def _result(operation, completion, *, plan_sha256, target_root, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     record = operation.data['record']
     negative = record['decision'] == 'rejected'
     diagnostic = Diagnostic('SRV027', 'error', 'review_outcome', code_metadata('SRV027')['meaning'],
@@ -75,7 +76,7 @@ def _result(operation, completion, *, plan_sha256, target_root, replayed=False):
         'decision': record['decision'], 'review_state': record['review_state'],
         'maturity': record['maturity'], 'revision': record['revision'],
         'path': artifact_path('relation_review', record['id'], record['id'].split('-')[0]),
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data,
+        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion),
         'plan_sha256': plan_sha256, 'target_model_root_sha256': target_root,
         'approval_withdrawals': withdrawals, 'relation_status': 'invalid' if negative else 'current',
         'assessment_status': 'failed' if negative else 'passed',

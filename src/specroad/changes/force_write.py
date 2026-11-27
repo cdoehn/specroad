@@ -240,7 +240,9 @@ def apply_force_plan(root, plan, *, actor, request_id, force=False, force_reason
         _attempt['validation_status'] = report['validation_status']
         _attempt['force_report'] = report
     if dry_run:
-        return _outcome(plan, report, summary, dry_run=True, command_id=command)
+        from .plan_impact import file_impacts
+        return _outcome(plan, report, summary, dry_run=True, command_id=command,
+            impact=file_impacts(before,target,mode='expected'))
     execution = (data.get('native_intent') or {}).get('execution_binding')
     txid = execution['transaction_id'] if execution is not None else 'force-' + str(uuid4())
     lock = (force_project_lock(root, plan=plan, transaction_id=txid, original=original, decisions=decisions)

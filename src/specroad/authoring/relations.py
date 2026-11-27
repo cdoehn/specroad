@@ -46,11 +46,12 @@ def remove_relation(model, source_id, relation_id, *, expected_sha256, reason, *
 
 
 def _result(operation, completion, *, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     value = operation.data
     return {'format_version': '1.0.0', 'command_id': value['op'].replace('_', '.'),
         'source_id': value['source'], 'relation_id': (value['relation']['relation_id']
             if value['op'] == 'relation_add' else value['relation_id']),
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data}
+        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion)}
 
 
 def _replay(source, command, intent, actor, request_id):

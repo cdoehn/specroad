@@ -101,6 +101,7 @@ def assess_change_target(plan, model, *, policy, gates=(), strict=False):
         'target_validated':bool(valid), 'checks_complete':report.complete and not missing,
         'missing_command_gates':missing,
         'validation':assessment.as_dict(), 'diff':diff, 'impact':impact,
+        **{key:impact[key] for key in ('plan_impacts','plan_impact')},
         **({'review_assessment': review_assessment(folded,
             fail_on=target_model.configuration.data['validation_policy'].get('fail_on', 'error'),
             strict=strict)} if negative_review else {}),

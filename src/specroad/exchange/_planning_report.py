@@ -31,6 +31,7 @@ def _import_plan_report(changes, target, candidates, resource, *,
         "attachment_scope": "complete_supplied_target",
         "target_model_root_sha256": plan.data["expected_result"]["model_root_sha256"],
         "target_assessment": assessment, "change_plan": plan.data,
+        **{key:assessment[key] for key in ("plan_impacts","plan_impact")},
         "plan_valid": bool(valid), "exit_code": 0 if valid else max(3, assessment["validation"]["exit_code"]),
         "candidate_origin": "explicit_parsed_artifacts", "input_parsed": False,
         "import_completed": False, "execution_ready": False, "write_authorized": False}

@@ -109,7 +109,8 @@ def _apply(root, operand, *, expected_revision, actor, planned_at, change_plan_i
     if dry_run:
         snapshot, original, operations, checked, gates, target, after = prepare()
         _preflight(source); snapshot.verify_current()
-        return _result(operations, None, audit, dry_run=True)
+        return _result(operations, None, audit, dry_run=True,
+            impact={key:checked.data[key] for key in ('plan_impacts','plan_impact')})
     initial_snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
     if checked_work is not None:
         from ._work_handoff import check_work_handoff

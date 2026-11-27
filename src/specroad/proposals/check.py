@@ -38,6 +38,8 @@ def _isolated(snapshot, original, workspace, report, services):
             'proposal_materialized_target_changed', exit_code=6)
     report['target_model_root_sha256'] = specification_manifest(actual.model).sha256
     report['target_sources_sha256'] = actual.model._sources_sha256
+    from ..changes.plan_impact import file_impacts
+    report.update(file_impacts(private.model.source_files, actual.model.source_files, mode='expected'))
     basis = _qualify(_specification_files(private.model, private.raw), report['checks'], 'basis', services)
     final = _qualify(_specification_files(actual.model, actual.raw), report['checks'], 'target', services)
     _services(basis, final, report)

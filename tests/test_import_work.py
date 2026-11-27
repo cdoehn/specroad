@@ -208,7 +208,10 @@ def test_failed_checkpoint_retains_actual_durable_generation(recorded, tmp_path,
 
 
 @pytest.mark.parametrize('change', ['strategy', 'created_ids', 'diagnostics', 'target_hash',
-    'nested_authority', 'policy', 'invalid_result', 'extra'])
+    'nested_authority', 'policy', 'invalid_result', 'extra',
+    'impact_rows', 'impact_inputs', 'impact_target', 'impact_nested',
+    'impact_actual', 'impact_authority', 'impact_complete', 'impact_basis',
+    'impact_shape', 'impact_missing'])
 def test_rehashed_inconsistent_final_report_is_rejected(recorded, tmp_path, change):
     _, _, args, initial, store = setup(tmp_path)
     advance(store, args, size=100); current = store.read()
@@ -224,7 +227,22 @@ def test_rehashed_inconsistent_final_report_is_rejected(recorded, tmp_path, chan
         report['target_assessment']['binding']['command']['version'] = 'other'
         report['binding']['target_binding']['command']['version'] = 'other'
     elif change == 'invalid_result': report.update(plan_valid=False, exit_code=3)
-    else: report['approved'] = True
+    elif change == 'extra': report['approved'] = True
+    elif change == 'impact_rows': report['plan_impacts'].append({'requirement_id': 'unbound'})
+    elif change == 'impact_inputs': report['plan_impact']['inputs']['after'] = '0'*64
+    elif change == 'impact_target': report['target_assessment']['plan_impacts'].append({'changed': True})
+    elif change == 'impact_nested': report['target_assessment']['impact']['plan_impacts'].append({'changed': True})
+    elif change == 'impact_missing': del report['plan_impact']
+    else:
+        # A forged checkpoint can rehash all duplicate views together.
+        # It still cannot convert an expected observation into authority.
+        for view in (report, report['target_assessment'], report['target_assessment']['impact']):
+            if change == 'impact_actual': view['plan_impact']['mode'] = 'actual'
+            elif change == 'impact_authority': view['plan_impact']['write_authorized'] = True
+            elif change == 'impact_complete': view['plan_impact']['complete'] = 1
+            elif change == 'impact_basis': view['plan_impact']['comparison_basis'] = False
+            elif change == 'impact_shape': view['plan_impact']['inputs'] = []
+            else: raise AssertionError(change)
     additions[last] = canonical_json_bytes(row)
     forged = partition_work_manifest(initial, additions)
     foreign = reopen(initial, tmp_path/'forged-work', tmp_path/'project')

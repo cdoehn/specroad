@@ -29,6 +29,8 @@ def test_complete_valid_target_preserves_exact_candidates_and_native_root_withou
         model, root = validate_project(result.files)
     assert inventory(tmp_path) == before
     assert result.target_validated and result.data['checks_complete']
+    assert result.data['plan_impact']['complete'] and result.data['plan_impact']['mode']=='expected'
+    assert result.data['plan_impacts']==[]
     assert result.files == metadata.files
     assert result.data['expected_target_model_root_sha256'] == root
     assert result.data['metadata_candidate_sha256'] == metadata.sha256

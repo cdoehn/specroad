@@ -156,8 +156,13 @@ def _plan(files, *, inputs, actor, planned_at, change_plan_id, request_id, targe
 def plan_migration(files, *, inputs, actor, planned_at, change_plan_id, request_id=None, target_version='0.2.0'):
     """Return a detached complete plan or explicit missing-input blockers. No I/O writes."""
     try:
-        return _plan(files, inputs=inputs, actor=actor, planned_at=planned_at,
+        report = _plan(files, inputs=inputs, actor=actor, planned_at=planned_at,
             change_plan_id=change_plan_id, request_id=request_id, target_version=target_version)
+        from ..changes.plan_impact import file_impacts
+        from .transaction_target import materialized_files
+        target = {} if report.data['change_plan'] is None else materialized_files(
+            ChangePlan(jcs(report.data['change_plan'])), files)
+        return MigrationPlanning._create({**report.data, **file_impacts(files,target,mode='expected')})
     except MigrationPlanError:
         raise
     except ModelError as error:

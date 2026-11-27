@@ -245,6 +245,8 @@ class _Session:
 
 def _run(inputs,held,*,checkpoint):
     session=_Session(inputs,held,checkpoint)
+    from .plan_impact import file_impacts
+    impact = file_impacts(session.before, session.target, mode='actual')
     # All future receipt paths must be absent before protection starts.
     transaction=held.record.data['transaction_id']
     paths = [p for p in session.receipt_paths() if p is not None]
@@ -253,4 +255,6 @@ def _run(inputs,held,*,checkpoint):
         require(fd is None,'write_receipt_directory_collision',exit_code=6)
     session.start()
     for i,path in enumerate(session.paths):publish_effect(session,i,path)
-    return session.finish()
+    done = session.finish()
+    from .write_guard_values import WriteCompletion
+    return WriteCompletion(done._raw, jcs(impact))

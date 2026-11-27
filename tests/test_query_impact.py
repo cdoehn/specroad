@@ -9,6 +9,7 @@ import pytest
 from specroad.changes import project_lock
 from specroad.cli.application import dispatch_result, execute_request
 from specroad.cli.commands import builtin_registry
+from specroad.cli.result_schemas import validate_result_document
 from specroad.model.canonical import canonical_json_sha256
 from specroad.model.paths import artifact_path
 from specroad.model.schema_catalog import SchemaCatalog
@@ -310,6 +311,11 @@ def test_machine_results_are_owned_and_registry_describes_actual_scope(tmp_path)
     assert description['stdout']['result_schema'] == 'artifact-impact-v1'
     assert description['work']['continuation_supported'] is False
     schema = SchemaCatalog(registry).show('artifact-impact-v1')['schema']
-    assert set(schema['required']) == set(expected) and schema['additionalProperties'] is False
+    optional = {'plan_impacts', 'plan_impact'}
+    assert set(schema['required']) == set(expected) - optional
+    assert set(schema['properties']) == set(expected) | {'currentness', 'force_provenance'} and schema['additionalProperties'] is False
+    validate_result_document('artifact-impact-v1', expected)
+    historical = {key: value for key, value in expected.items() if key not in optional}
+    validate_result_document('artifact-impact-v1', historical)
     assert dispatch_result(['impact', '--project', str(root)]).exit_code == 2
     assert dispatch_result(['impact', aid(), '--depth=2', '--project', str(root)]).exit_code == 2

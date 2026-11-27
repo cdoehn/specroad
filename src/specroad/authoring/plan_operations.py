@@ -92,13 +92,14 @@ def reduce_plan_intent(sources, intent, *, actor, planned_at, id_prefix, force_d
     references in the same original-byte inventory.
     """
     require(type(intent) is dict and set(intent) <= {'command_id', 'target', 'plan_id',
-        'fields', 'parent_id', 'position', 'target_plan_id', 'subtree', 'new_id', 'parent_relation_id'},
+        'fields', 'parent_id', 'position', 'target_plan_id', 'subtree', 'new_id', 'parent_relation_id', 'rebind_targets'},
         'invalid_plan_authoring_intent')
     command = intent.get('command_id')
     require(type(command) is str and command in COMMANDS, 'unknown_plan_authoring_command')
     shared = {'command_id', 'target', 'plan_id'}
     selected = {
         'plan.create': {'fields', 'new_id'},
+        'plan.rebind': {'fields','rebind_targets'},
         'plan.update': {'fields'}, 'plan.remove': {'subtree'},
         'plan.entry.add': {'fields', 'parent_id', 'position', 'new_id', 'parent_relation_id'},
         'plan.entry.update': {'fields'}, 'plan.entry.remove': {'subtree'},
@@ -127,7 +128,7 @@ def reduce_plan_intent(sources, intent, *, actor, planned_at, id_prefix, force_d
     target = None
     if command != 'plan.create':
         target = _resolve(values, intent.get('target'), intent.get('plan_id'))
-        require((values[target]['artifact_type'] == 'implementation_plan') ==
+        require(command == 'plan.rebind' or (values[target]['artifact_type'] == 'implementation_plan') ==
                 (command in ('plan.update', 'plan.remove', 'plan.entry.add')),
                 'plan_authoring_target_type')
     created = set()
@@ -150,6 +151,9 @@ def reduce_plan_intent(sources, intent, *, actor, planned_at, id_prefix, force_d
             _insert(values, identity, parent, intent.get('position', len(values[parent]['children'])))
         values[identity] = value
         created.add(identity)
+    elif command == 'plan.rebind':
+        from .plan_rebind import reduce
+        reduce(values,intent)
     elif command in ('plan.update', 'plan.entry.update'):
         values[target].update(deepcopy(fields))
     elif command in ('plan.entry.check', 'plan.entry.uncheck'):

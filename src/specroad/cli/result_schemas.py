@@ -87,7 +87,7 @@ def _with_currentness(schema, *, comparison=False):
 def _fields(schema_id):
     if schema_id == 'plan-observation-command-v1':
         return _object({'format_version': {'const': schema_id},
-            'command_id': {'enum': ['plan.progress','plan.coverage']}, 'observation': {'type': 'object'}})
+            'command_id': {'enum': ['plan.progress','plan.coverage','plan.impact']}, 'observation': {'type': 'object'}})
     if schema_id == 'native-authoring-command-v1':
         from ..authoring.native_intents import COMMANDS
         return _object({'format_version': {'const': schema_id},
@@ -431,7 +431,8 @@ def _fields(schema_id):
             'related_present': boolean, 'review_status': {'enum': ['unreviewed', 'current', 'suspect', 'invalid']},
             'review_reason': _nullable(nonempty), 'selected_review_id': _nullable(nonempty),
             'matching_review_ids': strings, 'historical_review_ids': strings})
-        return _with_currentness(_object({'format_version': {'const': '1.1.0'}, 'artifact_id': nonempty,
+        schema = _with_currentness(_object({'plan_impacts':_array({'type':'object'}), 'plan_impact':{'type':'object'},
+            'format_version': {'const': '1.1.0'}, 'artifact_id': nonempty,
             'depth': {'const': 1}, 'transitive': {'const': False},
             'artifact_observations': _array(observation),
             'groups': _array(_object({'relation_type': nonempty, 'artifact_ids': strings,
@@ -443,6 +444,8 @@ def _fields(schema_id):
                 'observation_sha256': sha,
                 'validation_scope': {'enum': ['artifact_fields_and_relation_review_status_only', 'partial_payload_model']},
                 'atomic_snapshot': {'const': False}})}))
+        schema['required'] = [k for k in schema['required'] if k not in ('plan_impacts','plan_impact')]
+        return schema
     if schema_id == 'artifact-query-v1':
         return _object({'items': _array(_object({'id': nonempty, 'artifact_type': nonempty}, extra=True)),
             'total': count, 'offset': count, 'limit': count, 'returned': count, 'truncated': boolean})

@@ -61,7 +61,7 @@ def plan_commands():
     result = []
     for command in COMMANDS:
         args = () if command == 'plan.create' else (PositionalSpec('target'),)
-        fields = command in ('plan.create', 'plan.update', 'plan.entry.add', 'plan.entry.update')
+        fields = command in ('plan.create', 'plan.update', 'plan.entry.add', 'plan.entry.update', 'plan.rebind')
         options = [OptionSpec('--actor-type', takes_value=True, required=True, choices=('human', 'ai', 'ci', 'tool')),
             OptionSpec('--actor-id', takes_value=True, required=True),
             OptionSpec('--request-id', takes_value=True), OptionSpec('--dry-run'),
@@ -74,7 +74,7 @@ def plan_commands():
         if fields:
             options.append(OptionSpec('--input', takes_value=True, required=True))
             example['--input'] = 'fields.json'
-        if command.startswith('plan.entry.'):
+        if command.startswith('plan.entry.') or command=='plan.rebind':
             options.append(OptionSpec('--plan', takes_value=True))
         if command in ('plan.entry.add', 'plan.entry.move'):
             options.extend((OptionSpec('--parent', takes_value=True, required=command.endswith('.move')),

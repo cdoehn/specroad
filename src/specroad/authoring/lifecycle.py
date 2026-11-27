@@ -22,11 +22,12 @@ _SCOPE = {'scope_version': 'scope-v1', 'scope_kind': 'project', 'selector': {},
 
 
 def _result(operation, completion, *, replayed=False):
+    from ..changes.plan_impact import completion_impacts
     return {'format_version': '1.0.0', 'command_id': 'lifecycle.transition',
         'artifact_id': operation.data['target'], 'operation': operation.op,
         'no_change': completion is None,
         'write_state': 'not_committed' if completion is None else 'committed',
-        'replayed': replayed, 'completion': None if completion is None else completion.data}
+        'replayed': replayed, 'completion': None if completion is None else completion.data, **completion_impacts(completion)}
 
 
 def _replay(source, request, operation):

@@ -59,6 +59,9 @@ def test_one_native_transaction_publishes_existing_and_new_artifacts(tmp_path, s
     assert not result['input_parsed'] and not result['approval_granted']
     assert actual['command_id'] == 'import.apply' and actual['exit_code'] == 0
     assert actual['write_state'] == 'committed' and not actual['no_change'] and not actual['replayed']
+    assert actual['plan_impact']['complete'] and actual['plan_impact']['mode']=='actual'
+    assert actual['plan_impacts']==[]
+    assert report['plan_impact']['complete'] and report['plan_impact']['mode']=='expected'
     assert actual['target_model_root_sha256'] == report['target_model_root_sha256']
     assert actual['plan_sha256'] == report['change_plan']['change_plan_sha256']
     assert seen and set(seen) == {actual['plan_sha256']}

@@ -29,7 +29,7 @@ from .plan_operations import commit_message
 def _prepared(sources, intent, actor, time):
     intent = deepcopy(intent)
     command = intent['command_id']
-    if set(intent) & {'new_id', 'parent_relation_id'}:
+    if set(intent) & {'new_id', 'parent_relation_id', 'rebind_targets'}:
         raise AuthoringError('plan_creation_ids_are_native', exit_code=2)
     if command in ('plan.create', 'plan.entry.add'):
         kind = 'implementation_plan' if command == 'plan.create' else 'plan_entry'
@@ -73,7 +73,7 @@ def _replay(root, intent, actor, request_id, *, as_proposal=False, proposal_fiel
             ops = inner.data['operations']
         if (as_proposal and record is None) or len(ops) != 1 or ops[0]['op'] != 'plan_edit':
             raise AuthoringError('request_operations_conflict', exit_code=6)
-        recorded = {k: v for k, v in ops[0]['intent'].items() if k not in ('new_id', 'parent_relation_id')}
+        recorded = {k: v for k, v in ops[0]['intent'].items() if k not in ('new_id', 'parent_relation_id', 'rebind_targets')}
         if canonical_json_bytes(recorded) != canonical_json_bytes(intent):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         request = prepare_authoring_request(command_id='proposal create' if as_proposal else intent['command_id'].replace('.', ' '),

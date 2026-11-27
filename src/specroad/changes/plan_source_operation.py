@@ -56,6 +56,9 @@ def preconditions(value):
 
 def prepare_operation(model, intent, *, actor, planned_at):
     from ..authoring.plan_operations import reduce_plan_intent
+    if intent.get('command_id') == 'plan.rebind':
+        from ..authoring.plan_rebind import targets
+        intent = {**intent, 'rebind_targets':targets(model.artifacts,intent)}
     target, changed = reduce_plan_intent(model.plan_sources, intent, actor=actor,
         planned_at=planned_at, id_prefix=model.configuration.id_prefix)
     before = {s.path: s.source_bytes for s in model.plan_sources}

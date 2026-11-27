@@ -29,6 +29,8 @@ def test_check_uses_actual_target_and_full_native_gates_without_original_writes(
     report = outcome.as_dict()['result']
     target = reconstruct_proposal_target(ProposalContext(original, basis))
     assert report['passed'] and report['full_semantic_validation']
+    assert report['plan_impact']['complete'] and report['plan_impact']['mode']=='expected'
+    assert report['plan_impacts']==[]
     assert report['target_model_root_sha256'] == specification_manifest(target).sha256
     from specroad.authoring._inspection_snapshot import InspectionSnapshot
     live = InspectionSnapshot(root, None).model

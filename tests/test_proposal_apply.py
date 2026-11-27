@@ -53,6 +53,8 @@ def test_real_apply_commits_exact_inner_results_and_one_control_revision(tmp_pat
     assert observed['historical_valid'] and observed['observed_status'] == 'applied'
     assert not observed['write_authorized'] and not observed['apply_performed']
     assert result['completion']['current_target_verified'] is True
+    assert result['plan_impact']['complete'] and result['plan_impact']['mode']=='actual'
+    assert result['plan_impacts']==[]
     assert result['project_writes_performed'] and not result['replayed']
     assert not result['approval_granted'] and not result['write_authorized']
     assert result['audit']['created_ids'] == result['audit']['removed_ids'] == []
@@ -71,6 +73,7 @@ def test_dry_run_checks_real_approval_without_any_write_or_process(tmp_path):
     assert result['completion'] is None and result['proposal_status'] == 'applied'
     assert case.original.data['proposal_status'] == 'approved'
     assert not case.requests
+    assert result['plan_impact']['complete'] and result['plan_impact']['mode']=='expected'
 
 
 @pytest.mark.parametrize('structured', [False, True])

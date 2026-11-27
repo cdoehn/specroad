@@ -59,7 +59,7 @@ def publish_snapshot(plan, *, held_lock, backup_descriptor, authority, gates=(),
             'transition_source_changed')
     inputs=_Inputs(plan,backup.manifest['project_id'],command_for(plan),source,target,
                    inventory_check,qualify,lambda p:effect_path(plan,p))
-    _run(inputs,held_lock,checkpoint=checkpoint)
+    done = _run(inputs,held_lock,checkpoint=checkpoint)
     # Preserve the final native external-input freshness boundary for merge.
     check_inputs()
     if is_merge(plan):
@@ -68,4 +68,5 @@ def publish_snapshot(plan, *, held_lock, backup_descriptor, authority, gates=(),
     raw=_read_path(files,transaction_receipt_path(tx))
     from .write_guard_values import validate_transaction
     write=validate_transaction(raw)
-    return result(write,current=True,evidence_current=is_merge(plan))
+    from .plan_impact import completion_impacts
+    return {**result(write,current=True,evidence_current=is_merge(plan)), **completion_impacts(done)}

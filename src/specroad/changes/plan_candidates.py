@@ -40,6 +40,12 @@ def prepare(model, operations, *, metadata_policy_version, actor, planned_at, pr
     before = {s.path: s.source_bytes for s in sources(op, 'before')}
     if before != {s.path: s.source_bytes for s in model.plan_sources}:
         raise TargetError('plan_source_inventory_changed')
+    if op['intent']['command_id']=='plan.rebind':
+        from ..authoring.plan_rebind import targets
+        if targets(model.artifacts,op['intent']) != op['intent'].get('rebind_targets'):
+            error = TargetError('plan_rebind_requirement_changed')
+            error.exit_code = 6
+            raise error
     target_sources, values = recompile(op, actor=actor, planned_at=planned_at,
                                       id_prefix=model.configuration.id_prefix)
     old = {v['id']: v for v in model.artifacts}

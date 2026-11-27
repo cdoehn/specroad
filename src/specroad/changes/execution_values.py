@@ -154,6 +154,11 @@ class ChangeExecutionResult:
     @classmethod
     def _create(cls, assessment, *, dry_run, fail_on_change=False, receipt=None, backend=None):
         value = assessment.data
+        # Publication changes the outer observation, never the expected
+        # assessment already bound by the publication request.
+        observation = {key: value[key] for key in ('plan_impacts', 'plan_impact')}
+        if receipt is not None:
+            observation['plan_impact'] = {**value['plan_impact'], 'mode': 'actual'}
         changed = (value['base_manifest'] != value['target_manifest'] or
                    bool(value.get('representation', {}).get('changed_paths', [])))
         valid = assessment.target_validated
@@ -169,6 +174,7 @@ class ChangeExecutionResult:
                 'target_validated': valid, 'plan': assessment.plan.data,
                 'plan_sha256': assessment.plan.sha256, 'assessment': value,
                 'diff': value['diff'], 'impact': value['impact'],
+                **observation,
                 'diagnostics': value['validation']['diagnostics'],
                 'expected_model_root': value['binding']['target_model_root'],
                 'backend_receipt': None if receipt is None else {

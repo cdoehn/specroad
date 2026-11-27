@@ -42,12 +42,13 @@ def _draft(prepared, identity, actor, planned_at, configuration):
 
 
 def _result(artifact, completion, *, replayed):
+    from ..changes.plan_impact import completion_impacts
     identity = artifact_identity(artifact)
     return {'format_version': '1.0.0', 'command_id': 'artifact.create',
         'artifact_id': identity.id, 'artifact_type': identity.artifact_type,
         'path': artifact_path(identity.artifact_type, identity.id, identity.id_prefix),
         'revision': artifact['revision'], 'maturity': artifact['maturity'],
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data}
+        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion)}
 
 
 def _replay(source, prepared, actor, request_id):

@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-IMPACT-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.j.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Prepared complete 21.j requires each separate Apply gate; no behavior tests were run in Dev.",
+    "Full 21.w/x integration, final exact-build resource evidence and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Alle Requirementänderungen und ihre Vorschauen beziehungsweise Proposalchecks MÜSSEN nach X.8 betroffene Planstellen einschließlich bereits umgesetzter Einträge mit direktem/indirektem Bezug in Text und JSON ausweisen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "R-80: complete direct/indirect plan places including completed entries, exact source and binding hashes, explicit selected native rebind, current target revalidation, expected/actual/observed separation, historical incompleteness, unchanged unrelated Tasks/text/checkboxes."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 830 21.j.W: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval."
+  ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,24 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
-  "steps": [],
+  "steps": [
+    "Execute all bound independent graph/currentness/native publication cases in this stage Apply gate; compare exact identities, witnesses, binding changes and unchanged unrelated bytes."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0754",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_impact.py::test_cli_impact_and_rebind_use_real_request_contract",
+    "tests/test_plan_impact.py::test_current_bindings_empty_and_manual_hash_change_is_observed_without_writes",
+    "tests/test_plan_impact.py::test_incomplete_inventory_is_not_empty_complete_success",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields0]",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields1]",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields2]",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields3]",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields4]",
+    "tests/test_plan_impact.py::test_invalid_rebind_selection_cannot_change_project[fields5]",
+    "tests/test_plan_impact.py::test_rebind_claim_is_independent_of_entry_binding",
+    "tests/test_plan_impact.py::test_rebind_selected_entry_changes_only_binding_and_audit_then_noop",
+    "tests/test_plan_impact.py::test_regular_requirement_authoring_reports_expected_then_actual_without_plan_writes",
+    "tests/test_plan_impact.py::test_two_plans_all_places_including_completed_commit_and_indirect_tasks"
+  ]
 }

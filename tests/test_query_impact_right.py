@@ -9,6 +9,7 @@ from specroad.cli.application import dispatch_result
 from specroad.cli.commands import builtin_registry
 from specroad.cli.result_schemas import validate_result_document
 from specroad.model.errors import ModelError
+from specroad.model.canonical import canonical_json_sha256
 from specroad.model.paths import artifact_path
 from specroad.model.schema_catalog import SchemaCatalog
 from specroad.query import impact_artifact
@@ -141,8 +142,17 @@ def test_order_changes_preserve_all_affected_sets_facts_and_review_selection(tmp
         put(root, artifact_path(value['artifact_type'], value['id'], 'SR'), artifact_bytes(value))
     outcome = impact_artifact(root, aid()); assert outcome.exit_code == 1 and outcome.complete
     after = outcome.as_dict()['result']
-    assert {k: v for k, v in after.items() if k != 'coverage'} == {
-        k: v for k, v in before.items() if k != 'coverage'}
+    # Semantic impact stays ordered identically; the bound input also
+    # records relation-array order and must change when those bytes do.
+    assert {k: v for k, v in after.items() if k not in ('coverage', 'plan_impact')} == {
+        k: v for k, v in before.items() if k not in ('coverage', 'plan_impact')}
+    assert {k: v for k, v in after['plan_impact'].items() if k != 'inputs'} == {
+        k: v for k, v in before['plan_impact'].items() if k != 'inputs'}
+    for result, originals in ((before, values), (after, changed)):
+        assert result['plan_impact']['inputs'] == {
+            'before': None, 'after': canonical_json_sha256(sorted(originals, key=lambda v: v['id']))}
+    assert (before['plan_impact']['inputs'] != after['plan_impact']['inputs']) is (
+        mode in ('reverse_relations', 'both'))
     by_source = {value['id']: value for value in changed}
     for diagnostic in outcome.diagnostics:
         position = int(diagnostic.location['pointer'].rsplit('/', 1)[-1])

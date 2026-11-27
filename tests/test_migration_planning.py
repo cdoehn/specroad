@@ -24,6 +24,8 @@ from support.reference01 import (CONTRACT, minimal, full_project, release_projec
 def test_literal_independent_requirement_and_relation_vector_matches_exactly():
     files = vector_source(); result = plan_migration(files, inputs=target_inputs(files), **FIELDS)
     assert result.ready
+    assert result.data['plan_impact']['complete'] and result.data['plan_impact']['mode']=='expected'
+    assert result.data['plan_impacts']==[]
     target = planned_files(files, result.change_plan)
     actual = json.loads(target['spec/requirements/SR-REQ-0001.json'])
     assert actual == json.loads((CONTRACT/'vectors/requirement-after.json').read_bytes())
