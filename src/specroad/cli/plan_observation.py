@@ -12,13 +12,18 @@ def plan_observation_command(invocation):
     from ..query._read_errors import read_failure, read_details
     from ..storage.project import ProjectSource
     from ..query.plan_progress import _read_plan_progress
+    from ..query.plan_coverage import _read_plan_coverage
     command = invocation.command.command_id
     project = None
     try:
         source = ProjectSource(invocation.resolved.project_root)
         project = {'project_root': str(source.boundary.root),
                    'project_id': source.configuration.project_id}
-        observation = _read_plan_progress(source, invocation.arguments['target'])
+        if command == 'plan.progress':
+            observation = _read_plan_progress(source, invocation.arguments['target'])
+        else:
+            observation = _read_plan_coverage(source, [invocation.arguments['target']],
+                configuration_id=invocation.options.get('--configuration'))
         return CommandResult(command, project=project, details=read_details(), result={
             'format_version':'plan-observation-command-v1', 'command_id':command,
             'observation':observation})
@@ -32,10 +37,11 @@ def plan_read_commands():
         requires_project=True, configuration_schema_required=True,
         positionals=(PositionalSpec('target'),), options=(OptionSpec('--project', takes_value=True),
             OptionSpec('--format', takes_value=True, choices=('pretty','json')),
-            OptionSpec('--quiet'), OptionSpec('--no-color')),
+            OptionSpec('--quiet'), OptionSpec('--no-color')) +
+            ((OptionSpec('--configuration', takes_value=True),) if command == 'plan.coverage' else ()),
         protocol=CommandProtocol('plan-observation-command-v1', {'command_id':command,
             'arguments':{'target':'SR-IPLAN-'+'0'*26}, 'options':{'--format':'json'}},
             handler_exit_codes=(0,2,3,4,5,6,7), diagnostic_codes=(
                 'CORE_MODEL','CORE_SECURITY','CORE_CONFLICT','CORE_ENVIRONMENT'),
             work=WorkContract('plan_observation', ('complete_current_plan_inventory',))))
-        for command in ('plan.progress',))
+        for command in ('plan.progress','plan.coverage'))

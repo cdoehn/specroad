@@ -2,20 +2,25 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-COVERAGE-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.i.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Prepared 21.i requires each stage-specific Apply gate; no behavior test has run in Dev.",
+    "Full 21.w/x integration, final exact-build resource evidence and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Alternative vollständige Planungswege, deren eigene notwendige Beiträge und die getrennte Verification MÜSSEN nach X.7 erhalten bleiben; ungeplante Requirements sind ohne ausdrückliche Profilregel kein allgemeiner Strukturfehler.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Explicit frozen requirement scope and native configuration applicability; distinct assignment/partial/full/current/implemented sets, alternative entry/claim paths, all contributors required, native stale context, R-79 500/1000, invalid and outside references separate, null empty denominator, read-only current source observation."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 825 21.i.W: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
+    "Bundle 826 21.i.W: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
+  ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +34,17 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
-  "steps": [],
+  "steps": [
+    "Execute all original and newly bound cases in the separate Apply gate. Compare independently specified counts, identities, current context, failure boundaries and unchanged source bytes."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0760",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_coverage.py::test_coverage_command_uses_current_sources_and_never_changes_checkboxes",
+    "tests/test_plan_coverage.py::test_joint_full_path_requires_every_contributor_and_keeps_checkbox_bytes",
+    "tests/test_plan_coverage.py::test_open_alternative_does_not_cancel_a_completed_current_full_path",
+    "tests/test_plan_coverage.py::test_r79_overlap_has_500_distinct_assignments_out_of_1000",
+    "tests/test_plan_coverage.py::test_scope_membership_is_not_assignment_and_arrivals_do_not_extend_it",
+    "tests/test_plan_coverage.py::test_stale_full_planning_stays_declared_but_not_current"
+  ]
 }

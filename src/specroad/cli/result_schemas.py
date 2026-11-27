@@ -87,7 +87,7 @@ def _with_currentness(schema, *, comparison=False):
 def _fields(schema_id):
     if schema_id == 'plan-observation-command-v1':
         return _object({'format_version': {'const': schema_id},
-            'command_id': {'enum': ['plan.progress']}, 'observation': {'type': 'object'}})
+            'command_id': {'enum': ['plan.progress','plan.coverage']}, 'observation': {'type': 'object'}})
     if schema_id == 'native-authoring-command-v1':
         from ..authoring.native_intents import COMMANDS
         return _object({'format_version': {'const': schema_id},

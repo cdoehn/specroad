@@ -30845,6 +30845,12 @@
     "tests/test_test_control_atomic_read.py::test_unsafe_named_files_are_rejected_without_reading[public-initial]",
     "tests/test_test_control_atomic_read.py::test_unsafe_named_files_are_rejected_without_reading[symlink-before_open]",
     "tests/test_test_control_atomic_read.py::test_unsafe_named_files_are_rejected_without_reading[symlink-initial]",
-    "tests/test_test_control_atomic_read.py::test_unverifiable_continuous_replacement_is_bounded_and_closes_descriptors"
+    "tests/test_test_control_atomic_read.py::test_unverifiable_continuous_replacement_is_bounded_and_closes_descriptors",
+    "tests/test_plan_coverage.py::test_coverage_command_uses_current_sources_and_never_changes_checkboxes",
+    "tests/test_plan_coverage.py::test_joint_full_path_requires_every_contributor_and_keeps_checkbox_bytes",
+    "tests/test_plan_coverage.py::test_open_alternative_does_not_cancel_a_completed_current_full_path",
+    "tests/test_plan_coverage.py::test_r79_overlap_has_500_distinct_assignments_out_of_1000",
+    "tests/test_plan_coverage.py::test_scope_membership_is_not_assignment_and_arrivals_do_not_extend_it",
+    "tests/test_plan_coverage.py::test_stale_full_planning_stays_declared_but_not_current"
   ]
 }

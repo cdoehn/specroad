@@ -98,11 +98,17 @@ def command_example_inputs(root, command):
         from support.native_plan_authoring import example
         yield example(root, command)
         return
-    if command.command_id == 'plan.progress':
+    if command.command_id in ('plan.progress','plan.coverage'):
         from support.native_plan_authoring import setup, PLAN
-        setup(root)
+        target = PLAN
+        if command.command_id == 'plan.coverage':
+            from support.plan_coverage import requirement, binding, pair, project
+            req = requirement(1); values = pair(10,[req],[binding(req,1)])
+            project(root,[values],[req]); target = values[0]['id']
+        else:
+            setup(root)
         request = command.protocol.example.as_dict()
-        request['arguments']['target'] = PLAN
+        request['arguments']['target'] = target
         request['options']['--project'] = str(root)
         yield request
         return

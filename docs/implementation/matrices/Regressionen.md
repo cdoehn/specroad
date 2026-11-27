@@ -120,3 +120,5 @@ Neue Fälle laufen ausschließlich in den jeweiligen Apply-Gates.
 
 
 R-77: [Bundle 825](../history/bundle-825-plan-observations.md) bindet unabhängige Pflichtblatt-/Optionalzähler, Originalbytes, leere Nenner und widersprüchliche Elternwerte über SR-TC-0748/0749. Neue Fälle benötigen ihr eigenes Apply-Gate.
+
+R-79: Derselbe [Nachweis](../history/bundle-825-plan-observations.md) bindet die exakte Mengenrechnung 500/1000, Teil-/Vollplanung, gemeinsame und alternative Wege über SR-TC-0757 bis 0760. Die alten Regressionen und weitere Integrations-/Endabnahmen bleiben erhalten.

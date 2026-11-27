@@ -624,6 +624,10 @@
       "kind": "Original delivered PatchHarbor 1.4.0 PYZ and runtime metadata with pinned SHA-256; explicitly synthetic descriptor-only envelopes, not full Result or snapshot fixtures. Real isolated current-CPython imports and native public patch inspection using module/PYZ SpecRoad builds. Audit hooks reject shell/network/process effects. No host Apply, complete reference validation, proposal lifecycle or unavailable Python/platform success is claimed.",
       "provider": "tests/support/transport_runtime.py:envelope,native_patch,probe;tests/fixtures/patchharbor140/provenance.json"
     },
+    "SR-FIX-PLAN-COVERAGE-v1": {
+      "kind": "Explicit frozen requirement scope and native configuration applicability; distinct assignment/partial/full/current/implemented sets, alternative entry/claim paths, all contributors required, native stale context, R-79 500/1000, invalid and outside references separate, null empty denominator, read-only current source observation. Independent synthetic inputs and original byte comparisons, no human approval or resource benchmark.",
+      "provider": "tests/test_plan_coverage.py; tests/test_plan_coverage_right.py; tests/support/plan_coverage.py"
+    },
     "SR-FIX-PLAN-GRAPH-v1": {
       "kind": "Small independently authored native Markdown/JSON carriers, exact stored-edge inventories and byte oracles; native synthetic review publication is not a real human approval.",
       "provider": "tests/support/plan_graph.py; tests/test_plan_graph.py; tests/test_plan_graph_right.py"
@@ -1277,6 +1281,7 @@
     "SR-FIX-PATCHHARBOR-140-RUNTIME-v1",
     "SR-FIX-PATCHHARBOR-160-SNAPSHOT-v1",
     "SR-FIX-PATCHHARBOR-180-RUNTIME-v1",
+    "SR-FIX-PLAN-COVERAGE-v1",
     "SR-FIX-PLAN-GRAPH-v1",
     "SR-FIX-PLAN-MODEL-v1",
     "SR-FIX-PLAN-PROGRESS-v1",
