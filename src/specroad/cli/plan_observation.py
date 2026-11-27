@@ -1,0 +1,41 @@
+"""Read-only plan observations; checkbox reads never infer Git completion."""
+from .contracts import CommandProtocol, PositionalSpec, WorkContract
+from .registry import CommandClass, CommandSpec, EffectScope, OptionSpec, PreflightProfile
+from .results import CommandResult, OperationFailure
+
+
+def plan_observation_command(invocation):
+    # Bootstrap registration must not load model, storage or security services.
+    from ..model.errors import ModelError
+    from ..security import SafetyViolation
+    from ..bundles.errors import BundleError
+    from ..query._read_errors import read_failure, read_details
+    from ..storage.project import ProjectSource
+    from ..query.plan_progress import _read_plan_progress
+    command = invocation.command.command_id
+    project = None
+    try:
+        source = ProjectSource(invocation.resolved.project_root)
+        project = {'project_root': str(source.boundary.root),
+                   'project_id': source.configuration.project_id}
+        observation = _read_plan_progress(source, invocation.arguments['target'])
+        return CommandResult(command, project=project, details=read_details(), result={
+            'format_version':'plan-observation-command-v1', 'command_id':command,
+            'observation':observation})
+    except (OperationFailure, ModelError, SafetyViolation, BundleError, OSError) as error:
+        return read_failure(command, error, project, read_details())
+
+
+def plan_read_commands():
+    return tuple(CommandSpec(command, tuple(command.split('.')), CommandClass.READ_ONLY,
+        PreflightProfile.PROJECT_READ, EffectScope.NONE, handler=plan_observation_command,
+        requires_project=True, configuration_schema_required=True,
+        positionals=(PositionalSpec('target'),), options=(OptionSpec('--project', takes_value=True),
+            OptionSpec('--format', takes_value=True, choices=('pretty','json')),
+            OptionSpec('--quiet'), OptionSpec('--no-color')),
+        protocol=CommandProtocol('plan-observation-command-v1', {'command_id':command,
+            'arguments':{'target':'SR-IPLAN-'+'0'*26}, 'options':{'--format':'json'}},
+            handler_exit_codes=(0,2,3,4,5,6,7), diagnostic_codes=(
+                'CORE_MODEL','CORE_SECURITY','CORE_CONFLICT','CORE_ENVIRONMENT'),
+            work=WorkContract('plan_observation', ('complete_current_plan_inventory',))))
+        for command in ('plan.progress',))

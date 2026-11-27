@@ -675,3 +675,7 @@
 - [Bundle 824 — vollständige native Projektprüfung im Reviewtest](bundle-824-plan-review-validation.md).
 
 - [Bundle 825 — Importkorrektur, Checkboxfortschritt und Planabdeckung](bundle-825-plan-observations.md).
+
+- [Bundle 826 — Planabfragen, Projektidentität und Bootstrap](bundle-826-plan-observation-correction.md).
+
+- [Bundle 827 — Speicherfehler und geordneter Worker-Startabbruch](bundle-827-worker-start-correction.md).

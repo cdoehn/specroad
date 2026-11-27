@@ -485,6 +485,8 @@ def builtin_registry() -> CommandRegistry:
     ))
     from .plan_authoring import plan_commands
     commands += plan_commands()
+    from .plan_observation import plan_read_commands
+    commands += plan_read_commands()
     from .native_authoring import commands as native_authoring_commands
     commands += native_authoring_commands()
     from .document_commands import read_commands

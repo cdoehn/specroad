@@ -30792,6 +30792,21 @@
     "tests/test_plan_readiness_right.py::test_manual_contradiction_can_be_explicitly_unchecked_without_touching_dependencies",
     "tests/test_plan_readiness_right.py::test_parent_without_countable_required_work_never_synthesizes_completion[rows0]",
     "tests/test_plan_readiness_right.py::test_parent_without_countable_required_work_never_synthesizes_completion[rows1]",
-    "tests/test_plan_readiness_right.py::test_transitive_plan_prerequisites_explain_every_path_to_same_open_target"
+    "tests/test_plan_readiness_right.py::test_transitive_plan_prerequisites_explain_every_path_to_same_open_target",
+    "tests/test_plan_progress.py::test_empty_heading_is_not_a_completed_work_item",
+    "tests/test_plan_progress.py::test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged",
+    "tests/test_plan_progress.py::test_pure_progress_does_not_rewrite_a_manually_contradictory_parent",
+    "tests/test_plan_progress.py::test_required_leaves_are_counted_once_without_parent_or_git_completion",
+    "tests/test_live_worker_start_failure.py::test_handshake_error_retains_original_cause",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[permit-contract]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[permit-disk]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[permit-eof]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[permit-handshake]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[tick-contract]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[tick-disk]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[tick-eof]",
+    "tests/test_live_worker_start_failure.py::test_replacement_failure_stops_gate_without_replaying_attempts[tick-handshake]",
+    "tests/test_live_worker_start_failure.py::test_successful_replacement_keeps_native_scheduling",
+    "tests/test_live_worker_start_failure.py::test_unrelated_programming_error_is_not_reclassified"
   ]
 }

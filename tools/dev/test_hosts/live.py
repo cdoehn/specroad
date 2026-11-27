@@ -135,7 +135,7 @@ class LivePool:
 
     def reconcile(self):
         sched = self.ds.sched
-        if self.ds.shuttingdown or sched.collection is None:
+        if self.ds.shuttingdown or self.errors or sched.collection is None:
             return
         self.owner.refresh()
         for host, wanted in self.owner.desired.items():
@@ -164,7 +164,17 @@ class LivePool:
                     spec.execmodel = 'main_thread_only'
                     self.ds.nodemanager.group.allocate_id(spec)
                     self.rows[spec.id] = template
-                    node = self.ds.nodemanager.setup_node(spec, self.ds.queue.put)
+                    try:
+                        node = self.ds.nodemanager.setup_node(spec, self.ds.queue.put)
+                    except (AssertionError, EOFError) as error:
+                        # execnet 2.1.2 reports a failed interpreter handshake as
+                        # an assertion/EOF, e.g. when the supervisor cannot open
+                        # its socket on a full filesystem. Preserve the failed
+                        # launch and native cleanup; let the existing gate-stop
+                        # path finish reporting instead of pytest INTERNALERROR.
+                        raise ValueError(
+                            f'Worker bootstrap failed for {spec.id} on {host}: '
+                            f'{type(error).__name__}: {error}') from error
                     self.ds._active_nodes.add(node)
 
     def publish(self, *, force=False):

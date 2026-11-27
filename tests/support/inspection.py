@@ -98,6 +98,14 @@ def command_example_inputs(root, command):
         from support.native_plan_authoring import example
         yield example(root, command)
         return
+    if command.command_id == 'plan.progress':
+        from support.native_plan_authoring import setup, PLAN
+        setup(root)
+        request = command.protocol.example.as_dict()
+        request['arguments']['target'] = PLAN
+        request['options']['--project'] = str(root)
+        yield request
+        return
     if command.command_id.startswith('analyzer.'):
         from .analyzer_cli import example_inputs
         yield example_inputs(root, command)

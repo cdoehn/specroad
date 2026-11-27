@@ -50,3 +50,5 @@ RESULT_IDS += ('analyzer-descriptor-v1', 'analyzer-inputs-v1', 'analyzer-request
 RESULT_IDS += ('config-show-v1',)
 
 RESULT_IDS += ('native-authoring-command-v1', 'plan-authoring-command-v1',)
+
+RESULT_IDS += ('plan-observation-command-v1',)

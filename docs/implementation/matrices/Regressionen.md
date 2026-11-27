@@ -117,3 +117,6 @@ native Graph-/Task-/Revieworacles und ausdrückliche Voraussetzungen mit
 Originalbytes und vollständigen Blockerpfaden. Die bestehenden alten Fälle
 und die noch folgenden Coverage-/Impact-/Gesamtabnahmen bleiben erhalten.
 Neue Fälle laufen ausschließlich in den jeweiligen Apply-Gates.
+
+
+R-77: [Bundle 825](../history/bundle-825-plan-observations.md) bindet unabhängige Pflichtblatt-/Optionalzähler, Originalbytes, leere Nenner und widersprüchliche Elternwerte über SR-TC-0748/0749. Neue Fälle benötigen ihr eigenes Apply-Gate.

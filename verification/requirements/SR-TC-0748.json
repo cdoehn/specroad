@@ -2,20 +2,25 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-PROGRESS-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.h.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Prepared 21.h requires each stage-specific Apply gate; no behavior test has run in Dev.",
+    "Full 21.w/x integration, final exact-build resource evidence and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "SpecRoad MUSS die beiden gespeicherten Checkboxwerte nach X.6 aus der Markdown-Quelle übernehmen und DARF NICHT Git-Commits zum Setzen, Entfernen oder Überschreiben dieser Werte abgleichen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Finest required checkbox points counted once; optional ancestry and work reported separately; stored versus derived parent state with SRV203, null empty denominator, native review context and readiness, exact current source bytes, no Git, writes or implicit completion."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 825 21.h.W: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
+    "Bundle 826 21.h.W: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
+  ],
   "primary_verification_id": "SR-VER-0052",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +34,15 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
-  "steps": [],
+  "steps": [
+    "Execute all original and newly bound cases in the separate Apply gate. Compare independently specified counts, identities, current context, failure boundaries and unchanged source bytes."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0748",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_progress.py::test_empty_heading_is_not_a_completed_work_item",
+    "tests/test_plan_progress.py::test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged",
+    "tests/test_plan_progress.py::test_pure_progress_does_not_rewrite_a_manually_contradictory_parent",
+    "tests/test_plan_progress.py::test_required_leaves_are_counted_once_without_parent_or_git_completion"
+  ]
 }
