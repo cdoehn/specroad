@@ -1,5 +1,5 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.109
+## Version 0.2.110
 
 | Feld | Wert |
 |---|---|
@@ -8505,6 +8505,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
 | 0.2.107 | 2026-11-24 | Ausdrücklicher Nutzerauftrag | RESOURCE-FINAL-809: neue Ressourcenmessungen bis zum Entwicklungsabschluss aufschieben; finale Buildbindung und unveränderte Ziele bleiben Pflicht. |
+| 0.2.110 | 2026-11-27 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | PLAN-IMPACT-830: vollständige deterministische Betroffenheit, ausdrücklich ausgewählte native Neubindung und gebundener Planungskontext; keine Status- oder Freigabeänderung. |
 | 0.2.109 | 2026-11-25 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | FORCE-OPERATIONS-816: versionierte Eigentümerbindung und eigene betriebliche Forceversuche; Umfang 21.e2 und alle Nachweispflichten bleiben erhalten. |
 | 0.2.108 | 2026-11-24 | Delegierte Detailklärung | FORCE-DOMAINS-812: native Forceabsicht, idempotente Zielbindung und passive Herkunft; bestehende Host-/Reviewpflichten bleiben. |
 | 0.2.106 | 2026-11-23 | Delegierte Detailklärung | FORCE-CONTRACT-804: geschlossener expliziter Force-/Raw-Plantransport, Operationshash und separate negative Ausführungsbelege; keine Host- oder Produktfreigabe. |
@@ -13596,6 +13597,137 @@ Fehler. Harte Mindestchecks sind eindeutige Parser-, Typ-, Identitäts-,
 Referenz-, Besitz- und Zyklenregeln; Heuristiken beweisen keine fachliche
 Vollständigkeit. Normaler Freigabevertrag und explizites Force aus X.12
 gelten auch für reine Plan- und gemischte Proposals.
+
+### X.8.1 Planimpact und explizite Bindungsauswahl
+
+**PLAN-IMPACT-830, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Diese additive Detailregel konkretisiert 21.j und SR-REQ-0754/0755; sie
+ändert weder Task-/Checkboxzustände noch Review- oder Publikationsbefugnisse.
+
+`plan-impact-v1` berechnet auf dem vollständigen gemeinsamen Graphen die
+Planbetroffenheit jeder geänderten Requirementidentität. Gespeicherte
+Relationen werden in beiden Richtungen betrachtet, einschließlich der aus
+Markdown abgeleiteten Kanten. Ein Scope allein erzeugt keine Relation.
+Eine gespeicherte Coverage-Claimbindung ist ebenfalls ein unmittelbarer
+Betroffenheitsbeleg: Sie verbindet für diese Beobachtung Plan und Requirement,
+auch ohne zusätzliche Relation. Ihr Pfadschritt enthält `claim_id` und
+`relation_id: null`; er erzeugt keine neue Relation im Produktmodell.
+Pro Requirement und erreichbarer Planstelle entsteht ein Treffer; mehrere
+Wege erzeugen keine mehrfach gezählte Stelle. Der Treffer enthält einen
+kürzesten konkreten Relationspfad, bei Gleichstand deterministisch nach
+Relations-/Claim-ID, Richtung und Ziel-ID. Das ist ein Betroffenheitsbeleg, keine
+neue Voraussetzung, keine Behauptung fachlicher Vollständigkeit und keine
+Propagation von Erledigungszuständen. Vorher- und Nachhergraph werden beide
+berücksichtigt, auch bei entfernten Kanten oder bereits erledigten Stellen.
+
+`plan_impacts` ist eine deterministisch sortierte Liste. Je Treffer werden
+Requirement-ID, Plan-ID, Eintrags-ID (bei einem Plan null), sichtbare
+Plan-/Eintragskennungen, Titel, gespeicherte Checkbox (bei einem Plan null),
+Pfad mit Relation-IDs/Richtungen, alte/neue Requirementrevision und
+Kontext-Hashes, eigene gespeicherte Bindungen sowie `review_needed` und
+Gründe ausgegeben. Alte Bindungen bleiben als einzelne Werte sichtbar,
+auch wenn mehrere Planstellen verschiedene Requirementstände binden.
+Die zusätzliche `plan_impact`-Metadatenstruktur bindet Modus, vollständige
+Eingabehashes, Vollständigkeit und Diagnose. Modus `expected` bezeichnet
+Vorschau/Zielprüfung, `actual` ausschließlich bestätigte Publikation,
+`observed` den aktuellen lesenden Bestand. Eine fehlerhafte/unvollständige
+Inventur ist explizit incomplete, niemals ein positiver leerer Befund.
+Replays ohne historische Inhaltsinventur melden diese Grenze ausdrücklich;
+sie erzeugen keinen neuen tatsächlichen Änderungsvorgang. Alte Belege werden
+nicht nachträglich umgeschrieben. Ein Leser ohne Vergleichsbasis erkennt
+stale Bindungen, behauptet jedoch keine Kenntnis früherer manueller Werte.
+Mit Vorherbasis werden auch manuelle Bindungsänderungen ausgewiesen.
+
+`plan impact TARGET` liest den aktuellen vollständigen Bestand. TARGET ist
+eine native Requirement-, Plan- oder Eintrags-ID. Bei einem Plan werden
+seine Stellen gewählt; bei einem Eintrag genau dieser. Neue Änderungen an
+Requirementbytes werden auch bei unveränderter Revision erkannt. Fachtext,
+Checkboxen und Tasks bleiben beim Lesen unverändert.
+
+`plan rebind TARGET --input FILE` verwendet den vorhandenen nativen
+Plan-Authoring- und Change-Plan-Weg. TARGET ist eine Plan- oder Eintrags-ID;
+eine sichtbare Eintragskennung benötigt weiterhin `--plan`. Das geschlossene
+Eingabeobjekt enthält genau `binding_ids` (nichtleere, eindeutige Liste) und
+`reason` (nichtleere Begründung). Ein Eintrag wählt seine `relation_id`-Werte,
+ein Plan seine `claim_id`-Werte. Fremde, fehlende und mehrdeutige Bindungen
+werden abgewiesen, ebenso fehlende oder mehrdeutige Requirements.
+
+Die native Vorbereitung ergänzt ausschließlich im passiven gespeicherten
+`plan_edit.intent` das Feld `rebind_targets`: ausgewählte Bindungs-ID,
+Requirement-ID, aktuelle Revision und Kontext-Hash in sortierter Reihenfolge.
+Der Aufrufer darf diese internen Zielwerte nicht vorgeben. Rekompilation
+prüft die vollständigen Vorherbytes und Änderungen; die Zielmodellprüfung
+vergleicht alle gespeicherten Zielwerte erneut mit den tatsächlichen
+Requirements. Hash-/Revisionsabweichung ist ein Konflikt, kein automatisches
+Umbinden. Replays vergleichen die ursprüngliche Auswahl und Begründung.
+Originalbindung und neue Bindung sowie Begründung erscheinen im Ergebnis
+und in den auditierten Original-/Zielbytes des Auftrags. Nur die gewählten
+Bindungswerte und regulären Revisions-/Auditfelder ändern sich; insbesondere
+Fachtext, Checkbox, andere Bindungen, Taskstatus und ungewählte Claims bleiben erhalten.
+Ein unveränderter Zielwert ist ein No-op, keine zusätzliche Fachfreigabe.
+Die bestehenden ausdrücklichen Force-, Proposal-, Lock-, Quellen-, Historien-
+und Hostautorisierungsverträge gelten auch für diesen Befehl.
+
+### X.8.2 Gebundener Planungskontext
+
+**PLAN-IMPACT-830, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Diese additive Auswahl- und Ausgaberegel konkretisiert ausschließlich 21.k
+und SR-REQ-0756. `plan context --input FILE` akzeptiert das geschlossene
+Objekt `plan-context-request-v1`: `format_version`, optional
+`requirement_ids` und `context_ids` (Listen nativer Artefakt-IDs),
+`release_id` und `configuration_id` (native ID oder null). Fehlende Listen
+bedeuten leer, fehlende IDs null. Doppelte IDs werden für die Fachauswahl
+kanonisch zusammengefasst. Mindestens eine Requirement-, Release- oder
+Configurationauswahl ist nötig; explizite Requirements und Release sind
+alternative Primärauswahlen. Eine Configuration allein wählt die Requirements
+im vollständigen Bestand nach der vorhandenen Applicabilityregel.
+Releaseauswahl nutzt die vorhandenen Release-/Milestoneseeds. Die native
+Configurationauswertung geschieht vor jeder Anzeigegrenze; ausgeschlossene
+und nicht eindeutig anwendbare Kandidaten samt Grund bleiben sichtbar.
+`context_ids` fordert zusätzliche vorhandene Artefakte ausdrücklich als
+Kontext an, niemals als zusätzliche ausgewählte Requirements.
+
+Die Kontextinventur bindet alle aktuellen normativen Originalträger und die
+Projektkonfiguration. Auf dem gemeinsamen Graphen werden von der Auswahl
+alle erreichbaren anwendbaren Knoten in beiden gespeicherten Richtungen
+aufgenommen, einschließlich Planbindungen und Coverage-Claims. Keine
+Tiefen-/Treffergrenze darf fachliche Treffer entfernen. Durch Variantenauswahl
+nicht aufgenommene referenzierte Knoten bleiben mit ID, Typ, Originalbindung,
+Referenz und Applicabilitygrund als Grenze sichtbar; ihr Inhalt wird nicht
+als anwendbarer Bestandteil ausgegeben. Fehlende/mehrdeutige native Ziele
+sind Modellfehler, keine erfundenen externen Inhalte. Ein Planbezug nimmt
+immer den ganzen unveränderten Markdownträger mit; zusätzlich mittransportierte
+Stellen sind ausdrücklich `carrier_context`, keine Vergrößerung der semantischen
+Requirementauswahl. Taskstatus, Checkboxen, Claims und Evidence bleiben
+getrennte gespeicherte Werte, keine abgeleitete Erledigung oder Freigabe.
+Code-/Test-/Evidencebezüge bleiben in den vollständigen Artefaktfeldern und
+Relationen erhalten; der Leser öffnet keine dort lediglich benannten fremden
+Pfade. Weitere Artefaktinhalte werden nur über native IDs gewählt.
+
+`plan-context-v1` enthält kanonische Auswahl, vollständige Knoten/Relationen,
+Requirements mit Kontextbindung, getrennte Grenzen und Planträger sowie
+Originalpfade und SHA-256. `context_sha256` bindet diesen vollständigen Kontext
+ohne absolute Hostpfade und ohne Darstellungsparameter. Gleiche semantische
+Auswahl auf gleichen Originalbytes hat denselben Kontext-Hash. `--offset`
+und `--limit` (nichtnegative Ganzzahlen, Defaults 0/100) betreffen nur die
+zusätzliche Vorschauseite von Knoten-IDs. Der vollständige Kontext bleibt
+unabhängig davon erhalten. Größere kanonische Resultate als 262144 Bytes
+werden vollständig in ein exklusives privates temporäres Verzeichnis außerhalb
+des Projekts geschrieben und erst nach abgeschlossener Prüfung als natives
+`result_ref` ausgegeben; kleinere Resultate bleiben inline. Keine automatische
+Löschung und kein Überschreiben fremder Dateien. Ein Dateifehler ist ein
+sichtbarer Fehler, niemals ein gekürzter Erfolg.
+
+Der Aufruf wird synchron vollständig beendet. Zusätzlich ist derselbe
+Snapshotaufbau über die vorhandene prozesslokale Read-Work-Schnittstelle in
+expliziten Arbeitseinheiten fortsetzbar; Capture, Auswertung und erneute
+Original-/Inventurprüfung bleiben erhalten. Das ist kein dauerhafter Code-8-
+Checkpoint und keine Freigabe gespeicherter Arbeit zur ungeprüften Wiederaufnahme.
+Abbruch schließt eigene Handles ohne normativen Write. Änderungen der Dateien,
+Konfiguration, Eingabeauswahl oder Mitgliedschaft während des Aufbaus verhindern
+ein vollständiges Ergebnis. Unvollständige oder defekte Projektträger werden
+über ihre nativen Grenzen abgewiesen, niemals zu vollständigen Inventuren erklärt.
+Keine neue LLM-Fähigkeit, Worker-Orchestrierung oder Produktfreigabe entsteht.
 
 ## X.9 Semantischer Plan-Merge
 

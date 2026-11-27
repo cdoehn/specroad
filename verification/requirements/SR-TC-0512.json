@@ -45,7 +45,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f7236064f0fe5d595dbf514022f2678f1d4e839768a5282cff3f13d06ddd2bc3",
+  "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
   "steps": [
     "Preserve unknown nested extensions, IDs, external provenance, original archives, attachments and historical audit values across native planning.",
     "Enumerate independent semantic and byte losses with actual values, canonical ordering, full source/target/input bindings and independently checked SHA-256 identities.",
