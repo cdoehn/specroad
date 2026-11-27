@@ -32,7 +32,10 @@ def _read_plan_progress(source, target):
     result = plan_progress(values, target)
     _preflight(source)
     for path, original in originals.items():
-        raw = source.read_plan_bytes(path) if source.classify(path) is PathClass.PLAN else source.read_normative(path)
+        try:
+            raw = source.read_plan_bytes(path) if source.classify(path) is PathClass.PLAN else source.read_normative(path)
+        except FileNotFoundError as error:
+            raise ModelError('plan_observation_source_changed', path=path) from error
         if raw != original:
             raise ModelError('plan_observation_source_changed', path=path)
     if current_model_paths(source) != names:

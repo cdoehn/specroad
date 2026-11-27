@@ -78,6 +78,9 @@ def plan_progress(values, target):
     if target not in index:
         raise ModelError('plan_progress_target_missing')
     result, visited = summary(index, target)
+    summaries = [summary(index, node)[0] for node in visited]
+    result['entries'] = summaries
+    result['diagnostics'] = [row for item in summaries for row in item['diagnostics']]
     contexts = requirement_contexts(values)
     reviews = []
     for node in visited:
@@ -86,6 +89,14 @@ def plan_progress(values, target):
             if reason:
                 reviews.append(dict(entry_id=node, relation_id=binding['relation_id'],
                     requirement_id=binding['requirement_id'], reason=reason))
+    for node, value in index.items():
+        for claim in value.get('coverage_claims', []):
+            if node != target and not any(ref['entry_id'] in visited for ref in claim['contributors']):
+                continue
+            reason = binding_reason(claim, contexts)
+            if reason:
+                reviews.append(dict(plan_id=node, claim_id=claim['claim_id'],
+                    requirement_id=claim['requirement_id'], reason=reason))
     return {**result, 'format_version':'plan-progress-v1',
         'readiness':plan_readiness(list(index.values()), target),
         'review_needed':bool(reviews), 'review_reasons':reviews,

@@ -22,7 +22,8 @@ def read_failure(command, error, project, details):
                    'relation_index_membership_changed', 'relation_index_source_changed',
                    'comparison_source_changed', 'comparison_source_membership_changed',
                    'show_source_changed', 'show_source_disappeared',
-                   'query_input_changed', 'diff_source_changed'}
+                   'query_input_changed', 'diff_source_changed', 'plan_observation_source_changed',
+                   'plan_observation_inventory_changed'}
         code = 6 if error.reason in changed else getattr(error, 'exit_code', 3)
         if error.reason == 'query_sort_value_not_scalar':
             code = 2

@@ -679,3 +679,5 @@
 - [Bundle 826 — Planabfragen, Projektidentität und Bootstrap](bundle-826-plan-observation-correction.md).
 
 - [Bundle 827 — Speicherfehler und geordneter Worker-Startabbruch](bundle-827-worker-start-correction.md).
+
+- [Bundle 828 — Atomar ersetzte Teststatusdateien sicher lesen](bundle-828-atomic-status-read.md).
