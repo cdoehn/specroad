@@ -18,8 +18,8 @@
     "scope": "Explicit frozen requirement scope and native configuration applicability; distinct assignment/partial/full/current/implemented sets, alternative entry/claim paths, all contributors required, native stale context, R-79 500/1000, invalid and outside references separate, null empty denominator, read-only current source observation."
   },
   "preconditions": [
-    "Bundle 825 21.i.W: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
-    "Bundle 826 21.i.W: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
+    "Bundle 825 21.i.R: native owned synthetic inputs, complete current scope and original source bytes; no product use approval.",
+    "Bundle 826 21.i.R: correction of the complete pending stage; native project identity, bootstrap isolation and exact command inventories require the separate Apply gate. Existing IDs, oracles and final acceptance obligations remain unchanged."
   ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
@@ -45,6 +45,20 @@
     "tests/test_plan_coverage.py::test_open_alternative_does_not_cancel_a_completed_current_full_path",
     "tests/test_plan_coverage.py::test_r79_overlap_has_500_distinct_assignments_out_of_1000",
     "tests/test_plan_coverage.py::test_scope_membership_is_not_assignment_and_arrivals_do_not_extend_it",
-    "tests/test_plan_coverage.py::test_stale_full_planning_stays_declared_but_not_current"
+    "tests/test_plan_coverage.py::test_stale_full_planning_stays_declared_but_not_current",
+    "tests/test_plan_coverage_right.py::test_ambiguous_and_missing_scope_members_are_separate_from_valid_members",
+    "tests/test_plan_coverage_right.py::test_claim_can_explicitly_use_contributors_from_other_plans",
+    "tests/test_plan_coverage_right.py::test_current_claim_with_a_stale_contributor_remains_declared_only",
+    "tests/test_plan_coverage_right.py::test_empty_scope_has_null_rates_and_external_references_remain_visible",
+    "tests/test_plan_coverage_right.py::test_invalid_contributor_does_not_cancel_an_independent_full_path",
+    "tests/test_plan_coverage_right.py::test_invalid_or_external_requirements_never_enlarge_the_denominator[ambiguous]",
+    "tests/test_plan_coverage_right.py::test_invalid_or_external_requirements_never_enlarge_the_denominator[missing]",
+    "tests/test_plan_coverage_right.py::test_invalid_or_external_requirements_never_enlarge_the_denominator[outside]",
+    "tests/test_plan_coverage_right.py::test_parent_task_and_multiple_plan_routes_never_count_a_requirement_twice",
+    "tests/test_plan_coverage_right.py::test_repeated_plan_selectors_and_reordered_inputs_do_not_change_the_report",
+    "tests/test_plan_coverage_right.py::test_requirement_change_during_current_coverage_read_is_a_conflict",
+    "tests/test_plan_coverage_right.py::test_variants_use_native_applicability_and_bind_the_effective_configuration[linux-1]",
+    "tests/test_plan_coverage_right.py::test_variants_use_native_applicability_and_bind_the_effective_configuration[windows-0]",
+    "tests/test_plan_coverage_right.py::test_wrong_qualified_contributor_and_duplicate_claim_identity_are_rejected"
   ]
 }

@@ -46,10 +46,9 @@ def plan_coverage(values, plan_ids, *, configuration_id=None):
     """Count distinct requirements from explicit stored scopes, never new arrivals."""
     if (type(values) not in (list, tuple) or any(type(v) is not dict for v in values)
             or type(plan_ids) not in (list, tuple) or any(type(v) is not str for v in plan_ids)
-            or len(set(plan_ids)) != len(plan_ids)
             or configuration_id is not None and type(configuration_id) is not str):
         raise ModelError('plan_coverage_inputs_required')
-    plan_ids = sorted(plan_ids)
+    plan_ids = sorted(set(plan_ids))
     plans = projection_records([v for v in values if v.get('artifact_type') in
                                 ('implementation_plan','plan_entry')])
     index = {r.identity.id:r.data for r in plans}
@@ -99,8 +98,9 @@ def plan_coverage(values, plan_ids, *, configuration_id=None):
     for identity in plan_ids:
         for claim in index[identity]['coverage_claims']:
             req = claim['requirement_id']; reason = binding_reason(claim, contexts)
+            contributors = sorted(claim['contributors'], key=lambda row:(row['plan_id'],row['entry_id']))
             row = dict(kind='claim', plan_id=identity, path_id=claim['claim_id'], requirement_id=req,
-                       contributors=claim['contributors'])
+                       contributors=contributors)
             errors, stale, done = [], [], []
             if reason in ('requirement_missing','requirement_ambiguous'):
                 errors.append(reason)
@@ -130,6 +130,9 @@ def plan_coverage(values, plan_ids, *, configuration_id=None):
                         stored_completed=entry['implemented'],implemented=_completed(index,ref['entry_id'])))
                     known.add((ref['entry_id'],req))
             paths.append({**row,'current':not stale,'implemented':all(done), 'reasons':sorted(set(stale))})
+    # Stable source order and repeated selectors cannot change the report.
+    for rows in (assignments, paths, invalid, outside):
+        rows.sort(key=canonical_json_bytes)
     assigned = {row['requirement_id'] for row in assignments}
     declared = {row['requirement_id'] for row in paths}
     current = {row['requirement_id'] for row in paths if row['current']}
