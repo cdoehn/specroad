@@ -100,7 +100,11 @@ def _native(sources, path, value, intent, actor, time, services):
         scope_descriptor=_default_scope(), policy=TargetPolicy(command, '1', (GATE,)),
         gates=gates, preconditions=preconditions, **common)
     checked.require_valid()
-    return {**sources.before, **target.source_files}
+    from ..changes.plan_source_operation import deleted_paths
+    retained = dict(sources.before)
+    for removed in deleted_paths(ops):
+        retained.pop(removed, None)
+    return {**retained, **target.source_files}
 
 
 def compile_target(sources, intent, actor, time, decisions, *, services=None):

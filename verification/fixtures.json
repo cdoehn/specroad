@@ -430,7 +430,7 @@
     },
     "SR-FIX-JOINT-PLAN-PROPOSALS-v1": {
       "kind": "Small independent authored Markdown carriers and native synthetic specification files; real check, explicitly provided human review, guarded writer, original receipts and replay. Complete byte inventories on refusal; no production approval or behavior execution in Dev.",
-      "provider": "tests/support/plan_proposals.py; tests/test_plan_proposals.py"
+      "provider": "tests/support/plan_proposals.py; tests/test_plan_proposals.py; tests/test_plan_proposals_right.py"
     },
     "SR-FIX-JSON-PATCH-v1": {
       "kind": "RFC 6902 value vectors and owned synthetic artifact update inputs; no live transaction or CLI proof",

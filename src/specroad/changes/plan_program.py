@@ -52,16 +52,24 @@ def compile_sources(operations, *, actor, planned_at, id_prefix):
     initial = current = sources(plan_ops[0], 'before')
     original = values(initial)
     seen = set(original)
+    from ..graph.plan_sources import records
+    relation_ids = lambda ss: {e.identity.id for r in records(ss) for e in r.relations}
+    seen_relations = relation_ids(initial)
     touched, created = set(), {}
     for op in plan_ops:
         if files(sources(op, 'before')) != files(current):
             raise ChangePlanError('plan_source_inventory_changed')
         previous = values(current)
+        prior_relations = relation_ids(current)
         current, _ = recompile(op, actor=actor, planned_at=planned_at, id_prefix=id_prefix)
         final = values(current)
         additions = final.keys() - previous.keys()
         if additions & seen:
             raise ChangePlanError('plan_identity_reserved')
+        additions_relations = relation_ids(current) - prior_relations
+        if additions_relations & seen_relations:
+            raise ChangePlanError('plan_relation_identity_reserved')
+        seen_relations.update(additions_relations)
         seen.update(additions)
         created.update({i:final[i] for i in additions})
         touched.update(op['result_ids'])
@@ -72,6 +80,7 @@ def compile_sources(operations, *, actor, planned_at, id_prefix):
             value.update({k:created[identity][k] for k in AUDIT})
         else:
             value.update({k:prior[k] for k in AUDIT})
+            value['maturity'] = prior['maturity']
             if jcs(value) != jcs(prior):
                 from ._lifecycle_policy import _postconditions
                 _postconditions(original, final, {identity:[0]}, [], 'plan_edit')

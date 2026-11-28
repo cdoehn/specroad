@@ -74,9 +74,9 @@ def program(model, *, mode='mixed', repeat=False):
 
 
 class PlanProposalCase(ApplyCase):
-    def __init__(self,root,*,mode='mixed',repeat=False,start=True,approve=True):
+    def __init__(self,root,*,mode='mixed',repeat=False,start=True,approve=True,plan_factory=None):
         self.root=root;model=setup(root)
-        supplied,self.target,self.requirement=program(model,mode=mode,repeat=repeat)
+        supplied,self.target,self.requirement=(program(model,mode=mode,repeat=repeat) if plan_factory is None else plan_factory(model))
         first=prepare_proposal_for_model(model,**supplied).original
         put(root,first.path,first.source_bytes)
         self.originals,self.contexts=[first],[ProposalContext(first,snapshot(root))]

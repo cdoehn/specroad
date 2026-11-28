@@ -697,3 +697,5 @@
 - [Bundle 835 — gemeinsame Spec- und Planproposals](bundle-835-joint-proposals.md).
 
 - [Bundle 836 — Planquellen in Proposalprüfungen](bundle-836-proposal-plan-consumers.md).
+
+- [Bundle 837 — Impactvergleich der gemeinsamen Proposalanwendung](bundle-837-proposal-impact-oracle.md).

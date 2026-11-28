@@ -130,6 +130,12 @@ def prepare(model, operations, *, metadata_policy_version, actor, planned_at, pr
             _check_command(current,step.target_model,op)
         current = step.target_model
     target = rebuild(current,target_sources)
+    from ..graph.plan_sources import records as plan_records
+    initial_relations={e.identity.id for r in plan_records(initial) for e in r.relations}
+    final_relations=[e.identity.id for r in plan_records(target_sources) for e in r.relations]
+    if (len(final_relations)!=len(set(final_relations)) or
+            (set(final_relations)-initial_relations) & set(model.reserved_relation_ids)):
+        raise TargetError('plan_relation_identity_reserved')
     from ..migration.model_inputs import records
     from ..model.canonical import canonical_json_bytes
     removed = values(initial).keys() - values(target_sources).keys()

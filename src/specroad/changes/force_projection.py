@@ -114,20 +114,26 @@ def recorded_target(plan, before, decisions):
 
 
 def _plan_target(data, before, decisions):
-    require(len(data['operations']) == 1, 'force_explicit_plan_program_required', exit_code=2)
-    operation = data['operations'][0]
-    target = dict(before)
-    for row in operation['sources']:
-        path = row['path']; effect_path(path)
-        actual = before.get(path)
-        expected = None if row['before'] is None else row['before'].encode('utf-8')
-        observed = 'absent' if actual is None else sha256(actual).hexdigest()
-        requested = 'absent' if expected is None else sha256(expected).hexdigest()
-        _decision(decisions, actual == expected, 'stale:plan_source', path, observed, requested)
-        if row['after'] is None:
-            target.pop(path, None)
-        else:
-            target[path] = row['after'].encode('utf-8')
+    from .plan_program import compile_sources, selected, files, conditions
+    from .plan_source_operation import sources
+    operations=data['operations'];rows=selected(operations)
+    first=sources(rows[0],'before')+sources(rows[0],'after')
+    require(bool(first),'force_explicit_plan_program_required',exit_code=2)
+    prefix=first[0].projections[0].data['id'].split('-')[0]
+    initial,final,_=compile_sources(operations,actor=data['actor'],planned_at=data['planned_at'],id_prefix=prefix)
+    target=dict(before)
+    for row in conditions(operations):
+        path=row['path'];effect_path(path)
+        raw=before.get(path);observed='absent' if raw is None else sha256(raw).hexdigest()
+        requested='absent' if row['kind']=='absent' else row['expected_byte_sha256']
+        _decision(decisions,observed==requested,'stale:plan_source',path,observed,requested)
+    for path in files(initial).keys()-files(final).keys():target.pop(path,None)
+    target.update(files(final))
+    for row in data['result_artifacts']:
+        value=row['artifact']
+        if value['artifact_type'] in ('implementation_plan','plan_entry'):continue
+        path=artifact_path(value['artifact_type'],value['id'],prefix);effect_path(path)
+        target[path]=jcs(value)
     return target
 
 
@@ -157,6 +163,8 @@ def check_recorded_effects(data, targets, effects, resources):
     from ..migration.plan_values import unb64
     expected = {}
     for row in data['result_artifacts']:
+        if row['artifact']['artifact_type'] in ('implementation_plan','plan_entry'):
+            continue  # All projections are proved by the complete recorded carrier below.
         identity = row['artifact']['id']
         paths = [r['path'] for r in resources if r['artifact_id'] == identity]
         require(len(paths) == 1, 'force_recorded_target_identity_unbound')
@@ -167,8 +175,7 @@ def check_recorded_effects(data, targets, effects, resources):
             for row in op['changes']:
                 expected[row['path']] = metadata(None if row['after_bytes_base64'] is None else unb64(row['after_bytes_base64']))
         elif kind == 'plan_edit':
-            for row in op['sources']:
-                expected[row['path']] = metadata(None if row['after'] is None else row['after'].encode('utf-8'))
+            continue  # One final physical carrier per whole program, not per projection.
         elif kind == 'representation_normalize':
             path = op['path']
             require(path in targets and targets[path]['sha256'] == op['target_byte_sha256'],
@@ -177,5 +184,15 @@ def check_recorded_effects(data, targets, effects, resources):
         elif kind == 'baseline_create':
             from .baselines import object_documents
             for document in object_documents(op): expected[document.path] = metadata(document.content)
+    if any(op['op']=='plan_edit' for op in data['operations']):
+        from .plan_program import compile_sources, selected, files
+        from .plan_source_operation import sources
+        rows=selected(data['operations'])
+        first=sources(rows[0],'before')+sources(rows[0],'after')
+        require(bool(first),'force_explicit_plan_program_required')
+        initial,final,_=compile_sources(data['operations'],actor=data['actor'],planned_at=data['planned_at'],
+            id_prefix=first[0].projections[0].data['id'].split('-')[0])
+        old,new=files(initial),files(final)
+        for path in old.keys()|new.keys():expected[path]=metadata(new.get(path))
     require(set(effects) <= expected.keys(), 'force_unrequested_effect')
     require(all(targets.get(path) == bound for path, bound in expected.items()), 'force_recorded_target_binding')

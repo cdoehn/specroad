@@ -31020,6 +31020,25 @@
     "tests/test_plan_proposal_lint.py::test_semantic_diff_validates_plan_fields_and_retains_exact_inventory",
     "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[different_hash]",
     "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[different_plan]",
-    "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[ordinary]"
+    "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[ordinary]",
+    "tests/test_plan_proposals_right.py::test_approved_plan_content_changes_downgrade_once_with_final_audit",
+    "tests/test_plan_proposals_right.py::test_force_joint_target_preserves_negative_review_findings_and_original_reviews",
+    "tests/test_plan_proposals_right.py::test_invalid_joint_plan_stays_unpublishable[cycle]",
+    "tests/test_plan_proposals_right.py::test_invalid_joint_plan_stays_unpublishable[duplicate-id]",
+    "tests/test_plan_proposals_right.py::test_invalid_joint_plan_stays_unpublishable[foreign-id]",
+    "tests/test_plan_proposals_right.py::test_invalid_joint_plan_stays_unpublishable[missing-reference]",
+    "tests/test_plan_proposals_right.py::test_invalid_joint_plan_stays_unpublishable[ownership]",
+    "tests/test_plan_proposals_right.py::test_removed_identity_cannot_be_reintroduced_later_in_joint_program",
+    "tests/test_plan_proposals_right.py::test_resealed_joint_program_rejects_changed_native_bindings[chain]",
+    "tests/test_plan_proposals_right.py::test_resealed_joint_program_rejects_changed_native_bindings[extra-result]",
+    "tests/test_plan_proposals_right.py::test_resealed_joint_program_rejects_changed_native_bindings[precondition]",
+    "tests/test_plan_proposals_right.py::test_resealed_joint_program_rejects_changed_native_bindings[result]",
+    "tests/test_plan_proposals_right.py::test_same_joint_write_has_expected_preview_and_actual_postwrite_impact",
+    "tests/test_plan_proposals_right.py::test_stale_joint_approval_fails_without_product_write[basis]",
+    "tests/test_plan_proposals_right.py::test_stale_joint_approval_fails_without_product_write[quorum]",
+    "tests/test_plan_proposals_right.py::test_stale_joint_approval_fails_without_product_write[revision]",
+    "tests/test_plan_proposals_right.py::test_two_native_edits_returning_to_original_keep_original_bytes_and_revision",
+    "tests/test_plan_proposals_right.py::test_whole_plan_removal_is_published_without_retaining_deleted_carrier[False]",
+    "tests/test_plan_proposals_right.py::test_whole_plan_removal_is_published_without_retaining_deleted_carrier[True]"
   ]
 }
