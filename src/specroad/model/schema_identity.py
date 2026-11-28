@@ -51,4 +51,4 @@ RESULT_IDS += ('config-show-v1',)
 
 RESULT_IDS += ('native-authoring-command-v1', 'plan-authoring-command-v1',)
 
-RESULT_IDS += ('plan-observation-command-v1',)
+RESULT_IDS += ('plan-context-v1', 'plan-observation-command-v1',)

@@ -98,6 +98,17 @@ def command_example_inputs(root, command):
         from support.native_plan_authoring import example
         yield example(root, command)
         return
+    if command.command_id == 'plan.context':
+        from support.plan_coverage import requirement, project
+        req = requirement(1)
+        project(root, [], [req])
+        path = root / 'selection.json'
+        path.write_bytes(canonical_json_bytes({'format_version':'plan-context-request-v1',
+            'requirement_ids':[req['id']]}))
+        request = command.protocol.example.as_dict()
+        request['options'].update({'--input':str(path),'--project':str(root)})
+        yield request
+        return
     if command.command_id in ('plan.progress','plan.coverage','plan.impact'):
         from support.native_plan_authoring import setup, PLAN
         target = PLAN

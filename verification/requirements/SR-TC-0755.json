@@ -19,7 +19,7 @@
   },
   "preconditions": [
     "Bundle 830 21.j.C: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval.",
-    "Bundle 831 21.j.C: retained 21.j/21.k sequence, consistent passive import Work and independently bound expected/actual observations; Apply acceptance remains required.",
+    "Bundle 831 21.k.W: retained 21.j/21.k sequence, consistent passive import Work and independently bound expected/actual observations; Apply acceptance remains required.",
     "Bundle 832: confirmed 21.j.W retained; complete open 21.j.R/C and 21.k.W/R/C with independent native Apply gates. No Dev behavior execution."
   ],
   "primary_verification_id": "SR-VER-0054",

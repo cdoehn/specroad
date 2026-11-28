@@ -487,6 +487,8 @@ def builtin_registry() -> CommandRegistry:
     commands += plan_commands()
     from .plan_observation import plan_read_commands
     commands += plan_read_commands()
+    from .plan_context import context_commands
+    commands += context_commands()
     from .native_authoring import commands as native_authoring_commands
     commands += native_authoring_commands()
     from .document_commands import read_commands
@@ -504,7 +506,7 @@ def builtin_registry() -> CommandRegistry:
     commands += merge_commands()
     from .analyzer_commands import analyzer_commands
     commands += analyzer_commands()
-    readers = {'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
+    readers = {'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
     return CommandRegistry(tuple(replace(command, options=command.options + _read_runtime_options(),
         budget_policy_version='runtime-budget-v2') if command.command_id in readers else command
         for command in commands))

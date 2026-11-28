@@ -54,7 +54,7 @@ class SchemaCatalogChangePlanTests(unittest.TestCase):
         schemas += [configuration_json_schema(), configuration_json_schema("0.3.0"), change_plan_schema(), change_plan_schema(version="1.3.0"), change_plan_schema(version="1.4.0"), change_plan_schema(version="1.5.0")]
         schemas += [request_schema(command) for command in builtin_registry().commands]
         schemas += [result_json_schema(name) for name in (
-            'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-observation-command-v1',
+            'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-context-v1', 'plan-observation-command-v1',
             'json-envelope-v2', 'help-v1', 'version-info-v1', 'command-description-v1',
             'capabilities-v1', 'schema-catalog-v1', 'schema-document-v1', 'sarif-specroad-v1',
             'document-read-v1', 'model-validation-v1', 'proposal-validation-v1', 'proposal-check-v1', 'proposal-review-start-v1', 'proposal-review-v1', 'proposal-apply-v1', 'project-lock-v1',

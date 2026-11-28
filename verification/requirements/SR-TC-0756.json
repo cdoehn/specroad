@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-CONTEXT-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.k.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Each prepared 21.k stage requires its own actual Apply gate; no tests were run in Dev.",
+    "21.w/x integration, final exact-build resource measurements and human M19/M20 acceptance remain pending."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "SpecRoad MUSS nach X.8 einen vollständigen gebundenen Planungskontext für ausgewählte Anforderungen beziehungsweise Release-/Variantenscopes in einem Aufruf oder explizit fortsetzbarer Arbeit liefern.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "X.8.2: canonical complete native selection, variant boundaries, whole original plan carriers, all graph/task/code/test/evidence references, original-byte/inventory revalidation, no lost member at any page size, retained capture and complete native result_ref without normative writes."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Bundle 830 21.k.W: native complete synthetic model with original Markdown/JSON, Release, configuration and code/test/evidence references. No Dev behavior execution or product approval."
+  ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,28 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
-  "steps": [],
+  "steps": [
+    "Read the complete bound planning context and compare independent membership/original-byte oracles before and after pagination, retained snapshot work and actual native file delivery.",
+    "Check the independent command-description oracle: plan.context uses runtime-budget-v2 while durable continuation, code 8, checkpoint algorithms, writer lock and external Work effects remain unavailable (X.8.2)."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0756",
-  "test_ids": []
+  "test_ids": [
+    "test_description.DescriptionRobustnessTests.test_all_current_handlers_explicitly_declare_no_continuation",
+    "tests/test_plan_context.py::test_actual_cli_uses_closed_input_and_complete_context",
+    "tests/test_plan_context.py::test_code_test_evidence_and_requested_extra_context_are_retained",
+    "tests/test_plan_context.py::test_complete_two_plan_task_context_preserves_originals_and_stored_states",
+    "tests/test_plan_context.py::test_configuration_only_selection_uses_existing_applicability",
+    "tests/test_plan_context.py::test_equivalent_semantic_selection_and_all_pages_keep_full_hash_and_data",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data0]",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data1]",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data2]",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data3]",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data4]",
+    "tests/test_plan_context.py::test_invalid_selection_never_returns_positive_empty_context[selection_data5]",
+    "tests/test_plan_context.py::test_large_complete_result_is_bound_external_json_without_project_writes",
+    "tests/test_plan_context.py::test_original_change_after_evaluation_is_a_conflict_not_a_cached_context",
+    "tests/test_plan_context.py::test_release_and_milestone_seed_requirements_before_context_closure",
+    "tests/test_plan_context.py::test_retained_snapshot_work_owns_request_and_yields_no_early_result"
+  ]
 }

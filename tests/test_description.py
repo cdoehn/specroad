@@ -219,26 +219,27 @@ class DescriptionRobustnessTests(unittest.TestCase):
     def test_all_current_handlers_explicitly_declare_no_continuation(self):
         registry = builtin_registry()
         for command in registry.commands:
-            document = describe_command(registry, command.command_id)
-            work = document['work']
-            continuation = command.command_id in ('work.resume', 'migrate.plan', 'migrate.verify', 'merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run')
-            self.assertEqual(work['continuation_supported'], continuation)
-            self.assertEqual(document['stdout']['continuation']['supported'], continuation)
-            self.assertEqual(work['external_side_effects'], ['external_work_directory'] if continuation else [])
-            self.assertEqual(work['checkpoint_algorithms'], ['work-manifest-segments-v1'] if continuation else [])
-            self.assertEqual(document['write_effects']['external_work'], work['external_side_effects'])
-            self.assertEqual(document['lock_kind'],
-                             'bootstrap' if command.command_id in ('init', 'bundle.extract') else
-                             'writer' if command.command_id in (*NATIVE_WRITERS, 'migrate.apply', 'merge.apply', 'proposal.review.start', 'proposal.review', 'proposal.apply') else 'none')
-            self.assertEqual(8 in document['exit_codes'], continuation)
-            self.assertEqual(document['budget_policy_version'],
-                             'runtime-budget-v2' if command.command_id in (
-                                 'environment.check', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff',
-                                 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify',
-                                 'render', 'view.render', 'diagram', 'work.resume',
-                                 'migrate.plan', 'migrate.apply', 'migrate.verify', 'merge.plan', 'proposal.check',
-                                 'analyzer.request', 'analyzer.run') else None)
-            self.assertIsNone(document['stdout']['continuation']['sarif_fallback'])
+            with self.subTest(command=command.command_id):
+                document = describe_command(registry, command.command_id)
+                work = document['work']
+                continuation = command.command_id in ('work.resume', 'migrate.plan', 'migrate.verify', 'merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run')
+                self.assertEqual(work['continuation_supported'], continuation)
+                self.assertEqual(document['stdout']['continuation']['supported'], continuation)
+                self.assertEqual(work['external_side_effects'], ['external_work_directory'] if continuation else [])
+                self.assertEqual(work['checkpoint_algorithms'], ['work-manifest-segments-v1'] if continuation else [])
+                self.assertEqual(document['write_effects']['external_work'], work['external_side_effects'])
+                self.assertEqual(document['lock_kind'],
+                                 'bootstrap' if command.command_id in ('init', 'bundle.extract') else
+                                 'writer' if command.command_id in (*NATIVE_WRITERS, 'migrate.apply', 'merge.apply', 'proposal.review.start', 'proposal.review', 'proposal.apply') else 'none')
+                self.assertEqual(8 in document['exit_codes'], continuation)
+                self.assertEqual(document['budget_policy_version'],
+                                 'runtime-budget-v2' if command.command_id in (
+                                     'environment.check', 'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff',
+                                     'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify',
+                                     'render', 'view.render', 'diagram', 'work.resume',
+                                     'migrate.plan', 'migrate.apply', 'migrate.verify', 'merge.plan', 'proposal.check',
+                                     'analyzer.request', 'analyzer.run') else None)
+                self.assertIsNone(document['stdout']['continuation']['sarif_fallback'])
 
     def test_minimum_step_limits_are_explicitly_unmeasured(self):
         document = describe_command(builtin_registry(), 'command.describe')

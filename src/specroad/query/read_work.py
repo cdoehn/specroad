@@ -21,10 +21,11 @@ class ReadCommandWork:
         from .trace import _trace_steps
         from .why import _why_steps
         from .impact import _impact_steps
+        from .plan_context import _plan_context_steps
         from .project_query import _query_steps
         from .project_diff import _diff_steps
         from ..configurations.project_evaluation import _evaluate_steps
-        handlers = {'artifact.show': _show_steps, 'query': _query_steps,
+        handlers = {'plan.context': _plan_context_steps, 'artifact.show': _show_steps, 'query': _query_steps,
                     'trace': _trace_steps, 'why': _why_steps,
                     'impact': _impact_steps, 'diff': _diff_steps,
                     'configuration.evaluate': _evaluate_steps}
@@ -33,6 +34,8 @@ class ReadCommandWork:
         # Retained work owns its scope before the first phase. Resolve lexical
         # relative paths, without following symlinks or trusting future bytes.
         root = Path(root).absolute()
+        if command == 'plan.context':
+            arguments['request'] = thaw(freeze(arguments['request']))
         if command == 'query':
             if arguments.get('options') is not None:
                 arguments['options'] = thaw(freeze(arguments['options']))

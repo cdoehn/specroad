@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 537 · **Stand:** 27. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.110
+**Planrevision:** 546 · **Stand:** 28. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.110
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -82,6 +82,8 @@ keine Installation, keinen Budgetreset und keine Produktbenutzungsfreigabe.
 [Korrektur 828](history/bundle-828-atomic-status-read.md) erhält den erfolgreichen 21.h.W-Commit (913/999 bestätigt) und repariert das Lesen atomar ersetzter Teststatusdateien. Der neue Startcheckpoint enthält exakt den Fehlerstand; der vollständige Rest 21.h.R/C und 21.i.W/R/C behält seine eigenen Gates. Die folgenden Zielzähler sind bis dahin keine Abnahme.
 
 [Bundle 830](history/bundle-830-plan-impact-context.md) führt die vollständigen Gruppen 21.j und 21.k mit getrennten Apply-Gates fort. Die folgenden Zielzähler gelten erst nach dem jeweiligen Gate; danach folgt 21.l.W.
+
+[Korrektur 833](history/bundle-833-context-budget-contract.md) belegt die erfolgreichen 21.j.R/C-Commits aus 832 (921/999 bestätigt) und korrigiert den einzelnen Budgetvertragsfehler im Beschreibungstest. Der vollständige offene Rest 21.k.W/R/C behält IDs, Rollen, Umfang und eigene Apply-Gates. Die Zielzähler werden erst nach diesen Gates gültig.
 
 [Korrektur 832](history/bundle-832-proposal-plan-snapshot.md) erhält den erfolgreichen 21.j.W-Commit und führt den vollständigen offenen Rest 21.j.R/C und 21.k.W/R/C mit der Proposalcheck-Korrektur fort. Bestätigt sind 919/999; die folgenden Zielzähler benötigen jeweils ihr eigenes Apply-Gate.
 
@@ -408,11 +410,11 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 542
+plan_revision: 546
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 921
-last_completed_plan_commit: 21.j.C
-next_plan_commit: 21.k.W
+implementation_plan_commits_completed: 922
+last_completed_plan_commit: 21.k.W
+next_plan_commit: 21.k.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 829
@@ -434,7 +436,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **921** abgeschlossene. Nächste Position **21.k.W**.
+Zielstand nach dem eigenen erfolgreichen Gate **922** abgeschlossene. Nächste Position **21.k.R**.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

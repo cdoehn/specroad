@@ -85,6 +85,13 @@ def _with_currentness(schema, *, comparison=False):
 
 
 def _fields(schema_id):
+    if schema_id == 'plan-context-v1':
+        return _object({'format_version':{'const':'plan-context-v1'},
+            'context':{'type':'object'},
+            'context_sha256':{'type':'string','pattern':r'^[0-9a-f]{64}(?![\s\S])'},
+            'page':_object({'offset':{'type':'integer','minimum':0},
+                'limit':{'type':'integer','minimum':0},'total':{'type':'integer','minimum':0},
+                'node_ids':_array({'type':'string'})})})
     if schema_id == 'plan-observation-command-v1':
         return _object({'format_version': {'const': schema_id},
             'command_id': {'enum': ['plan.progress','plan.coverage','plan.impact']}, 'observation': {'type': 'object'}})
