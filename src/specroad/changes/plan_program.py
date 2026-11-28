@@ -30,6 +30,11 @@ def values(sources):
     return {p.data['id']: p.data for s in sources for p in s.projections}
 
 
+def relation_ids(sources):
+    from ..graph.plan_sources import records
+    return {edge.identity.id for record in records(sources) for edge in record.relations}
+
+
 def conditions(operations):
     """First observation of each carrier binds its ORIGINAL file or absence."""
     originals = {}
@@ -52,8 +57,6 @@ def compile_sources(operations, *, actor, planned_at, id_prefix):
     initial = current = sources(plan_ops[0], 'before')
     original = values(initial)
     seen = set(original)
-    from ..graph.plan_sources import records
-    relation_ids = lambda ss: {e.identity.id for r in records(ss) for e in r.relations}
     seen_relations = relation_ids(initial)
     touched, created = set(), {}
     for op in plan_ops:

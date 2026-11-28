@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Bundle 837 retains the complete 21.l.R target after the failed R gate; W is confirmed, R/C require their own successful Apply gates.",
+    "Bundle 837 retains the complete 21.l.C target after the failed R gate; W is confirmed, R/C require their own successful Apply gates.",
     "Final cross-component and platform integration 21.v/w/x and final human/resource acceptances remain open; no claim of semantic correctness, complete planning or product release."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "R-81 / X.8 / PLAN-PROPOSALS-835: real native Spec-only, Plan-only and mixed proposal paths with newly created shared reference targets; original-byte chain, exactly one final stamp, explicit human review, technical consistency and one guarded publication. R adds stale/negative/Force and actual-impact boundaries; C retains W/R bytes."
   },
   "preconditions": [
-    "21.l.R: independent small authored Markdown carriers and complete native synthetic specification projects; real retained review originals, typed host authority and native receipts; zero behavior tests in Dev."
+    "21.l.C: independent small authored Markdown carriers and complete native synthetic specification projects; real retained review originals, typed host authority and native receipts; zero behavior tests in Dev."
   ],
   "primary_verification_id": "SR-VER-0055",
   "required_environment": {
