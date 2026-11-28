@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Complete assigned Plan merge scope prepared in 21.m.R; successful behavior evidence requires this exact stage’s own Apply gate.",
+    "Complete assigned Plan merge scope prepared in 21.m.C; successful behavior evidence requires this exact stage’s own Apply gate.",
     "Full cross-component and platform integration 21.v/w/x plus final human/resource acceptances remain open; no product release or semantic correctness approval.",
     "Bundle 839 repairs the failed native source reader; all 16 original failure cases and 15 source regressions require this exact stage Apply gate."
   ],
@@ -19,7 +19,7 @@
     "scope": "R-82 / X.9 M01-M08 / PLAN-MERGE-838: native Plan projections, complete checkbox and field rules, stable IDs, atomic ordered lists and text, subtree removal versus edits, relation sets, original source spans and once-per-projection metadata."
   },
   "preconditions": [
-    "21.m.R: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
+    "21.m.C: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
   ],
   "primary_verification_id": "SR-VER-0056",
   "required_environment": {

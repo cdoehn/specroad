@@ -42,29 +42,14 @@ class PlanMerge:
                 if i+1 < len(source.sections) else len(source.source_bytes))
                 for source in carriers for i, s in enumerate(source.sections)}
         self.ids = sorted(set().union(*(self.values[r] for r in ROLES)))
-        self.removed_conflicts = self._removed_subtrees()
+        from .plan_structure import removed_subtrees
+        self.removed_conflicts = removed_subtrees(self.values)
 
     def owns(self, identity):
         return plan_identity(identity, self.observed)
 
     def originals(self, identifier):
         return {role: self.values[role].get(identifier, _MISSING) for role in ROLES}
-
-    def _removed_subtrees(self):
-        from ..authoring.plan_operations import _subtree
-        original, result = self.values['base'], set()
-        for side, other in (('ours', 'theirs'), ('theirs', 'ours')):
-            deleted = original.keys() - self.values[side].keys()
-            for identifier in sorted(deleted):
-                if original[identifier].get('parent_id') in deleted or identifier not in self.values[other]:
-                    continue
-                before = _subtree(original, identifier)
-                after = _subtree(self.values[other], identifier)
-                old = {i: fields(original[i]) for i in before}
-                new = {i: fields(self.values[other][i]) for i in after}
-                if jcs(old) != jcs(new):
-                    result.update(i for i in before if i in self.values[other])
-        return result
 
     def merge(self, identifier):
         from .conflicts import _rules
