@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.110
+## Version 0.2.111
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.107` |
+| Dokumentversion | `0.2.111` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 23. November 2026 |
+| Stand | 28. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.107 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.111 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -13857,6 +13857,43 @@ MUSS den Auftrag aus den Vorherbytes erneut auswerten und alle Nachherbytes,
 Projektionen, Metadaten und Modellwurzeln vergleichen. Eingelesene Daten sind
 keine Schreibfähigkeit. Ältere Operationsformen und ihre Nachweise bleiben
 unverändert; unbekannte Operationen bleiben abzuweisen.
+
+**PLAN-PROPOSALS-835, delegiert gemäß SPECROAD-DECISION-1.** Ein gemeinsamer
+Proposal-Change-Plan darf mehrere geordnete `plan_edit`-Operationen und die
+bestehenden generischen Spec-Operationen enthalten. Der einzelne direkte
+Authoringaufruf bleibt unverändert. Die vollständigen `before`-Planinventare
+verketteter Operationen MÜSSEN jeweils bytegleich dem unmittelbar vorherigen
+Plan-Zwischenstand entsprechen; Spec-Operationen erzeugen keinen zusätzlichen
+Markdown-Zwischenstand. Jeder Intent wird mit dem gebundenen Actor und Zeitpunkt
+nativ erneut ausgewertet. Die äußeren Dateipräbedingungen binden ausschließlich
+die ursprünglichen Bytes beziehungsweise anfänglichen Abwesenheiten, auch bei
+später neu angelegten Trägern. Alle Zwischenstände bleiben passive Daten.
+
+Erst der gemeinsame Endzustand entscheidet über offene Referenzen und
+Mindestkonsistenz; ein im selben Proposal neu angelegtes Requirement oder Task
+ist dort ein zulässiges Referenzziel. Identitätsreservierungen, eindeutige
+Struktur, native Intentguards und explizite Reihenfolge bleiben obligatorisch.
+Ein entferntes historisch freigegebenes Artefakt darf nicht dadurch verschwinden;
+eine innerhalb des Programms entfernte Identität darf nicht wieder als neue
+Identität vergeben werden. Ein solcher Vorgang braucht keinen zweiten Writer.
+
+Die vorhandene `change-metadata-v1`-Regel gilt einmal je endgültig verändertem
+Artefakt gegenüber der ursprünglichen Basis. Mehrere Planintents dürfen dessen
+Revision nicht mehrfach erhöhen. Ein fachlich unveränderter Endwert behält seine
+Metadaten; neue Artefakte behalten ihre native Anlagebindung. Die deklarierten
+Ergebnisse enthalten jeden noch vorhandenen Operationsowner genau einmal und
+keinen anschließend entfernten Owner. Der vollständig neu berechnete Endträger
+bestimmt die publizierten Bytes; unveränderte Träger bleiben bytegleich. Ein
+Proposal-Apply-Kontrollrecord bleibt eine dedizierte äußere Operation: die
+inneren Intents behalten ihren ursprünglichen Actor und Zeitpunkt, die äußere
+Apply-Auditbindung ersetzt sie nicht. Erklärungen und menschliche Entscheidungen
+bleiben an die ursprüngliche Inhaltsrevision und alle Operationsziele gebunden.
+
+Bei vorhandenen Planquellen ergänzt der Proposalcheck `checks.plan_consistency`
+mit `checked_rules=[format,type,identity,reference,ownership,cycle]`,
+`semantic_correctness_assessed=false` und `planning_completeness_assessed=false`.
+Die bestehende technische Gesamtvalidierung ist kein fachliches Vollständigkeits-
+oder Richtigkeitsurteil; historische Berichte ohne diese Ergänzung bleiben lesbar.
 
 Die bestehenden Transaktions-, Pfad-, Lock-, Historien-, Review- und
 Vollzielprüfungen gelten auch für Markdown. Eine entfernte Trägerdatei ist

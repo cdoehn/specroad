@@ -46,7 +46,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
+  "specification_sha256": "054e7ea0048fd4741bfd15ec9e214f611540d74463d5d19a5baf743b1fc84970",
   "steps": [
     "Invoke the same Why through Python, CLI, structured requests and a portable zipapp.",
     "Compare exact independent shortest-path sets, origin-specific distances, stored identities and configured depths.",

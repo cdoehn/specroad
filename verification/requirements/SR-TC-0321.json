@@ -40,7 +40,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
+  "specification_sha256": "054e7ea0048fd4741bfd15ec9e214f611540d74463d5d19a5baf743b1fc84970",
   "steps": [
     "Read and deterministically reserialize typed ReqIF scalar/enumeration definitions and objects; compare lexical values, IDs, metadata, explicit/default/absent provenance and original source bytes/hash.",
     "Project only definition/type IDs and valid JSON-intersection values through the existing bound mapping; independently verify first-export identity hashes and existing-context precedence.",

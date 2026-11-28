@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 550 · **Stand:** 28. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.110
+**Planrevision:** 551 · **Stand:** 28. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.111
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -12,6 +12,11 @@ Vor der Arbeit: [Projektregeln](../../DEVELOPMENT.md), [Grundlagen](rules/Grundl
 [PLAN-IMPACT-830](decisions/plan-impact-830.md) präzisiert die notwendige
 21.j-Bindungsauswahl und den vollständigen Planungskontext 21.k. Bundle 829
 ist sauber bestätigt; der Klärungsstand zählt keine Produktposition weiter.
+
+[PLAN-PROPOSALS-835](decisions/plan-proposals-835.md) bindet die gemeinsame
+Spec-/Plan-Operationsfolge für 21.l. Bundle 834 ist vollständig bestätigt
+(924/999); diese Klärung zählt keine Produktposition weiter. Der gesamte
+21.l-Scope und die nachfolgende Gruppe 21.m bleiben ungeteilt.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -412,7 +417,7 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 550
+plan_revision: 551
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 924
 last_completed_plan_commit: 21.k.C
