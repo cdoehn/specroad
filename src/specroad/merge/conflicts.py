@@ -36,7 +36,10 @@ def _originals(sources, observed, relations, key):
         raw = getattr(sources, role).files[observation['path']]
         if identity['kind']=='relation':
             result[role] = relations[role][identity['id']]
-        elif observation['value_domain']=='json-v1' and observation['storage_class']!='legacy_immutable':
+        elif observation['value_domain']=='plan-projection-v1':
+            from ..storage.plan_markdown import parse_plan
+            result[role] = parse_plan(raw, path=observation['path']).section(identity['id']).artifact.data
+        elif observation['value_domain']=='json-v1'  and observation['storage_class']!='legacy_immutable':
             result[role] = parsed(raw)
         else:
             result[role] = raw
@@ -62,6 +65,9 @@ def _rules(value):
     from ..model.domain_schemas import domain_schema, DOMAIN_TYPES
     from ..model.record_schemas import record_schema
     kind = value['artifact_type']
+    from ..model.plan_schemas import plan_schema, PLAN_TYPES
+    if kind in PLAN_TYPES:
+        return collection_rules(plan_schema(kind))
     return collection_rules(domain_schema(kind) if kind in DOMAIN_TYPES else record_schema(kind))
 
 
@@ -109,10 +115,13 @@ def build_merge_conflicts(sources, *, plan_id, history):
                     if path.startswith('attachments/')} for role in ROLES]
     for conflict in merge_attachments(*attachments).conflicts:
         add({'kind':'attachment','id':conflict.path,'version':None},conflict.kind)
-    ignored = {'revision','created_at','created_by','updated_at','updated_by','relations','maturity'}
+    from .plan_fields import PlanMerge
+    plans = PlanMerge(sources, observed)
+    plans.add_conflicts(add, blocked)
+    ignored = {'revision' ,'created_at','created_by','updated_at','updated_by','relations','maturity'}
     for key in sorted(set().union(*(set(observed[role]) for role in ROLES))):
         identity = next(observed[role][key][0] for role in ROLES if key in observed[role])
-        if identity['kind']=='attachment':
+        if identity['kind']=='attachment' or plans.owns(identity):
             continue
         values = _originals(sources,observed,relations,key)
         old,left,right = (values[role] for role in ROLES)

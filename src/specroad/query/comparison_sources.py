@@ -27,8 +27,9 @@ from .bundle_source import bundle_source
 from ._comparison_capture import SourceCapture
 
 
-def _git_json_paths(source, configuration):
-    """Mirror configured JSON discovery against the pinned physical Git tree."""
+def _git_json_paths(source, configuration, *, include_plan_sources=False):
+    """Discover configured carriers in the pinned tree; Plan consumers opt in."""
+    classes = (*CURRENT_JSON_CLASSES, PathClass.PLAN) if include_plan_sources else CURRENT_JSON_CLASSES
     entries = source._entries
     children = {}
     for path in entries:
@@ -62,11 +63,11 @@ def _git_json_paths(source, configuration):
         directory = inspect(path)
         category = classify_path(path, configuration)
         if directory is None:
-            if category in CURRENT_JSON_CLASSES:
+            if category in classes:
                 raise ModelError('git_path_missing', path=path)
             continue
         if not directory:
-            if category not in CURRENT_JSON_CLASSES:
+            if category not in classes:
                 raise ModelError('unclassified_normative_resource', path=path)
             paths.add(path)
             continue
@@ -76,6 +77,10 @@ def _git_json_paths(source, configuration):
         for _, child in rows:
             if inspect(child):
                 pending.append(child)
+            elif include_plan_sources and child.startswith('spec/implementation-plans/'):
+                if classify_path(child, configuration) is not PathClass.PLAN:
+                    raise ModelError('unclassified_normative_resource', path=child)
+                paths.add(child)
             elif child.endswith('.json'):
                 if classify_path(child, configuration) not in CURRENT_JSON_CLASSES:
                     raise ModelError('unclassified_normative_json', path=child)

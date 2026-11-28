@@ -61,7 +61,7 @@ def _local(root, reference):
     if reference is not None:
         raise ModelError('comparison_reference_not_allowed')
     from ..bundles._project_snapshot import ProjectBundleSnapshot
-    snapshot = ProjectBundleSnapshot(root)
+    snapshot = ProjectBundleSnapshot(root, include_plan_sources=True)
     return SourceCapture(snapshot.model.configuration, tuple(sorted(snapshot.payloads.items())),
                          str(snapshot.source.boundary.root), check=snapshot.verify_current)
 
@@ -79,7 +79,7 @@ def _git(root, reference):
     require_complete_markers(marker, proof)
     configuration = ProjectConfiguration(parse_json_object(source.read_bytes('specroad.json')))
     _complete_marker(marker, configuration.project_id)
-    files = {p: source.read_bytes(p) for p in _git_json_paths(source, configuration)}
+    files = {p: source.read_bytes(p) for p in _git_json_paths(source, configuration, include_plan_sources=True)}
     registry = configuration.data.get('language_registry')
     if registry is not None:
         files[registry['path']] = source.read_bytes(registry['path'])

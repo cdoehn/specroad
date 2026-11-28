@@ -49,6 +49,7 @@ ancestry, transition event, review authority or deletion is guessed here.
     successors = _successors(relations)
     supersedes = _successors(relations, inverse=False)
     decisions, originals = [], {}
+    from .plan_fields import plan_identity, projection_value
     files = {role: getattr(sources, role).files for role in ROLES}
     for key in sorted(set().union(*(set(observed[role]) for role in ROLES))):
         present = [role for role in ROLES if key in observed[role]]
@@ -56,7 +57,9 @@ ancestry, transition event, review authority or deletion is guessed here.
         if identity['kind'] != 'artifact' or key in blocked:
             continue
         raw = {role: files[role][observed[role][key][1]['path']] for role in present}
-        values = {role: parse_json_object(raw[role]) if role in raw else None for role in ROLES}
+        is_plan = plan_identity(identity, observed)
+        values = {role: (projection_value(raw[role], identity['id'], observed[role][key][1]['path'])
+                        if is_plan else parse_json_object(raw[role])) if role in raw else None for role in ROLES}
         old, left, right = (values[role] for role in ROLES)
         storage = {observed[role][key][1]['storage_class'] for role in present}
         protected = 'legacy_immutable' in storage or any(protected_record(values[role]) for role in present)
@@ -64,9 +67,9 @@ ancestry, transition event, review authority or deletion is guessed here.
         lifecycle = {role: _lifecycle(values[role]) for role in ROLES}
         targets = {role: sorted(successors[role].get(identity['id'], ())) for role in ROLES}
         predecessors = {role: sorted(supersedes[role].get(identity['id'], ())) for role in ROLES}
-        if protected and (len(set(raw.values())) != 1 or len(storage) != 1):
+        if protected and (len({jcs(values[r]) if is_plan else raw[r] for r in present}) != 1 or len(storage) != 1):
             kind = 'immutable_original_change'
-        elif old is not None and (left is None or right is None):
+        elif not is_plan and old is not None and (left is None or right is None):
             kind = 'artifact_absence_unproven'
         elif protected:
             selected = 'ours' if left is not None else 'theirs'

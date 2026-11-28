@@ -45,7 +45,8 @@ def _source_resource_details(source):
     keys = tuple(binding['baseline']['profile_keys']) if source.kind == 'baseline' else None
     model = owned_payload_model(files, source_label='merge-inventory:' + source.source_root,
                                 profile_keys=keys)
-    records = {record.path: record for record in model_records(model)}
+    all_records = tuple(model_records(model))
+    records = {record.path: record for record in all_records}
     registry = model.configuration.data.get('language_registry')
     registry_path = None if registry is None else registry['path']
     rows, entries = {}, []
@@ -71,6 +72,20 @@ def _source_resource_details(source):
                     _present(path, raw, value=relation.data, domain='relation-navigation-v1',
                         pointer='/relations/'+str(index), owner=record.identity.id,
                         scheme=relation.identity.id_scheme, storage=record.storage_class))
+        elif kind is PathClass.PLAN:
+            projections = [record for record in all_records if record.path == path]
+            for record in projections:
+                location = '/projections/' + record.identity.id
+                add(_identity('artifact', record.identity.id), _present(path, raw,
+                    value=record.data, domain='plan-projection-v1', pointer=location,
+                    scheme=record.identity.id_scheme, storage=record.storage_class))
+                for index, relation in enumerate(record.relations):
+                    add(_identity('relation', relation.identity.id), _present(path, raw,
+                        value=relation.data, domain='relation-navigation-v1',
+                        pointer=location+'/relations/'+str(index), owner=record.identity.id,
+                        scheme=relation.identity.id_scheme, storage=record.storage_class))
+            entries.append(ResourceEntry(path, 'plan_source', len(raw), sha256(raw).hexdigest(), None))
+            continue
         elif path == registry_path:
             identity = _identity('language_registry', registry['registry_id'], model.language_registry.version)
             observation = _present(path, raw, domain='bytes-v1')
@@ -102,4 +117,4 @@ def _source_resource_details(source):
             or model.manifest(model.artifacts, binding['scope_descriptor']).sha256
                != binding['model_root_sha256']):
         raise ModelError('merge_inventory_source_binding_mismatch')
-    return rows, inventory, tuple(records.values())
+    return rows, inventory, all_records

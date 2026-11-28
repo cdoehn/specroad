@@ -66,6 +66,13 @@ def plan_schema(kind, version=PLAN_SCHEMA_VERSION):
                 required=(*binding, 'relation_id'))))
         schema['required'] += ['plan_id', 'parent_id', 'parent_relation_id', 'implemented',
                                'entry_kind', 'work_kind', 'requirement_bindings']
+    for name, key in (('relations', 'relation_id'), ('prerequisites', 'relation_id'),
+                      ('requirement_bindings', 'relation_id'), ('coverage_claims', 'claim_id')):
+        if name in fields:
+            fields[name]['x-specroad-merge'] = {'kind': 'set', 'key': '/'+key}
+    for name, field in fields.items():
+        if field.get('type') == 'array' and 'x-specroad-merge' not in field:
+            field['x-specroad-merge'] = {'kind': 'ordered'}
     schema['additionalProperties'] = False
     return schema
 

@@ -4,6 +4,7 @@ ROLES = ('base', 'ours', 'theirs')
 PENDING = ['audited_resolution', 'merge_metadata', 'target_validation', 'publication']
 FIELD_CLASSES = ('scalar_change', 'type_change', 'remove_edit', 'ordered_sequence_change',
     'collection_semantics_required', 'set_element_conflict', 'schema_invalid_combination')
+PLAN_CLASSES = ('plan_source_spans',)
 BINARY_CLASSES = ('attachment_binary_change', 'resource_binary_change')
 GUARD_CLASSES = ('identity_collision', 'identity_history_unresolved', 'relation_owner_change',
     'relation_absence_unproven', 'relation_origin_metadata_change', 'relation_remove_edit',
@@ -30,7 +31,7 @@ def schema():
         'rule','mapping','language_registry','language_package','attachment','archive']},
         'id': nonempty, 'version': nullable(nonempty)})
     binding = {'path': nonempty, 'pointer': text, 'size': count, 'byte_sha256': sha,
-        'value_sha256': sha, 'value_domain': {'enum':['json-v1','bytes-v1','relation-navigation-v1']},
+        'value_sha256': sha, 'value_domain': {'enum':['json-v1','bytes-v1','relation-navigation-v1','plan-projection-v1']},
         'owner_id': nullable(nonempty), 'id_scheme': nullable(nonempty),
         'storage_class': {'enum':['current','legacy_immutable']}}
     observation = {'anyOf': [object_schema({'state': {'const':'absent'},
@@ -42,7 +43,7 @@ def schema():
     row = object_schema({'conflict_id': {'type':'string','pattern':r'^MC-[0-9a-f]{64}(?![\s\S])'},
         'identity':identity, 'artifact_ids':array(nonempty),
         'pointer': {'type':'string','pattern':r'^(?:/(?:[^~]|~[01])*)*(?![\s\S])'},
-        'conflict_class':{'enum':list(FIELD_CLASSES+BINARY_CLASSES+GUARD_CLASSES)},
+        'conflict_class':{'enum':list(FIELD_CLASSES+BINARY_CLASSES+GUARD_CLASSES+PLAN_CLASSES)},
         'values':object_schema({role:value for role in ROLES}),
         'observations':object_schema({role:observation for role in ROLES}),
         'element_keys':array({}),

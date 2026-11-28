@@ -93,7 +93,7 @@ def _known_revision(sources, values, identifier):
     files = sources.ours.files
     objects = None
     for path, raw in sorted(files.items()):
-        if not path.startswith('spec/'):
+        if not path.startswith('spec/') or not path.endswith('.json'):
             continue
         record = parsed(raw)
         if record.get('artifact_type') != 'baseline':
@@ -161,10 +161,15 @@ def prepare_merge_metadata(raw, sources, *, history, expected_plan_sha256):
             if row['identity']['kind'] == 'relation':
                 for owner in row['artifact_ids']:
                     actors[jcs({'kind': 'artifact', 'id': owner, 'version': None})] = event['actor']
+        from .plan_fields import PlanMerge
+        from .plan_metadata import prepare_plans
+        plans = PlanMerge(sources, observed)
+        plan_rows, plan_files, plan_conflicts = prepare_plans(plans, decisions, actors)
+        rows.extend(plan_rows); files.update(plan_files); conflicts.extend(plan_conflicts)
         merged_relations = {}
         for key in keys:
             identity = identities[key]
-            if identity['kind'] != 'relation':
+            if identity['kind'] != 'relation' or plans.owns(identity):
                 continue
             values = _originals(sources, observed, relations, key)
             try:
@@ -174,7 +179,7 @@ def prepare_merge_metadata(raw, sources, *, history, expected_plan_sha256):
                 conflicts.append({'identity': identity, 'reason': error.reason})
         for key in keys:
             identity = identities[key]
-            if identity['kind'] == 'relation':
+            if identity['kind'] == 'relation' or plans.owns(identity):
                 continue  # Relations are stored within their actual owner file.
             values = _originals(sources, observed, relations, key)
             observations = {role: observed[role][key][1] for role in ROLES if key in observed[role]}

@@ -42,6 +42,32 @@ def member_spans(raw):
 
 def metadata_edits(section, raw, before, after):
     fields = member_spans(raw)
+    removed = set(before) - set(after)
+    if removed:
+        # Remove complete contiguous members with precisely one adjacent comma.
+        # Retain all surviving tokens and their original whitespace/escapes.
+        cuts, index = [], 0
+        while index < len(fields):
+            if fields[index][0] not in removed:
+                index += 1
+                continue
+            start = index
+            while index < len(fields) and fields[index][0] in removed:
+                index += 1
+            if index < len(fields):
+                cuts.append((fields[start][1], fields[index][1]))
+            else:
+                cuts.append((fields[start-1][3] if start else fields[start][1], fields[index-1][3]))
+        changed = raw
+        for start, end in reversed(cuts):
+            changed = changed[:start]+changed[end:]
+        from dataclasses import replace
+        from .plan_markdown import SourceSpan
+        local = replace(section, metadata=SourceSpan(0, len(changed)))
+        for edit in reversed(metadata_edits(local, changed,
+                {k:v for k,v in before.items() if k not in removed}, after)):
+            changed = changed[:edit.start]+edit.after+changed[edit.end:]
+        return [SourceEdit(section.metadata.start, section.metadata.end, raw, changed)]
     edits = []
     present = set()
     for name, _, start, end in fields:

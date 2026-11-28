@@ -87,7 +87,7 @@ def _new(value, shape):
         jcs(metadata).decode('utf-8') + '\n```\n' + value['description'], indent)
 
 
-def _existing(source, section, end, value, shape):
+def _existing(source, section, end, value, shape, *, allow_field_removal=False):
     raw = source.source_bytes
     before = section.artifact.data
     start = section.header.start
@@ -98,7 +98,9 @@ def _existing(source, section, end, value, shape):
     for key, field in value.items():
         if key not in DERIVED or key in old:
             after[key] = field
-    if set(old) - set(value):
+    if allow_field_removal:
+        after = {k:v for k,v in after.items() if k in value}
+    elif set(old) - set(value):
         raise ModelError('plan_metadata_removal_requires_explicit_edit')
     edits = list(metadata_edits(section, metadata, old, after))
     from .plan_edit_values import SourceEdit
@@ -132,7 +134,8 @@ def _existing(source, section, end, value, shape):
     return chunk
 
 
-def render_plan_sources(sources, values, *, id_prefix, raw_targets=False):
+def render_plan_sources(sources, values, *, id_prefix, raw_targets=False,
+                        original_sections=None, original_preambles=None, allow_field_removal=False):
     """Render complete desired preorder; refuse all unrequested projections.
 
     Existing material outside an affected heading/metadata/body span is reused.
@@ -146,6 +149,10 @@ def render_plan_sources(sources, values, *, id_prefix, raw_targets=False):
         for index, section in enumerate(sections):
             end = sections[index + 1].header.start if index + 1 < len(sections) else len(source.source_bytes)
             originals[section.artifact.data['id']] = source, section, end
+    if original_sections is not None:
+        originals.update(original_sections)
+    if original_preambles is not None:
+        preambles.update(original_preambles)
     result = []
     for group in values:
         root = group[0]['id']
@@ -155,7 +162,7 @@ def render_plan_sources(sources, values, *, id_prefix, raw_targets=False):
             previous = originals.get(value['id'])
             original = None if previous is None else _shape(previous[1].header.read(previous[0].source_bytes))
             shape = ('heading', 1) if not index else _choose(original, value['parent_id'], headings, lists, root)
-            chunk = _new(value, shape) if previous is None else _existing(*previous, value, shape)
+            chunk = _new(value, shape) if previous is None else _existing(*previous, value, shape, allow_field_removal=allow_field_removal)
             if chunks[-1] and not chunks[-1].endswith(b'\n'):
                 chunks[-1] += b'\n'
             chunks.append(chunk)

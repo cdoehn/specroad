@@ -699,3 +699,7 @@
 - [Bundle 836 — Planquellen in Proposalprüfungen](bundle-836-proposal-plan-consumers.md).
 
 - [Bundle 837 — Impactvergleich der gemeinsamen Proposalanwendung](bundle-837-proposal-impact-oracle.md).
+
+- [Bundle 838 — native Planfelder und gebundene Mergeanwendung](bundle-838-plan-merge.md).
+
+- [Bundle 839 — native Planquellen im vollständigen offenen Merge-Rest](bundle-839-plan-merge-sources.md).

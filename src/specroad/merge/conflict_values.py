@@ -6,7 +6,7 @@ from ..model.errors import ModelError
 from ..model._schema import validate_builtin
 from ..storage.json_syntax import parse_json_object as parsed
 from .inventory import _plan_id
-from .conflict_schema import ROLES, FIELD_CLASSES, BINARY_CLASSES, GUARD_CLASSES, schema
+from .conflict_schema import ROLES, FIELD_CLASSES, BINARY_CLASSES, GUARD_CLASSES, PLAN_CLASSES, schema
 
 
 @dataclass(frozen=True, init=False)
@@ -65,9 +65,10 @@ def _allowed(row, blocked):
     if jcs(row['identity']) in blocked:
         return []
     kind = row['conflict_class']
-    if kind not in FIELD_CLASSES+BINARY_CLASSES:
+    is_plan = any(obs['value_domain']=='plan-projection-v1' for obs in row['observations'].values())
+    if kind not in FIELD_CLASSES+BINARY_CLASSES+PLAN_CLASSES:
         return []
-    choices = ['take_'+role for role in ('ours','theirs','base') if row['values'][role]['state']=='present']
+    choices = ['take_'+role for role in ('ours','theirs','base') if row['values'][role]['state']=='present' or is_plan and kind in FIELD_CLASSES]
     if kind in FIELD_CLASSES:
         choices.append('value')
     return choices
@@ -113,6 +114,17 @@ def _stored_consistency(row):
         impact = row['impact']['by_role'][role]
         if len({edge['relation_id'] for edge in impact})!=len(impact):
             raise ModelError('merge_conflict_impact_identity')
+    if row['conflict_class'] in PLAN_CLASSES:
+        if row['pointer'] != '/@source_spans' or identity['kind'] != 'artifact':
+            raise ModelError('merge_plan_span_binding')
+        for role in ROLES:
+            obs, value = row['observations'][role], row['values'][role]
+            if obs['state']=='present':
+                if obs['value_domain']!='plan-projection-v1' or value.get('domain')!='json-v1' or type(value.get('value')) is not str:
+                    raise ModelError('merge_plan_span_binding')
+                original = value['value'].encode('utf-8')
+                if len(original)!=obs['size'] or sha256(original).hexdigest()!=obs['byte_sha256']:
+                    raise ModelError('merge_plan_span_binding')
     keys = row['element_keys']
     if (row['conflict_class']=='set_element_conflict') != bool(keys) or any(type(key) in (dict,list) for key in keys):
         raise ModelError('merge_conflict_collection_keys')

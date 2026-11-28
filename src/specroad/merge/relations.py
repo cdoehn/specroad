@@ -26,11 +26,12 @@ def merge_relations(sources, *, history, removed_ours=(), removed_theirs=()):
     removed_ours = _removals(removed_ours, values['base'], values['ours'])
     removed_theirs = _removals(removed_theirs, values['base'], values['theirs'])
     blocked = {jcs(row['identity']) for row in conflicts}
+    from .plan_fields import plan_identity
     candidates = []
     for identifier in sorted(set().union(*(set(values[role]) for role in ROLES))):
         identity = {'kind': 'relation', 'id': identifier, 'version': None}
         key = jcs(identity)
-        if key in blocked:
+        if key in blocked or plan_identity(identity, observed):
             continue
         old, left, right = (values[role].get(identifier) for role in ROLES)
         present = [value for value in (old, left, right) if value is not None]

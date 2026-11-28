@@ -11,6 +11,8 @@ from ..graph.scope_descriptors import ScopeDescriptor
 from ..model.canonical import canonical_json_bytes
 from ..model.domain_schemas import DOMAIN_TYPES, validate_domain_fields
 from ..model.paths import PathClass
+from ..model.plan_schemas import validate_plan_fields
+from ..model.versions import PLAN_TYPES
 from ..model.record_schemas import validate_record_fields
 from ..query.show import _preflight
 from ..security.resource_access import opened_resource, directory_entries, resource_is_directory
@@ -62,7 +64,7 @@ def _archive_paths(source):
 class ProjectBundleSnapshot:
     """Own the selected bytes and the original observation used to recheck them."""
 
-    def __init__(self, root):
+    def __init__(self, root, *, include_plan_sources=False):
         from ._extracted_root import PartialRootMarker
         try:
             source = ProjectSource(root)
@@ -71,7 +73,8 @@ class ProjectBundleSnapshot:
         _preflight(source)
         previous_manifest = _previous_manifest(source)
         receipts = ReceiptSnapshot(source, imported_manifest=previous_manifest)
-        snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
+                                      include_plan_sources=include_plan_sources)
         if (snapshot.source.boundary._root_identity != source.boundary._root_identity
                 or snapshot.source.configuration_bytes != source.configuration_bytes):
             raise BundleError('bundle_project_changed', code=None, exit_code=6)
@@ -81,8 +84,11 @@ class ProjectBundleSnapshot:
         for artifact in model.artifacts:
             if artifact.get('schema_version') == '0.1.0' and model.legacy_manifest is not None:
                 continue  # TargetModel already requalified the exact original closure.
-            (validate_domain_fields if artifact['artifact_type'] in DOMAIN_TYPES else
-             validate_record_fields)(artifact)
+            if artifact['artifact_type'] in PLAN_TYPES:
+                validate_plan_fields(artifact, id_prefix=model.configuration.id_prefix)
+            else:
+                (validate_domain_fields if artifact['artifact_type'] in DOMAIN_TYPES else
+                 validate_record_fields)(artifact)
         closure, native, artifacts, _ = export_scope(model, descriptor)
         require(set(closure.artifact_ids) == {a['id'] for a in model.artifacts}
                 and set(closure.resource_ids) == {resource_identity(r) for r in model.resources}
