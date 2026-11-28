@@ -87,7 +87,22 @@ def _with_currentness(schema, *, comparison=False):
 def _fields(schema_id):
     if schema_id == 'plan-context-v1':
         return _object({'format_version':{'const':'plan-context-v1'},
-            'context':{'type':'object'},
+            'context':_object({
+                'selection':_object({'format_version':{'const':'plan-context-request-v1'},
+                    'requirement_ids':_array({'type':'string'}),'context_ids':_array({'type':'string'}),
+                    'release_id':_nullable({'type':'string'}),'configuration_id':_nullable({'type':'string'})}),
+                'selected_requirement_ids':_array({'type':'string'}),'candidate_ids':_array({'type':'string'}),
+                'context_ids':_array({'type':'string'}),'nodes':_array({'type':'object'}),
+                'relations':_array({'type':'object'}),'boundary_references':_array({'type':'object'}),
+                'excluded_candidates':_array({'type':'object'}),'configuration':_nullable({'type':'object'}),
+                'requirements':_array({'type':'object'}),
+                'plan_carriers':_array(_object({'plan_id':{'type':'string'},'path':{'type':'string'},
+                    'sha256':{'type':'string'},'source':{'type':'string'}})),
+                'sources':_array(_object({'path':{'type':'string'},'sha256':{'type':'string'},
+                    'size':{'type':'integer','minimum':0}})),
+                'complete':{'const':True},
+                'validation_scope':{'const':'complete_current_project_planning_context'},
+                'atomic_snapshot':{'const':False},'approval_granted':{'const':False},'write_authorized':{'const':False}}),
             'context_sha256':{'type':'string','pattern':r'^[0-9a-f]{64}(?![\s\S])'},
             'page':_object({'offset':{'type':'integer','minimum':0},
                 'limit':{'type':'integer','minimum':0},'total':{'type':'integer','minimum':0},

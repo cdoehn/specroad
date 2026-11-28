@@ -691,3 +691,5 @@
 - [Bundle 832: vollständige Planquellen im Proposalcheck](bundle-832-proposal-plan-snapshot.md).
 
 - [Bundle 833: Budgetvertrag des Planungskontexts](bundle-833-context-budget-contract.md).
+
+- [Bundle 834 — Planungskontext-Rest nach Speicherplatzfehler](bundle-834-context-storage-restart.md).

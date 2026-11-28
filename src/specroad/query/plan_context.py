@@ -22,6 +22,15 @@ def _page(offset, limit):
         raise ModelError('plan_context_nonnegative_page_required')
 
 
+def _input_current(binding):
+    if binding is None:return
+    boundary,path,raw=binding
+    try:actual=boundary.read_bytes(path)
+    except FileNotFoundError as error:
+        raise ModelError('query_input_changed',path=path) from error
+    if actual!=raw:raise ModelError('query_input_changed',path=path)
+
+
 def _current(source,names,originals):
     _preflight(source)
     if current_model_paths(source)!=names:
@@ -73,9 +82,7 @@ def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None):
         payload['page']=dict(offset=offset,limit=limit,total=len(identities),node_ids=identities[offset:offset+limit])
         yield 'evaluated'
         _current(source,names,originals)
-        if input_binding is not None:
-            boundary,path,raw=input_binding
-            if boundary.read_bytes(path)!=raw:raise ModelError('query_input_changed',path=path)
+        _input_current(input_binding)
         from ..cli.result_schemas import validate_result_document
         validate_result_document('plan-context-v1',payload)
         raw=canonical_json_bytes(payload)
@@ -83,11 +90,14 @@ def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None):
             from ._plan_context_delivery import publish_context
             reference=publish_context(raw,source.boundary)
             _current(source,names,originals)
+            _input_current(input_binding)
             return CommandResult('plan.context',project=project,details=details,result_ref=reference)
         return CommandResult('plan.context',project=project,details=details,result=payload)
     except SnapshotCaptureError as error:
         from ..cli.results import FailureKind
-        mapped=OperationFailure(FailureKind.CONFLICT,error.reason)
+        kind = (FailureKind.SECURITY if error.reason == 'unsafe_or_changed_source' else
+                FailureKind.ENVIRONMENT if error.reason == 'source_io_failure' else FailureKind.CONFLICT)
+        mapped=OperationFailure(kind,error.reason)
         return read_failure('plan.context',mapped,project,details)
     except (OperationFailure,ModelError,SafetyViolation,BundleError,OSError) as error:
         return read_failure('plan.context',error,project,details)

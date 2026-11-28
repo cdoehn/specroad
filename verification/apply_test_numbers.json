@@ -30991,6 +30991,20 @@
     "tests/test_plan_context.py::test_large_complete_result_is_bound_external_json_without_project_writes",
     "tests/test_plan_context.py::test_original_change_after_evaluation_is_a_conflict_not_a_cached_context",
     "tests/test_plan_context.py::test_release_and_milestone_seed_requirements_before_context_closure",
-    "tests/test_plan_context.py::test_retained_snapshot_work_owns_request_and_yields_no_early_result"
+    "tests/test_plan_context.py::test_retained_snapshot_work_owns_request_and_yields_no_early_result",
+    "tests/test_plan_context_right.py::test_cancelled_retained_capture_releases_its_own_guard_without_project_writes",
+    "tests/test_plan_context_right.py::test_delivery_failure_keeps_source_and_never_substitutes_a_truncated_success",
+    "tests/test_plan_context_right.py::test_every_inventory_change_after_evaluation_prevents_delivery[configuration]",
+    "tests/test_plan_context_right.py::test_every_inventory_change_after_evaluation_prevents_delivery[new]",
+    "tests/test_plan_context_right.py::test_every_inventory_change_after_evaluation_prevents_delivery[remove]",
+    "tests/test_plan_context_right.py::test_every_inventory_change_after_evaluation_prevents_delivery[same_revision]",
+    "tests/test_plan_context_right.py::test_excluded_plan_entry_is_still_transported_only_as_original_carrier_context",
+    "tests/test_plan_context_right.py::test_input_change_during_external_publication_prevents_result_handoff",
+    "tests/test_plan_context_right.py::test_invalid_declared_relation_cannot_look_like_complete_empty_context",
+    "tests/test_plan_context_right.py::test_large_output_in_project_or_symlinked_scratch_is_refused",
+    "tests/test_plan_context_right.py::test_original_plan_text_changes_are_detected_and_checkbox_is_not_inferred",
+    "tests/test_plan_context_right.py::test_snapshot_capture_change_is_detected_before_graph_evaluation",
+    "tests/test_plan_context_right.py::test_variant_exclusion_retains_boundary_relation_and_original_binding",
+    "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics"
   ]
 }
