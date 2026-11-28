@@ -18,7 +18,7 @@
     "scope": "R-80: complete direct/indirect plan places including completed entries, exact source and binding hashes, explicit selected native rebind, current target revalidation, expected/actual/observed separation, historical incompleteness, unchanged unrelated Tasks/text/checkboxes."
   },
   "preconditions": [
-    "Bundle 830 21.j.R: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval."
+    "Bundle 830 21.j.C: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval."
   ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {

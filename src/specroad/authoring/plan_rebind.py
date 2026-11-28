@@ -1,8 +1,6 @@
 """Explicit bound selection, preserving all unrelated plan and Task data."""
-from copy import deepcopy
-from ..model.errors import ModelError
 from ..graph.plan_bindings import requirement_contexts
-from ..graph.plan_impact import _bindings
+from ..graph._plan_impact_inventory import _bindings
 from .plan_operations import _resolve, require
 
 

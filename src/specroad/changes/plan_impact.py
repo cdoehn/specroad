@@ -5,10 +5,7 @@ from ..graph.plan_impact import plan_impacts, incomplete
 
 
 def file_values(files):
-    from ..model.configuration import ProjectConfiguration
-    from ..model.paths import classify_path, PathClass
     from ..storage.json_syntax import parse_json_object
-    from ..storage.plan_markdown import parse_plan
     configuration = parse_json_object(files['specroad.json'])
     if configuration['schema_version'] == '0.1.0':
         from ..migration.reference01 import inventory_bytes
