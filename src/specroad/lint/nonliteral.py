@@ -11,9 +11,12 @@ from ..model._schema import validate_builtin
 from ..model.domain_fields import approved_required_fields
 from ..model.domain_schemas import DOMAIN_TYPES, domain_schema
 from ..model.record_schemas import record_schema
+from ..model.plan_schemas import plan_schema
+from ..model.versions import PLAN_TYPES
 from ..model.errors import ModelError
 from ..profiles.composition_values import EffectiveProfile
 from .reporting import lint_findings_report
+from ._sources import owned_sources
 
 
 def _rationale_findings(index, selected):
@@ -22,7 +25,8 @@ def _rationale_findings(index, selected):
         source = index[identity]
         value = source.data
         kind = value["artifact_type"]
-        schema = (domain_schema if kind in DOMAIN_TYPES else record_schema)(kind, value["schema_version"])
+        schema_for = plan_schema if kind in PLAN_TYPES else domain_schema if kind in DOMAIN_TYPES else record_schema
+        schema = schema_for(kind, value["schema_version"])
         if "rationale" not in schema["properties"]:
             continue
         reason = None
@@ -77,10 +81,7 @@ def lint_core(sources, *, selected_ids=None, profile=None, fail_on="error", stri
         raise ModelError("core_lint_fail_policy_invalid")
     if any(s.path is not None and (type(s.path) is not str or not s.path) for s in sources):
         raise ModelError("core_lint_source_path_required")
-    paths = [s.path for s in sources if s.path is not None]
-    if len(paths) != len(set(paths)):
-        raise ModelError("core_lint_duplicate_source_path")
-    records = tuple(SourceRelations(s.source_bytes, path=s.path) for s in sources)
+    records = owned_sources(sources)
     rules = () if profile is None else profile.minimum_relation_rules()
     obligations = RelationObligations(records, profile_rules=rules)
     index = {r.identity.id: r for r in records}

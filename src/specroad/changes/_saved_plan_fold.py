@@ -27,6 +27,8 @@ def fold_saved_plan(plan, model, *, observed_base_root, observed_scope):
     if plan_mode(value['operations']):
         folded = prepare_plans(model, value['operations'], metadata_policy_version=value['metadata_policy_version'],
             actor=value['actor'], planned_at=value['planned_at'], preconditions=value['preconditions'])
+        if {c.id:c.candidate_sha256 for c in folded.candidates} != {r['artifact']['id']:r['sha256'] for r in value['result_artifacts']}:
+            raise TargetError('declared_plan_result_mismatch')
     elif standard_mode(value['operations']):
         folded = prepare_standard(model, value['operations'], metadata_policy_version=value['metadata_policy_version'],
             actor=value['actor'], planned_at=value['planned_at'], preconditions=value['preconditions'])

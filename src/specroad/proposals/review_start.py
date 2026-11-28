@@ -76,7 +76,7 @@ def review_start_project(root, operand, *, expected_revision, actor, planned_at,
         original = supplied.original()
         require(original.data['revision'] == expected_revision, 'proposal_revision_conflict', exit_code=6)
         require(original.data['proposal_status'] == 'draft', 'proposal_review_start_requires_draft')
-        snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True)
         require(snapshot.raw.get(original.path) == original.source_bytes,
                 'proposal_input_changed', exit_code=6)
         validation, check = _fresh_reports(snapshot, original, services)

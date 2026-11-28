@@ -82,7 +82,7 @@ def review_project(root, operand, *, expected_revision, decision, actor, planned
         original = supplied.original()
         require(original.data['revision'] == expected_revision, 'proposal_revision_conflict', exit_code=6)
         decision_state(original.data['proposal_status'], decision)
-        snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True)
         require(snapshot.raw.get(original.path) == original.source_bytes,
                 'proposal_input_changed', exit_code=6)
         proof = assessment(snapshot, original, services, version=assessment_version(original, decision))

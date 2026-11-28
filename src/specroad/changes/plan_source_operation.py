@@ -43,8 +43,11 @@ def result_owners(value):
 
 
 def deleted_paths(operations):
-    return sorted(row['path'] for op in operations if op['op'] == 'plan_edit'
-                  for row in op['sources'] if row['after'] is None)
+    rows = [op for op in operations if op['op']=='plan_edit']
+    if not rows: return []
+    before={s.path for s in sources(rows[0],'before')}
+    after={s.path for s in sources(rows[-1],'after')}
+    return sorted(before-after)
 
 
 def preconditions(value):
@@ -92,24 +95,29 @@ def recompile(value, *, actor, planned_at, id_prefix):
 
 
 def check_envelope(value):
+    from .plan_program import selected, outer_apply, compile_sources, conditions, values
     operations = value['operations']
     if not any(op['op'] == 'plan_edit' for op in operations):
         return
-    if len(operations) != 1:
-        raise ChangePlanError('plan_source_specialist_sequence_required')
-    op = operations[0]
-    all_sources = sources(op, 'before') + sources(op, 'after')
+    if outer_apply(operations):
+        # The dedicated Apply reducer rechecks the exact embedded plan with its
+        # original actor/time and verifies the outer control evidence separately.
+        selected(operations[:-1])
+        return
+    rows = selected(operations)
+    all_sources = sources(rows[0], 'before') + sources(rows[0], 'after')
     if not all_sources:
         raise ChangePlanError('plan_source_inventory_required')
     prefix = all_sources[0].projections[0].data['id'].split('-')[0]
-    _, changed = recompile(op, actor=value['actor'], planned_at=value['planned_at'], id_prefix=prefix)
-    if value['result_artifacts'] != [{'artifact': v, 'sha256': digest(v)} for v in changed]:
+    _, target, owners = compile_sources(operations, actor=value['actor'],
+        planned_at=value['planned_at'], id_prefix=prefix)
+    final = values(target)
+    declared = {r['artifact']['id']:r['artifact'] for r in value['result_artifacts']
+        if r['artifact']['artifact_type'] in ('implementation_plan','plan_entry')}
+    if declared != {i:final[i] for i in owners}:
         raise ChangePlanError('plan_source_envelope_results')
-    from hashlib import sha256
-    preconditions = [({'kind': 'absent', 'path': row['path']} if row['before'] is None else
-        {'kind': 'file', 'path': row['path'], 'expected_byte_sha256': sha256(row['before'].encode('utf-8')).hexdigest()})
-        for row in op['sources']]
-    if value['preconditions'] != preconditions:
+    actual = {r.get('path'):r for r in value['preconditions'] if r['kind'] != 'artifact'}
+    if any(actual.get(row['path']) != row for row in conditions(operations)):
         raise ChangePlanError('plan_source_precondition_binding')
 
 

@@ -70,9 +70,7 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
         from ..changes._normalization_target import normalization_documents
         normalized, normalized_resources, _ = normalization_documents(model, operations)
         target = materialize_target(model, normalized + normalized_resources)
-    if any(op['op'] == 'plan_edit' for op in operations):
-        from .native_plan import _check_command
-        _check_command(model, target, operations[0])
+    # Native Plan guards are evaluated for every ordered intent by the fold.
     txid = 'saved-' + str(uuid4())
     gates = publication_gates(sources, target, services=services,
         transaction_id=None if dry_run else txid, request_id=None if dry_run else request_id)

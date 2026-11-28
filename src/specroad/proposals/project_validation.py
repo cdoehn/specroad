@@ -36,7 +36,7 @@ def validate_proposal_project(root, operand, *, cwd=None):
         supplied = ProposalInput(source, operand, cwd)
         try:
             original = supplied.original()
-            snapshot = InspectionSnapshot(root, None)
+            snapshot = InspectionSnapshot(root, None, include_plan_sources=True)
             context = ProposalContext(original, snapshot.model)
             report = validate_proposal(context)
         finally:

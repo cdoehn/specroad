@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 551 · **Stand:** 28. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.111
+**Planrevision:** 555 · **Stand:** 28. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.111
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -17,6 +17,15 @@ ist sauber bestätigt; der Klärungsstand zählt keine Produktposition weiter.
 Spec-/Plan-Operationsfolge für 21.l. Bundle 834 ist vollständig bestätigt
 (924/999); diese Klärung zählt keine Produktposition weiter. Der gesamte
 21.l-Scope und die nachfolgende Gruppe 21.m bleiben ungeteilt.
+
+[Bundle 835](history/bundle-835-joint-proposals.md) erhält den bestätigten Stand 924/999 und
+führt 21.l vollständig mit getrennten Apply-Gates fort. Die folgenden
+Zielzähler gelten erst nach dem jeweiligen erfolgreichen Gate; danach 21.m.W.
+
+[Korrektur 836](history/bundle-836-proposal-plan-consumers.md) erhält den erfolgreich übernommenen
+Klärungscommit PLAN-PROPOSALS-835 und korrigiert die neun Fehler aus 21.l.W.
+Bestätigt bleiben 924/999; der vollständige offene W/R/C-Rest behält eigene
+Gates. Die folgenden Zielzähler sind bis zum jeweiligen Commit keine Abnahme.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -417,11 +426,11 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 551
+plan_revision: 555
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 924
-last_completed_plan_commit: 21.k.C
-next_plan_commit: 21.l.W
+implementation_plan_commits_completed: 925
+last_completed_plan_commit: 21.l.W
+next_plan_commit: 21.l.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 834
@@ -443,7 +452,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **924** abgeschlossene. Nächste Position **21.l.W**.
+Zielstand nach dem eigenen erfolgreichen Gate **925** abgeschlossene. Nächste Position **21.l.R**.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

@@ -86,7 +86,7 @@ def _apply(root, operand, *, expected_revision, actor, planned_at, change_plan_i
     def prepare():
         original = supplied.original()
         require(original.data['revision'] == expected_revision, 'proposal_revision_conflict', exit_code=6)
-        snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True)
         require(snapshot.raw.get(original.path) == original.source_bytes, 'proposal_input_changed', exit_code=6)
         if checked_work is not None:
             from ._work_handoff import check_work_handoff
@@ -111,7 +111,7 @@ def _apply(root, operand, *, expected_revision, actor, planned_at, change_plan_i
         _preflight(source); snapshot.verify_current()
         return _result(operations, None, audit, dry_run=True,
             impact={key:checked.data[key] for key in ('plan_impacts','plan_impact')})
-    initial_snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+    initial_snapshot = InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True)
     if checked_work is not None:
         from ._work_handoff import check_work_handoff
         check_work_handoff(checked_work, initial_snapshot, initial, services)

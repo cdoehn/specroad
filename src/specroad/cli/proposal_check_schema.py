@@ -14,6 +14,8 @@ def check_schema():
         target_model_root_sha256=_nullable(sha), target_sources_sha256=_nullable(sha),
         checks={'type': 'object', 'additionalProperties': False, 'properties': {
             'validation': native, 'lint': native, 'diff': native,
+            'plan_consistency': _object(dict(checked_rules={'const':['format','type','identity','reference','ownership','cycle']},
+                semantic_correctness_assessed={'const':False}, planning_completeness_assessed={'const':False})),
             **{key: {'type': 'array', 'items': native} for key in ('queries', 'renders', 'impact')}}},
         audit=_object(dict(proposal_id=_nullable(text), base=_nullable(native), tool_version=text,
             started_at=text, ended_at=text, outcome={'enum': ['passed', 'failed']},

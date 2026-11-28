@@ -24,7 +24,8 @@ def _gates(gates, policy, plan, model):
             'command':policy.data(), 'gate_resources':g.resources_sha256})) for g in gates)
     required = set(policy.required_gate_ids)
     operations = plan.data['operations']
-    if any(op['op'] == 'plan_edit' for op in operations):
+    from .plan_candidates import mode as plan_mode
+    if plan_mode(operations):
         required.add('extension:plan-authoring')
     if any(op['op'] in ('proposal_control', 'proposal_create', 'proposal_change') for op in operations):
         from ..proposals._control_dispatch import adapter

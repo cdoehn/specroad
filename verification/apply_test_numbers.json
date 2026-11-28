@@ -31005,6 +31005,21 @@
     "tests/test_plan_context_right.py::test_original_plan_text_changes_are_detected_and_checkbox_is_not_inferred",
     "tests/test_plan_context_right.py::test_snapshot_capture_change_is_detected_before_graph_evaluation",
     "tests/test_plan_context_right.py::test_variant_exclusion_retains_boundary_relation_and_original_binding",
-    "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics"
+    "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics",
+    "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[mixed]",
+    "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[plan]",
+    "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[spec]",
+    "tests/test_plan_proposals.py::test_new_requirement_and_plan_binding_are_checked_in_one_virtual_target",
+    "tests/test_plan_proposals.py::test_plan_only_unplanned_scope_is_not_a_rejection",
+    "tests/test_plan_proposals.py::test_two_plan_intents_stamp_one_final_revision_and_preserve_other_sections",
+    "tests/test_plan_proposal_lint.py::test_duplicate_owner_is_rejected_even_with_identical_carrier_binding",
+    "tests/test_plan_proposal_lint.py::test_lint_checks_all_owners_of_one_carrier_without_approving_them",
+    "tests/test_plan_proposal_lint.py::test_lint_retains_derived_requirement_edges_when_rebuilding_sources",
+    "tests/test_plan_proposal_lint.py::test_semantic_diff_does_not_accept_invalid_plan_fields[implementation_plan]",
+    "tests/test_plan_proposal_lint.py::test_semantic_diff_does_not_accept_invalid_plan_fields[plan_entry]",
+    "tests/test_plan_proposal_lint.py::test_semantic_diff_validates_plan_fields_and_retains_exact_inventory",
+    "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[different_hash]",
+    "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[different_plan]",
+    "tests/test_plan_proposal_lint.py::test_shared_path_requires_the_same_native_carrier_and_plan[ordinary]"
   ]
 }

@@ -693,3 +693,7 @@
 - [Bundle 833: Budgetvertrag des Planungskontexts](bundle-833-context-budget-contract.md).
 
 - [Bundle 834 — Planungskontext-Rest nach Speicherplatzfehler](bundle-834-context-storage-restart.md).
+
+- [Bundle 835 — gemeinsame Spec- und Planproposals](bundle-835-joint-proposals.md).
+
+- [Bundle 836 — Planquellen in Proposalprüfungen](bundle-836-proposal-plan-consumers.md).

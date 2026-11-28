@@ -37,8 +37,12 @@ def _services(basis, target, report):
     from ..lint import lint_core
     from ..query.semantic_diff import compare_semantic
     checks = report['checks']
-    left = tuple(SourceRelations(d.content, path=d.path) for d in basis.documents)
-    right = tuple(SourceRelations(d.content, path=d.path) for d in target.documents)
+    from ..migration.model_inputs import records
+    left = records(basis)
+    right = records(target)
+    if basis.plan_sources or target.plan_sources:
+        checks['plan_consistency'] = dict(checked_rules=['format','type','identity','reference','ownership','cycle'],
+            semantic_correctness_assessed=False, planning_completeness_assessed=False)
     checks['lint'] = lint_core(right, profile=target.profile)
     require(checks['lint']['core_checks_passed'], 'proposal_lint_failed')
     queries, renders = [], []

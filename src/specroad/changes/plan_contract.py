@@ -51,6 +51,8 @@ def _result_bindings(value):
                 and not (value["operations"][-1]["op"] == "proposal_control"
                          and "apply_check" in value["operations"][-1])):
             raise ChangePlanError("human_review_planner_required", pointer="/actor")
+    from .plan_program import removed_ids
+    owners.difference_update(removed_ids(value['operations']))
     if set(results) != owners:
         raise ChangePlanError("result_owner_set_mismatch", pointer="/result_artifacts", code="SRV146")
     if not value["operations"] and value["base"]["model_root_sha256"] != value["expected_result"]["model_root_sha256"]:

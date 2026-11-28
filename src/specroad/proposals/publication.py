@@ -116,11 +116,12 @@ def verify_proposal_publication(proof, approved, applied, context):
                 after_sha256=None if entry['after'] is None else entry['after']['sha256'])
         old = proof.before.source_files.get(entry['path'])
         new = proof.after.source_files.get(entry['path'])
-        require(new is not None and (len(new), sha256(new).hexdigest()) ==
+        require((None if new is None else len(new), None if new is None else sha256(new).hexdigest()) ==
                 (entry['after_size'], entry['after_sha256']), 'proposal_completion_after_bytes_mismatch')
         require((old is not None) == entry['existed_before'], 'proposal_completion_before_missing')
         if old is not None:
             require((len(old), sha256(old).hexdigest()) ==
                     (entry['before_size'], entry['before_sha256']), 'proposal_completion_before_bytes_mismatch')
-    changed = {p for p, raw in proof.after.source_files.items() if proof.before.source_files.get(p) != raw}
+    changed = {p for p in proof.after.source_files.keys() | proof.before.source_files.keys()
+        if proof.before.source_files.get(p) != proof.after.source_files.get(p)}
     require(changed == {r['path'] for r in journal['files']}, 'proposal_completion_write_set_mismatch')

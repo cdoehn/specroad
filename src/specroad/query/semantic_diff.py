@@ -10,6 +10,8 @@ from ..model.domain_schemas import validate_domain_fields
 from ..model.errors import ModelError
 from ..model.record_contracts import RECORD_TYPES
 from ..model.record_schemas import validate_record_fields
+from ..model.plan_schemas import validate_plan_fields
+from ..model.versions import PLAN_TYPES
 from ._semantic_classes import (
     _configuration_comparison, _field_category, _owned_variant_inputs,
     _timing_comparisons, _variant_scope,
@@ -36,7 +38,9 @@ def compare_semantic(before, after, *, before_configuration=None,
     for inputs in (before, after):
         for record in inputs.records:
             value = record.data
-            validate = validate_record_fields if value['artifact_type'] in RECORD_TYPES else validate_domain_fields
+            kind = value['artifact_type']
+            validate = (validate_plan_fields if kind in PLAN_TYPES else
+                        validate_record_fields if kind in RECORD_TYPES else validate_domain_fields)
             validate(value)
     base = compare_artifacts(before, after).data
     left = {record.identity.id: record.data for record in before.records}

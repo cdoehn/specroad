@@ -428,6 +428,10 @@
       "kind": "versioned normative binary64/canonical byte vectors, not presentation output",
       "provider": "tests/data/jcs-rfc8785-v1.json"
     },
+    "SR-FIX-JOINT-PLAN-PROPOSALS-v1": {
+      "kind": "Small independent authored Markdown carriers and native synthetic specification files; real check, explicitly provided human review, guarded writer, original receipts and replay. Complete byte inventories on refusal; no production approval or behavior execution in Dev.",
+      "provider": "tests/support/plan_proposals.py; tests/test_plan_proposals.py"
+    },
     "SR-FIX-JSON-PATCH-v1": {
       "kind": "RFC 6902 value vectors and owned synthetic artifact update inputs; no live transaction or CLI proof",
       "provider": "tests/data/json-patch-rfc6902-v1.json"
@@ -1229,6 +1233,7 @@
     "SR-FIX-IMPORT-WORK-v1",
     "SR-FIX-ISOLATED-CPYTHON-v1",
     "SR-FIX-JCS-RFC8785-v1",
+    "SR-FIX-JOINT-PLAN-PROPOSALS-v1",
     "SR-FIX-JSON-PATCH-v1",
     "SR-FIX-JUNIT-MAPPING-RIGHT-v1",
     "SR-FIX-JUNIT-MAPPING-v1",

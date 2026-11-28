@@ -63,7 +63,7 @@ def publish_proposal_change(edit, model, *, change_plan_id, planned_at,
     from ..changes._publication_observation import _root
     _root(model)
     from ..authoring._inspection_snapshot import InspectionSnapshot
-    observed = InspectionSnapshot(model.binding.source_root, None, include_archive_objects=True)
+    observed = InspectionSnapshot(model.binding.source_root, None, include_archive_objects=True, include_plan_sources=True)
     require(observed.model._sources_sha256 == model._sources_sha256,
             'proposal_change_basis_changed', exit_code=6)
     selected = _gates(model, revision, services)
