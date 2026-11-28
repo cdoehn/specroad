@@ -33,7 +33,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "054e7ea0048fd4741bfd15ec9e214f611540d74463d5d19a5baf743b1fc84970",
+  "specification_sha256": "7e0a55b635286a4b5c83866bd11fdc72589517e676ff6745d16aa05df2a927e8",
   "steps": [
     "Plan one supported complete read-only handler without execution; publish initial work and run a resume through current runtime/context checks under a continuously held work mutex.",
     "Check exact stored machine results and unchanged request/work/plan bindings; resume again without rerunning the handler or creating a new generation.",

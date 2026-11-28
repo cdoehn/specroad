@@ -42,7 +42,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "054e7ea0048fd4741bfd15ec9e214f611540d74463d5d19a5baf743b1fc84970",
+  "specification_sha256": "7e0a55b635286a4b5c83866bd11fdc72589517e676ff6745d16aa05df2a927e8",
   "steps": [
     "Create, validate and check the native Proposal in an isolated Python-only process, then export through public argv and structured commands; verify exact bytes, original four-value binding and no_changes.",
     "Inspect and validate the exact native patch, require explicit local transport authorization under apply_guarded before payload, then native PublicationAuthority for a draft only; compare unchanged Fachbytes.",

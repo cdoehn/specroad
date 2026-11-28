@@ -39,7 +39,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "054e7ea0048fd4741bfd15ec9e214f611540d74463d5d19a5baf743b1fc84970",
+  "specification_sha256": "7e0a55b635286a4b5c83866bd11fdc72589517e676ff6745d16aa05df2a927e8",
   "steps": [
     "Create complete native requirements through the real authoring writer; compare source-field and record hashes through presentation data, actual NDJSON bytes and verified bundles.",
     "Create an original full-data request from the recipient, run the real offline analyzer and import/show the separate original report bytes; assert no normative input changes.",

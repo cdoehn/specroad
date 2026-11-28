@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.111
+## Version 0.2.112
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.111` |
+| Dokumentversion | `0.2.112` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 28. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.111 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.112 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -13754,6 +13754,69 @@ Für Pläne ist die Metadatenpolicy `merge-metadata-v1` auf projizierte
 Artefakte anzuwenden; die gemeinsame Trägerdatei wird genau einmal aus den
 explizit aufgelösten Feldern und erhaltenen Rohtextspannen erstellt. Nicht
 betroffene Einträge behalten ihre originalen Metadaten und Texte.
+
+### X.9.1 Gebundene Markdownprojektionen im gemeinsamen Merge
+
+**PLAN-MERGE-838, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Diese additive Präzisierung von 10.15.1–10.15.6 gilt ausschließlich für native
+`plan-markdown-v1`-Träger; unveränderte JSON-, Archiv- und Anhangverträge bleiben
+bestehen. Eine physische Datei erscheint einmal im Ressourceninventar. Jede
+PLN-/ENT-Projektion erscheint zusätzlich als bestehende Identitätsart `artifact`
+mit `value_domain: plan-projection-v1`, Pointer `/projections/<feste-ID>`,
+`owner_id: null`, vollständigem Trägerbytehash/-größe und getrenntem JCS-Hash
+des nativen Projektionswerts. Planrelationen behalten `relation-navigation-v1`
+und ihren tatsächlichen Owner; ihr Pointer ist
+`/projections/<Owner-ID>/relations/<Index>` im nativen Relationsinventar.
+Der Index ist Navigation, niemals Identität. Keine JSON-Schattenquelle entsteht.
+
+Die drei vollständig gebundenen nativen Quellen belegen die An-/Abwesenheit
+von Planprojektionen. Nur hier darf M06 Abwesenheit als Löschkandidat auswerten.
+Identitätsgeschichte, Erstellungsmetadaten und geschützte Originale bleiben
+vorherige Gates. Plan-eigene Relationsmengen werden in ihren Ownerprojektionen
+vereinigt; abgeleitete Struktur-, Planungs- und Voraussetzungskanten werden
+ausschließlich aus dem endgültigen Ziel neu projiziert. Eine fremde Relation
+wird durch eine Planlöschung weder gelöscht noch umgeschrieben.
+
+Die Mengen `relations`, `prerequisites`, `requirement_bindings` und
+`coverage_claims` benutzen ihre festen Schlüssel `relation_id` beziehungsweise
+`claim_id`. Alle übrigen Listen, insbesondere `children`, bleiben atomare
+geordnete Werte; keine Namensheuristik. Abwesenheit eines optionalen Feldes
+bleibt von null, leer und false verschieden. Eine Plan-Remove/Edit-Auflösung
+darf ausdrücklich eine abwesende Seite wählen; diese Erlaubnis gilt nicht für
+generische unbelegte Ressourcenlöschungen. Ein eigener Wert muss weiterhin
+zur nativen Projektion und zum vollständigen Ziel passen.
+
+Ein entferntes Teilbaumglied gegen Änderung, Verschiebung oder neue Kinder
+auf der anderen Seite erzeugt einen adressierbaren Remove/Edit-Konflikt.
+Unabhängige Änderungen anderer Geschwisterlisten bleiben kombinierbar. Bei
+unvereinbarer Gesamtstruktur bleibt der Vollzielbefund sichtbar; weder Eltern,
+Geschwisterreihenfolgen noch Außenreferenzen werden automatisch repariert.
+Trägerpfad und Eigentumswechsel müssen den bestehenden nativen Pfad- und
+Eigentumsregeln entsprechen; der Dateiname ist kein Ersatz für die feste ID.
+
+Neben fachlichen Feldkonflikten existiert die explizite Plan-Konfliktklasse
+`plan_source_spans` am reservierten Pointer `/@source_spans`: Ihre drei Werte
+sind vollständige UTF-8-Originalträger der vorhandenen Seiten. Sie entsteht,
+wenn bei gleichen fachlichen Projektionen konkurrierende Originalspannen
+keiner eindeutigen unveränderten Quelle zugeordnet werden können. Zulässig
+sind ausschließlich explizite Take-Entscheidungen, keine frei erfundenen Bytes.
+Bei unabhängigen fachlichen Änderungen werden unveränderte Abschnitte, Tokens,
+Prosa und Präambel aus einer eindeutig gewählten Originalquelle weiterverwendet.
+Die Spannenwahl bestimmt nur die Darstellung; aufgelöste Projektionswerte und
+native Struktur bestimmen weiterhin das Ziel. Lässt sich dieses Ziel nicht
+verlustfrei erzeugen und erneut nativ prüfen, entsteht kein Schreibkandidat.
+
+`merge-metadata-v1` gilt je Projektion. Unveränderte Ours-Projektionen erhalten
+ihre Auditwerte, unverändert übernommene Theirs-Projektionen ihre vorhandenen
+Werte; kombinierte oder explizit aufgelöste Projektionen werden einmal mit der
+bestehenden Regel fortgeschrieben. Eine reine Spannenwahl ohne geänderten
+Projektionswert erzeugt keine neue Inhaltsrevision. Jede vollständige
+Markdowndatei entsteht nur einmal. Katalog, Auflösungsereignisse, Originalquellen, Metadatenkandidat
+und vollständiges Spec-/Planziel bleiben miteinander gebunden. Einzel- und
+bewusste Sammelauflösung protokollieren jede einzelne Wahl. Force ersetzt keine
+Zielwahl, keine Byte-/Quellbindung und keine harte Transaktionsgrenze; negative
+Fachbefunde bleiben erhalten. Work-Fortsetzung rekonstruiert denselben Vertrag.
+Nur der vorhandene gemeinsame Writer publiziert nach seinen aktuellen Gates.
 
 ## X.10 Integration ohne zweite Fachwelt
 
