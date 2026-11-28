@@ -90,6 +90,11 @@ def _stored_consistency(row):
         if observation['state']=='absent' and value['state']!='absent':
             raise ModelError('merge_conflict_absent_source')
         if observation['state']=='present':
+            if observation['value_domain']=='plan-projection-v1' and (
+                    identity['kind']!='artifact' or observation['pointer']!='/projections/'+identity['id']
+                    or observation['storage_class']!='current'
+                    or not any(marker in identity['id'] for marker in ('-IPLAN-', '-PENTRY-'))):
+                raise ModelError('merge_plan_projection_binding')
             if (identity['kind']=='relation') != (observation['owner_id'] is not None):
                 raise ModelError('merge_conflict_owner_binding')
             if not row['pointer'] and value['state']!='present':

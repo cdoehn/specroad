@@ -75,8 +75,33 @@ class PlanMerge:
         prepared = [fields(values[role]) for role in ROLES]
         return merge_owned(*prepared, rules=rules)
 
+    def _relation_guards(self, add):
+        # Derived edges belong to structure. Stored edges retain the ordinary
+        # identity/owner/creation guards even though their set is merged here.
+        stored, derived = {}, {}
+        for role in ROLES:
+            for identifier,value in self.values[role].items():
+                for relation in value['relations']:
+                    stored.setdefault(relation['relation_id'], {})[role] = (identifier, relation)
+            for identity, observation in self.observed[role].values():
+                if identity['kind']=='relation' and observation['pointer'].startswith('/projections/'):
+                    if identity['id'] not in stored or role not in stored[identity['id']]:
+                        derived.setdefault(identity['id'], set()).add(role)
+        for identifier, by_role in stored.items():
+            kind = None
+            if identifier in derived:
+                kind = 'relation_invalid_combination'
+            elif len({row[0] for row in by_role.values()}) != 1:
+                kind = 'relation_owner_change'
+            elif any(len({jcs(row[1].get(field)) for row in by_role.values()}) > 1
+                     for field in ('created_at', 'created_by')):
+                kind = 'relation_origin_metadata_change'
+            if kind:
+                add({'kind':'relation','id':identifier,'version':None},kind)
+
     def add_conflicts(self, add, blocked):
         from .plan_spans import conflicting_carriers
+        self._relation_guards(add)
         for identifier in self.ids:
             identity = {'kind': 'artifact', 'id': identifier, 'version': None}
             if jcs(identity) in blocked:

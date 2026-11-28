@@ -39,11 +39,20 @@ def _role(values):
     return None
 
 
+def _signatures(available):
+    # Equal projections can still carry different original spelling. Preserve
+    # unilateral spelling and expose competing spelling instead of discarding it.
+    values = [jcs(row[1].artifact.data) for row in available.values()]
+    if len(set(values)) == 1:
+        return {r: row[0].source_bytes[row[1].header.start:row[2]] for r,row in available.items()}
+    return {r: signature(row) for r,row in available.items()}
+
+
 def conflicting_carriers(plans):
     roots = set()
     for identifier in plans.ids:
         available = {r: plans.sections[r][identifier] for r in ROLES if identifier in plans.sections[r]}
-        if _role({r: signature(row) for r, row in available.items()}) is None:
+        if _role(_signatures(available)) is None:
             roots.update(row[0].projections[0].data['id'] for row in available.values())
     preambles = {}
     for role, sources in plans.carriers.items():
@@ -77,12 +86,12 @@ def originals(plans, targets, preferred):
         explicit = [choices[root] for root in owners if root in choices]
         if explicit and len(set(explicit)) > 1:
             raise ModelError('merge_plan_span_selection_conflict')
-        role = explicit[0] if explicit else _role({r: signature(row) for r, row in available.items()})
+        role = explicit[0] if explicit else _role(_signatures(available))
         if role is None:
             raise ModelError('merge_plan_span_selection_required')
         if role not in available:
             role = preferred.get(identifier) or next(r for r in ('ours','theirs','base') if r in available)
-        elif not explicit and len({signature(row) for row in available.values()}) == 1:
+        elif not explicit and len(set(_signatures(available).values())) == 1:
             role = preferred.get(identifier) or role
         selected[identifier] = available[role]
     for role, sources in plans.carriers.items():

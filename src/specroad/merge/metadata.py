@@ -99,7 +99,8 @@ def _known_revision(sources, values, identifier):
         if record.get('artifact_type') != 'baseline':
             continue
         rows = [row for row in record.get('manifest', [])
-                if row.get('role') == 'artifact' and row.get('id') == identifier]
+                if (row.get('role') == 'artifact' and row.get('id') == identifier)
+                or row.get('source_path', '').endswith('.md')]
         if not rows:
             continue
         if objects is None:
@@ -108,7 +109,15 @@ def _known_revision(sources, values, identifier):
         # Reconstruct its native historical model root, not just row hashes.
         verify_baseline_objects(raw, objects)
         for row in rows:
-            historical = parsed(files[row['object_path']])
+            if row.get('source_path', '').endswith('.md'):
+                from ..storage.plan_markdown import parse_plan
+                projections = {p.data['id']:p.data for p in parse_plan(files[row['object_path']],
+                               path=row['source_path']).projections}
+                if identifier not in projections:
+                    continue
+                historical = projections[identifier]
+            else:
+                historical = parsed(files[row['object_path']])
             if (historical.get('id') != identifier or historical.get('artifact_type') != values['theirs']['artifact_type']
                     or historical.get('schema_version') != values['theirs']['schema_version']):
                 raise MetadataError('merge_historical_identity_mismatch')

@@ -31070,6 +31070,20 @@
     "tests/test_plan_merge_sources.py::test_plan_source_requires_the_project_migration_in_both_readers[git]",
     "tests/test_plan_merge_sources.py::test_plan_source_requires_the_project_migration_in_both_readers[local]",
     "tests/test_plan_merge_sources.py::test_plan_symlink_cannot_substitute_the_bound_carrier[git]",
-    "tests/test_plan_merge_sources.py::test_plan_symlink_cannot_substitute_the_bound_carrier[local]"
+    "tests/test_plan_merge_sources.py::test_plan_symlink_cannot_substitute_the_bound_carrier[local]",
+    "tests/test_plan_merge_right.py::test_changes_in_distinct_sibling_lists_combine",
+    "tests/test_plan_merge_right.py::test_competing_parent_destinations_preserve_three_values",
+    "tests/test_plan_merge_right.py::test_concurrent_preamble_spelling_needs_an_explicit_original_take",
+    "tests/test_plan_merge_right.py::test_cross_plan_move_combines_with_unilateral_text_change",
+    "tests/test_plan_merge_right.py::test_forged_projection_pointer_cannot_bypass_passive_binding_checks",
+    "tests/test_plan_merge_right.py::test_missing_null_empty_false_and_zero_are_distinct_field_values[-False]",
+    "tests/test_plan_merge_right.py::test_missing_null_empty_false_and_zero_are_distinct_field_values[False-0]",
+    "tests/test_plan_merge_right.py::test_missing_null_empty_false_and_zero_are_distinct_field_values[None-False]",
+    "tests/test_plan_merge_right.py::test_set_remove_edit_keeps_explicit_three_original_collections",
+    "tests/test_plan_merge_right.py::test_stored_relation_owner_cannot_be_changed_as_a_derived_move",
+    "tests/test_plan_merge_right.py::test_subtree_delete_against_new_grandchild_exposes_each_retained_member",
+    "tests/test_plan_merge_right.py::test_unilateral_move_and_other_side_text_edit_combine",
+    "tests/test_plan_merge_right.py::test_unilateral_optional_field_removal_preserves_untouched_json_tokens",
+    "tests/test_plan_merge_right.py::test_unilateral_original_spelling_is_retained_without_new_audit"
   ]
 }
