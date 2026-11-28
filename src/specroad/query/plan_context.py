@@ -15,34 +15,7 @@ from ..graph.plan_sources import records as plan_records
 from ._read_errors import read_failure, read_details
 from .read_work import complete_read_steps
 from .show import _preflight
-
-
-def _page(offset, limit):
-    if type(offset) is not int or type(limit) is not int or min(offset,limit)<0:
-        raise ModelError('plan_context_nonnegative_page_required')
-
-
-def _input_current(binding):
-    if binding is None:return
-    boundary,path,raw=binding
-    try:actual=boundary.read_bytes(path)
-    except FileNotFoundError as error:
-        raise ModelError('query_input_changed',path=path) from error
-    if actual!=raw:raise ModelError('query_input_changed',path=path)
-
-
-def _current(source,names,originals):
-    _preflight(source)
-    if current_model_paths(source)!=names:
-        raise ModelError('plan_observation_inventory_changed')
-    for path,raw in originals.items():
-        try: actual=source.boundary.read_bytes(path)
-        except FileNotFoundError as error:
-            raise ModelError('plan_observation_source_changed',path=path) from error
-        if actual!=raw:raise ModelError('plan_observation_source_changed',path=path)
-    if current_model_paths(source)!=names:
-        raise ModelError('plan_observation_inventory_changed')
-    source.check_current()
+from ._plan_context_inputs import _page, _input_current, _current
 
 
 def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None):
