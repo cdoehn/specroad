@@ -15,7 +15,7 @@ from ..storage.project import ProjectSource
 from .plans import _operations, _execution_inputs, _audit, _OPERATIONS
 
 
-def _result(audit, completion, *, replayed=False):
+def _result(audit, completion, *, replayed=False, impact=None):
     from ..changes.plan_impact import completion_impacts
     return {'format_version': 'authoring-execution-v1',
         'command_id': audit['command_id'], 'dry_run': False,
@@ -24,7 +24,7 @@ def _result(audit, completion, *, replayed=False):
         'plan_sha256': audit['plan_sha256'],
         'target_model_root_sha256': audit['target_model_root_sha256'],
         'audit': audit, 'completion': None if completion is None else completion.data,
-        **completion_impacts(completion),
+        **(completion_impacts(completion) if impact is None else impact),
         'approval_granted': False}
 
 
@@ -133,7 +133,8 @@ def _apply_saved_plan(plan, model, *, command_id, transaction_id, authority,
         if not preflight.request.data['changed_paths']:
             recheck_publication(preflight, preflight.request, held_lock=held,
                 transaction_id=transaction_id, authority=authority, gates=gates)
-            return _result(_audit(plan, command_id, dry_run=False, write_state='not_committed'), None)
+            from ..changes.plan_impact import observed_noop
+            return _result(_audit(plan, command_id, dry_run=False, write_state='not_committed'), None, impact=observed_noop(checked))
         from ..changes.guarded_write import publish_guarded_change
         completion = publish_guarded_change(preflight, held_lock=held,
                                             authority=authority, gates=gates)

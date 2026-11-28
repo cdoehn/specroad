@@ -26,14 +26,16 @@ from ._check_report import _now, _initial
 
 def _isolated(snapshot, original, workspace, report, services):
     basis_root = workspace.materialize('basis', snapshot.raw)
-    private = InspectionSnapshot(basis_root, None, include_archive_objects=True)
+    private = InspectionSnapshot(basis_root, None, include_archive_objects=True,
+                                 include_plan_sources=True)
     context = ProposalContext(original, private.model)
     validate_proposal(context)
     target = reconstruct_proposal_target(context)
     # Preserve packages which have native identities but no TargetModel source path.
     extra = {p: raw for p, raw in private.raw.items() if p not in private.model.source_files}
     target_root = workspace.materialize('target', {**extra, **target.source_files})
-    actual = InspectionSnapshot(target_root, None, include_archive_objects=True)
+    actual = InspectionSnapshot(target_root, None, include_archive_objects=True,
+                                include_plan_sources=True)
     require(actual.model._sources_sha256 == target._sources_sha256,
             'proposal_materialized_target_changed', exit_code=6)
     report['target_model_root_sha256'] = specification_manifest(actual.model).sha256
@@ -64,7 +66,10 @@ def check_proposal_project(root, operand, *, cwd=None, keep_workspace=False, ser
         supplied = ProposalInput(source, operand, cwd)
         try:
             original = supplied.original()
-            snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+            # The fixed specification basis includes original Markdown plans.
+            # Capture and recheck their bytes/membership on all three sides.
+            snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
+                                          include_plan_sources=True)
             context = ProposalContext(original, snapshot.model)
             report.update(observed_status=original.data['proposal_status'], binding=original.binding.data,
                 proposal_sha256=original.sha256, context_sha256=context.sha256)

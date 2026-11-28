@@ -24,13 +24,20 @@ def _bindings(value):
             for b in value.get('requirement_bindings', []) + value.get('coverage_claims', [])]
 
 
-def _inventory(values):
+def _inventory(values, admitted=None):
     values = deepcopy(list(values))
     ids = [v['id'] for v in values]
     if len(ids) != len(set(ids)):
         raise ModelError('plan_impact_ambiguous_artifact')
-    records = from_values(values)
+    records = from_values(values) if admitted is None else tuple(admitted)
+    if admitted is not None:
+        from .relations import SourceRelations
+        if (any(type(r) is not SourceRelations for r in records)
+                or sorted(jcs(r.data) for r in records)!=sorted(jcs(v) for v in values)):
+            raise ModelError('plan_impact_record_binding_mismatch')
     references = RelationReferences(records)
+    from .plan_sources import check_references
+    check_references(records)
     index = {v['id']:v for v in values}
     adjacent = {identity:[] for identity in index}
     for edge in references.relations:
@@ -63,7 +70,7 @@ def _paths(adjacent, start):
     return paths
 
 
-def plan_impacts(after, *, before=None, mode='observed', complete=True):
+def plan_impacts(after, *, before=None, mode='observed', complete=True, after_records=None, before_records=None):
     """All reachable plan places, with both original graph witnesses.
 
     No baseline means only stale stored bindings are observable; a reader
@@ -78,8 +85,8 @@ def plan_impacts(after, *, before=None, mode='observed', complete=True):
     if not complete:
         return incomplete('plan_inventory_incomplete',mode=mode,inputs=inputs)
     try:
-        new, new_graph, contexts = _inventory(after)
-        old, old_graph, prior = (new,new_graph,contexts) if before is None else _inventory(before)
+        new, new_graph, contexts = _inventory(after, after_records)
+        old, old_graph, prior = (new,new_graph,contexts) if before is None else _inventory(before, before_records)
         stale = {}
         for v in new.values():
             for binding in _bindings(v):
@@ -99,6 +106,8 @@ def plan_impacts(after, *, before=None, mode='observed', complete=True):
         for requirement in sorted(changed):
             paths = {'before':_paths(old_graph,requirement), 'after':_paths(new_graph,requirement)}
             old_binding = ([_binding(prior[requirement][0])] if requirement in prior else [])
+            old_binding.extend({k:b[k] for k in ('requirement_id','requirement_revision','requirement_context_sha256')}
+                for value in old.values() for b in _bindings(value) if b['requirement_id']==requirement)
             if before is None:
                 old_binding = [{k:b[k] for k in ('requirement_id','requirement_revision','requirement_context_sha256')}
                                for b in stale.get(requirement,[])]

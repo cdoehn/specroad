@@ -687,3 +687,5 @@
 - [Bundle 830 — Planimpact, Neubindung und gebundener Planungskontext](bundle-830-plan-impact-context.md).
 
 - [Bundle 831 — Import-Work und gebundene Impact-Ergebnisse korrigieren](bundle-831-impact-contracts.md).
+
+- [Bundle 832: vollständige Planquellen im Proposalcheck](bundle-832-proposal-plan-snapshot.md).

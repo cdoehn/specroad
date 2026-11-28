@@ -113,5 +113,6 @@ def _describe(model, artifacts, *, target_model=None):
         except ModelError as error:
             sides[name] = {'complete':False, 'reason':error.reason, 'items':[]}
     from ..graph.plan_impact import plan_impacts
-    report = plan_impacts([r.data for r in after], before=[r.data for r in before], mode='expected')
+    report = plan_impacts([r.data for r in after], before=[r.data for r in before], mode='expected',
+        after_records=after, before_records=before)
     return diff.data, {'depth':1, 'transitive':False, **sides, **report}

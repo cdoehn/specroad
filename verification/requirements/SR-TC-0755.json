@@ -18,8 +18,9 @@
     "scope": "R-80: complete direct/indirect plan places including completed entries, exact source and binding hashes, explicit selected native rebind, current target revalidation, expected/actual/observed separation, historical incompleteness, unchanged unrelated Tasks/text/checkboxes."
   },
   "preconditions": [
-    "Bundle 830 21.j.W: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval.",
-    "Bundle 831 21.j.W: retained 21.j/21.k sequence, consistent passive import Work and independently bound expected/actual observations; Apply acceptance remains required."
+    "Bundle 830 21.j.R: complete native synthetic source inventory, original binding bytes and explicit host authority for actual writes. No Dev execution or product approval.",
+    "Bundle 831 21.j.R: retained 21.j/21.k sequence, consistent passive import Work and independently bound expected/actual observations; Apply acceptance remains required.",
+    "Bundle 832: confirmed 21.j.W retained; complete open 21.j.R/C and 21.k.W/R/C with independent native Apply gates. No Dev behavior execution."
   ],
   "primary_verification_id": "SR-VER-0054",
   "required_environment": {
@@ -36,7 +37,8 @@
   "specification_sha256": "3358d35ef39fa74bd7de56f33edcabcf0401bd50eaee16244817a4b66335a956",
   "steps": [
     "Execute all bound independent graph/currentness/native publication cases in this stage Apply gate; compare exact identities, witnesses, binding changes and unchanged unrelated bytes.",
-    "Reject rehashed inconsistent Work impact views or false authority without writes; preserve expected target assessment and independently hash the original query inputs."
+    "Reject rehashed inconsistent Work impact views or false authority without writes; preserve expected target assessment and independently hash the original query inputs.",
+    "Check both original Markdown carriers and all four expected plan places in the real Proposal check; reject concurrent carrier bytes/inventory changes and tampered private basis/target carriers without project writes or authority."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0755",
@@ -73,6 +75,26 @@
     "tests/test_plan_impact.py::test_rebind_selected_entry_changes_only_binding_and_audit_then_noop",
     "tests/test_plan_impact.py::test_regular_requirement_authoring_reports_expected_then_actual_without_plan_writes",
     "tests/test_plan_impact.py::test_two_plans_all_places_including_completed_commit_and_indirect_tasks",
+    "tests/test_plan_impact_proposal_snapshot.py::test_final_plan_reread_rejects_competing_bytes_or_membership[added]",
+    "tests/test_plan_impact_proposal_snapshot.py::test_final_plan_reread_rejects_competing_bytes_or_membership[bytes]",
+    "tests/test_plan_impact_proposal_snapshot.py::test_final_plan_reread_rejects_competing_bytes_or_membership[removed]",
+    "tests/test_plan_impact_proposal_snapshot.py::test_private_plan_carrier_tampering_cannot_pass_the_bound_check[basis]",
+    "tests/test_plan_impact_proposal_snapshot.py::test_private_plan_carrier_tampering_cannot_pass_the_bound_check[target]",
+    "tests/test_plan_impact_right.py::test_admitted_record_bytes_cannot_replace_another_inventory",
+    "tests/test_plan_impact_right.py::test_callers_cannot_supply_native_binding_or_allocation_fields[new_id]",
+    "tests/test_plan_impact_right.py::test_callers_cannot_supply_native_binding_or_allocation_fields[parent_relation_id]",
+    "tests/test_plan_impact_right.py::test_callers_cannot_supply_native_binding_or_allocation_fields[rebind_targets]",
+    "tests/test_plan_impact_right.py::test_claim_only_connection_is_a_visible_binding_not_a_new_relation",
+    "tests/test_plan_impact_right.py::test_current_noop_is_an_observation_not_a_publication_or_new_receipt",
+    "tests/test_plan_impact_right.py::test_file_adapter_is_complete_for_current_plans_and_native_migrated_originals",
+    "tests/test_plan_impact_right.py::test_invalid_claim_owner_never_becomes_complete_empty_success",
+    "tests/test_plan_impact_right.py::test_multiple_old_bindings_remain_distinct_and_ties_are_order_independent",
+    "tests/test_plan_impact_right.py::test_multiple_selected_requirements_rebind_together_with_qualified_display_id",
+    "tests/test_plan_impact_right.py::test_proposal_check_exposes_bound_expected_plan_impact_without_apply",
+    "tests/test_plan_impact_right.py::test_real_force_rebind_uses_same_explicit_selection_and_reports_actual_impact",
+    "tests/test_plan_impact_right.py::test_rebind_replay_preserves_original_binding_audit_without_new_impact",
+    "tests/test_plan_impact_right.py::test_removed_edges_keep_the_complete_before_path_and_stored_checkboxes",
+    "tests/test_plan_impact_right.py::test_saved_rebind_refuses_requirement_bytes_changed_without_revision_increment",
     "tests/test_query_impact.py::test_machine_results_are_owned_and_registry_describes_actual_scope",
     "tests/test_query_impact_right.py::test_order_changes_preserve_all_affected_sets_facts_and_review_selection[both]",
     "tests/test_query_impact_right.py::test_order_changes_preserve_all_affected_sets_facts_and_review_selection[reverse_relations]",

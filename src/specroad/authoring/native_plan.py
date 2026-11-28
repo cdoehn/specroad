@@ -23,6 +23,7 @@ from .project_sources import AuthoringSources
 from .native_qualification import publication_gates
 from .plans import _execution_policy, _audit
 from .execution import _result
+from ..changes.plan_impact import observed_noop
 from .plan_operations import commit_message
 
 
@@ -190,7 +191,8 @@ def author_plan(root, intent, *, actor, request_id=None, dry_run=False,
             _attempt['publication_started'] = True
             completion = publish_guarded_change(preflight, held_lock=held, authority=authority, gates=gates)
         return {**_result(_audit(checked.plan, command, dry_run=False,
-            write_state='committed' if completion is not None else 'not_committed'), completion),
+            write_state='committed' if completion is not None else 'not_committed'), completion,
+            impact=observed_noop(checked) if completion is None else None),
             'commit_messages': _messages(target, checked.plan)}
 
 
