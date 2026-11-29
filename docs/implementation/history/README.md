@@ -719,3 +719,5 @@
 - [Bundle 846 — partielle Leser und native Planreferenzen korrigieren](bundle-846-partial-plan-readers.md).
 
 - [Bundle 847 — natives Nullgerät im Schreibschutz-Orakel](bundle-847-native-null-device-oracle.md).
+
+- [Bundle 848 — nativer Fehlervertrag des Plan-View-Tests](bundle-848-plan-graph-error-oracle.md).

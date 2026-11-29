@@ -76,7 +76,15 @@ def saved(current):
         from ..storage.plan_markdown import parse_plan
         from ..graph.plan_sources import records
         _require(bool(context['plan_sources']), 'document_plan_sources_required')
-        records([parse_plan(inputs['project', p], path=p) for p in context['plan_sources']])
+        configuration = ProjectConfiguration(_parse(inputs['project', 'specroad.json']))
+        from ..model.paths import classify_path, PathClass
+        _require(configuration.data['schema_version'] == '0.3.0', 'document_plan_schema_required')
+        _require(all(classify_path(p, configuration) is PathClass.PLAN for p in context['plan_sources'])
+            and not any(classify_path(p, configuration) is PathClass.PLAN
+                        for p in context['documents'] + context['resources']), 'document_plan_inventory_required')
+        _require(len({p.casefold() for p in paths}) == len(paths), 'overlapping_document_inputs')
+        records([parse_plan(inputs['project', p], path=p, id_prefix=configuration.id_prefix)
+                 for p in context['plan_sources']])
     return context, inputs
 
 

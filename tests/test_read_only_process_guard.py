@@ -1,5 +1,6 @@
 """The write-attempt oracle distinguishes permitted process IPC from files."""
 import builtins
+import errno
 import io
 import os
 import socket
@@ -130,3 +131,116 @@ def test_write_swallowed_after_successful_worker_is_still_reported(tmp_path):
             except AssertionError:
                 pass
     assert len(attempts) == 1 and inventory(tmp_path) == before
+
+
+def test_null_device_write_open_requires_process_permission():
+    with pytest.raises(AssertionError):
+        with no_write_attempts() as attempts:
+            descriptor = os.open(os.devnull, os.O_RDWR)
+            os.close(descriptor)
+    assert len(attempts) == 1
+
+
+@pytest.mark.parametrize('flags', [os.O_WRONLY, os.O_RDWR | os.O_CREAT,
+                                  os.O_RDWR | os.O_TRUNC, os.O_RDWR | os.O_APPEND],
+                         ids=['write-only', 'create', 'truncate', 'append'])
+def test_null_device_rejects_other_write_flags(flags):
+    with pytest.raises(AssertionError):
+        with no_write_attempts(allow_subprocess=True) as attempts:
+            descriptor = os.open(os.devnull, flags)
+            os.close(descriptor)
+    assert len(attempts) == 1
+
+
+def test_process_permission_rejects_regular_os_write_open(tmp_path):
+    target = tmp_path/'original'
+    target.write_bytes(b'unchanged')
+    before = inventory(tmp_path)
+    with pytest.raises(AssertionError):
+        with no_write_attempts(allow_subprocess=True) as attempts:
+            descriptor = os.open(str(target), os.O_RDWR)
+            os.close(descriptor)
+    assert len(attempts) == 1 and inventory(tmp_path) == before
+
+
+def test_process_permission_rejects_substituted_devnull_path(tmp_path, monkeypatch):
+    target = tmp_path/'original'
+    target.write_bytes(b'unchanged')
+    before = inventory(tmp_path)
+    monkeypatch.setattr(os, 'devnull', str(target))
+    with pytest.raises(AssertionError):
+        with no_write_attempts(allow_subprocess=True) as attempts:
+            descriptor = os.open(os.devnull, os.O_RDWR)
+            os.close(descriptor)
+    assert len(attempts) == 1 and inventory(tmp_path) == before
+
+
+@pytest.mark.parametrize('kind', ['regular', 'symlink'])
+def test_null_device_rejects_replaced_path_before_open(tmp_path, monkeypatch, kind):
+    target = tmp_path/'replacement'
+    if kind == 'regular':
+        target.write_bytes(b'unchanged')
+    else:
+        target.symlink_to(os.devnull)
+    replacement = target.lstat()
+    before = inventory(tmp_path)
+    native_stat, native_open = os.stat, os.open
+    opened = []
+
+    def stat_path(file, *args, **kwargs):
+        return replacement if file == os.devnull else native_stat(file, *args, **kwargs)
+
+    def open_path(file, flags, *args, **kwargs):
+        opened.append(file)
+        return native_open(file, flags, *args, **kwargs)
+
+    with monkeypatch.context() as changed:
+        changed.setattr(os, 'stat', stat_path)
+        changed.setattr(os, 'open', open_path)
+        with pytest.raises(AssertionError):
+            with no_write_attempts(allow_subprocess=True) as attempts:
+                descriptor = os.open(os.devnull, os.O_RDWR)
+                os.close(descriptor)
+    assert opened == [] and len(attempts) == 1 and inventory(tmp_path) == before
+
+
+@pytest.mark.parametrize('failure', ['substituted-descriptor', 'fstat-error'])
+def test_null_device_closes_unverified_descriptor(tmp_path, monkeypatch, failure):
+    target = tmp_path/'original'
+    target.write_bytes(b'unchanged')
+    before = inventory(tmp_path)
+    native_open, native_fstat = os.open, os.fstat
+    opened = []
+
+    def open_path(file, flags, *args, **kwargs):
+        assert file == os.devnull and flags == os.O_RDWR and not args and not kwargs
+        descriptor = native_open(target, flags)
+        opened.append(descriptor)
+        return descriptor
+
+    def descriptor_stat(descriptor):
+        if failure == 'fstat-error' and descriptor in opened:
+            raise OSError(errno.EIO, 'device descriptor unavailable')
+        return native_fstat(descriptor)
+
+    try:
+        with monkeypatch.context() as changed:
+            changed.setattr(os, 'open', open_path)
+            changed.setattr(os, 'fstat', descriptor_stat)
+            with pytest.raises(OSError if failure == 'fstat-error' else AssertionError) as error:
+                with no_write_attempts(allow_subprocess=True) as attempts:
+                    descriptor = os.open(os.devnull, os.O_RDWR)
+                    os.close(descriptor)
+        assert len(opened) == 1
+        assert len(attempts) == (0 if failure == 'fstat-error' else 1)
+        if failure == 'fstat-error':
+            assert error.value.errno == errno.EIO
+        with pytest.raises(OSError) as closed:
+            native_fstat(opened[0])
+        assert closed.value.errno == errno.EBADF and inventory(tmp_path) == before
+    finally:
+        for descriptor in opened:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                assert error.errno == errno.EBADF

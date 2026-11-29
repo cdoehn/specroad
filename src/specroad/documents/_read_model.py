@@ -100,7 +100,12 @@ def plan_binding(record):
     if record.identity.artifact_type not in PLAN_TYPES:
         return {}
     digest = getattr(record, 'carrier_sha256', None)
-    if not isinstance(digest, str) or len(digest) != 64 or record.path is None:
+    from ..model.paths import artifact_path
+    value = record.data
+    owner = value.get('plan_id', value['id'])
+    expected = artifact_path('implementation_plan', owner, value['id'].split('-')[0])
+    if (type(digest) is not str or len(digest) != 64
+            or any(c not in '0123456789abcdef' for c in digest) or record.path != expected):
         raise ModelError('document_plan_original_binding_required')
     value = record.data
     return {'plan_source': {'plan_id': value.get('plan_id', value['id']),
