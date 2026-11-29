@@ -2,7 +2,7 @@
 from hashlib import sha256
 from ..model.paths import artifact_path
 from ..model.versions import PLAN_TYPES
-from ._values import digest, hash_value, require, shape
+from ._values import digest, require
 
 DEFAULT_FIELDS = object()
 
@@ -48,34 +48,3 @@ def combined_context(supplied, native):
     require(names == sorted(set(names)), 'analyzer_sorted_unique_required', '/context/resources')
     # Full shapes and hashes remain checked by the native request reader.
     return sorted(list(supplied) + native, key=lambda row:row['resource_id'])
-
-
-def check_work_context(data, supplied):
-    """Check sealed v3 membership without reading a saved path or claiming freshness."""
-    resources = data['context']['resources']
-    originals = {row['resource_id']:row for row in supplied}
-    require(all(row in resources for row in supplied), 'analyzer_work_context_mismatch')
-    native = [row for row in resources if row['resource_id'] not in originals]
-    selected = {s['artifact_id'] for s in data['subjects'] if is_plan_id(s['artifact_id'])}
-    covered = set()
-    for row in native:
-        value = row['value']
-        shape(value, ('format_version','plan_id','path','size','byte_sha256','artifact_ids'))
-        require(value['format_version'] == 'plan-source-context-v1', 'analyzer_plan_context_version')
-        owner = value['plan_id']
-        require(is_plan_id(owner) and owner.split('-')[1] == 'IPLAN', 'analyzer_plan_context_owner')
-        require(row['resource_id'] == 'plan-source:' + owner, 'analyzer_plan_context_identity')
-        require(value['path'] == artifact_path('implementation_plan', owner, owner.split('-')[0]),
-                'analyzer_plan_context_path')
-        require(type(value['size']) is int and value['size'] > 0, 'analyzer_plan_context_size')
-        hash_value(value['byte_sha256'], '/byte_sha256')
-        members = value['artifact_ids']
-        require(type(members) is list and bool(members) and all(is_plan_id(v) for v in members),
-                'analyzer_plan_context_members')
-        require(members == sorted(set(members)) and not covered.intersection(members)
-                and set(members) <= selected, 'analyzer_plan_context_members')
-        require(all(v.split('-')[0] == owner.split('-')[0]
-                and (v == owner or v.split('-')[1] == 'PENTRY') for v in members),
-                'analyzer_plan_context_owner')
-        covered.update(members)
-    require(covered == selected, 'analyzer_plan_context_coverage')

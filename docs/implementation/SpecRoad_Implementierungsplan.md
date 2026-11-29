@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 574 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.113
+**Planrevision:** 576 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.113
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -73,6 +73,11 @@ gelten erst nach dem jeweiligen Commit. Danach folgt 21.p.W; Endabnahmen bleiben
 21.o.R/C korrigiert die Work-Testannahme zu kurzen Titeln und ergänzt
 den vollständig unavailable-Fall. IDs, Rollen und eigene Gates bleiben;
 die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit.
+
+[Korrektur 844](history/bundle-844-factored-host-forecasts.md) bestätigt **21.o.R** und **935/999**
+Produktpositionen. Der vollständige C-Rest erhält die Sprachbereinigung und
+behebt die belegte Größenabweisung des Hostprofils ohne Test-/Messwertverlust.
+Der folgende Zielstand 936/999 gilt erst nach dem eigenen erfolgreichen C-Gate.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -473,14 +478,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 574
+plan_revision: 576
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 935
-last_completed_plan_commit: 21.o.R
-next_plan_commit: 21.o.C
+implementation_plan_commits_completed: 936
+last_completed_plan_commit: 21.o.C
+next_plan_commit: 21.p.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 841
+last_completed_numbered_bundle: 844
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
@@ -499,7 +504,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **935** abgeschlossene. Nächste Position **21.o.C**.
+Zielstand nach dem eigenen erfolgreichen Gate **936** abgeschlossene. Nächste Position **21.p.W**.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

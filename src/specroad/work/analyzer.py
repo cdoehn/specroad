@@ -57,21 +57,8 @@ def checked_value(value, objects, registry, *, validate_command=True):
         if control['request'] is not None:
             _require(request.canonical_bytes == AnalyzerRequest(encoded(control['request'])).canonical_bytes)
         else:
-            data, supplied = request.data, control['supplied']
-            _require(all(data[key] == supplied[key] for key in ('analyzers','settings','extensions')))
-            if control['format_version'] == 'analyzer-work-request-v3':
-                from ..analyzers._plan_context import check_work_context
-                check_work_context(data, supplied['context'])
-            else:
-                _require(data['context']['resources'] == supplied['context'])
-            groups = {}
-            for subject in data['subjects']:
-                groups.setdefault(subject['artifact_id'],set()).add(subject['field_pointer'])
-            from ..analyzers._plan_context import default_fields
-            _require(all(fields == set(default_fields(identity) if control['field_pointers'] is None
-                else control['field_pointers']) for identity,fields in groups.items()))
-            if control['subject_ids'] is not None:
-                _require(set(groups) == set(control['subject_ids']))
+            from ._analyzer_plan import check_selection
+            check_selection(request.data, control)
     expected_sources = dict(project_id=None, scope=[],
         model_root_sha256=None)
     _require(value['source_bindings'] == expected_sources)

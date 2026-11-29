@@ -5,6 +5,7 @@ import re
 
 from verification_support.host_execution import validate_resources, verify_resources
 from .environment import digest
+from .forecast_mapping import Forecasts
 
 
 def validate_profile(profile):
@@ -50,6 +51,9 @@ def validate_profile(profile):
             raise ValueError('Host workers disagree about their shared resource contract')
     for key in ('estimates', 'baseline'):
         values = profile[key]
+        if key == 'estimates' and type(values) is Forecasts:
+            values.validate(set(selected.values()), set(groups))
+            continue
         if not isinstance(values, dict) or any(not isinstance(k, str) or type(v) not in (int, float)
                 or not math.isfinite(v) or not 0 <= v <= 259200 for k, v in values.items()):
             raise ValueError('Invalid scheduling estimate')

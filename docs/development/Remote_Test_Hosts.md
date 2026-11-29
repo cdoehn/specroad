@@ -44,8 +44,20 @@ Reicht dies nicht, gruppiert `selected-key-alias-and-forecasts-v1` die Prognosen
 verlustfrei je ausgewählter Test-ID und vorhandenem Workerhost. Der gemeinsame
 Leser rekonstruiert alle bisherigen Werte und prüft den vollständigen Vertrag;
 die expandierte JSON-Darstellung ist zusätzlich auf 32000000 Byte begrenzt.
-Historische Profile bleiben lesbar. Übergröße entfernt weder Tests noch
-Messwerte und erhöht keine Hostgrenze; sie bleibt ein konkreter Eingabefehler.
+Historische Profile und deren expandierender Decoder bleiben unverändert lesbar.
+Reicht die expandierte Darstellung nicht aus, verwendet die native
+Poolvorbereitung `selected-key-alias-and-factored-forecasts-v1`: dieselben
+Prognosegruppen bleiben beim Lesen gruppiert; eine Mapping-Sicht liefert
+exakt die bisherigen Einzelwerte ohne ein vervielfachtes Schlüsseldictionary.
+Die tatsächlich behaltene vollständige JSON-Darstellung nach Auflösung der
+Auswahlaliase bleibt auf 32000000 Byte begrenzt, die Datei auf 16000000 Byte.
+Beide Grenzen zählen alle Felder, Escapes und Trennzeichen. Fremde IDs/Hosts,
+Doppelschlüssel, ungültige Zahlen und zusätzliche Felder werden abgelehnt.
+Der bisherige expandierende Codec behält seine eigene unveränderte Grenze.
+Der allgemeine Writer verlangt für die neue Fallback-Darstellung die Option
+`factor_forecasts=True`; der Pool setzt sie, Altaufrufe bleiben kompatibel.
+Übergröße entfernt weder Tests noch Messwerte und erhöht keine Hostgrenze;
+nicht passende Darstellungen bleiben ein konkreter Eingabefehler.
 
 ## Einrichtung und Kontrolle
 

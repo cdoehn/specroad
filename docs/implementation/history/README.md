@@ -711,3 +711,5 @@
 - [Bundle 842 — native Planfelder im Sprachvertrag](bundle-842-plan-language.md).
 
 - [Bundle 843 — präzise partial/unavailable-Abnahme im vollständigen 21.o.R/C-Rest](bundle-843-plan-language-work-oracle.md).
+
+- [Bundle 844 — vollständiger C-Rest mit begrenzter verlustfreier Hostprognose](bundle-844-factored-host-forecasts.md).

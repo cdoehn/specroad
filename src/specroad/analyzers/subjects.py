@@ -15,12 +15,6 @@ from ._subject_source import _observe, _finish, _selected
 from ._plan_context import DEFAULT_FIELDS, default_fields, source_resources, combined_context
 
 
-
-
-
-
-
-
 def _read_subjects(root, subject_ids, pointers, configuration_id, native_plans):
     source, snapshot, records = _observe(root)
     subjects = []
@@ -47,7 +41,7 @@ def _read_subjects(root, subject_ids, pointers, configuration_id, native_plans):
 def request_from_project(root, *, analyzers, settings, subject_ids=None,
                          field_pointers=DEFAULT_FIELDS, configuration_id=None,
                          context=(), extensions=None, analysis_id=None):
-    """Select full values, never a page/sample. Context is supplied JSON, not paths.
+    """Select full values and native Plan byte metadata, never a page/sample.
 
     Default membership is every requirement in the native selected scope. A
     verified partial remains bounded by its manifest; it is not a whole project.

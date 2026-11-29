@@ -9,9 +9,10 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Full 21.o scope prepared at 21.o.R; evidence requires this exact stage Apply gate.",
+    "Full 21.o scope prepared at 21.o.C; evidence requires this exact stage Apply gate.",
     "Real human-reviewed language corpus 19.t, shared final integration 21.w/x and final resource/human acceptance remain open.",
-    "Bundle 843 preserves confirmed PLAN-LANGUAGE-842 and 21.o.W; the complete 21.o.R/C remainder requires its own successful Apply gates. No Dev behavior execution or new measurement was performed."
+    "Bundle 843 preserves confirmed PLAN-LANGUAGE-842 and 21.o.W; the complete 21.o.R/C remainder requires its own successful Apply gates. No Dev behavior execution or new measurement was performed.",
+    "Bundle 844 confirms 21.o.R with 26774 passing tests; the complete 21.o.C remainder retains all language product/test bytes and its original required selection. C still needs its own successful Apply gate after bounded lossless host-profile preparation is repaired. Final integration, corpus and resource acceptance remain open; no Dev behavior tests or measurements were run."
   ],
   "oracle": {
     "kind": "behavior",
@@ -19,7 +20,7 @@
     "scope": "R-83 / X.10.1: complete separate native Plan/Requirement subjects, original byte and projection bindings, declared language and explicit notes; existing py3langid and deterministic profile/glossary/SRX only, honest unavailable/stale, exact durable Work v3 and preserved legacy v1/v2 contracts. No grammatical/content inference or normative text changes."
   },
   "preconditions": [
-    "21.o.R: independently authored native Markdown and Requirement sources, exact pinned existing adapter runtimes; no behavior executed in Dev."
+    "21.o.C: independently authored native Markdown and Requirement sources, exact pinned existing adapter runtimes; no behavior executed in Dev."
   ],
   "primary_verification_id": "SR-VER-0057",
   "required_environment": {

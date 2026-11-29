@@ -129,5 +129,5 @@ print(json.dumps(True))
     if source_identity(root) != source or inventory(root) != manifest:
         raise ValueError('Source changed during remote preparation')
     path = outdir / 'host-run.json'
-    write_profile(path, profile)
+    write_profile(path, profile, factor_forecasts=True)
     return profile, path
