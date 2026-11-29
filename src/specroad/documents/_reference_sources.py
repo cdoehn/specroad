@@ -3,10 +3,7 @@ from ._read_model import require_read_model, read_scope, read_root, partial_obse
 
 from ..graph.references import RelationReferences
 from ..graph.relations import SourceRelations
-from ..model.domain_schemas import DOMAIN_TYPES
 from ..model.errors import ModelError
-from ..storage.domain_artifact import DomainArtifact
-from ..storage.record_artifact import RecordArtifact
 from .blocks import ContentBlock
 
 

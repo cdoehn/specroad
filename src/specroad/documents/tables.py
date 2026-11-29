@@ -7,11 +7,9 @@ from hashlib import sha256
 from ..graph.references import RelationReferences
 from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
-from ..model.domain_schemas import DOMAIN_TYPES
 from ..model.errors import ModelError
 from ..query import NormalizedQuery, query_records
 from ..srx.pointers import resolve_tokens
-from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .blocks import ContentBlock

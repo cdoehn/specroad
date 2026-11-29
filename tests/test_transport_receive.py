@@ -9,7 +9,7 @@ from specroad.proposals.check import check_proposal_project
 from specroad.proposals.apply import apply_project
 from specroad.model.errors import ModelError
 from support.transport_outbound import ROOT
-from support.transport_receive import returned, receive
+from support.transport_receive import returned, receive, diagnostic
 
 
 @pytest.fixture(scope='module')
@@ -23,8 +23,8 @@ def test_receive_preserves_all_fachbytes_and_requires_later_local_review(tmp_pat
     handoff,package,proposal=returned(tmp_path,distribution,subproject=subproject)
     before=InspectionSnapshot(handoff['origin'],None).model.source_files
     outcome=receive(handoff,package,distribution[route=='pyz'])
-    assert outcome['status']=='proposal_received',outcome
-    assert outcome['patchharbor']['success'],outcome
+    assert outcome['status']=='proposal_received',diagnostic(outcome)
+    assert outcome['patchharbor']['success'],diagnostic(outcome)
     assert outcome['patchharbor']['result_status']=='created'
     assert not (handoff['repository']/'PATCHHARBOR_META').exists()
     assert not outcome['applied'] and not outcome['approval_granted']
@@ -54,7 +54,7 @@ def test_native_roundtrip_then_separate_actual_fixture_review_and_apply(tmp_path
     from specroad.proposals.review_start import review_start_project
     handoff,package,proposal=returned(tmp_path,distribution)
     result=receive(handoff,package,distribution[0])
-    assert result['status']=='proposal_received' and result['patchharbor']['success'],result
+    assert result['status']=='proposal_received' and result['patchharbor']['success'],diagnostic(result)
     root=handoff['origin']; model=InspectionSnapshot(root,None).model
     original=ProposalOriginal(model.source_files[proposal.original.path],path=proposal.original.path)
     # Use actual received originals; constructing a synthetic review host does

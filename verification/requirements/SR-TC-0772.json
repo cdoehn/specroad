@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Complete 21.p scope prepared at 21.p.R; actual behavior evidence requires this exact stage Apply gate.",
+    "Complete 21.p scope prepared at 21.p.C; actual behavior evidence requires this exact stage Apply gate.",
     "Shared integration 21.u/v/w/x, human-reviewed language corpus 19.t, final resource and human acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "X.5–X.10.2: one native Plan graph and rule engine; full original-carrier bindings, independent semantic/byte diffs, stored/computed values, complete bounded graph and view selections, partial/variant limits, compatible durable document Work and unchanged source bytes. No layout assertions or automatic approval."
   },
   "preconditions": [
-    "21.p.R: independently authored complete native Plan carriers and mixed JSON records; no behavior tests executed in Dev.",
+    "21.p.C: independently authored complete native Plan carriers and mixed JSON records; no behavior tests executed in Dev.",
     "Bundle 846 correction: actual failed W bytes retained; partial membership and original Plan references repaired, no behavior tests run in Dev.",
     "Bundle 847 correction: the test write oracle admits only the verified native null device for explicitly allowed subprocesses; every original product oracle and stage gate remains mandatory. No behavior tests run in Dev.",
     "Bundle 848 correction: confirmed 21.p.W is retained; missing graph targets must raise the established exact SRX context error in View and diagram readers without source writes. No behavior tests run in Dev."

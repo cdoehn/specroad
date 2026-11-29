@@ -5,12 +5,9 @@ from ..graph.plan_progress import plan_progress
 from hashlib import sha256
 
 from ..model.canonical import canonical_json_sha256
-from ..model.domain_schemas import DOMAIN_TYPES
 from ..srx import MISSING
 from ..srx.pointers import resolve_tokens
 from ..srx.types import value_type
-from ..storage.domain_artifact import DomainArtifact
-from ..storage.record_artifact import RecordArtifact
 
 
 def project_view_rows(index, graph, projections, columns, projection_columns, page, fail):

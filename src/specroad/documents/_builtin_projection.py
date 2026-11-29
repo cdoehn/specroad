@@ -10,9 +10,6 @@ from hashlib import sha256
 from .._metadata import __version__
 from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
-from ..model.domain_schemas import DOMAIN_TYPES
-from ..storage.domain_artifact import DomainArtifact
-from ..storage.record_artifact import RecordArtifact
 
 
 def _computed_reports(*, verification=None, roadmap=None):
