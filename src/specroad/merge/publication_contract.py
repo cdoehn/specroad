@@ -75,6 +75,16 @@ def validate_publication_envelope(value):
     require([r['artifact']['id'] for r in value['result_artifacts']]==op['result_ids'], 'merge_publication_result_ids')
     from ..model.paths import artifact_path
     for item in value['result_artifacts']:
-        v=item['artifact'];p=artifact_path(v['artifact_type'],v['id'],v['id'].split('-')[0])
-        require(p in rows and rows[p]['after_bytes_base64'] is not None and
-                parsed(unb64(rows[p]['after_bytes_base64']))==v, 'merge_publication_result_bytes')
+        v=item['artifact']
+        if v['artifact_type'] in ('implementation_plan','plan_entry'):
+            from ..storage.plan_markdown import parse_plan
+            owner=v.get('plan_id',v['id'])
+            p=artifact_path('implementation_plan',owner,v['id'].split('-')[0])
+            require(p in rows and rows[p]['after_bytes_base64'] is not None, 'merge_publication_result_bytes')
+            carrier=parse_plan(unb64(rows[p]['after_bytes_base64']),path=p)
+            actual={projection.data['id']:projection.data for projection in carrier.projections}
+            require(actual.get(v['id'])==v, 'merge_publication_result_bytes')
+        else:
+            p=artifact_path(v['artifact_type'],v['id'],v['id'].split('-')[0])
+            require(p in rows and rows[p]['after_bytes_base64'] is not None and
+                    parsed(unb64(rows[p]['after_bytes_base64']))==v, 'merge_publication_result_bytes')

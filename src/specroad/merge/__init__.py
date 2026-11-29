@@ -31,3 +31,6 @@ __all__ += ['MergeTarget', 'prepare_merge_target', 'verify_merge_target']
 from .publication import plan_merge_publication, apply_merge_publication
 from .publication_backup import create_merge_backup
 __all__ += ['plan_merge_publication','apply_merge_publication','create_merge_backup']
+
+from .resolutions import resolve_merge_conflicts
+__all__ += ['resolve_merge_conflicts']

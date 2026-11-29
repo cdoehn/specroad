@@ -39,7 +39,7 @@ def prepare_merge_target(metadata_raw, plan_raw, sources, *, history,
                     raise ModelError('merge_target_model_root_mismatch')
                 assessment = assess_validation(report,
                     fail_on=model.configuration.data['validation_policy'].get('fail_on', 'error'),
-                    documents=model.documents)
+                    documents=model.validation_documents)
                 validation = assessment.as_dict()
                 complete = report.complete
                 valid = complete and report.data['model_valid'] is True and assessment.passed

@@ -31084,6 +31084,16 @@
     "tests/test_plan_merge_right.py::test_subtree_delete_against_new_grandchild_exposes_each_retained_member",
     "tests/test_plan_merge_right.py::test_unilateral_move_and_other_side_text_edit_combine",
     "tests/test_plan_merge_right.py::test_unilateral_optional_field_removal_preserves_untouched_json_tokens",
-    "tests/test_plan_merge_right.py::test_unilateral_original_spelling_is_retained_without_new_audit"
+    "tests/test_plan_merge_right.py::test_unilateral_original_spelling_is_retained_without_new_audit",
+    "tests/test_plan_merge_apply.py::test_bulk_resolution_records_each_explicit_choice_in_order",
+    "tests/test_plan_merge_apply.py::test_explicit_absent_take_removes_only_the_selected_plan_entry",
+    "tests/test_plan_merge_apply.py::test_explicit_individual_choice_builds_the_exact_requested_target",
+    "tests/test_plan_merge_apply.py::test_failed_batch_returns_no_partial_resolution_or_project_write",
+    "tests/test_plan_merge_apply.py::test_mixed_spec_and_plan_changes_publish_once_with_original_receipts",
+    "tests/test_plan_merge_apply.py::test_preparation_retains_unresolved_conflicts_and_never_invents_a_target",
+    "tests/test_plan_merge_validation_sources.py::test_complete_merge_report_binds_one_original_carrier_for_all_projections[publication]",
+    "tests/test_plan_merge_validation_sources.py::test_complete_merge_report_binds_one_original_carrier_for_all_projections[target]",
+    "tests/test_plan_merge_validation_sources.py::test_report_for_different_bytes_with_identical_plan_projections_is_rejected[publication]",
+    "tests/test_plan_merge_validation_sources.py::test_report_for_different_bytes_with_identical_plan_projections_is_rejected[target]"
   ]
 }

@@ -27,3 +27,29 @@ def resolve_merge_conflict(raw, sources, *, history, expected_plan_sha256,
     return result
 
 from ._recorded import verify_observation
+
+
+def resolve_merge_conflicts(raw, sources, *, history, expected_plan_sha256,
+                            decisions, actor, resolved_at):
+    """Explicit batch of individual audited choices, with no partial result.
+
+    The caller supplies every conflict ID and choice. There is no implicit
+    take-all, Force target, default actor or automatic text resolution.
+    """
+    from ..model.errors import ModelError
+    if type(decisions) not in (list, tuple) or not decisions:
+        raise ModelError('merge_resolution_decisions_required')
+    plan = _bound_plan(raw, expected_plan_sha256)
+    seen = set()
+    for decision in decisions:
+        if (type(decision) is not dict or set(decision) not in
+                ({'conflict_id','take'}, {'conflict_id','value'})
+                or type(decision['conflict_id']) is not str or decision['conflict_id'] in seen):
+            raise ModelError('merge_resolution_decisions_invalid')
+        seen.add(decision['conflict_id'])
+        plan = _prepare_resolution(plan.canonical_bytes, expected_plan_sha256=plan.sha256,
+            actor=actor, resolved_at=resolved_at, **decision)
+    read_merge_resolutions(raw, sources, history=history, expected_plan_sha256=expected_plan_sha256)
+    for role in ROLES:
+        verify_observation(getattr(sources, role))
+    return plan

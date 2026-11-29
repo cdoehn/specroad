@@ -703,3 +703,5 @@
 - [Bundle 838 — native Planfelder und gebundene Mergeanwendung](bundle-838-plan-merge.md).
 
 - [Bundle 839 — native Planquellen im vollständigen offenen Merge-Rest](bundle-839-plan-merge-sources.md).
+
+- [Bundle 840 — vollständige Diagnose-Bytebindung im offenen Merge-Rest](bundle-840-plan-merge-validation-sources.md).
