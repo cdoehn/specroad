@@ -709,3 +709,5 @@
 - [Bundle 841 — Work-Fixture und präzise Refusal-Oracles im vollständigen 21.n.R/C-Rest](bundle-841-plan-merge-right-oracles.md).
 
 - [Bundle 842 — native Planfelder im Sprachvertrag](bundle-842-plan-language.md).
+
+- [Bundle 843 — präzise partial/unavailable-Abnahme im vollständigen 21.o.R/C-Rest](bundle-843-plan-language-work-oracle.md).

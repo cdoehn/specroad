@@ -28,7 +28,7 @@ def source_resources(source, records):
         require(all(r.path == path for r in members), 'analyzer_plan_source_mismatch')
         raw = source.read_plan_bytes(path)
         byte_hash = sha256(raw).hexdigest()
-        require(all(r.carrier_sha256 == byte_hash for r in members),
+        require(all(getattr(r, 'carrier_sha256', None) == byte_hash for r in members),
                 'analyzer_plan_source_changed', exit_code=6)
         value = dict(format_version='plan-source-context-v1', plan_id=owner,
             path=path, size=len(raw), byte_sha256=byte_hash,
@@ -74,7 +74,8 @@ def check_work_context(data, supplied):
                 'analyzer_plan_context_members')
         require(members == sorted(set(members)) and not covered.intersection(members)
                 and set(members) <= selected, 'analyzer_plan_context_members')
-        require(all(v == owner or v.split('-')[1] == 'PENTRY' for v in members),
+        require(all(v.split('-')[0] == owner.split('-')[0]
+                and (v == owner or v.split('-')[1] == 'PENTRY') for v in members),
                 'analyzer_plan_context_owner')
         covered.update(members)
     require(covered == selected, 'analyzer_plan_context_coverage')

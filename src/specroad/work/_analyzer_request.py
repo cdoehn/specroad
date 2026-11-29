@@ -82,6 +82,10 @@ def command_binding(registry, command_id, arguments):
         _require(control['project'] is not None and type(control['supplied']) is dict)
         request_inputs(encoded(control['supplied']), [item['descriptor']['analyzer_id']
             for item in control['supplied']['analyzers']])
+    if control['format_version'] == 'analyzer-work-request-v3':
+        selected_ids = (control['subject_ids'] or []) if control['request'] is None else [
+            s['artifact_id'] for s in control['request']['subjects']]
+        _require(any(is_plan_id(identity) for identity in selected_ids))
     command = registry.resolve(command_id)
     _require(command.command_class is CommandClass.GENERATED_OUTPUT
         and command.effect_scope is EffectScope.EXTERNAL_OUTPUT
