@@ -49,7 +49,8 @@ def _request(invocation, read):
         raw = encoded(default_inputs(config))
     supplied = request_inputs(raw, selected)
     return request_from_project(root, **supplied, subject_ids=options.get('--subject'),
-        field_pointers=options.get('--field', ('/statement',)), analysis_id=options.get('--analysis-id'),
+        **({'field_pointers':options['--field']} if '--field' in options else {}),
+        analysis_id=options.get('--analysis-id'),
         configuration_id=invocation.resolved.values.get('configuration'))
 
 

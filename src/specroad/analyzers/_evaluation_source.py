@@ -4,6 +4,7 @@ from ..query.selection import NormalizedQuery, select_query
 from ..srx import MISSING
 from ..srx.pointers import resolve_tokens
 from ._subject_source import _observe, _finish
+from ._plan_context import source_resources, combined_context
 from ..security import SafetyViolation
 from ..cli.results import OperationFailure
 from ..srx.errors import SrxError
@@ -17,16 +18,20 @@ class ProjectObservation:
         selected = select_query(records, NormalizedQuery(filters={}),
             project=self.source.configuration.data, configuration_id=configuration_id,
             partial=self.source if self.source is self.snapshot else None)
-        self.artifacts = {r.identity.id:r.data for r in records if r.identity.id in selected.artifact_ids}
+        self.records = {r.identity.id:r for r in records if r.identity.id in selected.artifact_ids}
+        self.artifacts = {identity:r.data for identity,r in self.records.items()}
 
     def compare(self, request, supplied):
         shape(supplied, ('analyzers', 'settings', 'context', 'extensions'), '/current_inputs')
         require(type(supplied['context']) is list, 'analyzer_context_array_required')
         original = request.data
+        wanted = {s['artifact_id'] for s in original['subjects']}
+        native = source_resources(self.source, [r for identity,r in self.records.items() if identity in wanted])
+        resources = combined_context(supplied['context'], native)
         # Validate independently supplied input values using the native request contract.
         # Keeping old subjects here validates the inputs; freshness is checked below.
         current = create_request(analyzers=supplied['analyzers'], subjects=original['subjects'],
-            context=dict(resources=supplied['context'], subject_keys=original['context']['subject_keys']),
+            context=dict(resources=resources, subject_keys=original['context']['subject_keys']),
             settings=supplied['settings'], extensions=supplied['extensions'],
             analysis_id=request.analysis_id).data
         changed_inputs = [k for k in ('analyzers', 'context', 'settings', 'extensions')

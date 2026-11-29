@@ -10,6 +10,7 @@ from ..cli.contracts import CommandClass, EffectScope
 from ._data_contract import _require, _object, WorkManifestError
 from .manifest import _create_manifest
 from .resume import _runtime_build
+from ..analyzers._plan_context import is_plan_id
 
 CONTROL = 'construction.json'
 COMMANDS = ('analyzer.request','analyzer.run')
@@ -36,8 +37,8 @@ def command_binding(registry, command_id, arguments):
     _require(type(control) is dict)
     _object(control, ('format_version','project','supplied','subject_ids','field_pointers',
         'configuration_id','request','guards','output','output_root','cwd','project_identity',
-        *(('fail_on',) if control.get('format_version') == 'analyzer-work-request-v2' else ())))
-    _require(control['format_version'] in ('analyzer-work-request-v1','analyzer-work-request-v2'))
+        *(('fail_on',) if control.get('format_version') in ('analyzer-work-request-v2', 'analyzer-work-request-v3') else ())))
+    _require(control['format_version'] in ('analyzer-work-request-v1','analyzer-work-request-v2','analyzer-work-request-v3'))
     if control['format_version'] == 'analyzer-work-request-v1':
         _require('fail_on' not in control)
     else:
@@ -63,10 +64,11 @@ def command_binding(registry, command_id, arguments):
         _require(type(identity) is list and len(identity)==2
             and all(type(v) is int and v >= 0 for v in identity))
     pointers = control['field_pointers']
-    _require(type(pointers) is list and bool(pointers) and all(type(p) is str for p in pointers)
-        and len(pointers)==len(set(pointers)))
-    from ..changes._patch_pointer import _pointer
-    for pointer in pointers: _pointer(pointer, '/field_pointers')
+    if not (control['format_version'] == 'analyzer-work-request-v3' and pointers is None):
+        _require(type(pointers) is list and bool(pointers) and all(type(p) is str for p in pointers)
+            and len(pointers)==len(set(pointers)))
+        from ..changes._patch_pointer import _pointer
+        for pointer in pointers: _pointer(pointer, '/field_pointers')
     subjects = control['subject_ids']
     _require(subjects is None or (type(subjects) is list and bool(subjects)
         and all(type(v) is str and v for v in subjects) and len(subjects)==len(set(subjects))))
@@ -118,9 +120,12 @@ def prepare_analyzer_work(invocation):
             else default_inputs(read(str(root/'specroad.json'))))
         supplied = request_inputs(encoded(raw), options['--analyzer'])
     output = options.get('--output')
-    control = dict(format_version='analyzer-work-request-v2', fail_on=resolved.values['fail_on'], project=None if root is None else str(root),
+    plan_selection = any(is_plan_id(v) for v in options.get('--subject', ())) or (
+        explicit is not None and any(is_plan_id(s['artifact_id']) for s in explicit['subjects']))
+    control = dict(format_version='analyzer-work-request-v3' if plan_selection else 'analyzer-work-request-v2', fail_on=resolved.values['fail_on'], project=None if root is None else str(root),
         supplied=supplied, subject_ids=None if '--subject' not in options else list(options['--subject']),
-        field_pointers=list(options.get('--field', ('/statement',))),
+        field_pointers=(None if plan_selection and '--field' not in options
+            else list(options.get('--field', ('/statement',)))),
         configuration_id=resolved.values.get('configuration'), request=explicit, guards=guards,
         output=output, output_root=options.get('--output-root'), cwd=str(cwd),
         project_identity=None if root is None else [os.stat(root).st_dev,os.stat(root).st_ino])
@@ -128,11 +133,12 @@ def prepare_analyzer_work(invocation):
     from ..model.errors import ModelError
     from ..analyzers._values import AnalyzerError
     pointers = control['field_pointers']
-    require(bool(pointers) and len(pointers)==len(set(pointers)), 'analyzer_invalid_pointer_selection', exit_code=2)
-    try:
-        for pointer in pointers: _pointer(pointer, '/field_pointers')
-    except ModelError as error:
-        raise AnalyzerError(error.reason, pointer=error.pointer, exit_code=2) from error
+    if pointers is not None:
+        require(bool(pointers) and len(pointers)==len(set(pointers)), 'analyzer_invalid_pointer_selection', exit_code=2)
+        try:
+            for pointer in pointers: _pointer(pointer, '/field_pointers')
+        except ModelError as error:
+            raise AnalyzerError(error.reason, pointer=error.pointer, exit_code=2) from error
     require(control['subject_ids'] is None or (bool(control['subject_ids'])
         and len(control['subject_ids'])==len(set(control['subject_ids']))), 'analyzer_duplicate_selection', exit_code=2)
     arguments = dict(analysis_id=identity.value, construction=control)

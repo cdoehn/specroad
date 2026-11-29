@@ -5,7 +5,7 @@ from ..analyzers._values import encoded, require
 from ..analyzers.identities import AnalysisRequestId
 from ..analyzers.requests import AnalyzerRequest
 from ..analyzers.files import InputFile
-from ..analyzers.subjects import request_from_project
+from ..analyzers.subjects import _project_request
 from .manifest import (_partition, _tree, _put, _task_binding,
     partition_work_manifest, complete_work_manifest)
 
@@ -27,8 +27,10 @@ def _guards(control):
 def _capture(control, identity):
     _guards(control)
     request = (AnalyzerRequest(encoded(control['request'])) if control['request'] is not None else
-        request_from_project(Path(control['project']), **control['supplied'],
-            subject_ids=control['subject_ids'], field_pointers=control['field_pointers'],
+        _project_request(Path(control['project']), **control['supplied'],
+            native_plans=control['format_version'] == 'analyzer-work-request-v3',
+            subject_ids=control['subject_ids'],
+            **({'field_pointers':control['field_pointers']} if control['field_pointers'] is not None else {}),
             configuration_id=control['configuration_id'], analysis_id=AnalysisRequestId(identity)))
     _guards(control)
     return request
@@ -39,7 +41,7 @@ def advance(manifest, *, executor=None):
     from .analyzer import checked
     from ..analyzers._work_worker import WorkWorker
     control, _, _ = checked(manifest)
-    if executor is None and control['format_version'] == 'analyzer-work-request-v2':
+    if executor is None and control['format_version'] != 'analyzer-work-request-v1':
         with WorkWorker() as worker:
             return advance(manifest, executor=worker)
     from .analyzer import units, engines, completed_result
@@ -47,7 +49,7 @@ def advance(manifest, *, executor=None):
     value = manifest.as_dict()
     require(value['state'] in ('running','completed'), 'analyzer_work_not_running', exit_code=6)
     if value['state'] == 'completed': return manifest
-    real = control['format_version'] == 'analyzer-work-request-v2'
+    real = control['format_version'] != 'analyzer-work-request-v1'
     def current_engines(request):
         if not real: return engines(request)
         if value['command_id'] == 'analyzer.request':

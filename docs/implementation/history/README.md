@@ -707,3 +707,5 @@
 - [Bundle 840 — vollständige Diagnose-Bytebindung im offenen Merge-Rest](bundle-840-plan-merge-validation-sources.md).
 
 - [Bundle 841 — Work-Fixture und präzise Refusal-Oracles im vollständigen 21.n.R/C-Rest](bundle-841-plan-merge-right-oracles.md).
+
+- [Bundle 842 — native Planfelder im Sprachvertrag](bundle-842-plan-language.md).

@@ -31105,6 +31105,20 @@
     "tests/test_plan_merge_apply_right.py::test_normal_publication_refuses_changed_current_markdown",
     "tests/test_plan_merge_apply_right.py::test_normal_request_replay_preserves_actual_receipts_and_carriers",
     "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[1]",
-    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[3]"
+    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[3]",
+    "tests/test_plan_language.py::test_entry_selection_binds_one_whole_carrier_without_exporting_parent_subject",
+    "tests/test_plan_language.py::test_explicit_fields_replace_defaults_for_every_selected_type",
+    "tests/test_plan_language.py::test_native_context_and_independent_context_are_both_current",
+    "tests/test_plan_language.py::test_native_mixed_defaults_bind_separate_full_subjects_and_original_carrier",
+    "tests/test_plan_language.py::test_native_plan_fields_reuse_existing_profile_glossary_and_srx_rules",
+    "tests/test_plan_language.py::test_requirement_default_membership_stays_unchanged_with_plan_present",
+    "tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects[3.10]",
+    "tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects[3.11]",
+    "tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects[3.12]",
+    "tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects[3.13]",
+    "tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects[3.14]",
+    "tests/test_plan_language_work.py::test_early_v3_plan_request_reopens_and_seals_every_selected_subject[fields0]",
+    "tests/test_plan_language_work.py::test_early_v3_plan_request_reopens_and_seals_every_selected_subject[fields1]",
+    "tests/test_plan_language_work.py::test_new_requirement_only_work_remains_v2_even_with_plans_in_project"
   ]
 }

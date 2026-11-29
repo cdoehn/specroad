@@ -12,6 +12,7 @@ from ._values import AnalyzerError, decode, digest, encoded, require
 from .identities import prepare_analysis_id
 from .requests import create_request
 from ._subject_source import _observe, _finish, _selected
+from ._plan_context import DEFAULT_FIELDS, default_fields, source_resources, combined_context
 
 
 
@@ -20,12 +21,15 @@ from ._subject_source import _observe, _finish, _selected
 
 
 
-def _read_subjects(root, subject_ids, pointers, configuration_id):
+def _read_subjects(root, subject_ids, pointers, configuration_id, native_plans):
     source, snapshot, records = _observe(root)
     subjects = []
-    for record in _selected(source, snapshot, records, subject_ids, configuration_id):
+    selected = _selected(source, snapshot, records, subject_ids, configuration_id)
+    for record in selected:
         artifact = record.data
-        for pointer, tokens in pointers:
+        fields = pointers if pointers is not None else [(p, _pointer(p, '/field_pointers'))
+            for p in default_fields(artifact['id'])]
+        for pointer, tokens in fields:
             value = resolve_tokens(artifact, tokens, rule_id='analyzer-subject', at=pointer)
             require(value is not MISSING, 'analyzer_subject_pointer_missing', pointer)
             subject = dict(artifact_id=artifact['id'], artifact_revision=artifact['revision'],
@@ -35,12 +39,13 @@ def _read_subjects(root, subject_ids, pointers, configuration_id):
             if 'normative_force' in artifact:
                 subject['normative_force'] = artifact['normative_force']
             subjects.append(subject)
+    resources = source_resources(source, selected) if native_plans else []
     _finish(source, snapshot)
-    return subjects
+    return subjects, resources
 
 
 def request_from_project(root, *, analyzers, settings, subject_ids=None,
-                         field_pointers=('/statement',), configuration_id=None,
+                         field_pointers=DEFAULT_FIELDS, configuration_id=None,
                          context=(), extensions=None, analysis_id=None):
     """Select full values, never a page/sample. Context is supplied JSON, not paths.
 
@@ -48,15 +53,25 @@ def request_from_project(root, *, analyzers, settings, subject_ids=None,
     verified partial remains bounded by its manifest; it is not a whole project.
     This reader grants no worker execution, write, evidence or approval rights.
     """
+    return _project_request(root, analyzers=analyzers, settings=settings, subject_ids=subject_ids,
+        field_pointers=field_pointers, configuration_id=configuration_id, context=context,
+        extensions=extensions, analysis_id=analysis_id, native_plans=True)
+
+
+def _project_request(root, *, analyzers, settings, subject_ids=None,
+                     field_pointers=DEFAULT_FIELDS, configuration_id=None,
+                     context=(), extensions=None, analysis_id=None, native_plans):
     identity = prepare_analysis_id(analysis_id)
-    require(type(field_pointers) in (list, tuple) and bool(field_pointers),
-            'analyzer_pointer_selection_required', exit_code=2)
-    require(all(type(p) is str for p in field_pointers), 'analyzer_invalid_pointer', exit_code=2)
-    require(len(set(field_pointers)) == len(field_pointers), 'analyzer_duplicate_pointer', exit_code=2)
-    try:
-        pointers = [(p, _pointer(p, '/field_pointers')) for p in sorted(field_pointers)]
-    except ModelError as error:
-        raise AnalyzerError(error.reason, pointer=error.pointer, exit_code=2) from error
+    pointers = None
+    if field_pointers is not DEFAULT_FIELDS:
+        require(type(field_pointers) in (list, tuple) and bool(field_pointers),
+                'analyzer_pointer_selection_required', exit_code=2)
+        require(all(type(p) is str for p in field_pointers), 'analyzer_invalid_pointer', exit_code=2)
+        require(len(set(field_pointers)) == len(field_pointers), 'analyzer_duplicate_pointer', exit_code=2)
+        try:
+            pointers = [(p, _pointer(p, '/field_pointers')) for p in sorted(field_pointers)]
+        except ModelError as error:
+            raise AnalyzerError(error.reason, pointer=error.pointer, exit_code=2) from error
     if subject_ids is not None:
         require(type(subject_ids) in (list, tuple) and bool(subject_ids)
                 and all(type(i) is str for i in subject_ids), 'analyzer_invalid_selection', exit_code=2)
@@ -67,7 +82,7 @@ def request_from_project(root, *, analyzers, settings, subject_ids=None,
     supplied = decode(encoded(dict(analyzers=analyzers, settings=settings,
         resources=list(context), extensions={} if extensions is None else extensions)))
     try:
-        subjects = _read_subjects(root, subject_ids, pointers, configuration_id)
+        subjects, native = _read_subjects(root, subject_ids, pointers, configuration_id, native_plans)
     except AnalyzerError:
         raise
     except (ModelError, BundleError, SrxError) as error:
@@ -83,5 +98,5 @@ def request_from_project(root, *, analyzers, settings, subject_ids=None,
     except OSError as error:
         raise AnalyzerError('analyzer_project_environment', exit_code=5) from error
     return create_request(analyzers=supplied['analyzers'], subjects=subjects,
-        context=dict(resources=supplied['resources'], subject_keys=sorted(s['subject_key'] for s in subjects)),
+        context=dict(resources=combined_context(supplied['resources'], native), subject_keys=sorted(s['subject_key'] for s in subjects)),
         settings=supplied['settings'], extensions=supplied['extensions'], analysis_id=identity)

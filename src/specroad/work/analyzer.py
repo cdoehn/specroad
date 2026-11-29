@@ -58,12 +58,18 @@ def checked_value(value, objects, registry, *, validate_command=True):
             _require(request.canonical_bytes == AnalyzerRequest(encoded(control['request'])).canonical_bytes)
         else:
             data, supplied = request.data, control['supplied']
-            _require(all(data[key] == supplied[key] for key in ('analyzers','settings','extensions'))
-                and data['context']['resources'] == supplied['context'])
+            _require(all(data[key] == supplied[key] for key in ('analyzers','settings','extensions')))
+            if control['format_version'] == 'analyzer-work-request-v3':
+                from ..analyzers._plan_context import check_work_context
+                check_work_context(data, supplied['context'])
+            else:
+                _require(data['context']['resources'] == supplied['context'])
             groups = {}
             for subject in data['subjects']:
                 groups.setdefault(subject['artifact_id'],set()).add(subject['field_pointer'])
-            _require(all(fields == set(control['field_pointers']) for fields in groups.values()))
+            from ..analyzers._plan_context import default_fields
+            _require(all(fields == set(default_fields(identity) if control['field_pointers'] is None
+                else control['field_pointers']) for identity,fields in groups.items()))
             if control['subject_ids'] is not None:
                 _require(set(groups) == set(control['subject_ids']))
     expected_sources = dict(project_id=None, scope=[],
@@ -83,7 +89,7 @@ def checked_value(value, objects, registry, *, validate_command=True):
             from ._data_contract import _object
             _object(evidence, ('request_sha256','engines'))
             _require(request is not None and evidence['request_sha256']==sha256(request.canonical_bytes).hexdigest())
-            if control['format_version'] == 'analyzer-work-request-v2':
+            if control['format_version'] != 'analyzer-work-request-v1':
                 from ..analyzers._work_values import check_engines as check_real_engines
                 check_real_engines(request, evidence['engines'])
             else:
@@ -91,7 +97,7 @@ def checked_value(value, objects, registry, *, validate_command=True):
         elif task['phase'] == 'subjects':
             _require(request is not None)
             subject = next(s for s in request.data['subjects'] if s['subject_key']==task['range']['subject_key'])
-            if control['format_version'] == 'analyzer-work-request-v2':
+            if control['format_version'] != 'analyzer-work-request-v1':
                 from ..analyzers._work_values import check_unit
                 _require('snapshot' in done)
                 check_unit(request, task['range'], done['snapshot']['engines'], evidence)
