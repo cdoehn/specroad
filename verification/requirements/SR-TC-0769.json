@@ -9,9 +9,10 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Complete assigned Plan merge scope prepared in 21.n.W; successful behavior evidence requires this exact stage’s own Apply gate.",
+    "Complete assigned Plan merge scope prepared in 21.n.R; successful behavior evidence requires this exact stage’s own Apply gate.",
     "Full cross-component and platform integration 21.v/w/x plus final human/resource acceptances remain open; no product release or semantic correctness approval.",
-    "Bundle 840 repairs the failed diagnostic source binding; the four original failed cases and four source-report regressions require this exact stage Apply gate."
+    "Bundle 840 repairs the failed diagnostic source binding; the four original failed cases and four source-report regressions require this exact stage Apply gate.",
+    "Bundle 841 preserves the confirmed 21.n.W commit and repairs the three 21.n.R test failures; the complete R/C remainder requires its own exact-build Apply gates. No Dev behavior execution or new resource measurement was performed."
   ],
   "oracle": {
     "kind": "behavior",
@@ -19,7 +20,7 @@
     "scope": "R-82/R-86 / X.9 M09-M12: explicit bound single and batch decisions, complete mixed target and real writer receipts; stale source refusals, global cycles, preserved external references, explicit Force, replay and Work parity."
   },
   "preconditions": [
-    "21.n.W: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
+    "21.n.R: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
   ],
   "primary_verification_id": "SR-VER-0056",
   "required_environment": {
@@ -36,7 +37,8 @@
   "specification_sha256": "7e0a55b635286a4b5c83866bd11fdc72589517e676ff6745d16aa05df2a927e8",
   "steps": [
     "Run every assigned independent Plan merge oracle and native regression in the exact stage Apply gate. Bind Base/Ours/Theirs values and original bytes separately; compare precise targets, metadata, unresolved conflicts and absence of unauthorized side effects.",
-    "Bind the exact physical Markdown carrier in both native merge-target and publication diagnostics; reject a valid report for different original bytes even when every Plan projection is identical, without writes or approval."
+    "Bind the exact physical Markdown carrier in both native merge-target and publication diagnostics; reject a valid report for different original bytes even when every Plan projection is identical, without writes or approval.",
+    "Use the existing explicitly synthetic recorded-build fixture for both Work resume windows, retain native direct/resumed result and source equality, and require the exact early missing_relation_target diagnostic with physical path and pointer. Prove the deleted target stays absent, its external prerequisite stays intact, target file access is refused, publication remains pending and no source bytes change."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0769",
@@ -120,6 +122,17 @@
     "tests/test_plan_merge_apply.py::test_failed_batch_returns_no_partial_resolution_or_project_write",
     "tests/test_plan_merge_apply.py::test_mixed_spec_and_plan_changes_publish_once_with_original_receipts",
     "tests/test_plan_merge_apply.py::test_preparation_retains_unresolved_conflicts_and_never_invents_a_target",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[base]",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[ours]",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[theirs]",
+    "tests/test_plan_merge_apply_right.py::test_deleted_plan_target_does_not_silently_remove_an_external_reference",
+    "tests/test_plan_merge_apply_right.py::test_explicit_force_uses_recorded_target_and_retains_its_negative_gate",
+    "tests/test_plan_merge_apply_right.py::test_new_global_dependency_cycle_fails_whole_target_without_changing_sources",
+    "tests/test_plan_merge_apply_right.py::test_new_spec_requirement_is_validated_in_the_same_complete_merge_target",
+    "tests/test_plan_merge_apply_right.py::test_normal_publication_refuses_changed_current_markdown",
+    "tests/test_plan_merge_apply_right.py::test_normal_request_replay_preserves_actual_receipts_and_carriers",
+    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[1]",
+    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[3]",
     "tests/test_plan_merge_right.py::test_changes_in_distinct_sibling_lists_combine",
     "tests/test_plan_merge_right.py::test_competing_parent_destinations_preserve_three_values",
     "tests/test_plan_merge_right.py::test_concurrent_preamble_spelling_needs_an_explicit_original_take",

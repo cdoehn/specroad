@@ -39,7 +39,7 @@ def resolve_merge_conflicts(raw, sources, *, history, expected_plan_sha256,
     from ..model.errors import ModelError
     if type(decisions) not in (list, tuple) or not decisions:
         raise ModelError('merge_resolution_decisions_required')
-    plan = _bound_plan(raw, expected_plan_sha256)
+    plan = read_merge_resolutions(raw, sources, history=history, expected_plan_sha256=expected_plan_sha256)
     seen = set()
     for decision in decisions:
         if (type(decision) is not dict or set(decision) not in
@@ -49,7 +49,8 @@ def resolve_merge_conflicts(raw, sources, *, history, expected_plan_sha256,
         seen.add(decision['conflict_id'])
         plan = _prepare_resolution(plan.canonical_bytes, expected_plan_sha256=plan.sha256,
             actor=actor, resolved_at=resolved_at, **decision)
-    read_merge_resolutions(raw, sources, history=history, expected_plan_sha256=expected_plan_sha256)
+    # Revalidate the full final event chain as well as the original input.
+    plan = read_merge_resolutions(plan.canonical_bytes, sources, history=history, expected_plan_sha256=plan.sha256)
     for role in ROLES:
         verify_observation(getattr(sources, role))
     return plan

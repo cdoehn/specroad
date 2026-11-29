@@ -31094,6 +31094,17 @@
     "tests/test_plan_merge_validation_sources.py::test_complete_merge_report_binds_one_original_carrier_for_all_projections[publication]",
     "tests/test_plan_merge_validation_sources.py::test_complete_merge_report_binds_one_original_carrier_for_all_projections[target]",
     "tests/test_plan_merge_validation_sources.py::test_report_for_different_bytes_with_identical_plan_projections_is_rejected[publication]",
-    "tests/test_plan_merge_validation_sources.py::test_report_for_different_bytes_with_identical_plan_projections_is_rejected[target]"
+    "tests/test_plan_merge_validation_sources.py::test_report_for_different_bytes_with_identical_plan_projections_is_rejected[target]",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[base]",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[ours]",
+    "tests/test_plan_merge_apply_right.py::test_decision_rejects_changed_original_source_before_any_write[theirs]",
+    "tests/test_plan_merge_apply_right.py::test_deleted_plan_target_does_not_silently_remove_an_external_reference",
+    "tests/test_plan_merge_apply_right.py::test_explicit_force_uses_recorded_target_and_retains_its_negative_gate",
+    "tests/test_plan_merge_apply_right.py::test_new_global_dependency_cycle_fails_whole_target_without_changing_sources",
+    "tests/test_plan_merge_apply_right.py::test_new_spec_requirement_is_validated_in_the_same_complete_merge_target",
+    "tests/test_plan_merge_apply_right.py::test_normal_publication_refuses_changed_current_markdown",
+    "tests/test_plan_merge_apply_right.py::test_normal_request_replay_preserves_actual_receipts_and_carriers",
+    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[1]",
+    "tests/test_plan_merge_apply_right.py::test_work_resume_reconstructs_exact_selected_plan_and_target[3]"
   ]
 }

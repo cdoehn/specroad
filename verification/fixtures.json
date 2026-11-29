@@ -586,7 +586,7 @@
     },
     "SR-FIX-NATIVE-PLAN-MERGE-v1": {
       "kind": "Independent hand-authored native Markdown carriers and complete synthetic Spec projects, source-bound three-way values and exact original spans; native metadata and model validation. No fabricated behavior, review or resource evidence.",
-      "provider": "tests/support/plan_merge.py; tests/test_plan_merge.py; tests/test_plan_merge_right.py; tests/support/plan_merge_apply.py; tests/test_plan_merge_apply.py; tests/test_plan_merge_sources.py; tests/support/git_objects.py; tests/test_plan_merge_validation_sources.py"
+      "provider": "tests/support/plan_merge.py; tests/test_plan_merge.py; tests/test_plan_merge_right.py; tests/support/plan_merge_apply.py; tests/test_plan_merge_apply.py; tests/test_plan_merge_apply_right.py; tests/test_plan_merge_sources.py; tests/support/git_objects.py; tests/test_plan_merge_validation_sources.py"
     },
     "SR-FIX-NDJSON-NATIVE-CODEC-v1": {
       "kind": "Synthetic complete native domain/record objects and prehashed regular Change Plans in explicit three-field NDJSON v1 envelopes. Literal wire/byte oracles, ordered mixed streams, duplicate revisions, detached original-byte observations and malformed envelopes/payloads verify passive processing. I/O/generation/execution traps and isolated Core/PYZ runs do not imply real actor approval or a whole import/export success.",
