@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.112
+## Version 0.2.113
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.112` |
+| Dokumentversion | `0.2.113` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 28. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.112 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.113 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -12256,7 +12256,8 @@ Die globale deterministische Fachverarbeitung des Core bleibt unverändert. Live
 ### T.9.1 Dauerhafte Subject-Ergebnisse und interne Worker-Sitzung
 
 ANALYZER-WORK-774 konkretisiert die technische Fortsetzung nach T.6/T.9.
-Neue Analyzer-Work-Aufträge verwenden `analyzer-work-request-v2`. Sie binden
+Neue Analyzer-Work-Aufträge ohne Planselektion verwenden `analyzer-work-request-v2`
+(Planselektion: additive v3-Erweiterung nach X.10.1). Sie binden
 zusätzlich die effektive Fehlerschwelle `fail_on` (`warning` oder `error`).
 Ein Resume verwendet diese gespeicherte Schwelle; eine ausdrücklich abweichende
 Schwelle wird als Bindungsfehler abgewiesen. Bestehende v1-Aufträge bleiben mit
@@ -13853,6 +13854,52 @@ Revision sind dadurch dennoch stale. Nicht verfügbar bleibt unavailable.
 Es werden keine Grammatik-, Satzvollständigkeits-, Inhalts- oder LLM-Prüfer
 und keine weitere Sprachbibliothek eingeführt. Die generische Schnittstelle
 bleibt für spätere Erweiterung offen; bestehende deterministische Lintregeln bleiben.
+
+### X.10.1 Native Planquellen im bestehenden Analyzervertrag
+
+**PLAN-LANGUAGE-842, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Die explizite Auswahl nativer Plan-/Eintrags-IDs aktiviert deren bestehende
+Textdefaults `/description` und `/title`; gleichzeitig gewählte Requirements
+behalten `/statement`. Eine explizite nichtleere Pointerliste ersetzt diese
+Defaults für jede gewählte ID. Fehlende oder nicht-stringförmige ausgewählte
+Sprachfelder werden nicht ausgelassen. Notizen benötigen weiterhin einen
+expliziten String-Pointer. Die normale implizite Requirementauswahl bleibt
+unverändert; weder Eltern noch Geschwister werden zusätzliche Subjects.
+
+Zusätzlich zum vollständigen Projektionshash erhält jeder ausgewählte native
+Planträger genau eine Kontextressource nach T.3.1. Deren `resource_id` ist
+`plan-source:` gefolgt von der festen Plan-ID. Ihr geschlossener JSON-`value`
+enthält `format_version: plan-source-context-v1`, `plan_id`, den nativen
+relativen Träger-`path`, `size` (Byteanzahl), `byte_sha256` (SHA-256 der gesamten
+Originaldatei) und `artifact_ids` (sortierte eindeutige ausgewählte Plan-/
+Eintrags-IDs dieses Trägers). Der äußere `sha256` bleibt der JCS-Hash von
+`value`; er wird nicht durch den Dateihash ersetzt. Rohmarkdown, unselektierte
+Texte und absolute Hostpfade werden nicht als Kontext exportiert.
+
+Diese Ergänzung präzisiert den expliziten Kontext nach T.3.2: Nur die native
+Planselektion erzeugt diese zusätzliche Quellbindung nach sicherer Beobachtung
+und abschließender Byte-/Mitgliedschaftsprüfung. Unabhängig übergebener Kontext
+bleibt passiv. Er darf keine ID einer automatisch erzeugten Planressource
+belegen, auch nicht mit identischen Werten. Allgemeine gespeicherte Requests
+bleiben passive, vollständig hashgeprüfte Daten und öffnen keine Kontextpfade.
+Bei der Aktualitätsbewertung wird die native Bindung erneut aus dem aktuellen
+Projekt abgeleitet, niemals aus alten oder vom Aufrufer behaupteten Dateibytes.
+Originalbyteänderung bei gleicher Projektion/Revision ist `stale`; fehlende
+Quellen/Subjects oder fehlende Prüfbasis werden niemals als aktuell bestätigt.
+Unveränderte Requirement-only-Requests behalten ihren bisherigen Vertrag.
+
+Neue Work-Aufträge mit expliziten Plan-IDs verwenden additiv
+`analyzer-work-request-v3`. Es gelten dieselben geschlossenen Felder und der
+reale Worker-/Ergebnisvertrag wie für v2 einschließlich `fail_on`. Nur in v3
+bezeichnet `field_pointers: null` die oben definierten typabhängigen Defaults;
+eine explizite Liste bleibt eine exakte gemeinsame Auswahl. Der versiegelte
+Snapshot bindet die vollständig ausgewählten Subjects und native
+Planquellressourcen zusätzlich zum unabhängig übergebenen Kontext. Frühe
+Fortsetzung liest vor der Versiegelung aktuell und vollständig, spätere
+Fortsetzung verwendet den versiegelten Request und berechnet keine fertigen
+Einheiten erneut. Bestehende v1/v2-Aufträge werden weder umgedeutet noch in v3
+umgeschrieben; neue Aufträge ohne Planselektion bleiben v2. Ein fehlender
+Adapter bleibt unavailable und erzeugt keine Sprach-, Evidence- oder Reviewfreigabe.
 
 ## X.11 CLI und gemeinsames Ergebnis
 

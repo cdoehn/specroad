@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 569 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.112
+**Planrevision:** 570 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.113
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -58,6 +58,11 @@ Produktpositionen. Der vollständige Rest 21.n.R/C korrigiert die
 Work-Testvoraussetzung und den präzisen Diagnosevergleich; IDs, Rollen
 und eigene Gates bleiben erhalten. Die folgenden Zielzähler gelten
 erst nach dem jeweiligen erfolgreichen Commit. Danach folgt 21.o.W.
+
+[PLAN-LANGUAGE-842](decisions/plan-language-842.md) präzisiert die native
+Planquellenbindung und kompatible Analyzerfortsetzung für die ungeteilte Gruppe
+21.o. Bundle 841 bestätigt 21.n.R/C sauber, 933/999. Die Klärung zählt keine
+Produktposition weiter; 21.p und die übrige priorisierte Folge bleiben offen.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -458,7 +463,7 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 569
+plan_revision: 570
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 933
 last_completed_plan_commit: 21.n.C
