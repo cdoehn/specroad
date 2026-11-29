@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 576 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.113
+**Planrevision:** 577 · **Stand:** 29. November 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.114
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -78,6 +78,10 @@ die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit.
 Produktpositionen. Der vollständige C-Rest erhält die Sprachbereinigung und
 behebt die belegte Größenabweisung des Hostprofils ohne Test-/Messwertverlust.
 Der folgende Zielstand 936/999 gilt erst nach dem eigenen erfolgreichen C-Gate.
+
+[PLAN-VIEWS-845](decisions/plan-views-845.md) präzisiert X.10.2 für den
+vollständigen nächsten Schritt 21.p. Klärung zählt keine Produktposition;
+936/999 bestätigt, eigene W/R/C-Gates und Endabnahmen bleiben erforderlich.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -478,7 +482,7 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 576
+plan_revision: 577
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 936
 last_completed_plan_commit: 21.o.C

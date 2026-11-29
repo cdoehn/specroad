@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.113
+## Version 0.2.114
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.113` |
+| Dokumentversion | `0.2.114` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 28. November 2026 |
+| Stand | 29. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.113 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.114 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.114 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-VIEWS-845: getrennte native Planquellen-, Fortschritts- und Quelldiffbindungen in bestehenden Lesern; kompatible Dokument-Work-Eingaben. |
 | 0.2.107 | 2026-11-24 | Ausdrücklicher Nutzerauftrag | RESOURCE-FINAL-809: neue Ressourcenmessungen bis zum Entwicklungsabschluss aufschieben; finale Buildbindung und unveränderte Ziele bleiben Pflicht. |
 | 0.2.110 | 2026-11-27 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | PLAN-IMPACT-830: vollständige deterministische Betroffenheit, ausdrücklich ausgewählte native Neubindung und gebundener Planungskontext; keine Status- oder Freigabeänderung. |
 | 0.2.109 | 2026-11-25 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | FORCE-OPERATIONS-816: versionierte Eigentümerbindung und eigene betriebliche Forceversuche; Umfang 21.e2 und alle Nachweispflichten bleiben erhalten. |
@@ -13900,6 +13901,69 @@ Fortsetzung verwendet den versiegelten Request und berechnet keine fertigen
 Einheiten erneut. Bestehende v1/v2-Aufträge werden weder umgedeutet noch in v3
 umgeschrieben; neue Aufträge ohne Planselektion bleiben v2. Ein fehlender
 Adapter bleibt unavailable und erzeugt keine Sprach-, Evidence- oder Reviewfreigabe.
+
+### X.10.2 Native Planprojektionen in lesenden Sichten
+
+**PLAN-VIEWS-845, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Die bestehenden Query-, Trace-, Why-, Diff-, Dokument-, View- und Diagramm-
+Leser benutzen dieselben nativen Planprojektionen und abgeleiteten Relationen
+wie X.5. Die Graphauswahl darf keine zweite JSON-Planquelle voraussetzen.
+Feldwerte, Profil-/Glossar-/SRX-Prüfungen und fachliche Referenzmengen bleiben
+von gerenderten Zeichenfolgen und Layout unabhängig. Lesen schreibt weder
+Markdown noch Häkchen, Taskstatus oder Evidence.
+
+In gebundenen Dokument-/View-/Diagrammzeilen bleiben `source_sha256` und
+`record_sha256` die bisherigen Hashes der projizierten JSON-Daten. Für native
+Planobjekte ergänzt `plan_source` genau `plan_id`, `path` und `byte_sha256`
+des tatsächlichen gesamten Markdownträgers. Eine als native Quelle behauptete
+Projektion ohne Originalbytebindung wird nicht als quellengebundene Sicht
+bestätigt. Nicht-Planzeilen und bestehende Ausgaben ohne Pläne bleiben unverändert.
+
+Views und Dokumenttabellen dürfen zusätzlich einen expliziten Spaltenquellselektor
+`{kind: "plan_progress", pointer: <nichtleerer JSON-Pointer>}` verwenden.
+Er adressiert das bestehende Ergebnis `plan-progress-v1` für die jeweilige
+Plan-/Eintrags-ID. Es entsteht keine zusätzliche Berechnungsregel: X.6,
+Bereitschaft und Prüfbedarf werden vom vorhandenen Provider über den gesamten
+beobachteten Planbestand berechnet, bevor ein Zeilenfilter oder eine Variante
+Zeilen entfernt. Ein Filter verändert damit keinen gespeicherten Parent und
+keinen Fortschrittsnenner. Nicht-Planzeilen haben für diesen Selektor einen
+fehlenden Wert; die vorhandene explizite missing- und Datentypregel gilt.
+Die normale `artifact_field`-Spalte bleibt ausschließlich gespeichert.
+Diagrammknoten nativer Planobjekte erhalten denselben getrennten
+`plan_progress`-Bericht; weder Bericht noch gespeichertes Häkchen ist eine
+Verifikations- oder Releasefreigabe. Partielle Beobachtungen ergänzen keine
+externen Quellen. Der explizite partielle Typfallback nimmt native Planträger
+als getrennte `plan_sources` entgegen; ganze Träger und lokale Projektionen
+bleiben gebunden, ohne eine Bundle-/Ursprungsprüfung zu behaupten. Offene
+Voraussetzungen und fehlende Requirementkontexte
+bleiben als solche erkennbar, nicht als erfolgreiche Abnahme.
+
+Traceability ergänzt bei vorhandenem Planbestand je Requirement die explizite
+`planning`-Zuordnung (`artifact_ids`, `relation_ids`) aus eingehenden `plans`-
+Relationen. Eine Zuordnung behauptet keine vollständige Abdeckung oder Freigabe.
+
+Der gemeinsame Quelldiff liest und bindet vollständige Markdownträger aus
+lokalen Projekten und gepinnten Git-Bäumen sowie aus unterstützten bereits
+verifizierten Quellen. Er vergleicht deren native Projektionen semantisch.
+Sobald mindestens eine Seite native Pläne enthält, ergänzt das Ergebnis
+`plan_sources`: nach Plan-ID sortierte Einträge mit `plan_id`, `before`,
+`after` und `changed`. Ein vorhandener Seitenwert enthält genau `path`,
+`byte_sha256` und `size`, ein fehlender ist null. Alle Trägerbytes, auch
+semantisch wertgleiche Änderungen und Pfadwechsel, binden den Eingabehash.
+Bei verändertem Träger wird `changed=true` und die zusätzliche Kategorie
+`plan_source_changed` gemeldet; die semantischen Felddeltas bleiben getrennt.
+Gespeicherte `implemented`-Änderungen sind `status_changed`, ohne daraus einen
+berechneten Abschluss abzuleiten. Originale werden weder normalisiert noch
+zurückgeschrieben. Nicht interpretierte andere Ressourcen bleiben ausdrücklich
+außerhalb dieses Fachvergleichs und dürfen Änderungen nicht verdecken.
+
+Dokument-Work mit nativen Plänen verwendet additiv
+`document-work-inputs-v2` mit der zusätzlichen eindeutigen Liste `plan_sources`
+relativer Originalpfade. Quelleninventar, Originalbytes und wiederhergestellter
+Modellhash müssen vollständig übereinstimmen. Bestehende v1-Aufträge ohne Pläne
+bleiben byte- und bedeutungsgleich; keine stille Umdeutung oder Nachladung.
+Ein gespeichertes Arbeitsergebnis ersetzt weder aktuelle Quellenprüfung noch
+menschliche Abnahme. Gemeinsame große Work-Endintegration bleibt in 21.u/w/x.
 
 ## X.11 CLI und gemeinsames Ergebnis
 
