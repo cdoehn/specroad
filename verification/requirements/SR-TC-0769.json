@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Complete assigned Plan merge scope prepared in 21.n.R; successful behavior evidence requires this exact stage’s own Apply gate.",
+    "Complete assigned Plan merge scope prepared in 21.n.C; successful behavior evidence requires this exact stage’s own Apply gate.",
     "Full cross-component and platform integration 21.v/w/x plus final human/resource acceptances remain open; no product release or semantic correctness approval.",
     "Bundle 840 repairs the failed diagnostic source binding; the four original failed cases and four source-report regressions require this exact stage Apply gate.",
     "Bundle 841 preserves the confirmed 21.n.W commit and repairs the three 21.n.R test failures; the complete R/C remainder requires its own exact-build Apply gates. No Dev behavior execution or new resource measurement was performed."
@@ -20,7 +20,7 @@
     "scope": "R-82/R-86 / X.9 M09-M12: explicit bound single and batch decisions, complete mixed target and real writer receipts; stale source refusals, global cycles, preserved external references, explicit Force, replay and Work parity."
   },
   "preconditions": [
-    "21.n.R: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
+    "21.n.C: independently authored small original Markdown carriers and complete native synthetic Spec projects; no behavior execution in Dev."
   ],
   "primary_verification_id": "SR-VER-0056",
   "required_environment": {

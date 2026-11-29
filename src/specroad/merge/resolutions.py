@@ -36,19 +36,11 @@ def resolve_merge_conflicts(raw, sources, *, history, expected_plan_sha256,
     The caller supplies every conflict ID and choice. There is no implicit
     take-all, Force target, default actor or automatic text resolution.
     """
-    from ..model.errors import ModelError
-    if type(decisions) not in (list, tuple) or not decisions:
-        raise ModelError('merge_resolution_decisions_required')
-    plan = read_merge_resolutions(raw, sources, history=history, expected_plan_sha256=expected_plan_sha256)
-    seen = set()
-    for decision in decisions:
-        if (type(decision) is not dict or set(decision) not in
-                ({'conflict_id','take'}, {'conflict_id','value'})
-                or type(decision['conflict_id']) is not str or decision['conflict_id'] in seen):
-            raise ModelError('merge_resolution_decisions_invalid')
-        seen.add(decision['conflict_id'])
-        plan = _prepare_resolution(plan.canonical_bytes, expected_plan_sha256=plan.sha256,
-            actor=actor, resolved_at=resolved_at, **decision)
+    from .resolution_batch import require_batch, prepare_batch
+    require_batch(decisions)
+    read_merge_resolutions(raw, sources, history=history, expected_plan_sha256=expected_plan_sha256)
+    plan = prepare_batch(raw, expected_plan_sha256=expected_plan_sha256,
+        decisions=decisions, actor=actor, resolved_at=resolved_at)
     # Revalidate the full final event chain as well as the original input.
     plan = read_merge_resolutions(plan.canonical_bytes, sources, history=history, expected_plan_sha256=plan.sha256)
     for role in ROLES:
