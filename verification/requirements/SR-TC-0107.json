@@ -48,7 +48,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "1e8c658b30b09980de6c373688da145e96468c5e4d7f9363954fb8d6b85a23c1",
+  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
   "steps": [
     "Resolve native owned model records and actual stored relation identities into per-requirement origin, implementation, verification, evidence and release categories; preserve empty categories and terminate cyclic origin paths.",
     "Bind each trace edge to its actual source array pointer, raw file hash and canonical record hash; preserve evidence subjects as original fields instead of fabricated relations.",

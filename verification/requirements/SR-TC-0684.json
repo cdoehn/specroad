@@ -41,7 +41,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "1e8c658b30b09980de6c373688da145e96468c5e4d7f9363954fb8d6b85a23c1",
+  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
   "steps": [
     "Construct real request-bound reports and compare exact subject status sets, counters, provenance and independently hashed ten-field observation.",
     "Preserve passive findings, extensions and suggestions; separate original-byte transport hash and runtime/run identity from deterministic content.",

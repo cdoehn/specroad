@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.114
+## Version 0.2.115
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.114` |
+| Dokumentversion | `0.2.115` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 29. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.114 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.115 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.115 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BASELINES-850: unveränderte Planträger in Baselines und explizite zusätzliche Release-Planprüfung. |
 | 0.2.114 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-VIEWS-845: getrennte native Planquellen-, Fortschritts- und Quelldiffbindungen in bestehenden Lesern; kompatible Dokument-Work-Eingaben. |
 | 0.2.107 | 2026-11-24 | Ausdrücklicher Nutzerauftrag | RESOURCE-FINAL-809: neue Ressourcenmessungen bis zum Entwicklungsabschluss aufschieben; finale Buildbindung und unveränderte Ziele bleiben Pflicht. |
 | 0.2.110 | 2026-11-27 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | PLAN-IMPACT-830: vollständige deterministische Betroffenheit, ausdrücklich ausgewählte native Neubindung und gebundener Planungskontext; keine Status- oder Freigabeänderung. |
@@ -13964,6 +13965,66 @@ Modellhash müssen vollständig übereinstimmen. Bestehende v1-Aufträge ohne Pl
 bleiben byte- und bedeutungsgleich; keine stille Umdeutung oder Nachladung.
 Ein gespeichertes Arbeitsergebnis ersetzt weder aktuelle Quellenprüfung noch
 menschliche Abnahme. Gemeinsame große Work-Endintegration bleibt in 21.u/w/x.
+
+### X.10.3 Planträger in Baselines und explizite Release-Planprüfung
+
+**PLAN-BASELINES-850, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Ein Baseline-Snapshot mit nativen Plänen archiviert jeden ausgewählten
+Markdownträger genau einmal als Rolle `plan_source`. Die Zeile bindet `id`
+(Plan-ID), `version: plan-markdown-v1`, `path`, `source_path`, `size`,
+`sha256`, `object_path`, `media_type: text/markdown` und `projections`
+(nach ID sortierte vollständige Liste aus `id` und semantischem `sha256`).
+Der Inhalt des Archivobjekts sind unveränderte Originalbytes, kein JSON und
+keine normalisierte Markdownfassung. Die bisherigen Artefaktzeilen bleiben
+für JSON-Artefakte erhalten; Planprojektionen werden im ModelManifest mit ihren
+eigenen IDs/Revisionen/Hashes gebunden, aber nicht nochmals als Schattenobjekte
+archiviert. Die bestehende Baselineformat-Hülle bleibt erhalten. Alte Leser
+ohne diese Rolle müssen sie wie bisher ausdrücklich zurückweisen.
+
+Der Integritätsleser rekonstruiert aus den tatsächlichen archivierten Trägern
+mit dem nativen Parser sämtliche Projektionen, Ressourcen und den Modellhash.
+Pfad, Originalhash, Größe, vollständiger Projektionsindex und Manifest müssen
+exakt übereinstimmen; ein gespeicherter Index ist keine Ersatzquelle. Fehlende,
+doppelte, veränderte oder nicht passende Träger ergeben keinen Integritätserfolg.
+Historische 0.1-Originale und Nicht-Plan-Snapshots bleiben unverändert.
+
+Eine PlanEntry-Auswahl behält den vollständigen Träger einschließlich aller
+Geschwister und Überschriften. ScopeDescriptor, tatsächliche Seeds und native
+Konfigurationsentscheidung bleiben die semantische Auswahl; enthaltene
+Trägerkontexte sind keine zusätzliche Bestätigung ihrer Implementierung oder
+Gültigkeit. Auch Varianten schneiden keine Markdownteile aus. Erfordert eine
+geschlossene Auswahl einen von der Konfiguration ausgeschlossenen starken
+Bezug, gilt weiterhin der bestehende native Abhängigkeitsfehler: keine stille
+Umdeutung zu einer schwachen Grenze oder zu einem anwendbaren Requirement.
+Partielle Scopes behalten ihre expliziten schwachen BoundaryReferences.
+
+Release- und Milestonezuordnungen verwenden die vorhandenen `scheduled_for`-
+Relationen auch für ImplementationPlan und PlanEntry. Roadmaps geben dieselben
+gespeicherten Felder, direkten Kanten und die getrennte Originalbindung nach
+X.10.2 aus. Weder Zuordnung noch Trägermitnahme ist eine Freigabe.
+
+Eine zusätzliche Release-Planprüfung ist nur mit der expliziten
+`readiness_policy.format_version: 1.1.0` und dem optionalen Feld
+`planning_coverage: {plan_ids: [...], mode: current_full|implemented_full}`
+aktiv. Die Plan-ID-Liste ist eindeutig, nicht leer und enthält ausschließlich
+ImplementationPlan-IDs desselben Projekts. Version 1.0.0 bleibt unverändert
+geschlossen und ohne Planpflicht. Auch Version 1.1.0 ohne dieses optionale
+Feld führt keine Planpflicht ein. Unbekannte Felder/Modi/Versionen scheitern.
+
+Der vorhandene Provider `plan-coverage-v1` prüft die ausgewählten Planscopes
+und deren aktuell gebundene alternativen Vollpfade unter der ausgewählten
+Konfiguration. Jedes Requirement des tatsächlich aufgelösten Releasescopes
+muss in `current_full` beziehungsweise `implemented_full` enthalten sein.
+Mehrere vollständige Pfade sind Alternativen; ein gültiger aktueller Pfad
+genügt, ein unvollständiger zweiter Pfad hebt ihn nicht auf. Außerhalb des
+Releases liegende Requirements vergrößern dessen Nenner nicht. Leere Mengen
+erzeugen keine erfundenen 100-Prozent-Nachweise. Fehlende Planquellen,
+ungültige Scopes und fehlende aktuelle Abdeckung ergeben eine konkrete
+negative Feststellung im bestehenden Coverage-Gate. Der Bericht bindet die
+vollständige Beobachtung und Originalquellen; Work/Resume berechnet erneut.
+Die acht bisherigen Gates, Task-Done-, Test-, Evidence-, Aktualitäts- und
+menschlichen Reviewpflichten gelten zusätzlich unverändert. Selbst vollständig
+abgehakte Pläne ersetzen keinen dieser Nachweise und ändern keinen Status.
 
 ## X.11 CLI und gemeinsames Ergebnis
 

@@ -46,7 +46,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "1e8c658b30b09980de6c373688da145e96468c5e4d7f9363954fb8d6b85a23c1",
+  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
   "steps": [
     "Run actual isolated full qualification and native target lint/query/render/diff/impact; compare original inventory and exact byte/hash bindings.",
     "Observe actual cleanup or explicit retention, diagnostics and machine audit; no control write or review grant.",
