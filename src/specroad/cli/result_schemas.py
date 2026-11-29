@@ -473,7 +473,7 @@ def _fields(schema_id):
             'total': count, 'offset': count, 'limit': count, 'returned': count, 'truncated': boolean})
     if schema_id == 'artifact-diff-v1':
         pair = _object({'before_sha256': sha, 'after_sha256': sha})
-        return _with_currentness(_object({'comparison_version': {'const': 'semantic-diff-v1'},
+        schema = _with_currentness(_object({'comparison_version': {'const': 'semantic-diff-v1'},
             'project_id': nonempty, 'input_sha256': sha,
             'before_artifacts_sha256': sha, 'after_artifacts_sha256': sha,
             'configuration_inputs': pair, 'timing_bounds': obj,
@@ -494,6 +494,12 @@ def _fields(schema_id):
             'validation_scope': {'const': 'supplied_artifact_fields_and_declared_semantics_only'},
             'full_semantic_validation': {'const': False}, 'approval_granted': {'const': False},
             'write_authorized': {'const': False}}), comparison=True)
+        source = _object({'path': nonempty, 'byte_sha256': sha, 'size': count})
+        schema['properties']['plan_sources'] = _array(_object({'plan_id': nonempty,
+            'before': {'anyOf': [source, {'type': 'null'}]},
+            'after': {'anyOf': [source, {'type': 'null'}]}, 'changed': boolean}))
+        return schema
+
     if schema_id == 'config-show-v1':
         return _object({'format_version': {'const': '1.0.0'}, 'source_sha256': sha,
             'effective_configuration': obj, 'origins': obj, 'resolved_options': obj, 'option_origins': obj,

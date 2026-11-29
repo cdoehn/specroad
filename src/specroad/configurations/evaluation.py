@@ -90,7 +90,8 @@ class ConfigurationEvaluation:
             raise ModelError('configuration_inventory_required')
         if any(type(record) is not SourceRelations for record in records):
             raise ModelError('configuration_source_required')
-        records = tuple(sorted((SourceRelations(record.source_bytes, path=record.path) for record in records),
+        from ..query._configuration_inputs import configured_sources
+        records = tuple(sorted(configured_sources(records, configuration_id),
                                key=lambda record: record.identity.id.encode('utf-8')))
         if partial is None:
             effective, decisions = _configuration_decisions(records, configuration_id)

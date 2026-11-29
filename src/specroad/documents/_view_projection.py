@@ -1,5 +1,7 @@
 """Typed view rows and bounded nested projections over an already selected graph."""
 from collections import deque
+from ._read_model import plan_binding
+from ..graph.plan_progress import plan_progress
 from hashlib import sha256
 
 from ..model.canonical import canonical_json_sha256
@@ -27,19 +29,29 @@ def project_view_rows(index, graph, projections, columns, projection_columns, pa
                     frontier.append((target, depth + 1))
         return sorted(seen - {start})
 
+    progress = {}
+    values = [record.data for record in index.values()]
     artifacts = {}
     projected_values = {}
 
     def bound_row(artifact_id, planned_columns):
         record = index[artifact_id]
         if artifact_id not in artifacts:
-            reader = DomainArtifact if record.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-            artifacts[artifact_id] = reader(record.source_bytes, path=record.path).data
+            from ._read_model import typed_value
+            artifacts[artifact_id] = typed_value(record)
         artifact = artifacts[artifact_id]
         cells = []
         for kind, selector, declared, missing, at in planned_columns:
-            cell = (resolve_tokens(artifact, selector, rule_id='document-view', at=at)
-                    if kind == 'artifact_field' else projected_values[artifact_id, selector])
+            if kind == 'plan_progress':
+                if record.identity.artifact_type not in ('implementation_plan', 'plan_entry'):
+                    cell = MISSING
+                else:
+                    if artifact_id not in progress:
+                        progress[artifact_id] = plan_progress(values, artifact_id)
+                    cell = resolve_tokens(progress[artifact_id], selector, rule_id='document-view', at=at)
+            else:
+                cell = (resolve_tokens(artifact, selector, rule_id='document-view', at=at)
+                        if kind == 'artifact_field' else projected_values[artifact_id, selector])
             if cell is MISSING:
                 if missing == 'error':
                     fail('view_column_value_missing', at)
@@ -51,7 +63,7 @@ def project_view_rows(index, graph, projections, columns, projection_columns, pa
             cells.append({'type': actual, 'value': cell})
         return {'artifact_id': artifact_id, 'artifact_type': record.identity.artifact_type,
             'revision': artifact['revision'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
-            'record_sha256': canonical_json_sha256(artifact), 'cells': cells}
+            'record_sha256': canonical_json_sha256(artifact), 'cells': cells, **plan_binding(record)}
 
     def project(start, name):
         # Definition cycles are rejected by the planner. Evaluate the remaining

@@ -49,11 +49,14 @@ def _project(result_type, data, sources):
     return result
 
 
-def _typed_records(documents):
+def _typed_records(documents, *, sources=None):
     records = {}
-    for document in documents:
-        source = SourceRelations(document.content, path=document.path)
-        reader = DomainArtifact if source.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-        value = reader(document.content, path=document.path).data
-        records[value['id']] = _bound_record(document, value)
+    from ._read_model import typed_value, plan_binding
+    from ..validation import ModelDocument
+    sources = (tuple(SourceRelations(d.content, path=d.path) for d in documents)
+               if sources is None else sources)
+    for source in sources:
+        value = typed_value(source)
+        records[value['id']] = {**_bound_record(ModelDocument(source.path, source.source_bytes), value),
+                                **plan_binding(source)}
     return records

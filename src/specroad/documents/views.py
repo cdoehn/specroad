@@ -55,7 +55,8 @@ def resolve_view(model, view_id, *, configuration_id=None):
     if type(view_id) is not str:
         raise ViewError('view_id_required', pointer='/view_id')
     model = model.snapshot()
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ._read_model import read_records
+    records = read_records(model)
     index = {record.identity.id: record for record in records}
     source = index.get(view_id)
     if source is None:

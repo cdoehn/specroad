@@ -60,7 +60,7 @@ def plan_view(value, source, source_count, error_type):
             fail('view_column_data_type', at + '/data_type')
         selected = column['source']
         kind = selected.get('kind')
-        if kind == 'artifact_field' and set(selected) == {'kind', 'pointer'}:
+        if kind in ('artifact_field', 'plan_progress') and set(selected) == {'kind', 'pointer'}:
             try:
                 tokens = parse_pointer(selected['pointer'], rule_id='document-view', at=at + '/source/pointer')
             except SrxError as error:

@@ -68,11 +68,11 @@ def _result(data, sources):
     return _project(BuiltinViewData, data, sources)
 
 
-def _traceability(records, references):
+def _traceability(records, references, pointers=None):
     """Stored edges/subject fields only; no inference from titles or statuses."""
     outgoing = {}
     edges = {}
-    pointers = {relation['relation_id']: '/relations/' + str(number)
+    pointers = pointers if pointers is not None else {relation['relation_id']: '/relations/' + str(number)
                 for bound in records.values()
                 for number, relation in enumerate(bound['record']['relations'])}
     for edge in references.stored_relations:
@@ -131,6 +131,12 @@ def _traceability(records, references):
             'implementation': implementation, 'verification': verification,
             'evidence': evidence, 'release': release,
             'verification_result': None, 'release_readiness': None})
+    if any(r['artifact_type'] in ('implementation_plan', 'plan_entry') for r in records.values()):
+        for row in rows:
+            assigned = [edge for edge in edges.values() if edge['target_id'] == row['requirement_id']
+                        and edge['stored_relation']['type'] == 'plans']
+            row['planning'] = {'artifact_ids': sorted({edge['source_id'] for edge in assigned}),
+                               'relation_ids': sorted(edge['relation_id'] for edge in assigned)}
     return rows, {key: edges[key] for key in sorted(edges)}
 
 
@@ -186,10 +192,11 @@ def resolve_builtin_view(model, view_name, *, verification=None, currentness=Non
             composition_sha256=composed.sha256,
             validation_scope='supplied_primary_document_composition')
     else:
-        records = _typed_records(model.documents)
-        references = RelationViews(local_references(model,
-            [SourceRelations(d.content, path=d.path) for d in model.documents]))
-        rows, relations = _traceability(records, references)
+        from ._read_model import read_records, relation_pointers
+        sources = read_records(model)
+        records = _typed_records(model.documents, sources=sources)
+        references = RelationViews(local_references(model, sources))
+        rows, relations = _traceability(records, references, relation_pointers(sources))
         data.update(mode='stored_traceability', records=records, relations=relations,
             rows=rows, row_count=len(rows),
             validation_scope='supplied_record_fields_and_stored_traceability')

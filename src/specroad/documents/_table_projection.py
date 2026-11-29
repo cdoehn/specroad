@@ -38,7 +38,7 @@ class TableProjection:
                 if (literal or set(value) != {'source', 'heading', 'data_type', 'format', 'missing'}
                         or type(value['source']) is not dict
                         or set(value['source']) != {'kind', 'pointer'}
-                        or value['source']['kind'] != 'artifact_field'
+                        or value['source']['kind'] not in ('artifact_field', 'plan_progress')
                         or type(value['heading']) is not str or not value['heading'].strip()):
                     self._fail('table_column_contract', source, at)
                 if value['format'] != 'plain':
@@ -55,10 +55,30 @@ class TableProjection:
                     tokens = parse_pointer(field, rule_id='document-table', at=field_pointer)
                 except SrxError as error:
                     raise self.error_type('table_column_pointer_invalid', path=source.path, pointer=field_pointer) from error
+                if value.get('source', {}).get('kind') == 'plan_progress' and not tokens:
+                    self._fail('table_column_pointer_invalid', source, field_pointer)
                 if tokens and tokens[0] == 'verification_result':
                     self._fail('query_verification_provider_required', source, field_pointer)
             result.append((tokens, declared, missing, at))
         return result
+
+
+    def _cells(self, artifact, columns, source, column_values, values):
+        from ..graph.plan_progress import plan_progress
+        from ..srx.pointers import resolve_tokens
+        computed = None
+        cells = []
+        for column, declaration in zip(columns, column_values):
+            target = artifact
+            if declaration.get('source', {}).get('kind') == 'plan_progress':
+                if artifact['artifact_type'] not in ('implementation_plan', 'plan_entry'):
+                    cells.append(self._cell(MISSING, column, source)); continue
+                if computed is None:
+                    computed = plan_progress(values, artifact['id'])
+                target = computed
+            cells.append(self._cell(resolve_tokens(target, column[0], rule_id='document-table',
+                                                   at=column[3]), column, source))
+        return cells
 
 
     def _cell(self, value, column, source):

@@ -21,7 +21,13 @@ def test_allowed_real_process_roundtrips_stdin_without_filesystem_changes(tmp_pa
              'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())'],
             input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             cwd=tmp_path, text=text, check=True, timeout=30)
+        closed_input = subprocess.run(
+            [sys.executable, '-I', '-S', '-B', '-c',
+             'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())'],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            cwd=tmp_path, text=text, check=True, timeout=30)
     assert result.stdout == payload and not result.stderr
+    assert closed_input.stdout == ('' if text else b'') and not closed_input.stderr
     assert attempts == [] and inventory(tmp_path) == before
 
 

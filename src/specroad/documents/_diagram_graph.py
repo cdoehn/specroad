@@ -47,7 +47,8 @@ def diagram_graph_data(model, diagram_kind, *, start_id, direction, max_depth,
             raise error_type('diagram_relation_types_invalid', pointer='/relation_types', exit_code=2)
         relation_types = tuple(sorted(relation_types))
     model = model.snapshot()
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ._read_model import read_records
+    records = read_records(model)
     by_id = {r.identity.id: r for r in records}
     if start_id not in by_id:
         raise error_type('diagram_start_not_found', pointer='/start_id')
@@ -103,6 +104,9 @@ def diagram_graph_data(model, diagram_kind, *, start_id, direction, max_depth,
                     'source': stored.source.id, 'target': stored.target.id,
                     'type': stored.relation.type, 'stored_relation': stored.relation.data,
                     'relation_sha256': canonical_json_sha256(stored.relation.data)}
+    from ._read_model import plan_binding
+    from ..graph.plan_progress import plan_progress
+    values = [record.data for record in records]
     nodes = []
     for identifier in sorted(distances):
         record = by_id[identifier]
@@ -111,7 +115,9 @@ def diagram_graph_data(model, diagram_kind, *, start_id, direction, max_depth,
             'diagram_id': 'n_' + identifier.encode('utf-8').hex(), 'title': value['title'],
             'revision': value['revision'], 'distance': distances[identifier],
             'source_sha256': sha256(record.source_bytes).hexdigest(),
-            'record_sha256': canonical_json_sha256(value)})
+            'record_sha256': canonical_json_sha256(value), **plan_binding(record),
+            **({'plan_progress': plan_progress(values, identifier)}
+                if record.identity.artifact_type in ('implementation_plan', 'plan_entry') else {})})
     data = {'format_version': 1, 'kind': 'diagram-data-v1', 'diagram_kind': diagram_kind,
         'generated': True, 'normative': False, 'tool_version': __version__,
         'schema_version': MODEL_SCHEMA_VERSION, 'profiles': list(model.profile.profile_chain),

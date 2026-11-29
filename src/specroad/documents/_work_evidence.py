@@ -5,6 +5,7 @@ algorithms again. Like other Work evidence, these checks do not authenticate
 foreign checkpoints: the trusted initial binding and protected store matter.
 """
 from hashlib import sha256
+from ._read_model import plan_binding
 
 from ..changes.target_model import _default_scope
 from ..graph.hierarchies import contains_position_key
@@ -38,6 +39,10 @@ class DocumentEvidence:
         self.configuration = _parse(inputs['project', 'specroad.json'])
         self.sources = tuple(SourceRelations(inputs['project', p], path=p)
                              for p in context['documents'])
+        from ..storage.plan_markdown import parse_plan
+        from ..graph.plan_sources import records
+        self.sources += records([parse_plan(inputs['project', p], path=p)
+                                for p in context.get('plan_sources', [])])
         self.index = {s.identity.id: s for s in self.sources}
         _require(len(self.index) == len(self.sources), 'duplicate_document_source')
 
@@ -50,12 +55,12 @@ class DocumentEvidence:
         _require(type(identifier) is str and identifier in self.index, 'document_source_required')
         source = self.index[identifier]; value = source.data
         if typed:
-            reader = DomainArtifact if source.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-            value = reader(source.source_bytes, path=source.path).data
+            from ._read_model import typed_value
+            value = typed_value(source)
         return {'artifact_id': identifier, 'artifact_type': value['artifact_type'],
                 'revision': value['revision'], 'path': source.path,
                 'source_sha256': sha256(source.source_bytes).hexdigest(),
-                'record_sha256': canonical_json_sha256(value), 'record': value}
+                'record_sha256': canonical_json_sha256(value), 'record': value, **plan_binding(source)}
 
     def composition(self, data):
         _require(type(data) is dict, 'invalid_document_composition')
@@ -71,7 +76,7 @@ class DocumentEvidence:
             ContentBlock(source.source_bytes, path=source.path)
         pointers = {r.identity.id: '/relations/' + str(i)
                     for s in self.sources for i, r in enumerate(s.relations)}
-        edges = [e for e in references.relations if e.relation.type == 'contains'
+        edges = [e for e in references.relations if (e.relation.type == 'contains' and e.source.artifact_type in ('document', 'section'))
                  or (e.source.id in include_ids and e.relation.type == 'references')]
         outgoing = {}
         for edge in edges:
@@ -137,10 +142,11 @@ class DocumentEvidence:
             _require(len(data['rows']) == len(page['items']), 'unfinished_document_table_page')
             for row, item in zip(data['rows'], page['items']):
                 bound = self._bound(item['id'], typed=True)
-                cells = [projection._cell(resolve_tokens(bound['record'], column[0],
-                    rule_id='document-table', at=column[3]), column, column_source) for column in columns]
+                cells = projection._cells(bound['record'], columns, column_source, column_values,
+                                          [r.data for r in self.sources])
                 _same(row, {**{k: bound[k] for k in
-                    ('artifact_id', 'artifact_type', 'revision', 'source_sha256', 'record_sha256')}, 'cells': cells})
+                    ('artifact_id', 'artifact_type', 'revision', 'source_sha256', 'record_sha256')},
+                    'cells': cells, **plan_binding(self.index[bound['artifact_id']])})
         empty_policy = payload.get('empty_policy')
         _require(bool(data['rows']) or empty_policy != 'error', 'unfinished_document_table_page')
         _same(data, {'format_version': 1, 'kind': 'table-block-data-v1', **self._scope(),

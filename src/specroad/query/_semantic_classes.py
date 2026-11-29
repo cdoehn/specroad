@@ -50,6 +50,8 @@ def _contains_text(value):
 def _field_category(kind, field):
     parts = field['pointer'].split('/')[1:]
     name = parts[0].replace('~1', '/').replace('~0', '~') if parts else ''
+    if kind in ('implementation_plan', 'plan_entry') and name == 'implemented':
+        return 'status_changed'
     if name == 'applicability':
         return 'applicability_changed'
     if kind == 'configuration' and name in ('dimensions', 'selection', 'parent'):
@@ -120,8 +122,8 @@ def _owned_variant_inputs(inputs):
         raise ModelError('comparison_records_required')
     if any(type(record) is not SourceRelations for record in inputs.records):
         raise ModelError('source_relations_required')
-    return ComparisonInputs(inputs.project_id,
-        tuple(SourceRelations(record.source_bytes, path=record.path) for record in inputs.records))
+    from ._configuration_inputs import configured_sources
+    return ComparisonInputs(inputs.project_id, configured_sources(inputs.records, 'explicit'))
 
 
 def _variant_scope(before, after, before_id, after_id, *, before_partial=None, after_partial=None):

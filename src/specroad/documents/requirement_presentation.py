@@ -56,7 +56,8 @@ def resolve_requirement_presentation(model, requirement_id):
     if type(requirement_id) is not str:
         raise RequirementPresentationError('presentation_requirement_id_required', pointer='/requirement_id')
     model = model.snapshot()
-    records = [SourceRelations(d.content, path=d.path) for d in model.documents]
+    from ._read_model import read_records
+    records = read_records(model)
     source = next((r for r in records if r.identity.id == requirement_id), None)
     if source is None:
         raise RequirementPresentationError('presentation_requirement_not_found', pointer='/requirement_id')

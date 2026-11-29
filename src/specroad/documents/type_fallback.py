@@ -42,7 +42,7 @@ def _require_partial_symmetry(sources, checked):
                 pairs.add(pair)
 
 
-def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boundary_references=()):
+def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boundary_references=(), plan_sources=()):
     """Project original records only when no active primary is supplied.
 
     Partial input uses native current-schema fields and exact weak-boundary
@@ -56,10 +56,14 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
         raise BuiltinViewError('builtin_fallback_documents_required')
     if type(boundary_references) not in (list, tuple):
         raise BuiltinViewError('builtin_fallback_boundaries_required')
+    from ..graph.plan_sources import own_sources, records as plan_records
+    plans = own_sources(plan_sources)
+    if plans and source_kind != 'partial':
+        raise BuiltinViewError('builtin_fallback_legacy_plan_not_supported')
     # One owned input generation is used for validation, hashes and output.
     # Later changes to the caller's holders cannot split these observations.
     documents = tuple(sorted((ModelDocument(d.path, d.content) for d in documents), key=lambda d: d.path))
-    paths = [project_path(d.path) for d in documents]
+    paths = [project_path(d.path) for d in documents] + [p.path for p in plans]
     if len({normalize('NFC', p).casefold() for p in paths}) != len(paths):
         raise BuiltinViewError('builtin_fallback_duplicate_path')
     if source_kind == 'partial':
@@ -92,6 +96,15 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
             raise BuiltinViewError('builtin_fallback_duplicate_identity', path=document.path)
         prefixes.add(identity.id_prefix)
         records[identity.id] = _bound_record(document, value)
+    native_plans = plan_records(plans)
+    from ._read_model import typed_value, plan_binding
+    for source in native_plans:
+        if source.identity.id in records:
+            raise BuiltinViewError('builtin_fallback_duplicate_identity', path=source.path)
+        value = typed_value(source)
+        records[source.identity.id] = {**_bound_record(ModelDocument(source.path, source.source_bytes), value),
+                                       **plan_binding(source)}
+        prefixes.add(source.identity.id_prefix)
     if len(prefixes) > 1:
         raise BuiltinViewError('builtin_fallback_mixed_project_prefix')
     boundaries = []; descriptor = None
@@ -102,8 +115,9 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
         selector = descriptor.data['selector']
         if selector[descriptor.data['scope_kind'] + '_id'] not in records:
             raise BuiltinViewError('builtin_fallback_scope_root_missing', pointer='/scope_descriptor/selector')
-        records = _typed_records(documents)
-        sources = tuple(SourceRelations(d.content, path=d.path) for d in documents)
+        sources = tuple(SourceRelations(d.content, path=d.path) for d in documents) + native_plans
+        records = (_typed_records(documents, sources=sources) if plans
+                   else _typed_records(documents))
         checked = validate_boundary_references(sources, boundary_references, descriptor=descriptor)
         _require_partial_symmetry(sources, checked)
         boundaries = [value.data for value in checked.boundary_references]
@@ -124,6 +138,7 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
             groups.append({'artifact_type': kind, 'artifact_ids': []})
         groups[-1]['artifact_ids'].append(identifier)
     inventory = [{'path': d.path, 'sha256': records[parse_json_object(d.content)['id']]['source_sha256']} for d in documents]
+    inventory += [{'path': p.path, 'sha256': p.file_sha256} for p in plans]
     data = {'view_name': 'specification', 'mode': 'type_fallback', 'fallback': True,
         'source_kind': source_kind, 'schema_version': '0.1.0' if source_kind == 'legacy' else MODEL_SCHEMA_VERSION,
         'scope_descriptor': descriptor, 'boundary_references': boundaries,
@@ -134,17 +149,17 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
         'legacy_semantics_verified': False,
         'validation_scope': ('supplied_partial_record_fields_and_boundary_bindings' if source_kind == 'partial'
                              else 'supplied_legacy_identity_title_revision_envelopes')}
-    return _result(data, {d.path: d.content for d in documents})
+    return _result(data, {**{d.path: d.content for d in documents}, **{p.path:p.source_bytes for p in plans}})
 
 
 def render_type_fallback(documents, *, source_kind, scope_descriptor=None,
-                         boundary_references=(), output_format='markdown'):
+                         boundary_references=(), output_format='markdown', plan_sources=()):
     """Escape passive original fields, without migration or source discovery."""
     from ._render_formats import Emitter
     if type(output_format) is not str or output_format not in ('markdown', 'html'):
         raise BuiltinViewError('render_format_not_supported', pointer='/output_format')
     result = resolve_type_fallback(documents, source_kind=source_kind,
-        scope_descriptor=scope_descriptor, boundary_references=boundary_references)
+        scope_descriptor=scope_descriptor, boundary_references=boundary_references, plan_sources=plan_sources)
     data = result.data
     nodes = [{'type': 'record', 'record': data['records'][identifier]['record'], 'mode': 'full', 'level': 2}
              for identifier in data['artifact_ids']]

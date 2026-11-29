@@ -16,6 +16,8 @@ from .model_validation import artifact
 from .profiles import profile_data
 
 
+_DEVNULL_PATH = os.devnull
+
 def make_project(root, *values, **config):
     configuration_file(root, **config)
     for value in values:
@@ -66,6 +68,24 @@ def no_write_attempts(*, allow_subprocess=False):
             return original(file, mode, *args, **kwargs)
         return opening
     def os_open(file, flags, *args, **kwargs):
+        # Popen opens the native null device read/write even for stdin=DEVNULL.
+        # Admit only that exact non-creating open, never a substituted file.
+        if (allow_subprocess and type(file) is str and file == _DEVNULL_PATH
+                and flags == os.O_RDWR and not args and not kwargs):
+            expected = os.stat(file, follow_symlinks=False)
+            if not stat.S_ISCHR(expected.st_mode):
+                return forbid(file, flags)
+            descriptor = open_os(file, flags)
+            try:
+                actual = os.fstat(descriptor)
+                if (not stat.S_ISCHR(actual.st_mode)
+                        or not os.path.samestat(expected, actual)
+                        or expected.st_rdev != actual.st_rdev):
+                    return forbid(file, flags)
+            except BaseException:
+                os.close(descriptor)
+                raise
+            return descriptor
         if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
             return forbid(file, flags)
         return open_os(file, flags, *args, **kwargs)

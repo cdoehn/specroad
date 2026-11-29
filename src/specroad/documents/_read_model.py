@@ -20,6 +20,10 @@ class PartialDocumentModel:
         for name in ('configuration', 'binding', 'profile', 'resource_files',
                      'resources', 'attachment_descriptors', 'language_packages'):
             object.__setattr__(self, name, getattr(payload, name))
+        # The verified partial reader currently admits JSON members only.
+        # Optional native carriers must come from that reader, never from
+        # configuration context or outside the observed membership.
+        object.__setattr__(self, 'plan_sources', getattr(payload, 'plan_sources', ()))
         object.__setattr__(self, 'partial', observation)
         object.__setattr__(self, 'documents', tuple(ModelDocument(r.path, r.source_bytes)
             for r in observation.records))
@@ -28,7 +32,8 @@ class PartialDocumentModel:
     @property
     def source_files(self):
         return {**{d.path: d.content for d in self.documents},
-                **{d.path: d.content for d in self.resource_files}}
+                **{d.path: d.content for d in self.resource_files},
+                **{p.path: p.source_bytes for p in self.plan_sources}}
 
     @property
     def artifacts(self):
@@ -67,3 +72,51 @@ def local_references(model, records):
     from ..bundles._partial_graph import PartialGraph
     partial = partial_observation(model)
     return RelationReferences(records) if partial is None else PartialGraph(partial).references
+
+
+def read_records(model):
+    """Native complete projections or exactly the verified partial membership."""
+    partial = partial_observation(model)
+    if partial is not None:
+        return partial.records
+    from ..migration.model_inputs import records
+    return records(model)
+
+
+def typed_value(record):
+    from ..model.versions import PLAN_TYPES
+    from ..model.plan_projection import PlanProjection
+    from ..model.domain_schemas import DOMAIN_TYPES
+    from ..storage.domain_artifact import DomainArtifact
+    from ..storage.record_artifact import RecordArtifact
+    if record.identity.artifact_type in PLAN_TYPES:
+        return PlanProjection(record.data).data
+    reader = DomainArtifact if record.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
+    return reader(record.source_bytes, path=record.path).data
+
+
+def plan_binding(record):
+    from ..model.versions import PLAN_TYPES
+    if record.identity.artifact_type not in PLAN_TYPES:
+        return {}
+    digest = getattr(record, 'carrier_sha256', None)
+    if not isinstance(digest, str) or len(digest) != 64 or record.path is None:
+        raise ModelError('document_plan_original_binding_required')
+    value = record.data
+    return {'plan_source': {'plan_id': value.get('plan_id', value['id']),
+                           'path': record.path, 'byte_sha256': digest}}
+
+
+def relation_pointers(records):
+    result = {}
+    for record in records:
+        value = record.data
+        for number, row in enumerate(value['relations']):
+            result[row['relation_id']] = '/relations/' + str(number)
+        for name in ('prerequisites', 'requirement_bindings'):
+            for number, row in enumerate(value.get(name, ())):
+                result[row['relation_id']] = '/' + name + '/' + str(number)
+        for number, edge in enumerate(r for r in record.relations if r.type == 'contains'):
+            if value['artifact_type'] in ('implementation_plan', 'plan_entry'):
+                result[edge.identity.id] = '/children/' + str(number)
+    return result

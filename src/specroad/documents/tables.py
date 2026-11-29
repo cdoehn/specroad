@@ -57,7 +57,8 @@ def resolve_table_block(model, block_id):
     if type(block_id) is not str:
         raise TableBlockError('content_block_id_required', pointer='/block_id')
     model = model.snapshot()
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ._read_model import read_records
+    records = read_records(model)
     index = {record.identity.id: record for record in records}
     source = index.get(block_id)
     if source is None:
@@ -102,13 +103,12 @@ def resolve_table_block(model, block_id):
         rows = []
         for item in query_page['items']:
             record = index[item['id']]
-            reader = DomainArtifact if record.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-            artifact = reader(record.source_bytes, path=record.path).data
-            cells = [projection._cell(resolve_tokens(artifact, column[0], rule_id='document-table', at=column[3]),
-                           column, column_source) for column in columns]
+            from ._read_model import typed_value, plan_binding
+            artifact = typed_value(record)
+            cells = projection._cells(artifact, columns, column_source, column_values, [r.data for r in records])
             rows.append({'artifact_id': item['id'], 'artifact_type': item['artifact_type'],
                 'revision': artifact['revision'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
-                'record_sha256': canonical_json_sha256(artifact), 'cells': cells})
+                'record_sha256': canonical_json_sha256(artifact), 'cells': cells, **plan_binding(record)})
     empty_policy = payload.get('empty_policy')
     if not rows and empty_policy == 'error':
         projection._fail('table_query_empty', source, '/payload/empty_policy')

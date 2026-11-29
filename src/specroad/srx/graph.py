@@ -66,6 +66,12 @@ class LoadedGraph:
                                expected="valid source records", actual=error.reason,
                                subject="context", pointer="/graph") from None
         try:
+            # Rebuild derived Plan edges from the newly owned projections, not
+            # from the caller's cached relations. Ownership stays whole even
+            # when the visible graph is a selected variant.
+            from ..graph.plan_sources import projection_records
+            plans = [r for r in records if r.identity.artifact_type in ('implementation_plan', 'plan_entry')]
+            records = [r for r in records if r not in plans] + list(projection_records([r.data for r in plans]))
             if partial is None:
                 references = RelationReferences(records)
                 index = RelationIndex(references)

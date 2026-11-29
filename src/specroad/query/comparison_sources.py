@@ -19,7 +19,7 @@ from ..storage.json_reader import JsonResource, configuration_schema
 from ..storage.json_syntax import parse_json_object
 from ..storage.preflight_metadata import MetadataPhases
 from ..storage.project import ProjectSource
-from ..storage.resource_discovery import current_json_paths
+from ..storage.resource_discovery import current_model_paths
 from .git_source import GitObjectSource
 from .semantic_diff import compare_semantic
 from .baseline_source import baseline_source
@@ -96,17 +96,19 @@ def _local_source(root, reference, expected_project_id):
     source = ProjectSource(root, expected_project_id=expected_project_id)
     require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
     configuration = source.configuration
-    names = current_json_paths(source)
-    resources = tuple((path, source.read_normative(path)) for path in names)
+    names = current_model_paths(source)
+    def read(path):
+        return source.read_plan_bytes(path) if source.classify(path) is PathClass.PLAN else source.read_normative(path)
+    resources = tuple((path, read(path)) for path in names)
 
     def finish():
         require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
-        if current_json_paths(source) != names:
+        if current_model_paths(source) != names:
             raise ModelError('comparison_source_membership_changed')
         for path, raw in resources:
-            if source.read_normative(path) != raw:
+            if read(path) != raw:
                 raise ModelError('comparison_source_changed', path=path)
-        if current_json_paths(source) != names:
+        if current_model_paths(source) != names:
             raise ModelError('comparison_source_membership_changed')
         source.check_current()
         # A transaction can appear during the final byte/membership reads.
@@ -123,7 +125,7 @@ def _git_source(root, reference, expected_project_id):
     configuration = ProjectConfiguration(JsonResource(raw, configuration_schema(), path='specroad.json').data)
     if expected_project_id is not None and configuration.project_id != expected_project_id:
         raise ModelError('project_identity_mismatch')
-    names = _git_json_paths(source, configuration)
+    names = _git_json_paths(source, configuration, include_plan_sources=True)
     resources = tuple((path, raw if path == 'specroad.json' else source.read_bytes(path)) for path in names)
     return SourceCapture(configuration, resources, str(source.root), commit_id=source.commit_id)
 
@@ -197,6 +199,14 @@ class ComparisonSourceSnapshot:
                 error.path = path
                 raise
             records.append(record)
+        from ..storage.plan_markdown import parse_plan
+        from ..graph.plan_sources import records as plan_records
+        from ..model.versions import PLAN_SCHEMA_VERSION
+        plans = [parse_plan(raw, path=path, id_prefix=configuration.id_prefix) for path, raw in resources
+                 if classify_path(path, configuration) is PathClass.PLAN]
+        if plans and configuration.data['schema_version'] != PLAN_SCHEMA_VERSION:
+            raise ModelError('plan_project_migration_required')
+        records.extend(plan_records(plans))
         inputs = ComparisonInputs(configuration.project_id, records)
         evidence = capture.finish()
         for key, value in (('kind', kind), ('source_root', capture.source_root), ('commit_id', capture.commit_id),
@@ -217,7 +227,7 @@ class ComparisonSourceSnapshot:
         # by the stored Baseline artifact fields checked by the shared diff. New
         # historical Baselines may add these bytes without inventing resource
         # semantics or blocking the ordinary added-artifact comparison.
-        represented = {PathClass.CONFIGURATION, PathClass.ARTIFACT}
+        represented = {PathClass.CONFIGURATION, PathClass.ARTIFACT, PathClass.PLAN}
         if self.kind == 'baseline':
             represented.add(PathClass.ARCHIVE_OBJECT)
         return tuple((path, raw) for path, raw in self.resources
@@ -258,9 +268,31 @@ def compare_sources(before, after, *, timing_bounds=None,
     # unchanged project. Their interpretation remains outside this increment.
     if before.uncompared_resources != after.uncompared_resources:
         raise ModelError('comparison_resource_semantics_unavailable')
-    return compare_semantic(before.inputs, after.inputs,
+    compared = compare_semantic(before.inputs, after.inputs,
         before_configuration=before.configuration, after_configuration=after.configuration,
         timing_bounds=timing_bounds, before_configuration_id=before_configuration_id,
         after_configuration_id=after_configuration_id,
         before_currentness=before_currentness, after_currentness=after_currentness,
         before_partial=before.partial, after_partial=after.partial)
+
+    def plan_sources(snapshot):
+        from ..storage.plan_markdown import parse_plan
+        result = {}
+        for path, raw in snapshot.resources:
+            if classify_path(path, snapshot.configuration) is PathClass.PLAN:
+                identity = parse_plan(raw, path=path).projections[0].data['id']
+                result[identity] = {'path': path, 'byte_sha256': sha256(raw).hexdigest(), 'size': len(raw)}
+        return result
+    left, right = plan_sources(before), plan_sources(after)
+    if not left and not right:
+        return compared
+    rows = [{'plan_id': identifier, 'before': left.get(identifier), 'after': right.get(identifier),
+             'changed': left.get(identifier) != right.get(identifier)} for identifier in sorted(left.keys() | right.keys())]
+    data = compared.data
+    data['input_sha256'] = canonical_json_sha256({'semantic_input_sha256': data['input_sha256'], 'plan_sources': rows})
+    data['plan_sources'] = rows
+    if any(row['changed'] for row in rows):
+        data['changed'] = True
+        data['categories'] = sorted(set(data['categories']) | {'plan_source_changed'})
+    from ..graph.comparison_values import ComparisonResult
+    return ComparisonResult(data)

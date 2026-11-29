@@ -16,7 +16,8 @@ def _resolve_reference_sources(model, block_id, error_type):
     if type(block_id) is not str:
         raise error_type('content_block_id_required', pointer='/block_id')
     model = model.snapshot()
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ._read_model import read_records
+    records = read_records(model)
     index = {record.identity.id: record for record in records}
     source = index.get(block_id)
     if source is None:
@@ -32,7 +33,6 @@ def _resolve_reference_sources(model, block_id, error_type):
     target = index.get(relation.target)
     if target is None:
         raise error_type('artifact_reference_target_not_loaded', path=source.path, pointer='/relations')
-    reader = DomainArtifact if target.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-    target_record = reader(target.source_bytes, path=target.path)
-    value = target_record.data
+    from ._read_model import typed_value
+    value = typed_value(target)
     return model, source, block, position, relation, target, value

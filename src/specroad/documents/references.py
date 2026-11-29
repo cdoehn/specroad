@@ -3,7 +3,7 @@
 Resolution is a data projection of the target's actual bytes. It does not store
 a second artifact, render output, determine document ownership or grant approval.
 """
-from ._read_model import read_root, read_scope
+from ._read_model import read_root, read_scope, plan_binding
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -69,7 +69,8 @@ def resolve_artifact_reference(model, block_id):
         'target': {'artifact_id': value['id'], 'artifact_type': value['artifact_type'],
             'revision': value['revision'], 'path': target.path,
             'source_sha256': sha256(target.source_bytes).hexdigest(),
-            'record_sha256': canonical_json_sha256(value), 'record': value},
+            'record_sha256': canonical_json_sha256(value), 'record': value,
+            **plan_binding(target)},
         'project_files_verified': False, 'full_validation_passed': False,
         'document_structure_checked': False, 'document_roles_checked': False,
         'include_graph_checked': False, 'payload_semantics_evaluated': False,

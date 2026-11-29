@@ -6,7 +6,7 @@ from ..bundles.verification import verify_bundle
 from ..model.canonical import canonical_json_bytes
 from ..model.configuration import ProjectConfiguration
 from ..model.errors import ModelError
-from ..model.paths import CURRENT_JSON_CLASSES, classify_path
+from ..model.paths import CURRENT_JSON_CLASSES, PathClass, classify_path
 from ..security import ProjectBoundary
 from ..storage.json_syntax import parse_json_object
 from ._comparison_capture import SourceCapture
@@ -34,7 +34,7 @@ def bundle_source(filename, reference, expected_project_id):
     # Native verification covers the entire ZIP, including binary payloads and
     # receipts; its bound evidence must not be mistaken for extra diff semantics.
     resources = tuple(sorted((name, content) for name, content in files.items()
-                             if classify_path(name, configuration) in CURRENT_JSON_CLASSES))
+                             if classify_path(name, configuration) in (*CURRENT_JSON_CLASSES, PathClass.PLAN)))
 
     def finish():
         try:

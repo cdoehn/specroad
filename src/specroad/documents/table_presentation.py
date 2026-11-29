@@ -57,7 +57,8 @@ def resolve_table_presentation(model, block_id):
 
 def _presentation(model, resolved, source_bytes):
     projection = resolved.data
-    records = [SourceRelations(d.content, path=d.path) for d in model.documents]
+    from ._read_model import read_records
+    records = read_records(model)
     sources = {r.identity.id: r for r in records}
     owner_id = parse_json_object(source_bytes)['id']
     definitions = {p['id']: p for p in projection.get('relation_projections', ())}
@@ -78,10 +79,11 @@ def _presentation(model, resolved, source_bytes):
                 if identifier not in meanings:
                     meanings[identifier] = resolve_requirement_presentation(model, identifier).data
                 requirement = meanings[identifier]
+            from ._read_model import plan_binding
             bound = {'artifact_id': value['id'], 'artifact_type': value['artifact_type'],
                 'revision': value['revision'], 'path': source.path,
                 'source_sha256': sha256(source.source_bytes).hexdigest(),
-                'record_sha256': canonical_json_sha256(value)}
+                'record_sha256': canonical_json_sha256(value), **plan_binding(source)}
             cells = []
             for number, (column, cell) in enumerate(zip(columns, row['cells'])):
                 selected = column.get('source', {})

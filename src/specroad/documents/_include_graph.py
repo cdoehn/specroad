@@ -24,7 +24,8 @@ def _edge_data(edge, index, pointers):
 
 def _include_graph(documents, cycle_error_type, *, model=None):
     from ..migration.model_inputs import records as model_records
-    records = (model_records(model) if model is not None else
+    from ._read_model import read_records
+    records = (read_records(model) if model is not None else
                tuple(SourceRelations(d.content, path=d.path) for d in documents))
     index = {record.identity.id: record for record in records}
     from ._read_model import local_references
@@ -37,7 +38,7 @@ def _include_graph(documents, cycle_error_type, *, model=None):
             include_ids.add(block.data['id'])
     pointers = {relation.identity.id: '/relations/' + str(i)
                 for record in records for i, relation in enumerate(record.relations)}
-    edges = tuple(edge for edge in references.relations if edge.relation.type == 'contains'
+    edges = tuple(edge for edge in references.relations if (edge.relation.type == 'contains' and edge.source.artifact_type in ('document', 'section'))
                   or (edge.source.id in include_ids and edge.relation.type == 'references'))
     cycle = _cycle_witness(edges)
     if cycle is not None:

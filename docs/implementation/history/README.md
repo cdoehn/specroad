@@ -713,3 +713,9 @@
 - [Bundle 843 — präzise partial/unavailable-Abnahme im vollständigen 21.o.R/C-Rest](bundle-843-plan-language-work-oracle.md).
 
 - [Bundle 844 — vollständiger C-Rest mit begrenzter verlustfreier Hostprognose](bundle-844-factored-host-forecasts.md).
+
+- [Bundle 845 — native Planprojektionen in bestehenden Lesern](bundle-845-plan-read-projections.md).
+
+- [Bundle 846 — partielle Leser und native Planreferenzen korrigieren](bundle-846-partial-plan-readers.md).
+
+- [Bundle 847 — natives Nullgerät im Schreibschutz-Orakel](bundle-847-native-null-device-oracle.md).
