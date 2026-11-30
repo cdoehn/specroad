@@ -31298,6 +31298,18 @@
     "tests/test_plan_baselines_right.py::test_roadmap_explanation_returns_plan_scheduling_and_exact_original_binding",
     "tests/test_plan_baselines_right.py::test_saved_readiness_rechecks_plan_original_and_rejects_changed_carrier",
     "tests/test_plan_baselines_right.py::test_selected_missing_plan_is_an_explicit_negative_observation",
-    "tests/test_plan_baselines_right.py::test_stale_scope_provider_is_rejected_after_original_plan_changes"
+    "tests/test_plan_baselines_right.py::test_stale_scope_provider_is_rejected_after_original_plan_changes",
+    "tests/test_plan_exchange.py::test_export_profiles_bind_selected_originals_and_report_other_resources[csv]",
+    "tests/test_plan_exchange.py::test_export_profiles_bind_selected_originals_and_report_other_resources[ndjson]",
+    "tests/test_plan_exchange.py::test_export_profiles_bind_selected_originals_and_report_other_resources[reqif]",
+    "tests/test_plan_exchange.py::test_import_creates_markdown_with_local_metadata_and_no_shadow_json[csv]",
+    "tests/test_plan_exchange.py::test_import_creates_markdown_with_local_metadata_and_no_shadow_json[ndjson]",
+    "tests/test_plan_exchange.py::test_import_creates_markdown_with_local_metadata_and_no_shadow_json[reqif]",
+    "tests/test_plan_exchange.py::test_import_update_keeps_creation_changes_revision_once_and_preserves_other_carriers",
+    "tests/test_plan_exchange.py::test_plan_profiles_preserve_exact_sources_spans_and_projections[csv]",
+    "tests/test_plan_exchange.py::test_plan_profiles_preserve_exact_sources_spans_and_projections[ndjson]",
+    "tests/test_plan_exchange.py::test_plan_profiles_preserve_exact_sources_spans_and_projections[reqif]",
+    "tests/test_plan_exchange.py::test_projection_ndjson_exposes_byte_loss_and_keeps_native_plan_types",
+    "tests/test_plan_exchange.py::test_real_import_uses_native_writer_receipt_and_preserves_unrelated_files"
   ]
 }

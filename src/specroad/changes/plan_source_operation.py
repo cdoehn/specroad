@@ -125,6 +125,8 @@ def explanation_targets(value):
     before = {p.data['id']: p.data for source in sources(value, 'before') for p in source.projections}
     after = {p.data['id'] for source in sources(value, 'after') for p in source.projections}
     targets = set(value['result_ids']) | (before.keys() - after)
+    if not targets and value['intent']['command_id'] == 'plan.import':
+        return sorted(s.projections[0].data['id'] for s in sources(value, 'after'))
     if not targets:
         from ..authoring.plan_operations import _resolve
         targets.add(_resolve(before, value['intent']['target'], value['intent'].get('plan_id')))

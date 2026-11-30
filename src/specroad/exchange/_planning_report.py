@@ -13,6 +13,12 @@ def _import_plan_report(changes, target, candidates, resource, *,
     diagnostics.extend(assessment["validation"]["diagnostics"])
     created = [op["result_id"] for op in operations if op["op"] == "create"]
     updated = [op["target"] for op in operations if op["op"] == "update"]
+    from ..changes.plan_source_operation import sources
+    for op in operations:
+        if op['op'] == 'plan_edit':
+            before = {p.data['id'] for s in sources(op, 'before') for p in s.projections}
+            created.extend(i for i in op['result_ids'] if i not in before)
+            updated.extend(i for i in op['result_ids'] if i in before)
     binding = {"input_format": input_format, "input_sha256": sha256(input_bytes).hexdigest(),
         "input_size": len(input_bytes), "mapping": resource.binding(),
         "mapping_source_sha256": resource.source_sha256,

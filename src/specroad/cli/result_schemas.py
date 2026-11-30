@@ -298,7 +298,7 @@ def _fields(schema_id):
                          'reason': {'type': 'string', 'pattern': r'^[a-z][a-z0-9_]*(?![\s\S])'}}
         manifest = _object({'manifest_version': {'const': 'exchange-export-v1'},
             'format': {'enum': ['reqif', 'reqifz', 'csv', 'ndjson']},
-            'format_version': {'enum': ['1.2', 'reqifz-container-v1', 'csv-profile-v1', '1.0.0']},
+            'format_version': {'enum': ['1.2', 'reqifz-container-v1', 'csv-profile-v1', '1.0.0', '1.1.0', 'plan-exchange-v1']},
             'mapping': mapping, 'format_profile': _nullable(mapping), 'scope_descriptor': obj,
             'boundary_references': _array(obj), 'model_root_sha256': sha, 'snapshot_at': nonempty,
             'tool_version': nonempty, 'options': _object({'include_attachments': boolean, 'fail_on_loss': boolean}),

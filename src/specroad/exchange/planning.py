@@ -180,7 +180,8 @@ def _finish_import_plan(model, candidates, selected, changes, *, input_format,
         input_bytes, strategy, change_plan_id, request_id, actor, planned_at,
         scope_descriptor, metadata_policy_version, policy, gates=(), strict=False):
     """One complete target reduction, shared by direct and resumed planning."""
-    target = prepare_change_target(model, changes.operations, change_plan_id=change_plan_id,
+    from ..changes.plan_program import conditions
+    target = prepare_change_target(model, changes.operations, preconditions=conditions(changes.operations) if any(op["op"] == "plan_edit" for op in changes.operations) else (), change_plan_id=change_plan_id,
         request_id=request_id, actor=actor, planned_at=planned_at, scope_descriptor=scope_descriptor,
         metadata_policy_version=metadata_policy_version, policy=policy, gates=gates, strict=strict)
     return ImportPlan._create(_import_plan_report(changes, target, candidates, selected.resource,

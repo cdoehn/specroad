@@ -727,3 +727,7 @@
 - [Bundle 850 — native Planbaselines und Releasebezüge](bundle-850-plan-baselines-release.md).
 
 - [Bundle 851 — Fehlervertrag der Scope-Inventur](bundle-851-scope-inventory-errors.md).
+
+- [Bundle 852 — verlustbewusster Planaustausch](bundle-852-plan-exchange.md).
+
+- [Bundle 853 — vollständige Hosteingaben für den Planaustausch](bundle-853-plan-exchange-host-gates.md).

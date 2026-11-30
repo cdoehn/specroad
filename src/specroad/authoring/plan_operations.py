@@ -91,6 +91,9 @@ def reduce_plan_intent(sources, intent, *, actor, planned_at, id_prefix, force_d
     source/target inventory. An explicit cross-plan move updates all qualified
     references in the same original-byte inventory.
     """
+    if type(intent) is dict and intent.get('command_id') == 'plan.import':
+        from ..exchange._plan_import_intent import reduce_import
+        return reduce_import(sources, intent, actor=actor, planned_at=planned_at, id_prefix=id_prefix)
     require(type(intent) is dict and set(intent) <= {'command_id', 'target', 'plan_id',
         'fields', 'parent_id', 'position', 'target_plan_id', 'subtree', 'new_id', 'parent_relation_id', 'rebind_targets'},
         'invalid_plan_authoring_intent')

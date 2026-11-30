@@ -117,7 +117,7 @@ def _steps(root, descriptor, *, output, output_root=None, profiles=None, input_b
         source = ProjectSource(root)
         _preflight(source)
         project = {'project_root': str(source.boundary.root), 'project_id': source.configuration.project_id}
-        snapshot = InspectionSnapshot(root, profiles, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, profiles, include_archive_objects=True, include_plan_sources=True)
         yield 'loaded'
         prepared = prepare_export(snapshot.model, descriptor, **options)
         yield 'evaluated'

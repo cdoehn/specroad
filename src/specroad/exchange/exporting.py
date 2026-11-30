@@ -151,10 +151,25 @@ def prepare_export(model, descriptor, *, output_format, mapping_key, expected_ma
     attachments = tuple(closure.attachments)
     files = _attachment_files(model, attachments, include_attachments, losses)
     profile = None
-    if output_format == 'ndjson':
+    from .plan_mapping import is_plan_mapping
+    carrier_profile = is_plan_mapping(mapping)
+    if carrier_profile:
+        from .plan_codec import encode_plan_exchange
+        if csv_profile_key is not None or expected_csv_profile_sha256 is not None:
+            raise ExportError('plan_exchange_profile_is_fixed', exit_code=2)
+        selected_sources = [s for s in model.plan_sources if s.path in closure.resource_ids]
+        represented = tuple(p.data for s in selected_sources for p in s.projections)
+        if output_format == 'reqif':
+            reqif_limits, _ = _reqif_bounds(model, output_format, reqif_limits, max_archive_bytes)
+        output = encode_plan_exchange(selected_sources, output_format=output_format, reqif_limits=reqif_limits)
+        profile = mapping.binding()
+        for artifact in artifacts:
+            if artifact['artifact_type'] not in ('implementation_plan', 'plan_entry'):
+                losses.add(artifact['id'], '', 'plan_profile_artifact_unmapped')
+    elif output_format == 'ndjson':
         from .ndjson import encode_ndjson
         represented = artifacts
-        output = encode_ndjson([{'format_version': '1.0.0', 'object_kind': 'artifact',
+        output = encode_ndjson([{'format_version': ('1.1.0' if value['artifact_type'] in ('implementation_plan', 'plan_entry') else '1.0.0'), 'object_kind': 'artifact',
                                  'object': value} for value in artifacts])
     elif output_format == 'csv':
         output, represented, profile = _csv(artifacts, mapping, profiles, csv_profile_key,
@@ -174,11 +189,23 @@ def prepare_export(model, descriptor, *, output_format, mapping_key, expected_ma
     # Format codecs carry native artifacts, not the complete project resource
     # set. A mapping hash or profile hash is not preservation of its payload.
     for key in closure.resource_ids:
+        if resources[key].data['kind'] == 'plan_source':
+            if not carrier_profile:
+                row = resources[key].data
+                losses.add(key, '', 'plan_markdown_bytes_not_represented',
+                           {'source_sha256': row['sha256'], 'path': row['path'],
+                            'omitted': ['original_bytes', 'raw_spans', 'formatting']})
+            continue
         if resources[key].data['kind'] != 'attachment':
             losses.add(key, '', 'native_resource_not_in_exchange_format')
     manifest = manifest_bytes(output_format=output_format, mapping=mapping, format_profile=profile,
         native=native, artifacts=represented, losses=losses, attachments=attachments,
         include_attachments=include_attachments, fail_on_loss=fail_on_loss, output=output)
+    from ..model.versions import PLAN_TYPES
+    if carrier_profile or (output_format == 'ndjson' and any(a['artifact_type'] in PLAN_TYPES for a in artifacts)):
+        value = json.loads(manifest)
+        value['format_version'] = '1.1.0' if output_format == 'ndjson' else 'plan-exchange-v1' if output_format == 'csv' else '1.2'
+        manifest = canonical_json_bytes(value)
     if fail_on_loss and losses.rows:
         raise ExportError('export_information_loss', manifest=manifest)
     return PreparedExport(output, manifest, tuple(files))

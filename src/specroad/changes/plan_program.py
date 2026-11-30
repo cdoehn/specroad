@@ -89,7 +89,8 @@ def compile_sources(operations, *, actor, planned_at, id_prefix):
                 _postconditions(original, final, {identity:[0]}, [], 'plan_edit')
                 final[identity].update(updated_audit_fields(prior,actor=actor,planned_at=planned_at))
     roots = [s.projections[0].data['id'] for s in current]
-    target = render_plan_sources(initial, _groups(final,roots), id_prefix=id_prefix)
+    basis = current if any(op['intent']['command_id'] == 'plan.import' for op in plan_ops) else initial
+    target = render_plan_sources(basis, _groups(final,roots), id_prefix=id_prefix)
     if values(target) != final:
         raise ChangePlanError('plan_unrequested_projection_change')
     return initial,target,sorted(touched & final.keys())

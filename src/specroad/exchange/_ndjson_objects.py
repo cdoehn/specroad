@@ -9,6 +9,16 @@ from ..model.errors import ModelError
 def validate_envelope(value):
     if set(value) != {"format_version", "object_kind", "object"}:
         raise ModelError("ndjson_envelope_fields")
+    if value["format_version"] == "1.1.0":
+        if value["object_kind"] == "plan_source":
+            from .plan_carrier import source_from_record
+            source_from_record(value['object'])
+            return
+        if value["object_kind"] == 'artifact':
+            from ..model.plan_projection import PlanProjection
+            PlanProjection(value['object'])
+            return
+        raise ModelError('ndjson_object_kind', pointer='/object_kind')
     if value["format_version"] != "1.0.0":
         raise ModelError("ndjson_unsupported_version", pointer="/format_version")
     if value["object_kind"] not in ("artifact", "change_plan"):
