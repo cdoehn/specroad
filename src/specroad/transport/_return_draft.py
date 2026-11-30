@@ -35,6 +35,11 @@ def replay(root, proposal):
 
 
 def publish(model, proposal, *, authority, transaction_id):
+    from ..authoring._inspection_snapshot import InspectionSnapshot
+    observed = InspectionSnapshot(model.binding.source_root, None, include_archive_objects=True,
+                                  include_plan_sources=True)
+    require(observed.model.source_files == model.source_files, 'return_draft_basis_changed', 6)
+    observed.verify_current()
     value = proposal.data['change_plan']
     gates = publication_gates(model, proposal)
     checked = prepare_change_target(model, [{'op':'proposal_create','record':proposal.data}],

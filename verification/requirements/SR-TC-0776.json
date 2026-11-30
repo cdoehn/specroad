@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.s prepared through 21.s.W; only each exact successful Apply gate is behavioral evidence.",
+    "21.s prepared through 21.s.R; only each exact successful Apply gate is behavioral evidence.",
     "Complete 21.u/v/w/x and final human/resource acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,8 @@
     "scope": "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval."
   },
   "preconditions": [
-    "21.s.W: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
+    "21.s.R: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply.",
+    "Bundle 856: native missing/member mismatch is distinct from equal-projection carrier-byte mismatch; only original Apply results prove behavior."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {
@@ -34,7 +35,8 @@
   },
   "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
   "steps": [
-    "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval."
+    "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval.",
+    "Require exact BundleError partial_sources_mismatch for missing and semantically changed Plan sources; preserve those inputs. Independently vary JSON whitespace, prove equal projections and unequal original bytes, require ModelError partial_plan_sources_mismatch, and preserve the complete extracted inventory."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0776",
@@ -42,9 +44,28 @@
     "tests/test_plan_bundles.py::test_full_bundle_preserves_every_original_carrier_and_native_root",
     "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[False]",
     "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[True]",
+    "tests/test_plan_bundles_right.py::test_partial_reader_binds_exact_carrier_bytes_and_never_invents_full_validation",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[changed]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[extra]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[json-shadow]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[malformed]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[missing]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[wrong-path]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[bytes]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[link]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[new-source]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[removed]",
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-module]",
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-pyz]",
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-module]",
-    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]"
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[data]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[denied]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[entrypoint]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[interrupted]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[normative-payload]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[stale-plan]",
+    "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[module]",
+    "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[pyz]"
   ]
 }

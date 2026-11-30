@@ -118,6 +118,9 @@ class PartialPayloadModel:
     def __init__(self, configuration_bytes, binding, documents, *, profile,
                  resource_files, attachments, language_packages, plan_sources=()):
         configuration = ProjectConfiguration(parse_json_object(configuration_bytes))
+        paths = ['specroad.json', *(d.path for d in (*documents, *resource_files)),
+                 *(s.path for s in plan_sources)]
+        require(len(paths) == len({p.casefold() for p in paths}), 'bundle_duplicate_source_path')
         seen = set()
         for document in documents:
             record = SourceRelations(document.content, path=document.path)

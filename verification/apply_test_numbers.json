@@ -31364,6 +31364,25 @@
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-module]",
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-pyz]",
     "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-module]",
-    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]"
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]",
+    "tests/test_plan_bundles_right.py::test_partial_reader_binds_exact_carrier_bytes_and_never_invents_full_validation",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[changed]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[extra]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[json-shadow]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[malformed]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[missing]",
+    "tests/test_plan_bundles_right.py::test_rehashed_partial_context_never_replaces_original_native_plan_proof[wrong-path]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[bytes]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[link]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[new-source]",
+    "tests/test_plan_bundles_right.py::test_retained_bundle_observation_rejects_plan_inventory_changes[removed]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[data]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[denied]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[entrypoint]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[interrupted]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[normative-payload]",
+    "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[stale-plan]",
+    "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[module]",
+    "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[pyz]"
   ]
 }

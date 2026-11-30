@@ -77,6 +77,7 @@ def _selected_payloads(model, source_payloads, closure, artifacts, context_paths
             paths.add(path)
             included_packages.add(package.key)
     require(included_packages == set(packages), 'bundle_partial_package_missing')
+    require(paths <= source_payloads.keys(), 'bundle_partial_source_missing')
     return {p: source_payloads[p] for p in sorted(paths, key=lambda p: p.encode('utf-8'))}
 
 
