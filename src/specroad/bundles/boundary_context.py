@@ -42,7 +42,7 @@ def read_boundary_context(container, model):
     artifacts = [r.data for r in model_records(model)]
     targets = required_targets(manifest['boundary_references'], artifacts)
     excluded = {row['path'] for row in manifest['excluded_contents']}
-    records, native_paths, used = {}, {}, set()
+    records, used = {}, set()
     # Derive the carrier mapping from owned original bytes, never target assertions.
     for path, raw in files.items():
         if not path.startswith(PREFIX + 'plan-sources/'):
@@ -60,7 +60,6 @@ def read_boundary_context(container, model):
         for record in needed:
             require(record.identity.id not in records, 'bundle_boundary_context_identity')
             records[record.identity.id] = record
-            native_paths[record.identity.id] = native_path
     for identity, boundary in targets.items():
         if boundary['target_type'] not in PLAN_TYPES:
             path = proof_path(identity)

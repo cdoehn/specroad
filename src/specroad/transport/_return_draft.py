@@ -35,9 +35,8 @@ def replay(root, proposal):
 
 
 def publish(model, proposal, *, authority, transaction_id):
-    from ..authoring._inspection_snapshot import InspectionSnapshot
-    observed = InspectionSnapshot(model.binding.source_root, None, include_archive_objects=True,
-                                  include_plan_sources=True)
+    from ._project_observation import observe
+    observed = observe(model.binding.source_root)
     require(observed.model.source_files == model.source_files, 'return_draft_basis_changed', 6)
     observed.verify_current()
     value = proposal.data['change_plan']

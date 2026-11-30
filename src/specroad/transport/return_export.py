@@ -5,7 +5,7 @@ import stat
 from pathlib import Path
 import tempfile
 
-from ..authoring._inspection_snapshot import InspectionSnapshot
+from ._project_observation import observe
 from ..bundles.extraction import extract_bundle
 from ..proposals._validation_input import ProposalInput
 from ._files import directory, overlap, require, PassiveFile
@@ -43,7 +43,7 @@ class ReturnExport:
         # Reject malformed input/overlap before creating the private workspace.
         source = PassiveFile(reference, expected_sha256=reference_sha256, limit=MAX_BYTES)
         require(not overlap(self.destination, source.path), 'return_reference_output_overlap')
-        self.snapshot = InspectionSnapshot(self.project.root, None, include_archive_objects=True, include_plan_sources=True)
+        self.snapshot = observe(self.project.root)
         self.supplied = ProposalInput(self.snapshot.source, proposal, self.project.root)
         self.original = self.supplied.original()
         self.workspace = Path(tempfile.mkdtemp(prefix='.specroad-return-', dir=self.output.root))
@@ -60,7 +60,7 @@ class ReturnExport:
                 'return_project_identity_mismatch', 6)
         extract_bundle(container.project.source_bytes, self.workspace / 'basis',
                        expected_sha256=container.project.sha256)
-        self.basis = InspectionSnapshot(self.workspace / 'basis', None, include_archive_objects=True, include_plan_sources=True)
+        self.basis = observe(self.workspace / 'basis')
         current = dict(self.snapshot.raw)
         if self.original.path in current:
             require(current.pop(self.original.path) == self.original.source_bytes, 'return_proposal_input_mismatch', 6)

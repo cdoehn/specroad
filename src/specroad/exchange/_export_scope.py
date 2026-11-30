@@ -170,12 +170,8 @@ def export_scope(model, descriptor):
 
     attachments = {d.path: d for d in model.attachment_descriptors}
     uses.update(_artifact_uses(records, active, attachments, registries, by_resource))
-    for source in getattr(model, 'plan_sources', ()):
-        carrier = resource_node(source.path)
-        members = {artifact_node(p.data['id']) for p in source.projections}
-        uses[carrier] = members
-        for member in members:
-            uses[member].add(carrier)
+    from ..graph.plan_sources import bind_carrier_uses
+    bind_carrier_uses(uses, getattr(model, 'plan_sources', ()))
     reviews = RelationReviewStatuses(records, force_provenance=getattr(model, "force_provenance", ()))
     dependencies = ClosureBindings(inventory,
         uses={key: tuple(value) for key, value in uses.items()},

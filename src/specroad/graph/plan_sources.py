@@ -147,3 +147,18 @@ def _ownership(index):
         if owner != value['plan_id']:
             raise ModelError('plan_ownership_mismatch')
         roots.update((child,owner) for child in seen)
+
+
+def bind_carrier_uses(uses, sources):
+    """Keep every native carrier and all its projections in one closure unit.
+
+    Callers already own and validate their sources. This is only the shared
+    dependency projection, not a new scope resolver or source admission path.
+    """
+    from .closure_inputs import artifact_node, resource_node
+    for source in sources:
+        carrier = resource_node(source.path)
+        members = {artifact_node(p.data['id']) for p in source.projections}
+        uses[carrier] = members
+        for member in members:
+            uses[member].add(carrier)

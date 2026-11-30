@@ -53,13 +53,8 @@ def _closure_inputs(model, descriptor, records, proof, boundaries, context_paths
                 raise
             # An unresolved resource of context-only configuration is outside
             # this scope. If reached, the walker rejects its missing provider.
-    from ..graph.closure_inputs import artifact_node, resource_node
-    for source in model.plan_sources:
-        carrier = resource_node(source.path)
-        members = {artifact_node(p.data['id']) for p in source.projections}
-        uses[carrier] = members
-        for member in members:
-            uses[member].add(carrier)
+    from ..graph.plan_sources import bind_carrier_uses
+    bind_carrier_uses(uses, getattr(model, 'plan_sources', ()))
     bindings = ClosureBindings(inventory, uses={key: tuple(value) for key, value in uses.items()},
         current_reviews=_review_bindings(records, proof, boundaries),
         attachments=attachments)

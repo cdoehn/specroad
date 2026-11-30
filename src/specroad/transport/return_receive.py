@@ -3,7 +3,7 @@ import math
 import os
 import stat
 
-from ..authoring._inspection_snapshot import InspectionSnapshot
+from ._project_observation import observe
 from ..bundles.extraction import extract_bundle
 from ..changes import PublicationAuthority
 from ..proposals.values import ProposalOriginal
@@ -68,7 +68,7 @@ class ReturnReceiver:
         original = ProposalOriginal(contents[prefix + '/proposal.json'], path=manifest['proposal']['path'])
         container = self.opening.container
         extract_bundle(container.project.source_bytes, self.workspace/'basis', expected_sha256=container.project.sha256)
-        self.basis = InspectionSnapshot(self.workspace/'basis', None, include_archive_objects=True, include_plan_sources=True)
+        self.basis = observe(self.workspace/'basis')
         data = ReturnData(container, original, self.basis.model)
         require(not data.no_changes and manifest == data.manifest, 'return_manifest_mismatch', 3)
         data.check_inspection(inspection)
@@ -108,7 +108,7 @@ class ReturnReceiver:
                 and binding(facts.context) == {k:self.data.manifest['reference'][k] for k in binding(facts.context)},
                 'return_host_binding_changed', 6)
         self._fresh_stage()
-        self.snapshot = InspectionSnapshot(self.project.root, None, include_archive_objects=True, include_plan_sources=True)
+        self.snapshot = observe(self.project.root)
         require(self.snapshot.raw == self.basis.raw,
                 'return_host_project_changed', 6)
         require(self.snapshot.source.configuration.project_id == self.data.manifest['project_id'],
