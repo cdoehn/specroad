@@ -145,7 +145,8 @@ class PrettyRenderer:
 
     def finish(self, outcome: CommandResult):
         # Immutable semantic data is projected, never modified for display.
-        payload = thaw(outcome.result)
+        document = outcome.as_dict()
+        payload = document["result"]
         # Operational failures without a result document are stderr messages.
         # Actual domain results (including failed policy reports) remain stdout.
         operational = (outcome.status is ResultStatus.FAILED
@@ -155,33 +156,21 @@ class PrettyRenderer:
         if not self.quiet:
             self._line(stream, "SpecRoad  /  " + outcome.command, style="title")
             self._line(stream, ("─" if self.unicode else "-") * self.width, style="muted")
-        if outcome.command == "help" and isinstance(payload, dict) and "usage" in payload:
-            self._help(payload)
-        elif outcome.command == "version" and isinstance(payload, dict):
-            self._version(payload)
-        elif outcome.command == "command.describe" and isinstance(payload, dict):
-            self._description(payload)
-        elif outcome.command == "capabilities" and isinstance(payload, dict):
-            self._capabilities(payload)
-        elif outcome.command in ("schema.list", "schema.show") and isinstance(payload, dict):
-            self._schemas(payload, detail=outcome.command == "schema.show")
-        elif payload is not None:
+        if payload is not None:
             self._line(stream, json.dumps(payload, ensure_ascii=True, indent=2, allow_nan=False))
+        if document['project'] is not None:
+            self._line(stream, "Project", style="title")
+            self._line(stream, json.dumps(document['project'], ensure_ascii=True, indent=2, allow_nan=False))
         if outcome.result_ref is not None:
             reference = outcome.result_ref.as_dict()
             self._line(stream, "Complete external result", style="title")
             for name, value in reference.items():
                 self._line(stream, f"{name}: {value}", prefix="  ")
-        for diagnostic in outcome.diagnostics:
-            style = {"error": "error", "warning": "warning", "info": "phase"}[diagnostic.severity]
-            self._line(stream, f"{diagnostic.severity.upper()} [{diagnostic.code}] {diagnostic.message}", style=style)
-            if diagnostic.path:
-                self._line(stream, diagnostic.path, prefix="  ")
-            if diagnostic.remediation:
-                self._line(stream, "Next: " + diagnostic.remediation, prefix="  ")
-        if outcome.details:
-            self._line(stream, "Details", style="title")
-            self._line(stream, json.dumps(thaw(outcome.details), ensure_ascii=True, indent=2, allow_nan=False))
+        if document['diagnostics']:
+            self._line(stream, "Diagnostics", style="title")
+            self._line(stream, json.dumps(document['diagnostics'], ensure_ascii=True, indent=2, allow_nan=False))
+        self._line(stream, "Summary", style="title")
+        self._line(stream, json.dumps(document['summary'], ensure_ascii=True, indent=2, allow_nan=False))
         if outcome.partial_scope is not None:
             self._line(stream, "Explicit partial scope: " + outcome.partial_scope, style="warning")
         if outcome.continuation is not None:
@@ -189,9 +178,10 @@ class PrettyRenderer:
             self.progress(claim.completed_units, claim.total_units)
             self._line(stream, "Checkpoint: " + claim.checkpoint)
             self._line(stream, "Next action: work.resume; work_dir=" + claim.work_dir)
-        if not self.quiet or outcome.status in (ResultStatus.FAILED, ResultStatus.CONTINUATION_REQUIRED):
+        if not self.quiet or outcome.status in (ResultStatus.FAILED, ResultStatus.FORCED, ResultStatus.CONTINUATION_REQUIRED):
             states = {
                 ResultStatus.SUCCESS: ("success", "✓" if self.unicode else "+", "Completed"),
+                ResultStatus.FORCED: ("warning", "!", "Forced execution; validation remains separate"),
                 ResultStatus.PARTIAL: ("warning", "!", "Completed explicit partial scope"),
                 ResultStatus.FAILED: ("error", "×" if self.unicode else "X", "Failed"),
                 ResultStatus.CONTINUATION_REQUIRED: ("warning", "↻" if self.unicode else ">", "Continuation required"),

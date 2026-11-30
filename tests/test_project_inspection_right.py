@@ -189,9 +189,9 @@ def test_complete_operational_inventory_does_not_hide_later_unresolved_entries(t
 def test_host_cannot_remove_a_required_explicit_gate_during_source_loading(tmp_path):
     root = tmp_path / 'project'; model = inspection_project(root, artifacts=[domain_value('goal', title='forbidden')])
     gates = [finding_gate(model, 'error')]; native = inspection.InspectionSnapshot
-    def mutate(canonical_root, profiles):
+    def mutate(canonical_root, profiles, **options):
         gates.clear()
-        return native(canonical_root, profiles)
+        return native(canonical_root, profiles, **options)
     with patch.object(inspection, 'InspectionSnapshot', mutate):
         result = inspect_project(root, gates=gates)
     assert not gates and result.exit_code == 0 and result.complete

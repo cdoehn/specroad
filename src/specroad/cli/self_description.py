@@ -91,3 +91,10 @@ def describe_command(registry, command_id):
             'request_schema': request_schema(v), 'authorization': authorization_contract(v.protocol),
             'example': v.protocol.example.as_dict()} for v in variants]
     return result
+
+
+def require_common_output(command):
+    """Fail closed for an incomplete builtin surface, without running its handler."""
+    from .results import ResultContractError
+    if command.protocol is None or not {'pretty', 'json'} <= set(output_formats(command)):
+        raise ResultContractError('Public commands require a common result and both presenters')

@@ -507,6 +507,12 @@ def builtin_registry() -> CommandRegistry:
     from .analyzer_commands import analyzer_commands
     commands += analyzer_commands()
     readers = {'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
-    return CommandRegistry(tuple(replace(command, options=command.options + _read_runtime_options(),
+    registry = CommandRegistry(tuple(replace(command, options=command.options + _read_runtime_options(),
         budget_policy_version='runtime-budget-v2') if command.command_id in readers else command
         for command in commands))
+
+    from .self_description import require_common_output
+    for command in registry.commands:
+        for concrete in (command, *registry.variants(command)):
+            require_common_output(concrete)
+    return registry

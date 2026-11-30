@@ -737,3 +737,5 @@
 - [Bundle 855 — Planträgertransport und CLI-Ergebnisse](bundle-855-plan-transport-output.md).
 
 - [Bundle 856 — getrennte Quellenprüfungen im Teilbundle-Test](bundle-856-partial-source-oracles.md).
+
+- [Bundle 857 — native Optionen im Inspektionstest weiterreichen](bundle-857-inspection-wrapper.md).

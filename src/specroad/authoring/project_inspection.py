@@ -105,14 +105,14 @@ def inspect_project(root, *, profiles=None, gates=()):
             snapshot = partial
             model = PartialDocumentModel(partial)
         else:
-            snapshot = InspectionSnapshot(boundary.root, profiles)
+            snapshot = InspectionSnapshot(boundary.root, profiles, include_plan_sources=True)
             if snapshot.source.boundary._root_identity != boundary._root_identity:
                 raise InspectionChanged('inspection_root_changed')
             model = snapshot.model
         report = validate_model(model.documents, profile=model.profile,
             resources=validation_resources(model) if partial is None else None,
-            gates=gates, partial=partial)
-        assessment = assess_validation(report, documents=model.documents)
+            gates=gates, partial=partial, plan_sources=model.plan_sources)
+        assessment = assess_validation(report, documents=model.validation_documents)
         semantic = semantic_description(model, report, assessment)
         snapshot.verify_current()
         payload['runtime'] = final = _runtime(boundary, model.configuration.project_id)
