@@ -100,10 +100,9 @@ class PartialReadSnapshot:
         self.container = container
         self.payload_model = payload_model(container, partial=True)
         self.manifest = container.manifest
-        self.records = tuple(SourceRelations(self.files[artifact_path(
-            a['artifact_type'], a['id'], self.configuration.id_prefix)],
-            path=artifact_path(a['artifact_type'], a['id'], self.configuration.id_prefix))
-            for a in native.data['artifacts'])
+        from ..migration.model_inputs import records as model_records
+        members = {a['id'] for a in native.data['artifacts']}
+        self.records = tuple(r for r in model_records(self.payload_model) if r.identity.id in members)
         self.references = validate_boundary_references(self.records,
             self.manifest['boundary_references'], descriptor=ScopeDescriptor(self.manifest['scope_descriptor']))
         self.observation_sha256 = canonical_json_sha256({

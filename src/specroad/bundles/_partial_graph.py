@@ -21,7 +21,11 @@ class PartialGraph:
         for record in snapshot.records:
             value = record.data
             value['relations'] = [r for r in value['relations'] if r['target'] in members]
-            local.append(SourceRelations(canonical_json_bytes(value), path=record.path))
+            projected = SourceRelations(canonical_json_bytes(value), path=record.path)
+            # Derived plan edges live in the native relation view, not JSON fields.
+            object.__setattr__(projected, 'relations', tuple(
+                edge for edge in record.relations if edge.target in members))
+            local.append(projected)
         self.local = RelationIndex(RelationReferences(tuple(local)))
         self.references = self.local.references
         relations = {r.identity.id: r for record in snapshot.records for r in record.relations}

@@ -24,8 +24,8 @@ def validate_partial_project(root, *, selected_ids=None, gates=(), fail_on='erro
             raise ModelError('partial_validation_partial_root_required')
         model = PartialDocumentModel(snapshot)
         report = validate_model(model.documents, profile=model.profile, selected_ids=selected_ids,
-                                gates=gates, partial=snapshot)
-        assessment = assess_validation(report, fail_on=fail_on, strict=strict, documents=model.documents)
+                                gates=gates, partial=snapshot, plan_sources=model.plan_sources)
+        assessment = assess_validation(report, fail_on=fail_on, strict=strict, documents=model.validation_documents)
         result = validation_command_result('validate', assessment)
         snapshot.verify_current()
         context = PartialReadContext(snapshot)
@@ -46,12 +46,12 @@ def validate_command(invocation):
         from ..changes._target_materialization import validation_resources
         from ..runtime.preflight import require_project_read_preflight
         from ..storage.preflight_metadata import MetadataPhases
-        snapshot = InspectionSnapshot(root, None)
+        snapshot = InspectionSnapshot(root, None, include_plan_sources=True)
         source, model = snapshot.source, snapshot.model
         require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
         report = validate_model(model.documents, profile=model.profile, selected_ids=selected,
-                                resources=validation_resources(model))
-        assessment = assess_validation(report, documents=model.documents, **policy)
+                                resources=validation_resources(model), plan_sources=model.plan_sources)
+        assessment = assess_validation(report, documents=model.validation_documents, **policy)
         snapshot.verify_current()
         return replace(validation_command_result('validate', assessment),
             project={'project_root': str(source.boundary.root),

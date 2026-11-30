@@ -43,10 +43,13 @@ def _configuration_context(model, selection):
 def _selected_payloads(model, source_payloads, closure, artifacts, context_paths):
     paths = {'specroad.json', *context_paths}
     require(paths <= source_payloads.keys(), 'bundle_partial_configuration_context_missing')
-    paths.update(artifact_path(a['artifact_type'], a['id'], model.configuration.id_prefix)
+    plan_paths = {p.data['id']: s.path for s in model.plan_sources for p in s.projections}
+    paths.update(plan_paths[a['id']] if a['id'] in plan_paths else
+                 artifact_path(a['artifact_type'], a['id'], model.configuration.id_prefix)
                  for a in artifacts)
     by_path = {r.data['path']: r for r in model.resources if 'path' in r.data}
-    included_resources = set()
+    included_resources = {s.path for s in model.plan_sources if s.path in closure.resource_ids}
+    paths.update(included_resources)
     for document in model.resource_files:
         resource = by_path.get(document.path)
         if resource is None:
@@ -83,19 +86,23 @@ def _prepare_partial(root, descriptor):
     require(PARTIAL.matches_scope(selection), 'bundle_scope_combination')
     # Reuse the full native origin guard, including completed-receipt observation.
     # A partial marker is never promoted, nor is a missing origin target guessed.
-    origin = ProjectBundleSnapshot(root)
+    origin = ProjectBundleSnapshot(root, include_plan_sources=True)
     context_paths, configuration_sha256 = _configuration_context(origin.model, selection)
     closure, native, artifacts, _ = export_scope(origin.model, descriptor)
     if configuration_sha256 is not None:
         require(configuration_sha256 == native.data['configuration_sha256'],
                 'bundle_partial_configuration_binding', code='SRV060')
     payloads = _selected_payloads(origin.model, origin.payloads, closure, artifacts, context_paths)
-    from .boundary_context import required_targets, proof_path
+    from .boundary_context import required_targets, proof_path, plan_proof_path
     targets = required_targets(native.data['boundary_references'], artifacts)
+    carriers = {p.data['id']: s for s in origin.model.plan_sources for p in s.projections}
     proof_sources = set()
     for identity, boundary in targets.items():
-        path = artifact_path(boundary['target_type'], identity, origin.model.configuration.id_prefix)
-        payloads[proof_path(identity)] = origin.payloads[path]
+        source = carriers.get(identity)
+        path = source.path if source is not None else artifact_path(
+            boundary['target_type'], identity, origin.model.configuration.id_prefix)
+        proof = plan_proof_path(source.projections[0].data['id']) if source is not None else proof_path(identity)
+        payloads[proof] = origin.payloads[path]
         proof_sources.add(path)
     exclusions = {p: 'outside_scope' for p in origin.payloads if p not in payloads and p not in proof_sources}
     exclusions.update({p: 'unreferenced_archive_object' for p in origin.archives

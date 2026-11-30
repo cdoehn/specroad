@@ -39,7 +39,7 @@ def _metadata(snapshot, exclude_operational_receipts):
 def _prepare(root, *, exclude_operational_receipts=False):
     if type(exclude_operational_receipts) is not bool:
         raise BundleError('bundle_receipt_exclusion_boolean_required', code=None, exit_code=2)
-    snapshot = ProjectBundleSnapshot(root)
+    snapshot = ProjectBundleSnapshot(root, include_plan_sources=True)
     metadata = _metadata(snapshot, exclude_operational_receipts)
     payloads = {**snapshot.payloads, **({} if exclude_operational_receipts else snapshot.receipts.payloads)}
     container = BundleContainer(encode_bundle(metadata, payloads))

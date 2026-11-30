@@ -44,7 +44,7 @@ class OutboundExport:
         self.core, self.core_identity = core_artifact(specroad_pyz, specroad_pyz_sha256)
         self.runtime_input = PassiveFile(patchharbor_pyz, expected_sha256=patchharbor_pyz_sha256,
                                          limit=MAX_ARTIFACT_BYTES)
-        self.observation = ProjectBundleSnapshot(self.project.root)
+        self.observation = ProjectBundleSnapshot(self.project.root, include_plan_sources=True)
         self.workspace = None
         self._workspace_boundary = None
         self.api = self.context = self.plan = None

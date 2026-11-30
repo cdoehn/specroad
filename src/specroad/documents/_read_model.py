@@ -20,13 +20,11 @@ class PartialDocumentModel:
         for name in ('configuration', 'binding', 'profile', 'resource_files',
                      'resources', 'attachment_descriptors', 'language_packages'):
             object.__setattr__(self, name, getattr(payload, name))
-        # The verified partial reader currently admits JSON members only.
-        # Optional native carriers must come from that reader, never from
-        # configuration context or outside the observed membership.
+        # Native carriers come only from verified membership, never proof context.
         object.__setattr__(self, 'plan_sources', getattr(payload, 'plan_sources', ()))
         object.__setattr__(self, 'partial', observation)
         object.__setattr__(self, 'documents', tuple(ModelDocument(r.path, r.source_bytes)
-            for r in observation.records))
+            for r in observation.records if r.identity.artifact_type not in ('implementation_plan', 'plan_entry')))
         object.__setattr__(self, '_sources_sha256', observation.observation_sha256)
 
     @property
@@ -34,6 +32,10 @@ class PartialDocumentModel:
         return {**{d.path: d.content for d in self.documents},
                 **{d.path: d.content for d in self.resource_files},
                 **{p.path: p.source_bytes for p in self.plan_sources}}
+
+    @property
+    def validation_documents(self):
+        return tuple((*self.documents, *(ModelDocument(s.path, s.source_bytes) for s in self.plan_sources)))
 
     @property
     def artifacts(self):

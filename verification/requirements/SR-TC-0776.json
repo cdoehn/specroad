@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-PLAN-BUNDLES-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.s.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "21.s prepared through 21.s.W; only each exact successful Apply gate is behavioral evidence.",
+    "Complete 21.u/v/w/x and final human/resource acceptance remain open."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Voll-/Teilprojektbundles und der reale portable PatchHarbor-Hin-/Rückweg MÜSSEN die neuen Planträger und Referenzen nach X.10 mit unveränderten Originalbindungen berücksichtigen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval."
   },
-  "preconditions": [],
+  "preconditions": [
+    "21.s.W: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
+  ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,18 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
-  "steps": [],
+  "steps": [
+    "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0776",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_bundles.py::test_full_bundle_preserves_every_original_carrier_and_native_root",
+    "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[False]",
+    "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[True]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-module]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-pyz]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-module]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]"
+  ]
 }

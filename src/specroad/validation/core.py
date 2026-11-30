@@ -67,7 +67,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         for s in plan_sources)), key=lambda d: d.path))
     if len({d.path for d in physical_documents}) != len(physical_documents):
         raise ModelError('duplicate_validation_source')
-    if plan_sources and (partial is not None or currentness is not None):
+    if plan_sources and currentness is not None:
         raise ModelError('plan_validation_complete_project_required')
     legacy_records = {}
     if legacy is not None:
@@ -86,7 +86,11 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         from ..bundles._partial_read import PartialReadSnapshot
         if type(partial) is not PartialReadSnapshot or document_role_scope is not None:
             raise ModelError('validation_partial_observation_required')
-        partial.require_records(tuple(SourceRelations(d.content, path=d.path) for d in documents))
+        partial.require_records((*tuple(SourceRelations(d.content, path=d.path) for d in documents),
+                                 *projected_records.values()))
+        if {s.path: s.source_bytes for s in plan_sources} != {
+                s.path: s.source_bytes for s in partial.payload_model.plan_sources}:
+            raise ModelError('partial_plan_sources_mismatch')
         partial.verify_current()
     configuration = None
     if configuration_id is not None:

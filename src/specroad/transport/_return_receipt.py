@@ -83,7 +83,7 @@ def read_replay(receiver):
     current = _api_call(receiver.api, receiver.api.context, receiver.repository.root, capture_mode='safe')
     require(binding(current) == binding(snapshot.context), 'return_replay_state_changed', 6)
     from ..authoring._inspection_snapshot import InspectionSnapshot
-    live = InspectionSnapshot(receiver.project.root, None, include_archive_objects=True)
+    live = InspectionSnapshot(receiver.project.root, None, include_archive_objects=True, include_plan_sources=True)
     observed = dict(live.raw)
     require(observed.pop(receiver.local_draft.original.path, None) == receiver.local_draft.source_bytes
             and observed == receiver.basis.raw, 'return_replay_project_changed', 6)

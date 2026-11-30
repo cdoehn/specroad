@@ -31357,6 +31357,13 @@
     "tests/test_plan_exchange_right.py::test_exchange_envelopes_cannot_authorize_invalid_native_plan_sources[crlf-reqif]",
     "tests/test_plan_exchange_right.py::test_exchange_envelopes_cannot_authorize_invalid_native_plan_sources[tilde-metadata-csv]",
     "tests/test_plan_exchange_right.py::test_exchange_envelopes_cannot_authorize_invalid_native_plan_sources[tilde-metadata-ndjson]",
-    "tests/test_plan_exchange_right.py::test_exchange_envelopes_cannot_authorize_invalid_native_plan_sources[tilde-metadata-reqif]"
+    "tests/test_plan_exchange_right.py::test_exchange_envelopes_cannot_authorize_invalid_native_plan_sources[tilde-metadata-reqif]",
+    "tests/test_plan_bundles.py::test_full_bundle_preserves_every_original_carrier_and_native_root",
+    "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[False]",
+    "tests/test_plan_bundles.py::test_partial_bundle_retains_whole_selected_plan_without_promoting_proof_context[True]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-module]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[False-pyz]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-module]",
+    "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply[True-pyz]"
   ]
 }

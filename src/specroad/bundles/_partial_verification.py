@@ -53,6 +53,13 @@ def _closure_inputs(model, descriptor, records, proof, boundaries, context_paths
                 raise
             # An unresolved resource of context-only configuration is outside
             # this scope. If reached, the walker rejects its missing provider.
+    from ..graph.closure_inputs import artifact_node, resource_node
+    for source in model.plan_sources:
+        carrier = resource_node(source.path)
+        members = {artifact_node(p.data['id']) for p in source.projections}
+        uses[carrier] = members
+        for member in members:
+            uses[member].add(carrier)
     bindings = ClosureBindings(inventory, uses={key: tuple(value) for key, value in uses.items()},
         current_reviews=_review_bindings(records, proof, boundaries),
         attachments=attachments)
@@ -73,7 +80,8 @@ def verify_partial_model(container):
     manifest = container.manifest
     descriptor = ScopeDescriptor(manifest['scope_descriptor'])
     context_paths, configuration_hash = _configuration_context(model, descriptor.data)
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     proof = read_boundary_context(container, model)
     inventory, bindings, by_resource = _closure_inputs(
         model, descriptor, records, proof, manifest['boundary_references'], context_paths)

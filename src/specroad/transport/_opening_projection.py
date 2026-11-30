@@ -47,16 +47,16 @@ def verify_projection(snapshot, container):
             continue
         # Match native directory discovery: non-JSON incidental files are not
         # resources; a configured individual input still must be normative.
-        if not path.endswith('.json') and path not in roots:
+        if not path.endswith('.json') and not path.startswith('spec/implementation-plans/') and path not in roots:
             continue
-        require(classify_path(path, configuration) in CURRENT_JSON_CLASSES,
+        require(classify_path(path, configuration) in (*CURRENT_JSON_CLASSES, PathClass.PLAN),
                 'handoff_unclassified_normative_resource', 3)
         parents = path.split('/')[:-1]
         require(not any('/'.join(parents[:n]) + '/specroad.json' in files
                         for n in range(1, len(parents) + 1)), 'handoff_foreign_project_root', 7)
         normative.add(path)
     for root in roots:
-        if classify_path(root, configuration) in CURRENT_JSON_CLASSES:
+        if classify_path(root, configuration) in (*CURRENT_JSON_CLASSES, PathClass.PLAN):
             require(root in files or any(p.startswith(root + '/') for p in files),
                     'handoff_required_resource_missing', 3)
     registry = configuration.data.get('language_registry')

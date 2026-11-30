@@ -109,7 +109,9 @@ def _inventory(payloads):
     for name in payloads:
         _path(name)
     return [{'path': name, 'size': len(payloads[name]),
-             'media_type': 'application/json' if name.endswith('.json') else 'application/octet-stream',
+             'media_type': ('application/json' if name.endswith('.json') else
+                 'text/markdown' if name.endswith('.md') and name.startswith(
+                     ('bundle-context/plan-sources/',)) else 'application/octet-stream'),
              'sha256': sha256(payloads[name]).hexdigest()}
             for name in sorted(payloads, key=lambda item: item.encode('utf-8'))]
 

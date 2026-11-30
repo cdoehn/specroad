@@ -75,7 +75,6 @@ def owned_payload_model(files, *, source_label, partial=False, profile_keys=None
                         'bundle_attachment_conflict')
                 attachments[attachment.path] = attachment
         elif kind is PathClass.PLAN:
-            require(not partial, 'plan_partial_payload_reader_required')
             from ..storage.plan_markdown import parse_plan
             plans.append(parse_plan(raw, path=path, id_prefix=configuration.id_prefix))
         elif path == registry_path:
@@ -110,14 +109,14 @@ def owned_payload_model(files, *, source_label, partial=False, profile_keys=None
     constructor = PartialPayloadModel if partial else TargetModel
     return constructor(files['specroad.json'], binding, documents, profile=profile,
         resource_files=resources, attachments=tuple(attachments.values()), language_packages=selected,
-        **({'plan_sources': tuple(plans)} if not partial else {}))
+        plan_sources=tuple(plans))
 
 
 @dataclass(frozen=True, init=False, eq=False)
 class PartialPayloadModel:
     """Native byte observations, never a writable or complete TargetModel."""
     def __init__(self, configuration_bytes, binding, documents, *, profile,
-                 resource_files, attachments, language_packages):
+                 resource_files, attachments, language_packages, plan_sources=()):
         configuration = ProjectConfiguration(parse_json_object(configuration_bytes))
         seen = set()
         for document in documents:
@@ -127,8 +126,14 @@ class PartialPayloadModel:
             require(artifact_path(record.identity.artifact_type, record.identity.id,
                                   configuration.id_prefix) == document.path, 'bundle_artifact_path')
             canonical_json_sha256(record.data)
+        from ..graph.plan_sources import own_sources, records as plan_records, resource
+        plan_sources = own_sources(plan_sources)
+        for record in plan_records(plan_sources):
+            require(record.identity.id_prefix == configuration.id_prefix
+                    and record.identity.id not in seen, 'bundle_duplicate_artifact')
+            seen.add(record.identity.id)
         descriptions = {a.path: a for a in attachments}
-        resources = []
+        resources = [resource(s, binding) for s in plan_sources]
         registry_binding = configuration.data.get('language_registry')
         registry_path = None if registry_binding is None else registry_binding['path']
         for document in resource_files:
@@ -157,9 +162,10 @@ class PartialPayloadModel:
         profiles = tuple(ProfileResource(d.content) for d in resource_files
                          if classify_path(d.path, configuration) is PathClass.PROFILE)
         for name, value in (('configuration', configuration), ('binding', binding),
-                ('documents', tuple(documents)), ('resource_files', tuple(resource_files)),
+                ('documents', tuple(documents)), ('plan_sources', plan_sources), ('resource_files', tuple(resource_files)),
                 ('resources', tuple(resources)), ('profile', profile), ('profile_resources', profiles),
                 ('attachment_descriptors', tuple(attachments)), ('language_packages', tuple(language_packages)),
                 ('source_files', {'specroad.json': configuration_bytes,
-                                 **{d.path: d.content for d in (*documents, *resource_files)}})):
+                                 **{d.path: d.content for d in (*documents, *resource_files)},
+                                 **{s.path: s.source_bytes for s in plan_sources}})):
             object.__setattr__(self, name, value)
