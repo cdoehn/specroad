@@ -33,7 +33,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
+  "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
   "steps": [
     "Verify unconfigured whole-project snapshots without original source files or Git, including a genuinely published native Baseline and moved archive.",
     "Reject missing or altered objects, forged declared roots/manifests, changed semantic configuration/profile, incomplete metadata, unsupported scopes and unsafe archive links.",

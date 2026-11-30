@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.116
+## Version 0.2.117
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.116` |
+| Dokumentversion | `0.2.117` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 29. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.116 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.117 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.117 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BUNDLE-CONTEXT-855: originale Markdownträger als getrennter Außenkanten-Prüfkontext. |
 | 0.2.116 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-EXCHANGE-852: versionierte vollständige Planträgerprofile und gebundener Markdownimport. |
 | 0.2.115 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BASELINES-850: unveränderte Planträger in Baselines und explizite zusätzliche Release-Planprüfung. |
 | 0.2.114 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-VIEWS-845: getrennte native Planquellen-, Fortschritts- und Quelldiffbindungen in bestehenden Lesern; kompatible Dokument-Work-Eingaben. |
@@ -14100,6 +14101,42 @@ Additive 0.3-Pläne ändern keine geschützten 0.1-Originale; Migration nach Q u
 alle historischen Belege bleiben unverändert. Force nutzt ausschließlich den
 bestehenden expliziten Fach-/Writervertrag; ein Austauschrecord erteilt weder
 Force noch Autorität und kann keine ungültigen Originalbindungen heilen.
+
+### X.10.5 Native Planträger in Projekt- und Teilbundles
+
+**PLAN-BUNDLE-CONTEXT-855, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Die Auswahl nach E.3.2 bleibt unverändert. Ist ein dort erforderliches Prüfziel
+vom Typ `implementation_plan` oder `plan_entry`, MUSS statt einer synthetischen
+JSON-Datei dessen vollständiger unveränderter Markdownträger aus demselben
+Ursprungsstand unter `bundle-context/plan-sources/<PLAN-ID>.md` enthalten sein.
+Die feste Plan-ID und der native Quellpfad werden aus dem nativen Parser
+bestimmt. Mehrere Prüfziele desselben Plans teilen genau diesen einen Träger.
+Nicht benötigte Träger sind unzulässig. Diese additive Namensraumregel gilt
+nur für native Planprüfziele; alle bisherigen JSON-Kontextpfade bleiben erhalten.
+Bundleformat 1.0.0, Boundary-Felder und Reviewregeln bleiben unverändert.
+
+Der Reader MUSS vollständige Markdownsyntax, Identitäten, Projektionen und
+Trägerpfad erneut prüfen. Die tatsächlich benötigten Zielprojektionen müssen
+mit Typ und kanonischem Vollhash aller betroffenen Boundaries übereinstimmen.
+Weitere Projektionen desselben Trägers dienen nur dessen Integritätsprüfung:
+sie sind weder Scope-Mitglieder noch zusätzliche Reviewendpunkte, Seeds oder
+transitive Ressourcenlieferanten. Der Kontext wird nicht als native Planquelle
+in das partielle Modell aufgenommen. Ist derselbe Träger über die reguläre
+Closure enthalten, müssen beide Rollen bytegleich sein. Sein nativer Pfad
+steht bei Transport als Prüfkontext nicht zusätzlich als `outside_scope` in
+`excluded_contents`. `entries` bindet die wirklichen Markdownbytes mit
+`text/markdown`, Größe und SHA-256. Ungebundene JSON-Projektionen, umbenannte
+Träger, fehlende oder zusätzliche Kontextdateien erfüllen diese Regel nicht.
+
+Bei regulärer Mitgliedschaft nimmt der bestehende Closuremechanismus stets
+alle Projektionen und genau eine vollständige native Trägerdatei auf;
+fachliche Seed-Auswahl, Scope und Boundary References bleiben getrennt.
+Partielle Leser rekonstruieren dieselben abgeleiteten Kanten wie vollständige
+Leser und behalten ihre read-only-Grenze. Vollbundles sowie W-Hin-/Rückweg
+beziehen die Originalträger in Inventur, Frischeprüfung und Modellwurzel ein.
+Die Rückgabe rekonstruiert gemischte Proposals ausschließlich aus der originalen
+Basis. Empfang erzeugt weiterhin nur einen lokalen Draft; menschliches Review,
+Fach-Apply, echte native Runtimebindung und Originalresultprüfung bleiben Pflicht.
 
 ## X.11 CLI und gemeinsames Ergebnis
 

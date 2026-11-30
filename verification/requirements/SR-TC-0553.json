@@ -48,7 +48,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
+  "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
   "steps": [
     "Invoke project_read through CLI spelling, alias and structured request; observe the current configuration, active transaction gate and whether the real handler runs.",
     "Record native opens and directory enumeration while denying project writes, processes and network; retain all unrelated and pending bytes.",
