@@ -29,7 +29,7 @@ def resolve_required_scope(model, records, descriptor, bindings, configuration_i
     source_files = {}
     from ..migration.model_inputs import records as model_records
     expected = {r.identity.id: r for r in model_records(model)}
-    if expected != {r.identity.id: r for r in records}:
+    if len(records) != len(expected) or expected != {r.identity.id: r for r in records}:
         raise ModelError('verification_scope_inventory_mismatch')
     for source in inventory.records:
         if type(source) is not SourceRelations:

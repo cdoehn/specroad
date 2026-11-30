@@ -156,7 +156,15 @@ def _verify_baseline(baseline_record, read_object, source_root, root_identity):
         path, raw = row['source_path'], objects[row['object_path']]
         if role == 'plan_source':
             from ..storage.plan_markdown import parse_plan
-            plans.append(parse_plan(raw, path=path))
+            from ..graph.plan_sources import resource as plan_resource
+            source = parse_plan(raw, path=path)
+            bound = ProjectReadBinding(configuration.project_id, source_root, root_identity)
+            expected = {k: v for k, v in plan_resource(source, bound).data.items() if k != 'kind'}
+            expected.update(role='plan_source', source_path=path,
+                object_path=row['object_path'], media_type='text/markdown')
+            if row != expected:
+                raise ModelError('baseline_plan_manifest_binding_mismatch', path=path)
+            plans.append(source)
             continue
         document = ModelDocument(path, raw)
         (documents if role == 'artifact' else files).append(document)

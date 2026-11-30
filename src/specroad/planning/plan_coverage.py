@@ -13,10 +13,12 @@ def assess_release_plan_coverage(model, policy, artifact_ids, *, configuration_i
     accepted as an answer. Alternative full paths use the shared native engine.
     This result only contributes findings to coverage, never a release permit.
     """
-    policy, _ = readiness_policy(policy)
+    policy, reason = readiness_policy(policy)
     selection = policy.get('planning_coverage')
     if selection is None:
         return None
+    if reason is not None:
+        raise ModelError(reason)
     from ..changes.target_model import TargetModel
     if type(model) is not TargetModel:
         raise ModelError('release_planning_model_required')
