@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "Complete 21.q scope prepared at 21.q.R; current behavior evidence requires this exact stage Apply gate.",
+    "Complete 21.q scope prepared at 21.q.C; current behavior evidence requires this exact stage Apply gate.",
     "Shared integration 21.u/v/w/x, human-reviewed corpus 19.t, final resource and human acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "X.7/X.10.3: complete original Plan carriers exactly once; native projection/ScopeHash/archive reconstruction, separate semantic selection and weak boundaries, explicit versioned additive planning coverage, alternative current full paths and fresh Work bindings. Checkbox coverage grants no Task/Verification/Evidence/release authority. No layout tests or transferred historical evidence."
   },
   "preconditions": [
-    "21.q.R: independently authored native Markdown carriers and small complete JSON models; no behavior tests executed in Dev."
+    "21.q.C: independently authored native Markdown carriers and small complete JSON models; no behavior tests executed in Dev."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {

@@ -90,16 +90,16 @@ def _resource_objects(configuration, binding, closure, dependencies, payloads):
             raise ModelError('baseline_resource_payload_required')
         path, raw = pair
         if resource.kind == 'plan_source':
-            from ..storage.plan_markdown import parse_plan
-            from ..graph.plan_sources import resource as plan_resource, records as plan_records
-            source = parse_plan(raw, path=path)
+            from ._plan_snapshot import plan_object
+            from ..graph.plan_sources import records as plan_records
+            source, record = plan_object(raw, path, binding)
             actual = {r.identity.id: r for r in plan_records([source])}
             observed = {r.identity.id: r for r in dependencies.inventory.records if r.path == path}
             if (actual != observed or not set(actual) <= set(closure.artifact_ids)
                     or any(getattr(r, 'carrier_sha256', None) != source.file_sha256
                            for r in observed.values())):
                 raise ModelError('baseline_plan_projection_binding_mismatch', path=path)
-            item, record = SnapshotObject(raw), plan_resource(source, binding)
+            item = SnapshotObject(raw)
         else:
             item = SnapshotObject.from_json(raw)
             record = project_json_resource(configuration, path, item.content, binding)
