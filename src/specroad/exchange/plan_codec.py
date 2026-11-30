@@ -86,4 +86,28 @@ def decode_plan_exchange(raw, *, input_format, reqif_limits=None):
             records.append(record)
     else:
         raise ModelError('plan_exchange_format_unsupported')
-    return own_records(records)
+    result = own_records(records)
+    if input_format == 'reqif':
+        # Compare interpreted content, not lexical XML spelling/indentation.
+        expected = decode_reqif(_reqif(records, reqif_limits), limits=reqif_limits)
+        if _xml_content(doc._root) != _xml_content(expected._root):
+            raise ModelError('plan_exchange_reqif_unrepresented_content')
+    return result
+
+
+def _xml_content(node):
+    from ._reqif_values import _Node
+    content = []
+    pending = ''
+    has_children = any(type(c) is _Node for c in node.content)
+    for item in node.content:
+        if type(item) is str:
+            pending += item
+        else:
+            if pending and (not has_children or pending.strip()):
+                content.append(pending)
+            pending = ''
+            content.append(_xml_content(item))
+    if pending and (not has_children or pending.strip()):
+        content.append(pending)
+    return node.name, tuple(sorted(node.attributes)), tuple(content)

@@ -22,6 +22,8 @@ def prepare_plan_import(model, *, input_bytes, input_format, expected_input_sha2
     selected = select_mapping(mapping_resources, key=mapping_key, expected_sha256=mapping_sha256)
     if not is_plan_mapping(selected.resource) or selected.resource.data['source_format'] != input_format:
         raise ModelError('plan_exchange_mapping_mismatch')
+    from copy import deepcopy
+    expected_sources = deepcopy(expected_sources)
     model = model.snapshot()
     if model.configuration.data['schema_version'] != '0.3.0':
         raise ModelError('plan_import_additive_migration_required')
@@ -80,10 +82,13 @@ def assess_plan_import(raw, model, **fields):
 
 
 def apply_plan_import(model, *, transaction_id, authority, plan_bytes=None, **fields):
-    from ..changes import PublicationAuthority
+    from ..changes import PublicationAuthority, TargetPolicy
     from .execution import _publish
-    if type(authority) is not PublicationAuthority:
+    if (type(model) is not TargetModel or type(authority) is not PublicationAuthority
+            or type(fields.get('policy')) is not TargetPolicy):
         raise ModelError('typed_import_execution_inputs_required')
+    if type(fields.get('gates', ())) not in (list, tuple) or type(fields.get('strict', False)) is not bool:
+        raise ModelError('explicit_import_execution_options_required')
     model = model.snapshot()
     fields = dict(fields)
     fields['gates'] = tuple(fields.get('gates', ()))

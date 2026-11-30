@@ -21,6 +21,14 @@ def reduce_import(sources, intent, *, actor, planned_at, id_prefix):
         adopted[source.path] = source
     basis = tuple(adopted[p] for p in sorted(adopted))
     final = values(basis)
+    owners = {p.data['id']:s.path for s in sources for p in s.projections}
+    for s in incoming:
+        for projection in s.projections:
+            value = projection.data
+            if value['id'] in owners and owners[value['id']] != s.path:
+                raise ModelError('plan_import_identity_owner_conflict')
+            if value['id'] not in before and value['id_scheme'] != 'random128-v1':
+                raise ModelError('plan_import_new_identity_scheme')
     if sum(len(s.projections) for s in basis) != len(final):
         raise ModelError('duplicate_artifact_id')
     for identity, value in final.items():

@@ -39,6 +39,8 @@ def source_from_record(record):
 
 
 def own_records(records):
+    if type(records) not in (list, tuple):
+        raise ModelError('plan_exchange_record_sequence_required')
     paths, identities, result = set(), set(), []
     for record in records:
         source = source_from_record(record)

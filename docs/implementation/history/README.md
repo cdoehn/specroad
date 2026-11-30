@@ -731,3 +731,5 @@
 - [Bundle 852 — verlustbewusster Planaustausch](bundle-852-plan-exchange.md).
 
 - [Bundle 853 — vollständige Hosteingaben für den Planaustausch](bundle-853-plan-exchange-host-gates.md).
+
+- [Bundle 854 — native Quellengrammatik in den Austauschtests](bundle-854-plan-exchange-source-grammar.md).
