@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.115
+## Version 0.2.116
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.115` |
+| Dokumentversion | `0.2.116` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 29. November 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.115 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.116 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.116 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-EXCHANGE-852: versionierte vollständige Planträgerprofile und gebundener Markdownimport. |
 | 0.2.115 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BASELINES-850: unveränderte Planträger in Baselines und explizite zusätzliche Release-Planprüfung. |
 | 0.2.114 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-VIEWS-845: getrennte native Planquellen-, Fortschritts- und Quelldiffbindungen in bestehenden Lesern; kompatible Dokument-Work-Eingaben. |
 | 0.2.107 | 2026-11-24 | Ausdrücklicher Nutzerauftrag | RESOURCE-FINAL-809: neue Ressourcenmessungen bis zum Entwicklungsabschluss aufschieben; finale Buildbindung und unveränderte Ziele bleiben Pflicht. |
@@ -14025,6 +14026,80 @@ vollständige Beobachtung und Originalquellen; Work/Resume berechnet erneut.
 Die acht bisherigen Gates, Task-Done-, Test-, Evidence-, Aktualitäts- und
 menschlichen Reviewpflichten gelten zusätzlich unverändert. Selbst vollständig
 abgehakte Pläne ersetzen keinen dieser Nachweise und ändern keinen Status.
+
+### X.10.4 Verlustbewusster Planaustausch
+
+**PLAN-EXCHANGE-852, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.**
+Die ausdrücklich ausgewählten Mappings `specroad:plan-exchange-csv@1.0.0`,
+`specroad:plan-exchange-ndjson@1.0.0` und
+`specroad:plan-exchange-reqif@1.0.0` bieten das additive Profil
+`plan-exchange-v1`. Ihre vollständigen Deklarationen und Hashes sind bindend;
+ein gleicher Name mit anderen Feldern ist kein verlustfreies Profil. Bestehende
+Mappingprofile bleiben unverändert. Die neuen Profile ordnen beide Plantypen
+und alle nativen Projektionsfelder ausdrücklich zu, insbesondere feste ID,
+Typ, Kennung, Plan/Parent/Children als Ordnung, Checkbox, Text, Sprache und
+Relationen. Keine synthetische Requirement-Typumdeutung.
+
+Ein vollständiger Trägerrecord hat genau `profile: plan-exchange-v1`, `path`,
+`source_utf8`, `source_sha256`, `projections` und `spans`. Die Projektionen sind
+in Quellreihenfolge vollständig; jeder Spaneintrag hat `id` sowie die nativen
+UTF-8-Byteintervalle `[start,end]` für `header`, `metadata`, `body`, `title`,
+`display_id` und `checkbox` (null beim Plan). Der Leser leitet sämtliche Werte
+mit dem nativen Markdownparser erneut aus den vollständigen Originalbytes ab.
+Pfad, Hash, Projektionen und Spans müssen exakt übereinstimmen. Eine deklarierte
+Projektion ersetzt niemals eine Quelle. Mehrfachbelegung von Pfad oder ID,
+unbekannte Recordfelder, ungültige Quellen und widersprüchliche Bindungen sind
+Fehler. Original-CRLF, Einrückung, Kommentare und Beispiele bleiben erhalten.
+
+NDJSON verwendet für diese Records die zusätzliche geschlossene Hülle
+`format_version: 1.1.0`, `object_kind: plan_source`, `object: <Trägerrecord>`;
+die bisherigen Hüllen 1.0.0 bleiben unverändert. CSV verwendet genau die
+Spalten `profile,path,record`: RFC-4180, UTF-8, CRLF; `record` ist das vollständige
+kanonische JSON des Trägerrecords. ReqIF 1.2 verwendet genau einen Stringwert
+`plan-record` je SPEC-OBJECT des Typs `plan-source`, Datentyp `plan-json`;
+sein Inhalt ist dasselbe vollständige JSON, XML-escaped, nicht XHTML.
+Objekt-IDs sind die jeweiligen festen Plan-IDs. Die festen Definitionen und
+sämtliche Inhaltsknoten müssen diesem Profil entsprechen. Uninterpretierte
+XML-Inhalte erlauben keinen Verlustfreiheitsnachweis. Es gelten die bestehenden
+expliziten XML-Grenzen; keine externe Auflösung und keine neuen stillen Limits.
+ReqIFZ ist kein zusätzliches verlustfreies Planprofil dieser Fassung.
+
+Das bestehende Exportmanifest bindet die Auswahl, Modellwurzel, Mapping- und
+Ausgabebytes. PlanEntry-Auswahl transportiert ihren ganzen Träger; Auswahl und
+mitgenommener Kontext bleiben getrennt. Diese Profile repräsentieren Pläne;
+sonstige ausgewählte Artefakte/Ressourcen werden als konkrete Auslassungen
+aufgeführt. Reine native Planprojektionen dürfen zusätzlich in NDJSON 1.1.0
+als `object_kind: artifact` ausgegeben werden; der Verlust vollständiger
+Markdownbytes, Rohtextspannen und Formatierung bleibt dabei ausdrücklich im
+Manifest gebunden. CSV-/ReqIF-Teilprofile behalten ihre feldgenauen Verluste.
+`fail_on_loss` verhindert Veröffentlichung bei irgendeinem Verlust.
+
+Der Planimport nimmt vollständig dekodierte Träger und eine explizite erwartete
+lokale Bytebindung pro Pfad (null bei Neuerstellung) an. Keine Identität wird
+aus Titel oder Kennung geraten. `error` weist bekannte Plan-IDs zurück; `skip`
+erhält deren lokale Quellen; `update` benötigt die unveränderte lokale Bindung.
+Eine veränderte lokale Quelle ist ein Konflikt, auch bei gleichem semantischem
+Hash. Der ganze Zielplan wird im vorhandenen `plan_edit`-Programm und gemeinsamen
+Writer verarbeitet: vollständige Inventur, Lebenszyklus, Graph, Reservierungen,
+Original-Preconditions, Gatepolicy, Autorität, Requests und Receipts bleiben
+verbindlich. Eine gespeicherte Importbeschreibung wird bei Wiederverwendung
+vollständig mit aktuellen Eingaben neu berechnet. Keine Schatten-JSON-Dateien,
+kein alternativer Writer, keine automatische Review- oder Freigabeübernahme.
+
+Neue importierte Projektionen müssen draft sein und erhalten die normalen
+lokalen Erstellungsmetadaten. Bestehende Identitäten behalten Erstellungsdaten
+und übernehmen keinen fremden Reifegrad. Die bestehenden Lebenszyklusregeln
+gelten weiter: Inhaltsänderungen an genehmigten Projektionen ziehen die
+Genehmigung zurück (proposed). Fachliche Änderungen erhalten genau eine
+lokale Revision mit Akteur/Zeit. Exakte Trägerübertragung ist vom daraus erzeugten lokalen
+Metadatenstand zu unterscheiden: Bericht bindet Eingang und tatsächliches Ziel.
+Formatierung wird aus dem importierten Träger erhalten; die lokalen
+Metadatenänderungen sind keine behauptete bytegleiche Kopie. Weggelassene
+bestehende Einträge sind nur nach den normalen Lösch-/Impactregeln zulässig.
+Additive 0.3-Pläne ändern keine geschützten 0.1-Originale; Migration nach Q und
+alle historischen Belege bleiben unverändert. Force nutzt ausschließlich den
+bestehenden expliziten Fach-/Writervertrag; ein Austauschrecord erteilt weder
+Force noch Autorität und kann keine ungültigen Originalbindungen heilen.
 
 ## X.11 CLI und gemeinsames Ergebnis
 

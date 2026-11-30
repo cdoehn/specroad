@@ -35,7 +35,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
+  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
   "steps": [
     "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical."
   ],

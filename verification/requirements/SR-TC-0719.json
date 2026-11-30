@@ -43,7 +43,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
+  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
   "steps": [
     "Pause before full request creation, reopen the native Work chain and compare immutable analysis identity and final subjects.",
     "Exercise only the cases present in this stage; preserve every earlier W/R test and the required shared Work/CLI regressions."

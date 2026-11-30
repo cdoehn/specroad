@@ -35,7 +35,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
+  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
   "steps": [
     "Roundtrip original owned input bytes and all declared units through bounded-fanout manifest trees.",
     "Relocate identical source bytes and verify unchanged semantic input/task bindings; change same-size content and observe different bindings.",

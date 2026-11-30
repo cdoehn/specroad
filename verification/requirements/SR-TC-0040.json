@@ -38,7 +38,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
+  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
   "steps": [
     "Validate versioned common-field envelopes; compare accepted identities and rejection diagnostics.",
     "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev."

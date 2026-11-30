@@ -34,7 +34,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7a8a6e54964704a79e638638a6973f632e3b306c6058f72b5ba118d175d8679a",
+  "specification_sha256": "026bc59d6fc6ba43d765d2e49c8dd0ee4ed62076cf88214ebf0b6b7a123981f2",
   "steps": [
     "R-86/R-87 common-kernel cases: compare normal refusal, explicit forced target, negative/unknown report, original file preservation and byte-bound request replay through actual API/CLI. R/C include source races, corrupt/missing proof and physical writer failures."
   ],
