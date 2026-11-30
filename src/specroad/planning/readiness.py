@@ -165,6 +165,13 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
     assess_verification(model, context._verification, expected, ids, rows)
     assess_blockers(data, binding, records, expected, reviews, blocker_verifier, rows)
     assess_relations(model, ids, rows)
+    from .plan_coverage import assess_release_plan_coverage
+    planning = assess_release_plan_coverage(model, data['policy'], ids,
+        configuration_id=binding_data['scope_descriptor']['configuration_id'])
+    if planning is not None:
+        rows['coverage'].evidence_bindings.append({'planning_coverage': planning})
+        for finding in planning['findings']:
+            rows['coverage'].finding(finding['artifact_id'], finding['reason'], status='failed')
 
     report = readiness_report(binding, data['selection'], rows, complete=complete)
     if model.force_provenance:

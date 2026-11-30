@@ -38,7 +38,7 @@ def _explain_steps(root, artifact_id):
         payload = {'format_version': '1.0.0', 'explanation': explanation.data,
             'explanation_sha256': explanation.sha256,
             'coverage': {'scope': 'configured_project_inventory',
-                'source_count': len(snapshot.raw), 'artifact_count': len(snapshot.model.documents),
+                'source_count': len(snapshot.raw), 'artifact_count': len(snapshot.model.artifacts),
                 'input_sha256': snapshot.model._sources_sha256,
                 'source_bytes_rechecked': True, 'atomic_snapshot': False}}
         yield 'evaluated'

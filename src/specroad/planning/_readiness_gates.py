@@ -71,7 +71,7 @@ def assess_validation(model, bound: ReadinessBinding, gates, ids, rows: GateDeci
     bound_gates = [ModelGate(g.gate_id, g.version, g.dependencies, g.check,
         canonical_json_sha256({'readiness_input_sha256': input_sha256,
             'provider_resources_sha256': g.resources_sha256})) for g in gates]
-    validation = validate_model(model.documents, profile=model.profile, selected_ids=ids,
+    validation = validate_model(model.documents, plan_sources=model.plan_sources, profile=model.profile, selected_ids=ids,
         resources=validation_resources(model), configuration_id=binding['scope_descriptor']['configuration_id'],
         gates=bound_gates)
     for stage in validation.data['stages']:
@@ -180,7 +180,8 @@ def assess_blockers(data, binding: ReadinessBinding, records, expected, reviews,
 
 
 def assess_relations(model, ids, rows: GateDecisions):
-    sources = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ..migration.model_inputs import records as model_records
+    sources = model_records(model)
     reviews = RelationReviewStatuses(sources, force_provenance=model.force_provenance)
     # Closed core closure follows every stored outgoing edge, including weak
     # edges, and their review dependencies. These are used scope relations.

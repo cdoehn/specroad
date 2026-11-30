@@ -58,7 +58,8 @@ def resolve_release_scope(model, release_id, *, scope_bindings, configuration_id
         'selector': {'release_id': release_id}, 'configuration_id': configuration_id,
         'closure_profile': 'core-closure-v1', 'boundary_policy': 'closed'})
     planning = assess_planning_relations(model)
-    records = [SourceRelations(document.content, path=document.path) for document in model.documents]
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     closure = resolve_required_scope(model, records, descriptor, scope_bindings, configuration_id)
     seeds = set(closure.seeds.artifact_ids)
     if release_id not in seeds:

@@ -723,3 +723,7 @@
 - [Bundle 848 — nativer Fehlervertrag des Plan-View-Tests](bundle-848-plan-graph-error-oracle.md).
 
 - [Bundle 849 — Empfangstest und vollständiger C-Rest](bundle-849-transport-fixture-limit.md).
+
+- [Bundle 850 — native Planbaselines und Releasebezüge](bundle-850-plan-baselines-release.md).
+
+- [Bundle 851 — Fehlervertrag der Scope-Inventur](bundle-851-scope-inventory-errors.md).

@@ -27,14 +27,27 @@ def resolve_required_scope(model, records, descriptor, bindings, configuration_i
         raise ModelError('verification_scope_bindings_required')
     inventory = bindings.inventory
     source_files = {}
+    from ..migration.model_inputs import records as model_records
+    expected = {r.identity.id: r for r in model_records(model)}
+    if expected != {r.identity.id: r for r in records}:
+        raise ModelError('verification_scope_inventory_mismatch')
     for source in inventory.records:
         if type(source) is not SourceRelations:
             raise ModelError('verification_scope_source_required')
-        fresh = SourceRelations(source.source_bytes, path=source.path)
-        if fresh != source or source.path in source_files:
+        fresh = expected.get(source.identity.id)
+        if source.validation_scope == 'relation_fields_only':
+            # A coherent JSON record from another snapshot is an inventory
+            # mismatch. A record inconsistent with its own bytes is unbound.
+            owned_source = SourceRelations(source.source_bytes, path=source.path)
+            if owned_source != source:
+                raise ModelError('verification_scope_source_binding_mismatch')
+            if fresh != source:
+                raise ModelError('verification_scope_inventory_mismatch')
+        if (fresh != source or source.identity.id in source_files
+                or getattr(fresh, 'carrier_sha256', None) != getattr(source, 'carrier_sha256', None)):
             raise ModelError('verification_scope_source_binding_mismatch')
-        source_files[source.path] = source.source_bytes
-    if source_files != {record.path: record.source_bytes for record in records}:
+        source_files[source.identity.id] = source
+    if source_files != expected:
         raise ModelError('verification_scope_inventory_mismatch')
     resources = []
     for resource in inventory.resources:

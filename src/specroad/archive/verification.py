@@ -24,9 +24,9 @@ from .project_snapshot import build_project_baseline_manifest
 
 _ROLES = frozenset(('artifact', 'profile', 'rule', 'mapping', 'attachment',
                    'archive', 'language_registry', 'semantic_configuration',
-                   'effective_profile', 'model_manifest', 'effective_configuration', 'release_selection'))
+                   'effective_profile', 'model_manifest', 'effective_configuration', 'release_selection', 'plan_source'))
 from ._snapshot_values import SNAPSHOT_VALUES as _VALUES
-_BINARY = frozenset(('attachment', 'archive', 'language_registry'))
+_BINARY = frozenset(('attachment', 'archive', 'language_registry', 'plan_source'))
 
 
 def _configuration(value):
@@ -147,12 +147,17 @@ def _verify_baseline(baseline_record, read_object, source_root, root_identity):
     if sha256(canonical_json_bytes(values['semantic_configuration'])).hexdigest() != record['configuration_hash']:
         raise ModelError('baseline_configuration_hash_mismatch')
     profiles, files, documents, attachments, registry = [], [], [], [], None
+    plans = []
     registry_binding = configuration.data.get('language_registry')
     for row in rows:
         role = row['role']
         if role in _VALUES:
             continue
         path, raw = row['source_path'], objects[row['object_path']]
+        if role == 'plan_source':
+            from ..storage.plan_markdown import parse_plan
+            plans.append(parse_plan(raw, path=path))
+            continue
         document = ModelDocument(path, raw)
         (documents if role == 'artifact' else files).append(document)
         if role == 'profile':
@@ -178,7 +183,7 @@ def _verify_baseline(baseline_record, read_object, source_root, root_identity):
         raise ModelError('baseline_effective_profile_mismatch')
     binding = ProjectReadBinding(configuration.project_id, source_root, root_identity)
     model = TargetModel(canonical_json_bytes(configuration.data), binding, documents,
-        profile=profile, resource_files=files, attachments=attachments)
+        profile=profile, resource_files=files, attachments=attachments, plan_sources=plans)
     if release_bound:
         from ._release_snapshot import release_selection, release_snapshot
         selection = release_selection(record, objects)
@@ -208,7 +213,7 @@ def _verify_baseline(baseline_record, read_object, source_root, root_identity):
         'configuration_hash': rebuilt['configuration_hash'], 'profile_sha256': rebuilt['profile_sha256'],
         **({'configuration_binding': rebuilt['configuration_binding']} if configured else {}),
         'checked_objects': len(objects), 'checked_bytes': sum(map(len, objects.values())),
-        'checked_artifacts': len(documents), 'snapshot_integrity_verified': True,
+        'checked_artifacts': len(model.artifacts), 'snapshot_integrity_verified': True,
         'validation_scope': 'supplied_baseline_record_and_archive_bytes',
         'project_completeness_verified': False, 'full_validation_passed': False,
         'atomic_snapshot': False, 'write_authorized': False, 'release_authorized': False}

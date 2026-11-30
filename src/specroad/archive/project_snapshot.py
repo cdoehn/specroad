@@ -54,11 +54,16 @@ def build_project_baseline_manifest(model, *, baseline_id, configuration_id=None
 
     files = model.source_files
     for record in value['artifacts']:
+        if record['artifact_type'] in ('implementation_plan', 'plan_entry'):
+            continue  # The original carrier is the sole archived Plan source.
         path = artifact_path(record['artifact_type'], record['id'], model.configuration.id_prefix)
         include('artifact', files[path], record, path)
     resources = {r.data.get('path', (r.data.get('id'), r.data.get('version'))): r.data
                  for r in model.resources}
     from ..model.manifest_resources import project_json_resource
+    for source in model.plan_sources:
+        include('plan_source', source.source_bytes,
+            {**resources[source.path], 'media_type': 'text/markdown'}, source.path, binary=True)
     for document in model.resource_files:
         record = resources.get(document.path)
         if record is None:

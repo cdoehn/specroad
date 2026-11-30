@@ -52,7 +52,8 @@ def explain_roadmap(model, artifact_id):
     model = model.snapshot()
     roadmap = project_roadmap(model)
     facts = roadmap.data
-    records = [SourceRelations(d.content, path=d.path) for d in model.documents]
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     index = RelationIndex(RelationReferences(records))
     index.for_artifact(artifact_id)  # Includes strict identity/type validation.
     limits = model.configuration.data.get('resource_limits', {})
@@ -82,7 +83,8 @@ def explain_roadmap(model, artifact_id):
     goals = sorted(key for key in context_ids if values[key]['artifact_type'] == 'goal')
     requirements = sorted(key for key in context_ids if values[key]['artifact_type'] == 'requirement')
     stored_fields = ('title', 'name', 'statement', 'description', 'objective', 'decision',
-                     'priority', 'target_date', 'probability', 'impact', 'risk_status', 'validation_status')
+                     'priority', 'target_date', 'probability', 'impact', 'risk_status', 'validation_status',
+                     'display_id', 'implemented', 'entry_kind', 'work_kind')
     data = {'format_version': 'roadmap-explanation-v1', 'generated': True, 'normative': False,
         'project_id': facts['project_id'], 'scope_descriptor': facts['scope_descriptor'],
         'input_sha256': model._sources_sha256, 'model_root_sha256': facts['model_root_sha256'],

@@ -23,7 +23,9 @@ def baseline_integrity_gate(objects):
 
     def check(context):
         findings = []
-        paths = {parse_json_object(d.content)['id']: d.path for d in context.documents}
+        from ..model.paths import artifact_path
+        paths = {identity: artifact_path('baseline', identity, identity.split('-')[0])
+                 for identity in context.subjects}
         for identity in context.subjects:
             try:
                 verify_baseline_objects(canonical_json_bytes(context.artifact(identity)), owned)

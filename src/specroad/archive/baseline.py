@@ -110,6 +110,8 @@ def build_baseline_manifest(configuration, binding, closure, dependencies, *,
 
     sources = {item.identity.id: item for item in dependencies.inventory.records}
     for record in model_value['artifacts']:
+        if record['artifact_type'] in ('implementation_plan', 'plan_entry'):
+            continue
         path = artifact_path(record['artifact_type'], record['id'], configuration.id_prefix)
         item = SnapshotObject.from_json(sources[record['id']].source_bytes)
         actual = project_json_resource(configuration, path, item.content, binding)
@@ -119,7 +121,8 @@ def build_baseline_manifest(configuration, binding, closure, dependencies, *,
     for name in sorted(resources):
         path, item = resources[name]
         record = records[name].data
-        include(record['kind'], item, record, path=path)
+        include(record['kind'], item, record, path=path,
+            media_type='text/markdown' if record['kind'] == 'plan_source' else 'application/json')
     if type(attachment_payloads) is not dict:
         raise ModelError('baseline_attachment_payloads_required')
     attachments = model_value['attachments']

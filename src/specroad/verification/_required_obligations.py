@@ -26,7 +26,8 @@ def required_checks_report(model, *, configuration_id, scope_descriptor=None, sc
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
     scope = ScopeDescriptor({**_default_scope(), 'configuration_id': configuration_id})
-    records = tuple(SourceRelations(item.content, path=item.path) for item in model.documents)
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     RelationReferences(records)
     by_id = {record.identity.id: record for record in records}
     configuration = (None if configuration_id is None else

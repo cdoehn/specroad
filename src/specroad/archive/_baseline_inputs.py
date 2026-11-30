@@ -23,11 +23,18 @@ def _owned_inputs(configuration, binding, closure, dependencies, query_page):
     inventory = dependencies.inventory
     if type(inventory) is not ScopeSeedInputs:
         raise ModelError('baseline_inventory_required')
+    from ..graph.plan_sources import projection_records
+    plans = [r for r in inventory.records if r.identity.artifact_type in
+             ('implementation_plan', 'plan_entry')]
+    derived = {r.identity.id: r for r in projection_records([r.data for r in plans],
+        {r.identity.id: r.path for r in plans},
+        {r.identity.id: getattr(r, 'carrier_sha256', None) for r in plans})}
     records = []
     for source in inventory.records:
         if type(source) is not SourceRelations:
             raise ModelError('baseline_source_required')
-        checked = SourceRelations(source.source_bytes, path=source.path)
+        checked = (derived[source.identity.id] if source.identity.id in derived else
+                   SourceRelations(source.source_bytes, path=source.path))
         if checked != source:
             raise ModelError('baseline_source_binding_mismatch')
         records.append(checked)
@@ -76,19 +83,32 @@ def _resource_objects(configuration, binding, closure, dependencies, payloads):
     records, values, profiles, paths = {}, {}, {}, set()
     for name in sorted(needed):
         resource = inventory[name]
-        if resource.kind not in ('profile', 'rule', 'mapping'):
+        if resource.kind not in ('profile', 'rule', 'mapping', 'plan_source'):
             raise ModelError('baseline_resource_provider_required')
         pair = payloads[name]
         if type(pair) is not tuple or len(pair) != 2:
             raise ModelError('baseline_resource_payload_required')
         path, raw = pair
-        item = SnapshotObject.from_json(raw)
-        record = project_json_resource(configuration, path, item.content, binding)
+        if resource.kind == 'plan_source':
+            from ..storage.plan_markdown import parse_plan
+            from ..graph.plan_sources import resource as plan_resource, records as plan_records
+            source = parse_plan(raw, path=path)
+            actual = {r.identity.id: r for r in plan_records([source])}
+            observed = {r.identity.id: r for r in dependencies.inventory.records if r.path == path}
+            if (actual != observed or not set(actual) <= set(closure.artifact_ids)
+                    or any(getattr(r, 'carrier_sha256', None) != source.file_sha256
+                           for r in observed.values())):
+                raise ModelError('baseline_plan_projection_binding_mismatch', path=path)
+            item, record = SnapshotObject(raw), plan_resource(source, binding)
+        else:
+            item = SnapshotObject.from_json(raw)
+            record = project_json_resource(configuration, path, item.content, binding)
         if path.casefold() in paths:
             raise ModelError('baseline_resource_path_collision')
         paths.add(path.casefold())
         data = record.data
-        if (data['kind'], data.get('version'), data['sha256']) != (
+        version = None if resource.kind == 'plan_source' else data.get('version')
+        if (data['kind'], version, data['sha256']) != (
                 resource.kind, resource.version, resource.sha256):
             raise ModelError('baseline_resource_binding_mismatch')
         records[name] = record

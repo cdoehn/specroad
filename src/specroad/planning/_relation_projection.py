@@ -11,21 +11,22 @@ from ..model.errors import ModelError
 from ..storage.domain_artifact import DomainArtifact
 
 
-def _planning_sources(documents):
+def _planning_sources(sources):
     """Read stored fields with the shared schemas and retain exact byte bindings."""
     records, values, bindings = [], {}, {}
-    kinds = {'release', 'milestone', 'task', 'capability', 'requirement', 'decision'}
-    for document in sorted(documents, key=lambda item: item.path):
-        source = SourceRelations(document.content, path=document.path)
+    from ..documents._read_model import typed_value, plan_binding
+    kinds = {'release', 'milestone', 'task', 'capability', 'requirement', 'decision',
+             'implementation_plan', 'plan_entry'}
+    for source in sorted(sources, key=lambda item: (item.path, item.identity.id)):
         records.append(source)
         if source.identity.artifact_type not in kinds:
             continue
-        value = DomainArtifact(document.content, path=document.path).data
+        value = typed_value(source)
         values[value['id']] = value
         bindings[value['id']] = {'artifact_id': value['id'], 'artifact_type': value['artifact_type'],
-            'revision': value['revision'], 'path': document.path,
-            'source_sha256': sha256(document.content).hexdigest(),
-            'record_sha256': canonical_json_sha256(value)}
+            'revision': value['revision'], 'path': source.path,
+            'source_sha256': sha256(source.source_bytes).hexdigest(),
+            'record_sha256': canonical_json_sha256(value), **plan_binding(source)}
     return records, values, bindings
 
 

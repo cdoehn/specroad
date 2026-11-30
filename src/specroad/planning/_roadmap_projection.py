@@ -10,10 +10,11 @@ from ..model.canonical import canonical_json_sha256
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 
-_ITEM_TYPES = frozenset(('release', 'milestone', 'task', 'capability', 'requirement', 'decision'))
+_ITEM_TYPES = frozenset(('release', 'milestone', 'task', 'capability', 'requirement', 'decision',
+                         'implementation_plan', 'plan_entry'))
 _STORED_FIELDS = ('title', 'name', 'objective', 'description', 'statement', 'decision',
     'owner', 'maturity', 'implementation_status', 'verification_plan_status',
-    'done_criteria', 'priority', 'target_date')
+    'done_criteria', 'priority', 'target_date', 'display_id', 'implemented', 'entry_kind', 'work_kind')
 _RISK_FIELDS = ('title', 'description', 'owner', 'maturity', 'probability', 'impact',
                 'risk_status', 'acceptance_rationale')
 
@@ -21,16 +22,17 @@ _RISK_FIELDS = ('title', 'description', 'owner', 'maturity', 'probability', 'imp
 def _roadmap_sources(model):
     """Retain exact source bindings and validate risks with their shared schema."""
     values, bindings = {}, {}
-    for document in model.documents:
-        value = parse_json_object(document.content)
-        if value['artifact_type'] == 'risk':
-            value = DomainArtifact(document.content, path=document.path).data
+    from ..documents._read_model import read_records, typed_value, plan_binding
+    for document in read_records(model):
+        value = document.data
+        if value['artifact_type'] in ('risk', 'implementation_plan', 'plan_entry'):
+            value = typed_value(document)
         key = value['id']
         values[key] = value
         bindings[key] = {'artifact_id': key, 'artifact_type': value['artifact_type'],
             'revision': value['revision'], 'path': document.path,
-            'source_sha256': sha256(document.content).hexdigest(),
-            'record_sha256': canonical_json_sha256(value)}
+            'source_sha256': sha256(document.source_bytes).hexdigest(),
+            'record_sha256': canonical_json_sha256(value), **plan_binding(document)}
     return values, bindings
 
 
@@ -79,7 +81,7 @@ def _roadmap_facts(values, bindings, links):
                 'dependency_ids': outgoing(key, 'depends_on'),
                 'mitigates_ids': outgoing(key, 'mitigates'),
                 'implemented_subject_ids': incoming(key, 'implemented_by')})
-            if kind in ('capability', 'requirement', 'task') and not scheduled:
+            if kind in ('capability', 'requirement', 'task', 'implementation_plan', 'plan_entry') and not scheduled:
                 unscheduled.append(key)
         elif kind == 'risk':
             risks.append({**bindings[key],

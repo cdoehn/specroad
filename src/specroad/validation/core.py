@@ -67,7 +67,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         for s in plan_sources)), key=lambda d: d.path))
     if len({d.path for d in physical_documents}) != len(physical_documents):
         raise ModelError('duplicate_validation_source')
-    if plan_sources and (partial is not None or currentness is not None or configuration_id is not None):
+    if plan_sources and (partial is not None or currentness is not None):
         raise ModelError('plan_validation_complete_project_required')
     legacy_records = {}
     if legacy is not None:
@@ -94,7 +94,8 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         from ..configurations.evaluation import ConfigurationEvaluationError
         try:
             configuration = (resolve_configuration(
-                tuple(SourceRelations(d.content, path=d.path) for d in documents), configuration_id)
+                (*tuple(SourceRelations(d.content, path=d.path) for d in documents),
+                 *projected_records.values()), configuration_id)
                 if partial is None else partial.configuration_selection(configuration_id))
         except ModelError as error:
             raise ConfigurationEvaluationError(error) from error

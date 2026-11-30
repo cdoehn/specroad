@@ -36,7 +36,12 @@ class _ReleaseBaselineCheck:
         expected = {a['id']: a for a in folded.artifacts}
         documents = {d.path: d.content for d in owned.documents}
         documents[artifact_path('baseline', record['id'], owned.configuration.id_prefix)] = canonical_json_bytes(record)
-        if (expected != {key: target.artifact(key) for key in target.all_ids}
+        from ..migration.model_inputs import records as model_records
+        originals = {r.identity.id: getattr(r, 'carrier_sha256', None)
+                     for r in model_records(owned) if hasattr(r, 'carrier_sha256')}
+        observed = {r.identity.id: getattr(r, 'carrier_sha256', None)
+                    for r in target.source_records if hasattr(r, 'carrier_sha256')}
+        if (originals != observed or expected != {key: target.artifact(key) for key in target.all_ids}
                 or documents != {d.path: d.content for d in target.documents}
                 or target.profile_data != owned.profile.data):
             raise ModelError('release_baseline_target_changed')
@@ -50,6 +55,8 @@ class _ReleaseBaselineCheck:
                     or fresh.data['selection']['stored_evaluation'] != selected['verification_evaluation']):
                 raise ModelError('release_baseline_readiness_binding_mismatch')
             archived = {r['id'] for r in record['manifest'] if r['role'] == 'artifact'}
+            archived.update(p['id'] for r in record['manifest'] if r['role'] == 'plan_source'
+                            for p in r['projections'])
             if not set(fresh.data['binding']['release_scope']['artifact_ids']) <= archived:
                 raise ModelError('release_baseline_required_artifact_not_archived')
             return target.result()
@@ -58,7 +65,7 @@ class _ReleaseBaselineCheck:
         bound = tuple(ModelGate(g.gate_id, g.version, g.dependencies, g.check,
             canonical_json_sha256({'target_input_sha256': target.input_sha256,
                 'provider_resources_sha256': g.resources_sha256})) for g in self.readiness._gates)
-        report = validate_model(owned.documents, profile=owned.profile, gates=bound,
+        report = validate_model(owned.documents, plan_sources=owned.plan_sources, profile=owned.profile, gates=bound,
                                 resources=validation_resources(owned))
         stage = next((s for s in report.data['stages'] if s['stage'] == self.gate_id), None)
         subjects = set(target.subjects) - {record['id']}

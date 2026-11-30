@@ -49,7 +49,8 @@ The supplied inventory is not proof of completeness on disk or applicability.
     if type(model) is not TargetModel and partial_observation(model) is None:
         raise ModelError('planning_target_model_required')
     model = model.snapshot()
-    records, values, bindings = _planning_sources(model.documents)
+    from ..documents._read_model import read_records
+    records, values, bindings = _planning_sources(read_records(model))
     references = local_references(model, records)
     require_canonical_relations(references)
     validate_hierarchies(references)

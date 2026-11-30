@@ -69,7 +69,7 @@ def fingerprint_scope(configuration, binding, closure, dependencies, *,
             raise ModelError('scope_hash_resource_binding_mismatch')
         value = record.data
         if (value['kind'] != resource.kind or value['sha256'] != resource.sha256
-                or value.get('version') != resource.version):
+                or (None if resource.kind == 'plan_source' else value.get('version')) != resource.version):
             raise ModelError('scope_hash_resource_binding_mismatch')
         key = value['kind'], value['id'], value['version']
         if key in seen:

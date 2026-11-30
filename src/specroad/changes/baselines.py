@@ -142,8 +142,8 @@ def prepare_baseline_gates(model, operation, *, actor, planned_at, gates=()):
         from ..configurations._gate_context import _ConfigurationGateContext
         from ..configurations.gates import _bound_configuration_gate
         from ..graph.relations import SourceRelations
-        selected = _ConfigurationGateContext(tuple(SourceRelations(d.content, path=d.path)
-                                                   for d in owned.documents), configuration_id)
+        from ..migration.model_inputs import records as model_records
+        selected = _ConfigurationGateContext(model_records(owned), configuration_id)
         # A caller may add other semantic gates, but cannot replace the bound
         # selection check. Duplicate configuration providers remain an error.
         prepared += (_bound_configuration_gate(selected),)

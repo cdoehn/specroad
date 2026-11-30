@@ -16,15 +16,15 @@ def release_members(records, artifact_ids, configuration):
     for record in records:
         if record.identity.id not in included:
             continue
-        artifact = DomainArtifact if record.identity.artifact_type in DOMAIN_TYPES else RecordArtifact
-        value = artifact(record.source_bytes, path=record.path).data
+        from ..documents._read_model import typed_value, plan_binding
+        value = typed_value(record)
         applicability.append(evaluate_applicability(record, configuration).data)
         key = value['id']
         values[key] = value
         bindings[key] = {'artifact_id': key, 'artifact_type': value['artifact_type'],
             'revision': value['revision'], 'path': record.path,
             'source_sha256': sha256(record.source_bytes).hexdigest(),
-            'record_sha256': canonical_json_sha256(value)}
+            'record_sha256': canonical_json_sha256(value), **plan_binding(record)}
     return values, bindings, applicability
 
 

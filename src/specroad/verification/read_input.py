@@ -80,7 +80,8 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
     aggregation = result.data
     required = aggregation['replacement_assessment']['assessment']['selection']['coverage']['required_set']
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     report = {'format_version': 'verification-read-input-v1',
         'validation_scope': ('supplied_whole_project_verification_input' if scope_descriptor is None
                              else 'supplied_scope_verification_input'),

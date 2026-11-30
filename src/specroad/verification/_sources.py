@@ -15,7 +15,8 @@ def contract_sources(model, subject_id, target_id, *, target_field):
         if type(value) is not str:
             raise ModelError('artifact_id_required', pointer='/' + field)
     model = model.snapshot()
-    records = tuple(SourceRelations(d.content, path=d.path) for d in model.documents)
+    from ..migration.model_inputs import records as model_records
+    records = model_records(model)
     index = {record.identity.id: record for record in records}
     for field, value in arguments:
         if value not in index:
