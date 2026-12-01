@@ -739,3 +739,5 @@
 - [Bundle 856 — getrennte Quellenprüfungen im Teilbundle-Test](bundle-856-partial-source-oracles.md).
 
 - [Bundle 857 — native Optionen im Inspektionstest weiterreichen](bundle-857-inspection-wrapper.md).
+
+- [Bundle 858 — expliziter Scope im Bundle-Ausgabetest](bundle-858-bundle-output-scope.md).

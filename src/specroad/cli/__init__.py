@@ -35,22 +35,34 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
                     execute(arguments, context_builder=context_builder))
         outcome = response.result
         output_format = response.options.get("--format", "pretty")
+        if output_format == "pretty" and presenter is None:
+            presenter = PrettyRenderer(out, err, no_color=response.options.get("--no-color", False),
+                                       quiet=response.options.get("--quiet", False))
+
+        def prepare_delivery(result):
+            code = result.exit_code
+            if output_format in ("json", "sarif"):
+                return code, serialize_result(result, output_format)
+            presenter.finish(result)
+            return code, None
+
         try:
-            code = outcome.exit_code
-            machine = serialize_result(outcome, output_format) if output_format in ("json", "sarif") else None
+            code, machine = prepare_delivery(outcome)
         except (OperationFailure, ResultContractError) as error:
             kind = error.kind if isinstance(error, OperationFailure) else FailureKind.INTERNAL
-            outcome = failed_result(outcome.command, kind, "Result delivery could not be confirmed.")
-            code = outcome.exit_code
-            machine = serialize_result(outcome, output_format) if output_format in ("json", "sarif") else None
+            # Delivery failure changes completion, not already observed Force,
+            # validation, project or impact facts. Never relabel it success.
+            from dataclasses import replace
+            failure = failed_result(outcome.command, kind, "Result delivery could not be confirmed.")
+            outcome = replace(outcome, status=failure.status, failure=kind, complete=False,
+                result=None, result_ref=None, partial_scope=None, continuation=None,
+                diagnostics=(*outcome.diagnostics, *failure.diagnostics),
+                details={**outcome.details, 'delivery_failure': {'original_status': outcome.status.value,
+                    'result_ref': None if outcome.result_ref is None else outcome.result_ref.as_dict()}})
+            code, machine = prepare_delivery(outcome)
         if output_format in ("json", "sarif"):
             from ._machine_delivery import write_machine_document
             write_machine_document(out, machine)
-        else:
-            if presenter is None:
-                presenter = PrettyRenderer(out, err, no_color=response.options.get("--no-color", False),
-                                           quiet=response.options.get("--quiet", False))
-            presenter.finish(outcome)
     except (OSError, UnicodeError, ValueError):
         return 5
     return code

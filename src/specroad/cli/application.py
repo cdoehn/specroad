@@ -25,13 +25,22 @@ class CommandResponse:
 
 def _error_options(arguments):
     """Honor an unambiguous error-report format without accepting invalid usage."""
-    if isinstance(arguments, CommandRequest):
+    if isinstance(arguments, Mapping):
+        arguments = arguments.get("options", {})
+        if not isinstance(arguments, Mapping):
+            return {}
+    elif isinstance(arguments, CommandRequest):
+        arguments = arguments.options
+    if isinstance(arguments, Mapping):
         arguments = [flag + '=' + value if isinstance(value, str) else flag
-                     for flag, value in arguments.options.items()
+                     for flag, value in arguments.items()
                      if flag in ("--format", "--quiet", "--no-color")
                      and (isinstance(value, str) or value is True)]
     if not isinstance(arguments, (list, tuple)) or not all(isinstance(item, str) for item in arguments):
         return {}
+    # Tokens after the explicit option terminator are payload, never controls.
+    if "--" in arguments:
+        arguments = arguments[:arguments.index("--")]
     formats = []
     for index, item in enumerate(arguments):
         if item.startswith("--format="):
@@ -157,7 +166,7 @@ def execute_request(request: CommandRequest | Mapping, **context_inputs) -> Comm
     try:
         current = request if isinstance(request, CommandRequest) else CommandRequest.from_mapping(request)
     except CommandUsageError as error:
-        return CommandResponse(failed_result("unknown", FailureKind.USAGE, str(error)), {})
+        return CommandResponse(failed_result("unknown", FailureKind.USAGE, str(error)), _error_options(request))
     return execute(current, **context_inputs)
 
 

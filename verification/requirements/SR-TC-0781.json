@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.t prepared through 21.t.W; only each exact successful Apply gate is behavioral evidence.",
+    "21.t prepared through 21.t.R; only each exact successful Apply gate is behavioral evidence.",
     "Complete 21.u/v/w/x and final human/resource acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "Complete public command inventory, pretty/json shared semantic outcomes, real plan inspection, export payload separation, early errors, complete diagnostics/Force/Impact, external and large results."
   },
   "preconditions": [
-    "21.t.W: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
+    "21.t.R: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
   ],
   "primary_verification_id": "SR-VER-0059",
   "required_environment": {
@@ -216,6 +216,26 @@
     "tests/test_plan_cli_output.py::test_forced_text_result_keeps_negative_validation_and_complete_override_data[False]",
     "tests/test_plan_cli_output.py::test_forced_text_result_keeps_negative_validation_and_complete_override_data[True]",
     "tests/test_plan_cli_output.py::test_project_inspection_includes_native_plan_members_without_promoting_context[False]",
-    "tests/test_plan_cli_output.py::test_project_inspection_includes_native_plan_members_without_promoting_context[True]"
+    "tests/test_plan_cli_output.py::test_project_inspection_includes_native_plan_members_without_promoting_context[True]",
+    "tests/test_plan_cli_output_right.py::test_large_forced_machine_result_is_complete_under_short_writes[False]",
+    "tests/test_plan_cli_output_right.py::test_large_forced_machine_result_is_complete_under_short_writes[True]",
+    "tests/test_plan_cli_output_right.py::test_missing_project_is_structured_before_any_project_load",
+    "tests/test_plan_cli_output_right.py::test_real_payload_publication_never_shares_stdout_with_json_result[bundle]",
+    "tests/test_plan_cli_output_right.py::test_real_payload_publication_never_shares_stdout_with_json_result[export]",
+    "tests/test_plan_cli_output_right.py::test_recognizable_json_survives_rejected_structured_request[invalid0]",
+    "tests/test_plan_cli_output_right.py::test_recognizable_json_survives_rejected_structured_request[invalid1]",
+    "tests/test_plan_cli_output_right.py::test_recognizable_json_survives_rejected_structured_request[invalid2]",
+    "tests/test_plan_cli_output_right.py::test_recognizable_json_survives_rejected_structured_request[invalid3]",
+    "tests/test_plan_cli_output_right.py::test_recognizable_json_survives_rejected_structured_request[invalid4]",
+    "tests/test_plan_cli_output_right.py::test_sarif_keeps_complete_negative_plan_and_force_envelope",
+    "tests/test_plan_cli_output_right.py::test_text_delivery_rechecks_external_bytes_before_emitting_a_success",
+    "tests/test_plan_cli_output_right.py::test_unavailable_external_result_retains_negative_facts_without_success[json]",
+    "tests/test_plan_cli_output_right.py::test_unavailable_external_result_retains_negative_facts_without_success[pretty]",
+    "tests/test_plan_cli_output_right.py::test_unavailable_external_result_retains_negative_facts_without_success[sarif]",
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments0-json]",
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments1-pretty]",
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments2-pretty]",
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments3-pretty]",
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments4-json]"
   ]
 }
