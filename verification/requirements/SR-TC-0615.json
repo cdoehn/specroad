@@ -8,6 +8,29 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "21.u",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "2ae8465a79224c1d8235931194aac06148646e6d8121a68bd8942778067ea06d",
+    "original_open_item_count": 2,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 88,
+      "manifest_sha256": "db0c56413052a698fbd5721a9b0c8f143d5243c16d325e42fcc71ba7478d9e53",
+      "mapped_tests": 88,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Partial data contract only: the caller must supply a trusted prior work value; accepting that value from the same untrusted package is not authentication. Complete command-specific plan coverage and actual completion evidence, consistent snapshots, guarded work storage/locks, atomic publication, true resume, bounded whole-store memory and global finalization remain open. No Code 8, write authority, release approval or complete requirement satisfaction is claimed.",

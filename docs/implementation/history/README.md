@@ -757,3 +757,5 @@
 - [Bundle 865: vollständigen Fixture-Einzelcommit mit gültiger Goal-ID und Primärdokument fortführen](bundle-865-native-fixture-repair.md)
 
 - [Bundle 866 — vollständiger Rest 21.u.R/C](bundle-866-plan-work-right-clean.md).
+
+- [Bundle 867 — Einzelbilanz der alten Abnahmen, 21.v.W](bundle-867-legacy-acceptance-work.md).

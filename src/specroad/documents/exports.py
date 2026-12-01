@@ -31,6 +31,11 @@ projections are outside this explicitly declared export scope.
         raise ModelError('document_target_model_required')
     model = model.snapshot()
     data = resolve_view(model, view_id, configuration_id=configuration_id).data
+    return _resolved_view_bytes(model, view_id, data, output_format)
+
+
+def _resolved_view_bytes(model, view_id, data, output_format):
+    """Serialize an already resolved read without granting export/write authority."""
     if output_format not in data['formats']:
         raise ViewExportError('view_export_format_not_declared',
                               path=data['view']['path'], pointer='/formats')

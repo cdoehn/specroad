@@ -5,6 +5,34 @@
   "fixture_ids": [],
   "implementation_status": "open",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "20.i",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "open",
+    "original_manifest_sha256": "cee24055d627be3ec8ecc3b60d099d2d586557058e95dcf321d3e1274deedb6f",
+    "original_open_item_count": 1,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": {
+      "kind": "reference_measurement",
+      "owner": "21.y/20.i/20.j/20.n",
+      "policy": "RESOURCE-FINAL-809",
+      "requirement_contract": "Bei dem definierten 10.000-Artefakte-Benchmark im Ressourcenprofil `standard` DARF der maximale Resident Set Size 1 GiB NICHT überschreiten."
+    },
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "no_automated_tests",
+      "executed_tests": 0,
+      "manifest_sha256": "6bb4954319409f969bb516012147ab9162b7117a7ed7e1cd4deb9d90d1bc36a3",
+      "mapped_tests": 0,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "pending",
   "open_items": [
     "Implement the assigned plan steps, define real fixtures and executable behavior tests, then collect current bound evidence.",

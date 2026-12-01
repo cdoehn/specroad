@@ -21,11 +21,12 @@ def read_commands():
     rows = (
         ('render', ('render',), (('document', 'render'),), (PositionalSpec('id', required=False),),
          (OptionSpec('--view', takes_value=True, choices=('specification', 'traceability', 'roadmap', 'verification')),
+          OptionSpec('--document', takes_value=True),
           OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html'))),
          {'arguments': {'id': 'SR-DOC-' + '0' * 26}}),
         ('view.render', ('view', 'render'), (), (PositionalSpec('id'),),
          (OptionSpec('--configuration', takes_value=True),
-          OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html'))),
+          OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html', 'json', 'csv'))),
          {'arguments': {'id': 'SR-VIEW-' + '0' * 26}}),
         ('diagram', ('diagram',), (), (PositionalSpec('kind', choices=('trace', 'architecture', 'release')), PositionalSpec('id')),
          (OptionSpec('--direction', takes_value=True, required=True, choices=('incoming', 'outgoing', 'both')),
@@ -41,7 +42,9 @@ def read_commands():
         command_class=CommandClass.READ_ONLY, preflight_profile=PreflightProfile.PROJECT_READ,
         effect_scope=EffectScope.NONE, requires_project=True, configuration_schema_required=True,
         handler=_validate if name == 'validate' else _document_read,
-        positionals=args, options=(*options, *common), protocol=CommandProtocol(
+        positionals=args, options=(*options, *(OptionSpec('--format', takes_value=True,
+            choices=('pretty', 'json', 'sarif')) if name == 'validate' and option.flag == '--format'
+            else option for option in common)), protocol=CommandProtocol(
             'model-validation-v1' if name == 'validate' else 'document-read-v1',
             {'command_id': name, **example}, handler_exit_codes=(0, 1, 2, 3, 4, 5, 6, 7),
             diagnostic_codes=('CORE_MODEL', 'CORE_ENVIRONMENT', 'CORE_SECURITY', 'CORE_CONFLICT',

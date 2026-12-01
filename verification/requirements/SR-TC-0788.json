@@ -2,20 +2,25 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
     "Implement complete 21.w.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval.",
+    "21.v.R must finish actual technical implementation gaps exposed by the complete legacy inventory; no whole-requirement acceptance is granted by a mapped subset."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Die Erweiterung MUSS die vollständigen Integrations- und Regressionsabnahmen aus X.10/X.13 einschließlich bestehender Funktionen, beider Distributionen und aktueller Artefaktbindungen nachweisen.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "21.v current selected Apply evidence inventory, exact original-case provenance, incomplete mapped cases and unchanged human/reference obligations. Full X.10/X.13 E2E and distribution integration remain 21.w/x."
   },
-  "preconditions": [],
+  "preconditions": [
+    "A tiny owned native pytest project with an actual git-bound Apply gate; unexecuted and human cases remain separate."
+  ],
   "primary_verification_id": "SR-VER-0061",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +34,12 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
-  "steps": [],
+  "steps": [
+    "Execute the native selected gate, assemble its case inventory and verify exact original report bindings and no release claim."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0788",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_apply_acceptance.py::test_actual_subset_gate_keeps_unexecuted_partial_and_manual_cases_separate"
+  ]
 }

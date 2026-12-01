@@ -119,8 +119,12 @@ class CapabilityScopeTests(unittest.TestCase):
         document = sarif_document(CommandResult('fixture'))
         self.assertIn(document['version'], version_info()['supported_output_format_versions']['sarif'])
         semantic = capabilities(builtin_registry())['semantic']
-        self.assertNotIn('sarif', semantic['output_formats'])
+        self.assertIn('sarif', semantic['output_formats'])
         for command in builtin_registry().commands:
+            if command.command_id == 'validate':
+                # The native validation output is covered with actual project
+                # inputs; other commands do not acquire a format by association.
+                continue
             request = command.protocol.example.as_dict()
             request['options'] = {**request.get('options', {}), '--format': 'sarif'}
             with self.subTest(command=command.command_id):

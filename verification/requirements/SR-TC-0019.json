@@ -8,6 +8,41 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "21.a",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "48ae45e51fa6e0d3ec5e5b053d8f53b133ebcd14344ecbdda05571f9a8d9b0fd",
+    "original_open_item_count": 1,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "partially_executed",
+      "executed_tests": 251,
+      "manifest_sha256": "33ed4db0c6bb7a19045928acfa78c98240e246bb6ded040f235f452d36049743",
+      "mapped_tests": 262,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": [
+        "test_relation_identity.RelationIdentityTests.test_all_128_random_bits_and_canonical_format_are_preserved",
+        "test_relation_identity.RelationIdentityTests.test_archived_identity_is_not_reused",
+        "test_relation_identity.RelationIdentityTests.test_current_collision_is_retried",
+        "test_relation_identity.RelationIdentityTests.test_duplicate_current_ids_are_rejected",
+        "test_relation_identity.RelationIdentityTests.test_entropy_error_preserves_reservations",
+        "test_relation_identity.RelationIdentityTests.test_equal_relation_contents_get_independent_identities",
+        "test_relation_identity.RelationIdentityTests.test_forged_reservation_result_is_rejected",
+        "test_relation_identity.RelationIdentityTests.test_invalid_entropy_size_is_not_reserved",
+        "test_relation_identity.RelationIdentityTests.test_migrated_scheme_is_readable_not_regularly_reservable",
+        "test_relation_identity.RelationIdentityTests.test_reader_requires_both_identity_fields",
+        "test_relation_identity.RelationIdentityTests.test_unknown_schemes_are_rejected"
+      ]
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Historical scope note retained from before 21.a: Full graph/profile validation, persistence and future workflow integration remain open.",

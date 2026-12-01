@@ -12,12 +12,36 @@
   "json_pointers": [
     "/statement"
   ],
+  "legacy_acceptance": {
+    "assigned_group": "21.d",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "50b581acb9a22b8b33d44faf09d19e9591dffb9ba137134d943817c52514e574",
+    "original_open_item_count": 3,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 3,
+      "manifest_sha256": "5b6aa5ad962a2a03680bf709de74f31bba512a5bf21764133121a1e8d7ebd7a7",
+      "mapped_tests": 3,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Full lint/validation pipeline and CLI integration remain later steps.",
     "Language policy and package composition are implemented in the following language stage, not inferred here.",
     "Full target runtime matrix evidence remains necessary.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.d; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.d; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "21.v.R concrete code audit: The lint CLI is absent. Existing literal/library tests do not prove a CLI lint command."
   ],
   "oracle": {
     "kind": "behavior",

@@ -2,25 +2,53 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-OWNED-TEMP-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "legacy_acceptance": {
+    "assigned_group": "21.v",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "open",
+    "original_manifest_sha256": "3ba774027e7760c446e4be62199096ebcda48a1cecc71ce0194f1853eb128ccf",
+    "original_open_item_count": 2,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "no_automated_tests",
+      "executed_tests": 0,
+      "manifest_sha256": "81026a2a7140b82c26a1e98419d468b7f204ecb1a1fc14da402169988deadb5f",
+      "mapped_tests": 0,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
+  "method": "automated_behavior",
   "not_automated_by_user_policy": "TD-001",
   "open_items": [
     "Implement the assigned plan steps, define real fixtures and executable behavior tests, then collect current bound evidence.",
     "TD-001 excludes presentation/documentation checks from automated coverage; this exception must remain visible in any final acceptance statement.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.v; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.v; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "21.v.W: mappings describe only the explicit current oracle scope. Retained implementation gaps require 21.v.R; 21.w/x and final human/resource acceptance remain separate."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Jedes leitende Szenario MUSS den in Kapitel 15.6 angegebenen exakten Mindestumfang von Requirement-Testfällen als End-to-End-Kette ausführen.",
-    "scope": "Not implemented. No automated pass oracle is claimed."
+    "scope": "Existing executable combined regression scenarios and native domain outcomes. New E2E-0047–0054 integration remains explicitly assigned to 21.w; no overall scenario completion claimed."
   },
   "policy_excluded_scope": [
     "Only human-output, rendering and documentation-test obligations. Machine data contracts and real behavioral obligations remain in scope."
   ],
-  "preconditions": [],
+  "preconditions": [
+    "Native owned fixtures and actual runtime prerequisites of the bound tests; no fabricated external evidence."
+  ],
   "primary_verification_id": "SR-VER-0034",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -34,8 +62,33 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
-  "steps": [],
+  "steps": [
+    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0494",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_acceptance_regressions.py::test_actual_run_retains_every_exact_regression_identity_and_outcome",
+    "tests/test_acceptance_regressions.py::test_all_bindings_remain_open_without_execution",
+    "tests/test_acceptance_regressions.py::test_edited_bindings_do_not_reuse_an_old_current_report",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[bad_version]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[duplicate]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[duplicate_test]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[empty]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[missing]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[uncollected]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[unknown_field]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[wrong_requirement]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[wrong_spec]",
+    "tests/test_acceptance_regressions.py::test_incomplete_or_ambiguous_bindings_cannot_stand_for_all_contracts[wrong_verification]",
+    "tests/test_acceptance_regressions_right.py::test_exact_real_failure_skip_and_xfail_remain_nonpassing_by_regression[expected_failure]",
+    "tests/test_acceptance_regressions_right.py::test_exact_real_failure_skip_and_xfail_remain_nonpassing_by_regression[failed]",
+    "tests/test_acceptance_regressions_right.py::test_exact_real_failure_skip_and_xfail_remain_nonpassing_by_regression[passed]",
+    "tests/test_acceptance_regressions_right.py::test_exact_real_failure_skip_and_xfail_remain_nonpassing_by_regression[skipped]",
+    "tests/test_acceptance_regressions_right.py::test_native_required_union_restores_every_slow_regression_and_deduplicates_overlap",
+    "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[changed_inventory]",
+    "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[missing_inventory]",
+    "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[stale_collection]",
+    "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[wrong_commit]"
+  ]
 }

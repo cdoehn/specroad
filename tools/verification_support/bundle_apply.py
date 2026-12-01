@@ -251,9 +251,19 @@ class NativeApply:
         # imported runner/validator after those source files have changed.
         command = [str(self.root / '.venv/bin/python'), '-I', '-B',
                    'tools/verify_apply_commit.py', '--gate', str(directory / 'gate'),
-                   '--source', stage['source_sha256'], '--head', head, '--test-plan', str(plan_path)]
+                   '--source', stage['source_sha256'], '--head', head, '--test-plan', str(plan_path),
+                   '--acceptance-output', str(directory / 'acceptance.json')]
         result = subprocess.run(command, cwd=self.root, stdin=subprocess.DEVNULL,
                                 capture_output=True, check=True)
+        raw = (directory / 'acceptance.json').read_bytes()
+        acceptance = json.loads(raw)
+        print('SPECROAD_APPLY_ACCEPTANCE ' + canonical({
+            'format_version': 1, 'source_sha256': stage['source_sha256'],
+            'commit_id': stage['commit_id'], 'acceptance_sha256': sha256(raw).hexdigest(),
+            'acceptance_path': (directory / 'acceptance.json').relative_to(self.root).as_posix(),
+            'legacy_case_count': acceptance['legacy_case_count'],
+            'case_counts': acceptance['case_counts'], 'full_suite_passed': None,
+            'original_specification_accepted': False, 'release_approved': False}).decode(), flush=True)
         return json.loads(result.stdout)
 
     def commit(self, stage, head, evidence):

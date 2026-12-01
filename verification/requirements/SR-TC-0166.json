@@ -23,6 +23,29 @@
     "/target_model_root_sha256",
     "/workspace"
   ],
+  "legacy_acceptance": {
+    "assigned_group": "21.l",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "35a89241853c83be545e3ba1e63f6da8b236b103d869b708998940cae669db27",
+    "original_open_item_count": 1,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 54,
+      "manifest_sha256": "34c174e4aaa81a69a60e3683c86f195e008fecac4eefc378ba48466b936cf7ab",
+      "mapped_tests": 54,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",

@@ -16,6 +16,29 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "21.t",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "a80f83d94c1ccb1569a4f5f43766113b755f30538d5d70eaf91d2459531122f9",
+    "original_open_item_count": 2,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 184,
+      "manifest_sha256": "f28443d7c9bd5cf15f4fa50b4a3f2ddd854af2e7f33774fa9f65f10065c88696",
+      "mapped_tests": 184,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "18.v/18.w/18.x: finish specialist/bootstrap integration, removal of legacy repair entrypoints and complete format/manual Git restart acceptance.",

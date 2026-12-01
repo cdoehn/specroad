@@ -8,6 +8,32 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "21.o",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "1ac64ba4c1df1678135bebb46a8918a8f5e4dc9960e4975110a885905503684a",
+    "original_open_item_count": 1,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "partially_executed",
+      "executed_tests": 2,
+      "manifest_sha256": "918ca0a47c9cf19172884f492c27699ce4e80137e4b2f0a5bc20242befa2b414",
+      "mapped_tests": 4,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": [
+        "test_canonical.CanonicalWorkTests.test_original_text_newlines_are_not_normalized",
+        "test_canonical.CanonicalWorkTests.test_unicode_scalars_are_not_normalized"
+      ]
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Wire canonical hashing into later model-root, review, verification, export and analyzer domains without implicit field exclusion. No complete feature/release approval is claimed.",

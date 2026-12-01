@@ -22,6 +22,29 @@
     "/reference_state_evaluated",
     "/write_authorized"
   ],
+  "legacy_acceptance": {
+    "assigned_group": "21.v",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "152314954a2a9cb826517df9377a63690d66acb4e5d2f80bcab36af10b953584",
+    "original_open_item_count": 1,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 230,
+      "manifest_sha256": "0ad490819ea9998f3a3fdf444593cb8b864f260df17200873ae3a0db87bef583",
+      "mapped_tests": 230,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "12.s.R completes the H.3 matrix over admitted native sources. Structural separation remains 12.s.C; shared consumers remain 12.t. Unsupported passive kinds/legacy selectors and failed native source construction do not synthesize states or read capabilities. Requirement evidence stays partial pending integration; no full-suite or release success is claimed.",

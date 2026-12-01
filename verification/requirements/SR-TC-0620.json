@@ -7,6 +7,29 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [],
+  "legacy_acceptance": {
+    "assigned_group": "21.w",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "dcd129020068fb53d80ffaa12492285ba54e38364c057def8ff948bf19d0292e",
+    "original_open_item_count": 2,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 39,
+      "manifest_sha256": "cf9aa2d1b3b7c3410776c80f7b35ca9d47ec9f9a7367702104b0f44c9fb2fd54",
+      "mapped_tests": 39,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Incremental large-plan construction, finer memory-bounded preparation, builtin CLI/Code-8 integration and final normative Work completion remain open. Process-loss tests do not establish power-loss guarantees. No release or complete requirement approval is claimed.",

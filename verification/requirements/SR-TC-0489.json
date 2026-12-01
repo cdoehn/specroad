@@ -22,6 +22,29 @@
     "/write_state",
     "/backend_receipt"
   ],
+  "legacy_acceptance": {
+    "assigned_group": "21.s",
+    "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
+    "original_implementation_status": "partial",
+    "original_manifest_sha256": "9db2d3a228c0e462c432c08fc5b8b4f0742baec0d1100640189727c116be02fd",
+    "original_open_item_count": 3,
+    "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "source_gate": {
+      "base_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "commit_id": "21.u.C",
+      "current_stage_evidence": false,
+      "evidence_status": "mapped_scope_passed",
+      "executed_tests": 5,
+      "manifest_sha256": "de3d6112a7e73389fb4c34f4c4aadd446de093f679c46f8916f219c5bf9e0441",
+      "mapped_tests": 5,
+      "observations_sha256": "deb95e64fc666a554275eea8a7bff551a63bec5b06273f2aff026b407cd8804f",
+      "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
+      "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
+      "unexecuted_test_ids": []
+    }
+  },
   "method": "automated_behavior",
   "open_items": [
     "Native CLI wiring and the safe filesystem transaction backend with real authorization, locks, journals, request receipts and fsync are later plan steps. The injected backend is trusted host code, not sandboxed or authenticated by its registration.",

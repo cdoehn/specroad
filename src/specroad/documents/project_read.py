@@ -46,7 +46,11 @@ def document_read_steps(root, operation, identifier=None, **options):
             from .views import resolve_view
             from .rendering import render_view
             data = resolve_view(model, identifier, configuration_id=options.get('configuration_id')).data
-            content = render_view(model, identifier, **options)
+            if options.get('output_format') in ('json', 'csv'):
+                from .exports import _resolved_view_bytes
+                content = _resolved_view_bytes(model, identifier, data, options['output_format'])
+            else:
+                content = render_view(model, identifier, **options)
         elif operation == 'diagram':
             from .diagrams import resolve_diagram, render_diagram
             output_format = options.pop('output_format', None)
@@ -101,6 +105,12 @@ def document_read_command(invocation):
         identifier = invocation.arguments.get('id')
         values = {'output_format': options.get('--output-format', 'markdown')}
         if command == 'render':
+            document = options.get('--document')
+            if document is not None:
+                if identifier is not None:
+                    from ..cli.command_errors import CommandUsageError
+                    raise CommandUsageError('Render accepts one document selection.')
+                identifier = document
             values['view'] = options.get('--view')
         else:
             values['configuration_id'] = options.get('--configuration')

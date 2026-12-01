@@ -44,6 +44,7 @@ This report is a development inventory, never a release authorization.
             'primary_verification_id': data['primary_verification_id'],
             'manifest_sha256': case.manifest_sha256, 'fixture_ids': data['fixture_ids'],
             'implementation_status': data['implementation_status'], 'method': data['method'],
+            'oracle': data['oracle'],
             'test_ids': ids, 'nodeids': [nodes[name] for name in ids],
             'status': outcomes.get(data['test_case_id'], 'open' if status == 'not_supplied' else status),
             'evidence_id': (binding['run_id'] + '/' + data['test_case_id']) if status == 'current' and ids else None,
@@ -51,6 +52,7 @@ This report is a development inventory, never a release authorization.
             'excluded_scope_status': 'not_automated_by_user_policy' if policy or excluded else None,
             'original_requirement_accepted': False,
             'open_items': data['open_items'],
+            **({'legacy_acceptance': data['legacy_acceptance']} if 'legacy_acceptance' in data else {}),
         })
     if (source_identity(root) != source or load_catalog(root / 'verification') != catalog
             or not validate_preflight_report(root, collection, source)):
