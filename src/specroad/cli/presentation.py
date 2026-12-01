@@ -2,7 +2,7 @@
 
 import json
 
-from .results import CommandResult, FailureKind, ResultStatus, normalize_result, thaw
+from .results import CommandResult, FailureKind, ResultStatus, normalize_result
 from .terminal import DisplayPolicy, TerminalWriter
 
 
@@ -42,106 +42,6 @@ class PrettyRenderer:
         else:
             message = f"{label}: {completed} units completed"
         self.phase(message)
-
-    def _help(self, payload):
-        self._line(self.out, "Usage", style="title")
-        self._line(self.out, payload["usage"], prefix="  ")
-        self._line(self.out)
-        self._line(self.out, "Options", style="title")
-        for option in payload.get("options", ()):
-            suffix = " | ".join(option.get("values", ()))
-            self._line(self.out, option["flag"] + ("  " + suffix if suffix else ""), prefix="  ")
-        self._line(self.out)
-        self._line(self.out, "Commands", style="title")
-        for command in payload.get("commands", ()):
-            self._line(self.out, "specroad " + " ".join(command["words"]), prefix="  ")
-        self._line(self.out)
-        self._line(self.out, "Exit codes", style="title")
-        for code, meaning in payload.get("exit_codes", {}).items():
-            self._line(self.out, f"{code}: {meaning}", prefix="  ")
-        self._line(self.out)
-        self._line(self.out, "Examples", style="title")
-        for example in payload.get("examples", ()):
-            self._line(self.out, example, prefix="  ")
-        if payload.get("scope"):
-            self._line(self.out)
-            self._line(self.out, payload["scope"], style="muted")
-
-    def _version(self, payload):
-        self._line(self.out, "Version  " + payload["program_version"], style="success")
-        runtime = payload["runtime"]
-        self._line(self.out, f"Runtime  {runtime['implementation']} {runtime['python_version']}")
-        self._line(self.out, f"Platform {runtime['system']} / {runtime['machine']}")
-        self._line(self.out, "Delivery " + payload["distribution_kind"])
-        self._line(self.out, "Build    " + (payload["build_id"] or "unrecorded development checkout"), style="muted")
-        if payload["build_sha256"] is not None:
-            self._line(self.out, payload["build_sha256"], prefix="  ", style="muted")
-        support = payload["python_support"]
-        self._line(self.out, "Declared CPython  " + ", ".join(support["declared_minors"]))
-        self._line(self.out, "Verified matrix   " + (", ".join(support["fully_verified_minors"]) or "not recorded"), style="warning")
-
-    def _description(self, payload):
-        self._line(self.out, payload["command_id"], style="success")
-        self._line(self.out, "Command  specroad " + " ".join(payload["words"]))
-        self._line(self.out, "Class    " + payload["command_class"])
-        self._line(self.out, "Preflight " + payload["preflight_profile"], style="muted")
-        self._line(self.out, "Inputs", style="title")
-        for arg in payload["parameters"]:
-            self._line(self.out, arg["name"] + "  " + arg["datatype"] +
-                       ("  required" if arg["required"] else "  optional"), prefix="  ")
-        for option in payload["options"]:
-            choices = " | ".join(option["choices"])
-            suffix = ("  " + choices if choices else "  " + option["datatype"])
-            if option["required"]:
-                suffix += "  required"
-            if option["repeatable"]:
-                suffix += "  repeatable"
-            self._line(self.out, option["flag"] + suffix, prefix="  ")
-        self._line(self.out, "Effects  " + payload["write_effects"]["scope"])
-        self._line(self.out, "Resume   " + ("available" if payload["work"]["continuation_supported"] else "not available"), style="muted")
-        self._line(self.out, "Exits    " + ", ".join(map(str, payload["exit_codes"])))
-        self._line(self.out, "Structured example", style="title")
-        for example in payload["examples"]:
-            self._line(self.out, json.dumps(example, ensure_ascii=True), prefix="  ")
-
-    def _capabilities(self, payload):
-        semantic = payload["semantic"]
-        self._line(self.out, "Available in " + semantic["program_version"], style="success")
-        self._line(self.out, "Commands", style="title")
-        for command in semantic["commands"]:
-            self._line(self.out, command["command_id"] + "  /  " + command["command_class"], prefix="  ")
-        self._line(self.out, "Output    " + ", ".join(semantic["output_formats"]))
-        self._line(self.out, "Exchange  " + (", ".join(semantic["exchange_formats"]) or "not available"), style="muted")
-        for key in ("schema", "srx", "proposal"):
-            self._line(self.out, key.upper() + "  " + (", ".join(semantic["supported_versions"][key]) or "not available"), style="muted")
-        self._line(self.out, "Work engine  " + ("available" if semantic["work"]["engine_available"] else "not available"), style="muted")
-        self._line(self.out, "Runtime", style="title")
-        runtime = payload["runtime"]["interpreter"]
-        self._line(self.out, runtime["implementation"] + " " + runtime["python_version"] + " / " + runtime["machine"], prefix="  ")
-        limits = payload["runtime"]["limits"]
-        for key, title in (("process_address_space_bytes", "Process address space"), ("process_cpu_seconds", "Process CPU time")):
-            limit = limits[key]
-            bound = limit["soft"]
-            value = str(bound["value"]) + " " + limit["unit"] if bound["state"] == "known" else bound["state"]
-            self._line(self.out, title + "  " + value, prefix="  ", style="muted")
-        self._line(self.out, "Host / cgroup capacity  unknown", prefix="  ", style="warning")
-
-    def _schemas(self, payload, *, detail=False):
-        if detail:
-            item = payload["metadata"]
-            self._line(self.out, item["schema_id"], style="success")
-            self._line(self.out, item["version"] + "  /  " + item["stability"], style="muted")
-            self._line(self.out, "Validation scope  " + item["validation_scope"], style="warning")
-            self._line(self.out, json.dumps(payload["schema"], ensure_ascii=True, indent=2))
-            return
-        self._line(self.out, str(len(payload["schemas"])) + " available schema resources", style="success")
-        for category, count in payload["categories"].items():
-            self._line(self.out, category.upper() + "  /  " + str(count), style="title" if count else "muted")
-            for item in payload["schemas"]:
-                if item["category"] == category:
-                    self._line(self.out, item["schema_id"], prefix="  ")
-                    self._line(self.out, item["version"] + "  /  " + item["validation_scope"], prefix="    ", style="muted")
-        self._line(self.out, "Inspect: specroad schema show <SCHEMA-ID> --format json", style="phase")
 
     def finish(self, outcome: CommandResult):
         # Immutable semantic data is projected, never modified for display.

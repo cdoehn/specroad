@@ -17,7 +17,7 @@ def PrettyRenderer(*args, **kwargs):
 def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_builder=None) -> int:
     """Keep machine documents separate from a replaceable human presenter."""
     from .application import _error_options
-    from .results import FailureKind, OperationFailure, ResultContractError, failed_result, serialize_result
+    from .results import FailureKind, OperationFailure, ResultContractError, serialize_result
 
     arguments = sys.argv[1:] if argv is None else argv
     if isinstance(arguments, (list, tuple)):
@@ -50,15 +50,8 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
             code, machine = prepare_delivery(outcome)
         except (OperationFailure, ResultContractError) as error:
             kind = error.kind if isinstance(error, OperationFailure) else FailureKind.INTERNAL
-            # Delivery failure changes completion, not already observed Force,
-            # validation, project or impact facts. Never relabel it success.
-            from dataclasses import replace
-            failure = failed_result(outcome.command, kind, "Result delivery could not be confirmed.")
-            outcome = replace(outcome, status=failure.status, failure=kind, complete=False,
-                result=None, result_ref=None, partial_scope=None, continuation=None,
-                diagnostics=(*outcome.diagnostics, *failure.diagnostics),
-                details={**outcome.details, 'delivery_failure': {'original_status': outcome.status.value,
-                    'result_ref': None if outcome.result_ref is None else outcome.result_ref.as_dict()}})
+            from ._delivery_failure import delivery_failure
+            outcome = delivery_failure(outcome, kind)
             code, machine = prepare_delivery(outcome)
         if output_format in ("json", "sarif"):
             from ._machine_delivery import write_machine_document

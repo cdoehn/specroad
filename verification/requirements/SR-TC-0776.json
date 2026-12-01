@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.s prepared through 21.t.R; only each exact successful Apply gate is behavioral evidence.",
+    "21.s prepared through 21.t.C; only each exact successful Apply gate is behavioral evidence.",
     "Complete 21.u/v/w/x and final human/resource acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval."
   },
   "preconditions": [
-    "21.t.R: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply.",
+    "21.t.C: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply.",
     "Bundle 856: native missing/member mismatch is distinct from equal-projection carrier-byte mismatch; only original Apply results prove behavior."
   ],
   "primary_verification_id": "SR-VER-0058",

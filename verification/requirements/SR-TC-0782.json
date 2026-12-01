@@ -9,7 +9,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.t prepared through 21.t.R; only each exact successful Apply gate is behavioral evidence.",
+    "21.t prepared through 21.t.C; only each exact successful Apply gate is behavioral evidence.",
     "Complete 21.u/v/w/x and final human/resource acceptance remain open."
   ],
   "oracle": {
@@ -18,7 +18,7 @@
     "scope": "Complete public command inventory, pretty/json shared semantic outcomes, real plan inspection, export payload separation, early errors, complete diagnostics/Force/Impact, external and large results."
   },
   "preconditions": [
-    "21.t.R: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
+    "21.t.C: independently authored sources and actual native interfaces; all behavior execution is reserved for Apply."
   ],
   "primary_verification_id": "SR-VER-0059",
   "required_environment": {
