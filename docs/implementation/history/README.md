@@ -749,3 +749,5 @@
 - [Bundle 861 — vollständiges 21.u.W und gezielte Testlaufzeitoptimierungen](bundle-861-plan-work-speed.md).
 
 - [Bundle 862 — kleiner nativer Mehrfenster-Graph und manueller Einzellauf](bundle-862-small-native-graph.md).
+
+- [Bundle 863: vollständiges normales 21.u.W-Gate nach dem manuellen Graph-Einzellauf](bundle-863-plan-work-gate.md)

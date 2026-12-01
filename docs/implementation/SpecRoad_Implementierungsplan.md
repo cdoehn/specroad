@@ -190,6 +190,12 @@ Der ausdrücklich beauftragte einzelne Graph-Test ersetzt diesmal die Ausführun
 des normalen Gates, belegt dieses aber nicht. **951/999** bleiben bestätigt;
 21.u.W-Abnahme sowie 21.u.R/C bleiben vollständig offen.
 
+[Normales W-Abschlussgate 863](history/bundle-863-plan-work-gate.md) baut auf dem sauberen
+Commit aus 862 auf und übernimmt dessen W-/Reparatur-/Optimierungsstand bytegleich.
+21.u.W erhält die vollständige ursprüngliche Pflichtauswahl plus fällige N=3-Gruppe.
+Der folgende Zielzähler 952 gilt erst nach diesem eigenen erfolgreichen Gate und Commit;
+21.u.R/C bleiben vollständig offen. Der manuelle Einzellauf bleibt ein gesonderter Beleg.
+
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
 [Bundle 829 — technische Klärungsvertragskorrektur](history/bundle-829-clarification-catalog.md)
@@ -589,14 +595,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 616
+plan_revision: 617
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 951
-last_completed_plan_commit: 21.t.C
-next_plan_commit: 21.u.W
+implementation_plan_commits_completed: 952
+last_completed_plan_commit: 21.u.W
+next_plan_commit: 21.u.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 862
+last_completed_numbered_bundle: 863
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
@@ -615,7 +621,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Bestätigt sind **951** abgeschlossene Positionen. Die normale Abnahme von **21.u.W** bleibt offen.
+Der Zielstand umfasst **952** abgeschlossene Positionen nach dem eigenen normalen Gate von **21.u.W**; anschließend folgt **21.u.R**. Vor dem erfolgreichen Apply-Commit bleiben **951** bestätigt.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 
