@@ -1,10 +1,11 @@
 """Independent scope/checkbox fixtures; native review hashes bind actual inputs."""
+import json
 from specroad.model.canonical import canonical_json_bytes as jcs
 from specroad.graph.relations import SourceRelations
 from specroad.graph.review_context_values import EndpointReviewContext
 from support.plan_models import plan, entry, SCOPE
 from support.plan_graph import aid
-from support.plan_sources import token, block
+from support.plan_sources import token, block, metadata
 from support.domain import domain_value
 from support.native_plan_authoring import setup
 from support.plan_graph import put_value
@@ -40,10 +41,13 @@ def claim(value, n, contributors):
         contributors=[dict(plan_id=p['id'],entry_id=e['id']) for p,e in contributors])
 
 
-def project(root, pairs, requirements):
-    setup(root,with_plan=False)
+def project(root, pairs, requirements, *, bundled=True, artifacts=None, compact=False):
+    setup(root,with_plan=False,bundled=bundled,artifacts=artifacts)
     for value in requirements:put_value(root,value)
     for p,e in pairs:
-        raw=block('# ['+p['display_id']+'] Plan',p)+block('## ['+('x' if e['implemented'] else ' ')+'] ['+e['display_id']+'] Work',e)
+        encoded={v['id']:json.dumps(metadata(v),ensure_ascii=False,separators=(',',':'))
+                 for v in (p,e)} if compact else {}
+        raw=block('# ['+p['display_id']+'] Plan',p,encoded=encoded.get(p['id']))+block(
+            '## ['+('x' if e['implemented'] else ' ')+'] ['+e['display_id']+'] Work',e,encoded=encoded.get(e['id']))
         put(root,artifact_path('implementation_plan',p['id'],'SR'),raw)
     return root

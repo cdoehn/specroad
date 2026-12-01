@@ -17,15 +17,21 @@ from specroad.runtime.consumption import CounterSample, WorkConsumption
 from specroad.work.open_existing import open_existing_work
 from specroad.work.plan import checked
 from support.plan_coverage import requirement, binding, pair, project
+from support.domain import domain_value
 from support.read_only import inventory
 from test_analyzer_work import recorded
 
 
-def data(root, count=24, plans=6):
+def work_project(root, pairs, requirements, *, compact=True):
+    return project(root,pairs,requirements,bundled=False,
+        artifacts=[domain_value('goal')],compact=compact)
+
+
+def data(root, count=24, plans=6, *, compact=True):
     reqs=[requirement(n) for n in range(count)]
     pairs=[pair(10+n,reqs,[binding(r,100*n+i,full=True) for i,r in enumerate(reqs[n::plans])],
                 implemented=n%2==0) for n in range(plans)]
-    project(root,pairs,reqs)
+    work_project(root,pairs,reqs,compact=compact)
     return reqs,pairs
 
 
@@ -76,7 +82,7 @@ def finish(path,cwd,*,single_windows=False):
 
 @pytest.mark.parametrize('command',['progress','coverage','impact','context'])
 def test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source(tmp_path,command):
-    root=tmp_path/'project';reqs,pairs=data(root);before=inventory(root)
+    root=tmp_path/'project';reqs,pairs=data(root,count=6,plans=2);before=inventory(root)
     target=pairs[0][0]['id'];args=[target]
     if command=='context':
         selection=dict(format_version='plan-context-request-v1',requirement_ids=[r['id'] for r in reqs])
@@ -93,9 +99,9 @@ def test_complete_native_result_matches_uninterrupted_read_and_preserves_every_s
     actual=payload(result)['data']
     assert (actual if command=='context' else actual['observation'])==expected
     if command=='context':
-        assert len(actual['context']['selected_requirement_ids'])==24
-        assert len(actual['context']['plan_carriers'])==6
-        assert actual['page']['node_ids']==[] and len(actual['context']['nodes'])==36
+        assert len(actual['context']['selected_requirement_ids'])==6
+        assert len(actual['context']['plan_carriers'])==2
+        assert actual['page']['node_ids']==[] and len(actual['context']['nodes'])==10
     assert inventory(root)==before
     saved=inventory(tmp_path/'work')
     assert payload(dispatch_result(['work','resume',str(tmp_path/'work')],cwd=tmp_path))==payload(result)
@@ -133,7 +139,7 @@ def test_native_plan_graph_frontier_survives_multiple_windows_without_empty_resu
     root=tmp_path/'project';reqs=[requirement(n) for n in range(13)]
     pairs=[pair(10+n,reqs,[binding(r,100*n+i,full=True) for i,r in enumerate(reqs)],
                 implemented=n%2==0) for n in range(4)]
-    project(root,pairs,reqs);before=inventory(root)
+    work_project(root,pairs,reqs);before=inventory(root)
     selection=dict(format_version='plan-context-request-v1',requirement_ids=[r['id'] for r in reqs])
     expected=payload(read_plan_context(root,selection))
     request=tmp_path/'selection.json'
@@ -155,14 +161,19 @@ def test_native_plan_graph_frontier_survives_multiple_windows_without_empty_resu
 
 
 def test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection(tmp_path):
-    root=tmp_path/'project';_,pairs=data(root,count=1,plans=1)
+    root=tmp_path/'project';_,pairs=data(root,count=1,plans=1,compact=False)
     carrier=root/'spec/implementation-plans'/f"{pairs[0][0]['id']}.md"
-    # The boundary concerns physical source lines, not unrelated JSON files.
-    carrier.write_bytes(carrier.read_bytes()+b'Original description line.\n'*256)
+    # Keep both real boundaries in this dedicated case: multiline scan state
+    # and a source crossing the native 64 KiB capture/validation block.
+    raw=carrier.read_bytes()+b'Original description line.\n'*256
+    assert len(raw)<65536
+    raw+=b'x'*(65536-len(raw))+b'\n'
+    assert len(raw)==65537
+    carrier.write_bytes(raw);before=inventory(root)
     result=start(root,tmp_path/'work','progress',[pairs[0][0]['id']]);assert result.exit_code==8
     store=open_existing_work(tmp_path/'work',registry=builtin_registry())
     for _ in range(500):
-        manifest=store.read();_,tasks,done,evidence=checked(manifest)
+        manifest=store.read();control,tasks,done,evidence=checked(manifest)
         partial=[evidence[t['key']] for t in tasks[:len(done)] if t['phase']=='scan' and not evidence[t['key']]['complete']]
         if partial:break
         result=dispatch_result(['work','resume',str(tmp_path/'work'),'--step-wall-ms','1'],cwd=tmp_path,consumption=tick())
@@ -170,8 +181,15 @@ def test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_
     else:raise AssertionError('Large carrier never exposed a native scan checkpoint')
     assert not any(key.startswith('compile:') for key in evidence)
     assert result.result is None and manifest.as_dict()['state']=='running'
+    source_index=next(i for i,row in enumerate(control['files'])
+        if row['path']==carrier.relative_to(root).as_posix())
+    for phase in ('capture','validate'):
+        chunks=[t['range'] for t in tasks[:len(done)]
+            if t['phase']==phase and t['range']['file']==source_index]
+        assert [(part['offset'],part['length']) for part in chunks]==[(0,65536),(65536,1)]
     final=finish(tmp_path/'work',tmp_path)
     assert final.exit_code==0 and payload(final)['data']['observation']==read_plan_progress(root,pairs[0][0]['id'])
+    assert inventory(root)==before
 
 
 def test_read_only_plan_work_rejects_work_root_inside_project(tmp_path):

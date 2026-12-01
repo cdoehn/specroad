@@ -73,7 +73,7 @@ def test_real_minor_completes_native_offline_roundtrip_and_separate_host_review(
     row = matrix_runtimes[minor]; python = row['executable']
     source = matrix_distribution[route == 'pyz']
     host = tmp_path / 'host'; host.mkdir()
-    handoff = origin(host, matrix_distribution, python=python)
+    handoff = origin(host, matrix_distribution, python=python, bundled=False)
     protected_host = tree(handoff['repository'])
     remote = tmp_path / 'remote'; remote.mkdir()
     value, proposal = sandbox(remote, matrix_distribution, handoff, source=source, python=python)
@@ -85,7 +85,7 @@ def test_real_minor_completes_native_offline_roundtrip_and_separate_host_review(
     # A native goal-only project needs no unavailable document/configuration
     # services. Keep an actual successful, complete validation in every row.
     validation_root = remote / 'validation-project'
-    validation_project(validation_root, bundled=True, artifacts=[domain_value('goal')])
+    validation_project(validation_root, bundled=False, artifacts=[domain_value('goal')])
     validation_before = files_under(validation_root)
     cwd = remote / 'validate-complete'; cwd.mkdir()
     answer = fresh_cli(row, minor, source, cwd,

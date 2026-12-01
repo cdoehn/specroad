@@ -3,6 +3,8 @@ from hashlib import sha256
 from pathlib import Path
 from specroad.proposals import Proposal, prepare_proposal_for_model
 from support.plan_bundles import project, snapshot
+from support.domain import domain_value
+from support.records import record_value
 from support.plan_proposals import program
 from support.transport_outbound import register, request, run_request
 from support.transport_opening import opening_request, offline
@@ -12,7 +14,8 @@ from support.transport_return import offline_program, offline_export
 def origin(root,distribution,*,route=0,subproject=False):
     repository=root/'repository';repository.mkdir()
     model=repository/'model' if subproject else repository
-    project(model)
+    # The returned Proposal qualifies the complete project, including its document.
+    project(model,bundled=False,artifacts=[record_value('document'), domain_value('goal')])
     register(root,repository)
     value=request(root,model,distribution[1])
     response=run_request(root,value,source=distribution[route]);assert response['code']==0,response

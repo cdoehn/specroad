@@ -18,8 +18,8 @@ def snapshot(root):
     return InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True).model
 
 
-def project(root, *, partial=False, reviewed=False):
-    ordinary_project(root, bundled=True)
+def project(root, *, partial=False, reviewed=False, bundled=True, artifacts=None):
+    ordinary_project(root, bundled=bundled, artifacts=artifacts)
     config=json.loads((root/'specroad.json').read_bytes()); config['schema_version']='0.3.0'
     config['validation_policy']['minimum_human_proposal_approvals']=1
     put(root,'specroad.json',jcs(config))

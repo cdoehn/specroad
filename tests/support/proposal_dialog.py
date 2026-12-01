@@ -14,6 +14,8 @@ from test_proposal_basis import put_model
 from .authoring_proposals import planned, metadata
 from .change_plans import result
 from .proposal_apply import ApplyCase, multiple_change
+from .domain import domain_value
+from .records import record_value, ref
 
 
 EXPLANATION = dict(rationale='Synthetic human-requested revision',
@@ -23,7 +25,10 @@ EXPLANATION = dict(rationale='Synthetic human-requested revision',
 class DialogCase(ApplyCase):
     def __init__(self, root):
         self.root = root
-        model, plan, gates = planned(root)
+        # Native Proposal qualification requires a primary specification document.
+        model, plan, gates = planned(root,bundled=False,artifacts=[
+            record_value('document'), domain_value('goal'),
+            domain_value('goal',id=ref('GOAL','2'),statement='Retain this unrelated goal.')])
         self.initial_model = model
         self.requests = []
         def capture(request):

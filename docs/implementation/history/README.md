@@ -751,3 +751,7 @@
 - [Bundle 862 — kleiner nativer Mehrfenster-Graph und manueller Einzellauf](bundle-862-small-native-graph.md).
 
 - [Bundle 863: vollständiges normales 21.u.W-Gate nach dem manuellen Graph-Einzellauf](bundle-863-plan-work-gate.md)
+
+- [Bundle 864: zehn kleine native Fixture-Optimierungen in einem OFF-PLAN-Commit](bundle-864-small-native-fixtures.md)
+
+- [Bundle 865: vollständigen Fixture-Einzelcommit mit gültiger Goal-ID und Primärdokument fortführen](bundle-865-native-fixture-repair.md)

@@ -34,8 +34,8 @@ def native_gates(model):
         model._sources_sha256) for name in HOOK_NAMES if name not in ('profile_lint', 'language_policy'))
 
 
-def planned(root, *, actor='human'):
-    model = project(root, bundled=True)
+def planned(root, *, actor='human', bundled=True, artifacts=None):
+    model = project(root, bundled=bundled, artifacts=artifacts)
     goal = next(a for a in model.artifacts if a['artifact_type'] == 'goal')
     fields = document([], [])
     fields['actor'] = {'actor_type': actor, 'actor_id': 'explicit-author'}

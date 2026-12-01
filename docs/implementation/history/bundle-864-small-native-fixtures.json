@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "bundle_number": 864,
+  "commit_id": "OFF-PLAN-FIXTURE-SPEED-864",
+  "role": "implementation",
+  "source_result_sha256": "e200add34a0a5e78bb23e3415a30129391ebd924cb7b3e5622d25c05754f64c1",
+  "source_commit": "f71b8e605b3882b898114279f8e012a825b59ea7",
+  "execution_authority": "explicit_manual_single_commit_fixture_optimization_2026-12-01",
+  "optimization_count": 10,
+  "normal_gate": "pending_native_apply",
+  "normal_selection": "rotation_plus_required",
+  "product_code_changed": false,
+  "specification_changed": false,
+  "collected_test_ids_changed": false,
+  "parameter_variants_changed": false,
+  "confirmed_plan_commits_before": 952,
+  "target_plan_commits_after": 952,
+  "next_plan_commit": "21.u.R",
+  "remaining_plan_commits": [
+    "21.u.R",
+    "21.u.C"
+  ],
+  "large_graph": {
+    "requirements": 160,
+    "plan_carriers": 16,
+    "nodes": 192,
+    "relations": 176
+  },
+  "durable_graph": {
+    "requirements": 13,
+    "plan_carriers": 4,
+    "nodes": 21,
+    "relations": 56,
+    "steps": 133
+  },
+  "source_block_boundary": {
+    "bytes": 65537,
+    "chunks": [
+      65536,
+      1
+    ],
+    "phases": [
+      "capture",
+      "validate"
+    ]
+  },
+  "python_matrix_variants": 10,
+  "plan_transport_variants": 4,
+  "native_gate_and_persistence_preserved": true,
+  "tests_run_in_dev": 0,
+  "runtime_improvement": "not_yet_measured",
+  "final_resource_acceptance": "pending"
+}

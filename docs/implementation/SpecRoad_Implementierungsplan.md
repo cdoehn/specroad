@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 616 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
+**Planrevision:** 619 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -195,6 +195,18 @@ Commit aus 862 auf und übernimmt dessen W-/Reparatur-/Optimierungsstand bytegle
 21.u.W erhält die vollständige ursprüngliche Pflichtauswahl plus fällige N=3-Gruppe.
 Der folgende Zielzähler 952 gilt erst nach diesem eigenen erfolgreichen Gate und Commit;
 21.u.R/C bleiben vollständig offen. Der manuelle Einzellauf bleibt ein gesonderter Beleg.
+
+[Fixture-Optimierung 864](history/bundle-864-small-native-fixtures.md) bestätigt das erfolgreiche
+normale Gate aus 863 und bündelt zehn kleine Fixture-Änderungen in genau einem
+OFF-PLAN-Commit mit eigenem normalem Apply-Gate. **952/999**, **21.u.R/C**
+und deren vollständige Abnahmen bleiben erhalten.
+
+[Fixture-Korrektur 865](history/bundle-865-native-fixture-repair.md) erhält den vollständigen offenen
+Einzelcommit aus 864 nach 54 Testfehlern ohne Commit. Gültige Goal-ID und
+erforderliches Primärdokument korrigieren drei Testhelfer; Optimierungen und
+Pflichtauswahl bleiben erhalten. Quelle ist der neue native Checkpoint des
+bytegleichen Fehlerstands. Der Bundle-Zielzähler gilt erst nach dem eigenen
+erfolgreichen Apply-Gate und Commit; **952/999** und **21.u.R/C** bleiben erhalten.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -595,14 +607,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 617
+plan_revision: 619
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 952
 last_completed_plan_commit: 21.u.W
 next_plan_commit: 21.u.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 863
+last_completed_numbered_bundle: 865
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
@@ -621,7 +633,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Der Zielstand umfasst **952** abgeschlossene Positionen nach dem eigenen normalen Gate von **21.u.W**; anschließend folgt **21.u.R**. Vor dem erfolgreichen Apply-Commit bleiben **951** bestätigt.
+Bestätigt sind **952** abgeschlossene Positionen nach dem erfolgreichen normalen Gate und Commit von **21.u.W** in Bundle 863. Als Nächstes folgt **21.u.R**; die OFF-PLAN-Fixture-Optimierung 864 mit Korrektur 865 zählt keine Produktposition weiter.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

@@ -16,8 +16,8 @@ def files(root):
     return {p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
 
-def setup(root, *, with_plan=True):
-    project(root, bundled=True)
+def setup(root, *, with_plan=True, bundled=True, artifacts=None):
+    project(root, bundled=bundled, artifacts=artifacts)
     config = json.loads((root/'specroad.json').read_bytes());config['schema_version']='0.3.0'
     put(root,'specroad.json',jcs(config))
     if with_plan:

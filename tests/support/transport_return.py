@@ -15,10 +15,10 @@ from support.transport_opening import opening_request, offline
 from test_proposal_basis import project, planned_change, fields
 
 
-def origin(root, distribution, *, subproject=False, python=None):
+def origin(root, distribution, *, subproject=False, python=None, bundled=True):
     repository = root / 'repository'; repository.mkdir()
     model = repository / 'model' if subproject else repository
-    project(model, bundled=True)
+    project(model, bundled=bundled)
     registered = register(root, repository, python=python)
     value = request(root, model, distribution[1])
     response = run_request(root, value, source=distribution[0], python=python)

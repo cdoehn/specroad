@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "bundle_number": 865,
+  "commit_id": "OFF-PLAN-FIXTURE-SPEED-864",
+  "role": "implementation",
+  "source_result_sha256": "54052973d50ff57c59a56b0d7aade0625c5109d65a00b98b3537aeaada0baa35",
+  "source_commit": "f71b8e605b3882b898114279f8e012a825b59ea7",
+  "source_operation": "bundle",
+  "source_dirty": true,
+  "source_checkpoint_is_test_success": false,
+  "failed_result_sha256": "6eaeaf85e89bb09a1562f557bb23eee1c8e7c10148fa2fb99ed979d75ea7a35f",
+  "prior_plan_sha256": "79a9cb78ba2ef58ada49206b360cb15fec7318055969eca2e2cd163a0ab60661",
+  "correction_of": null,
+  "checkpoint_is_exact_failed_worktree": true,
+  "previous_committed": [],
+  "remaining_commit_ids": [
+    "OFF-PLAN-FIXTURE-SPEED-864"
+  ],
+  "remaining_roles": [
+    "implementation"
+  ],
+  "failures": 54,
+  "passed": 12799,
+  "native_test_duration_seconds": 2830.02,
+  "explicit_identity_failures": 30,
+  "explicit_primary_document_failures": 22,
+  "shared_path_model_failures_statically_attributed": 2,
+  "repairs": [
+    "canonical_unrelated_goal_token",
+    "required_primary_document_in_three_native_fixtures"
+  ],
+  "optimization_count": 10,
+  "original_dirty_scope_preserved": true,
+  "original_required_tests": 6247,
+  "original_required_test_files": 204,
+  "collected_test_identities": 29715,
+  "test_bodies_and_parameters_unchanged": true,
+  "product_code_changed": false,
+  "specification_changed": false,
+  "tests_run_in_dev": 0,
+  "normal_gate": "pending_native_apply",
+  "normal_selection": "rotation_plus_required",
+  "confirmed_plan_commits_before": 952,
+  "target_plan_commits_after": 952,
+  "next_plan_commit": "21.u.R",
+  "remaining_plan_commits": [
+    "21.u.R",
+    "21.u.C"
+  ],
+  "final_resource_acceptance": "pending",
+  "runtime_improvement": "no_new_measurement_claimed"
+}

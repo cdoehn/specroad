@@ -17,6 +17,8 @@ from support.change_plans import document, result
 from support.plan_sources import small_source
 from support.plan_models import PLAN, ENTRY
 from support.plan_coverage import requirement, binding
+from support.domain import domain_value
+from support.records import record_value
 from test_proposal_basis import project, fields
 
 
@@ -25,7 +27,8 @@ def snapshot(root):
 
 
 def setup(root):
-    project(root)
+    # Keep the primary document required by native Proposal checks and reviews.
+    project(root,artifacts=[record_value('document'), domain_value('goal')])
     import json
     config=json.loads((root/'specroad.json').read_bytes());config['schema_version']='0.3.0'
     config['validation_policy']['minimum_human_proposal_approvals']=1
