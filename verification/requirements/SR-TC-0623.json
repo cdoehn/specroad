@@ -13,7 +13,7 @@
     "Automatic CLI delivery selection, final normative CLI/Work completion, multipart output and external large-diagnostic delivery remain open. Both source outcomes, canonical outputs and readbacks still use complete in-memory values; bounded I/O does not establish streaming generation. Historical receipt delivery does not assert current target validity, authentication, new write permission or overall requirement/release approval.",
     "11.r.W: finer cursors within composition/query/row generation, bounded total memory, automatic document CLI integration and automatic inline/file delivery selection remain open. Supplied inventory scope is explicit; no current disk completeness, full validation, authentication or write/approval authority is inferred.",
     "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-    "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
+    "PLAN-WORK-866: 21.u.C prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
   ],
   "oracle": {
     "kind": "behavior",

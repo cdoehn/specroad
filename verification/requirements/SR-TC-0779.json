@@ -21,7 +21,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.u.R prepared; only its own successful native Apply result proves this exact stage. W and fixture optimizations are confirmed separately by the source of bundle 866.",
+    "21.u.C prepared; only its own successful native Apply result proves this exact stage. W and fixture optimizations are confirmed separately by the source of bundle 866.",
     "21.v/w/x original-result consolidation and integration, final human review and RESOURCE-FINAL-809 remain required. No runtime/resource/release approval."
   ],
   "oracle": {
@@ -31,7 +31,7 @@
     "scope": "Complete native Plan read commands, actual byte/lexical/graph checkpoints, independent original-byte and scope oracles, full Merge/Analyzer inputs, global closing checks and no project writes."
   },
   "preconditions": [
-    "21.u.R: independent full native inputs; execution only in its own Apply gate."
+    "21.u.C: independent full native inputs; execution only in its own Apply gate."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {

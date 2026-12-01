@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 620 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
+**Planrevision:** 621 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -611,14 +611,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 620
+plan_revision: 621
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 953
-last_completed_plan_commit: 21.u.R
-next_plan_commit: 21.u.C
+implementation_plan_commits_completed: 954
+last_completed_plan_commit: 21.u.C
+next_plan_commit: 21.v.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 865
+last_completed_numbered_bundle: 866
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
@@ -637,7 +637,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Das Quell-Result von Bundle 866 bestätigt **952** abgeschlossene Positionen. Zielstand nach dem eigenen erfolgreichen Gate **953** abgeschlossene. Nächste Position **21.u.C**. OFF-PLAN-Fixture-Optimierungen zählen keine Produktposition weiter.
+Das Quell-Result von Bundle 866 bestätigt **952** abgeschlossene Positionen. Zielstand nach dem eigenen erfolgreichen Gate **954** abgeschlossene. Nächste Position **21.v.W**. OFF-PLAN-Fixture-Optimierungen zählen keine Produktposition weiter.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 
