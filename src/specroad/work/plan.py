@@ -146,7 +146,10 @@ def _files(control, evidence, *, only=None):
         for offset in range(0, max(1,row['size']), BLOCK):
             key = f'capture:{index}:{offset}'
             require(key in evidence, 'plan_work_snapshot_incomplete')
-            pieces.append(unb64(evidence[key]['bytes_base64']))
+            raw=unb64(evidence[key]['bytes_base64'])
+            require(len(raw)==min(BLOCK,row['size']-offset)
+                and sha256(raw).hexdigest()==evidence[key]['sha256'],'plan_work_block_invalid')
+            pieces.append(raw)
         result[row['path']] = b''.join(pieces)
     return result
 

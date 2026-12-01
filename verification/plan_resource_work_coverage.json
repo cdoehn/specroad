@@ -14,11 +14,19 @@
         "Complete downstream command families and the full transaction/resource preflight; obtain evidence on the required runtime matrix.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0549",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -35,11 +43,21 @@
         "Complete downstream command families and the full transaction/resource preflight; obtain evidence on the required runtime matrix.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0550",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -169,11 +187,19 @@
         "Complete downstream command families and the full transaction/resource preflight; obtain evidence on the required runtime matrix.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0554",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -574,11 +600,19 @@
         "18.v/18.w/18.x: finish specialist/bootstrap integration, removal of legacy repair entrypoints and complete format/manual Git restart acceptance.",
         "This stage is prepared in Dev; actual passing Apply evidence and explicit product release remain required.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0558",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -874,11 +908,21 @@
         "Integrate complete scope closure, actual effective-profile resolver, historical archive closures and locked transaction publication in their planned steps. Other requirement aspects and platform/release evidence remain open.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0562",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -967,11 +1011,21 @@
         "Initial read-only host APIs and whole-byte ZIP32 processing only. Full Work CLI, general executable workflows, normative work export with current transaction/receipt proof and explicit write-target mapping, incremental large export and multipart archives remain open. No native Recovery substitute, executable code loading, authenticity from internal self-consistency, semantic success from generic data, or release approval is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0563",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -993,11 +1047,19 @@
         "Native Linux support, actual filesystem/CPython matrix and host authentication require real target/CI verification.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0564",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -1736,7 +1798,8 @@
         "Partial 6.c.W/R behavior evidence with unchanged C regression coverage. Adaptive work scheduling, measured aggregate consumption, persistent Work/checkpoints, future command consumers and the complete runtime/platform matrix remain open. Historical hash-policy migration is a later migration-plan responsibility; no existing baseline is rewritten. Supplied-model and query-page tests do not prove filesystem completeness or a complete query engine.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -1744,7 +1807,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0574",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -1796,7 +1861,8 @@
         "Partial 6.c.W/R behavior evidence with unchanged C regression coverage. Adaptive work scheduling, measured aggregate consumption, persistent Work/checkpoints, future command consumers and the complete runtime/platform matrix remain open. Historical hash-policy migration is a later migration-plan responsibility; no existing baseline is rewritten. Supplied-model and query-page tests do not prove filesystem completeness or a complete query engine.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -1804,7 +1870,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0575",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -1939,7 +2007,8 @@
         "Measured scope remains explicit in-process windows and the controlled SRX/loaded-graph, payload-hash and native prepared-publication drivers. Pure control signals are not durable checkpoints. Whole-command bootstrap/final delivery, all-phase subtotals, all remaining consumers, child processes, persistent Work identity/resume, other RSS platform adapters and full runtime/platform performance acceptance remain open. Graph input completeness and native publication authority remain independent existing contracts; PublishedFiles still requires receipt finalization.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -1947,7 +2016,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0578",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -2014,7 +2085,8 @@
       "open_items": [
         "Integration into future CLI/impact/scope operations and non-relation dependency closure remain open; observations are not atomic snapshots.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -2022,7 +2094,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0582",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -2186,7 +2260,8 @@
         "Graph computation/complete frontier, valid Why goals/needs/sources and configured maximum depth belong to 8.e/8.f. Persistent Work identity, input snapshot binding and checkpoint generations remain assigned to 6.i-6.l. Live iterator/merge/delivery continuation is not process-independent resume or a whole-project completeness proof.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -2194,7 +2269,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0585",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -2275,7 +2352,8 @@
         "The live adapter covers only the closed six-command bootstrap plan. Arbitrary planner data remains inert, not execution proof. General multi-unit graph/closure execution, normative success receipts, CLI/Code-8 continuation and large external output delivery remain open. No release or full requirement approval is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -2283,7 +2361,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0586",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -2397,7 +2477,8 @@
         "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
         "Changed-only source composition remains a library scope: full CLI/Work, literal/full lint, broader resource semantics, live freshness and scalable processing remain open.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -2405,7 +2486,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0587",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -2968,7 +3051,8 @@
         "Partial live diagnostic/prepared-path spool integration only. Persistent Work identity/checkpoints, portable restart and reuse of retained files follow from 6.i onward. Full command/CLI integration, other algorithms, complete resource accounting, indivisible large-record kernels, hard OOM/kill recovery and cross-platform acceptance remain open. No host-capacity or minimum-memory amount is inferred from declared budgets, injected errors or fixture allocation sizes.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -2976,7 +3060,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0592",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -3251,7 +3337,8 @@
       "open_items": [
         "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -3259,7 +3346,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0596",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -3389,11 +3478,21 @@
         "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0599",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -3442,7 +3541,8 @@
       "open_items": [
         "Partial 6.c.W/R behavior evidence with unchanged C regression coverage. Adaptive work scheduling, measured aggregate consumption, persistent Work/checkpoints, future command consumers and the complete runtime/platform matrix remain open. Historical hash-policy migration is a later migration-plan responsibility; no existing baseline is rewritten. Supplied-model and query-page tests do not prove filesystem completeness or a complete query engine.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -3450,7 +3550,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0601",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -3514,7 +3616,8 @@
       "open_items": [
         "Partial data contract only: the caller must supply a trusted prior work value; accepting that value from the same untrusted package is not authentication. Complete command-specific plan coverage and actual completion evidence, consistent snapshots, guarded work storage/locks, atomic publication, true resume, bounded whole-store memory and global finalization remain open. No Code 8, write authority, release approval or complete requirement satisfaction is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -3522,7 +3625,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0602",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -3671,7 +3776,8 @@
       "open_items": [
         "Partial data contract only: the caller must supply a trusted prior work value; accepting that value from the same untrusted package is not authentication. Complete command-specific plan coverage and actual completion evidence, consistent snapshots, guarded work storage/locks, atomic publication, true resume, bounded whole-store memory and global finalization remain open. No Code 8, write authority, release approval or complete requirement satisfaction is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -3679,7 +3785,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0603",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4103,7 +4211,8 @@
         "Work identity, persistent generations, source-snapshot binding, portable/process-independent resume, automatic roots, locks and all-command integration remain open for subsequent plan steps. The live cursor does not import arbitrary state; durable_checkpoint remains false. Prepared path transport does not implement Why search/frontier preservation. Intermediate runs remain retained. Batch goals and work windows do not promise total RSS, host quota, cross-platform completion or preemptive wall-clock control.",
         "11.r.W: finer cursors within composition/query/row generation, bounded total memory, automatic document CLI integration and automatic inline/file delivery selection remain open. Supplied inventory scope is explicit; no current disk completeness, full validation, authentication or write/approval authority is inferred.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4111,7 +4220,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0605",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4189,7 +4300,8 @@
       "open_items": [
         "General multi-unit scheduling and finite completion beyond the closed single-handler plan, persistent consumption/blocker state, global Work finalization and CLI/Code-8 integration remain open. No total memory or preemptive timing bound is asserted.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4197,7 +4309,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0606",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4288,7 +4402,8 @@
       "open_items": [
         "Command resume/compatibility, actual completion evidence, portable restore, explicit orphan recovery, incremental publication/readback, bounded total memory and full runtime/cache integration remain open. Native persistent declared-work data is covered; no release or complete requirement pass is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4296,7 +4411,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0607",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4355,7 +4472,8 @@
         "General work-resume CLI/Code-8 and closure integration, normative execution under the final authorizing writer gate, multi-unit execution and portable copy/restore remain open. Stored normative plan bindings and fresh read-only diagnostics are partial coverage, not write authority.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4365,7 +4483,18 @@
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
         "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0608",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4457,7 +4586,8 @@
         "Command resume/compatibility, actual completion evidence, portable restore, explicit orphan recovery, incremental publication/readback, bounded total memory and full runtime/cache integration remain open. Native persistent declared-work data is covered; no release or complete requirement pass is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4465,7 +4595,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0609",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4548,7 +4680,8 @@
         "General work-resume CLI/Code-8 and closure integration, normative execution under the final authorizing writer gate, multi-unit execution and portable copy/restore remain open. Stored normative plan bindings and fresh read-only diagnostics are partial coverage, not write authority.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4558,7 +4691,16 @@
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
         "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0610",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4581,7 +4723,8 @@
       "open_items": [
         "General multi-unit scheduling and finite completion beyond the closed single-handler plan, persistent consumption/blocker state, global Work finalization and CLI/Code-8 integration remain open. No total memory or preemptive timing bound is asserted.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4589,7 +4732,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0612",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4656,7 +4801,8 @@
       "open_items": [
         "General multi-unit scheduling and finite completion beyond the closed single-handler plan, persistent consumption/blocker state, global Work finalization and CLI/Code-8 integration remain open. No total memory or preemptive timing bound is asserted.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4664,7 +4810,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0613",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4807,7 +4955,8 @@
         "Partial data contract only: the caller must supply a trusted prior work value; accepting that value from the same untrusted package is not authentication. Complete command-specific plan coverage and actual completion evidence, consistent snapshots, guarded work storage/locks, atomic publication, true resume, bounded whole-store memory and global finalization remain open. No Code 8, write authority, release approval or complete requirement satisfaction is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4817,7 +4966,16 @@
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
         "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0615",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -4952,7 +5110,8 @@
         "The live adapter covers only the closed six-command bootstrap plan. Arbitrary planner data remains inert, not execution proof. General multi-unit graph/closure execution, normative success receipts, CLI/Code-8 continuation and large external output delivery remain open. No release or full requirement approval is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -4960,7 +5119,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0618",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -5046,7 +5207,8 @@
       "open_items": [
         "Partial external storage/lock foundation only. Full production prompt-pause integration, complete work CLI contracts, snapshot/atomic checkpoint publication, resume/restore across generations and locations, safe in-memory fallback and final delivery remain future plan steps. No Code 8, complete requirement satisfaction or release approval is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -5056,7 +5218,16 @@
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
         "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0619",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -5136,7 +5307,8 @@
       "open_items": [
         "The live adapter covers only the closed six-command bootstrap plan. Arbitrary planner data remains inert, not execution proof. General multi-unit graph/closure execution, normative success receipts, CLI/Code-8 continuation and large external output delivery remain open. No release or full requirement approval is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -5144,7 +5316,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0622",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -5362,9 +5536,12 @@
       "open_items": [
         "Automatic CLI delivery selection, final normative CLI/Work completion, multipart output and external large-diagnostic delivery remain open. Both source outcomes, canonical outputs and readbacks still use complete in-memory values; bounded I/O does not establish streaming generation. Historical receipt delivery does not assert current target validity, authentication, new write permission or overall requirement/release approval.",
         "11.r.W: finer cursors within composition/query/row generation, bounded total memory, automatic document CLI integration and automatic inline/file delivery selection remain open. Supplied inventory scope is explicit; no current disk completeness, full validation, authentication or write/approval authority is inferred.",
-        "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
-      "plan_extension_test_ids": [],
+      "plan_extension_test_ids": [
+        "tests/test_plan_resource_work_right.py::test_large_complete_context_is_spooled_and_verified_without_sampling"
+      ],
       "requirement_id": "SR-REQ-0623",
       "scope": "Existing shared native contract retained. No new isolated Plan-specific pass claimed; exact original-result/final obligations remain in 21.v/w/x and final acceptance.",
       "test_case_id": "SR-TC-0623"
@@ -5604,7 +5781,8 @@
         "Closed host-adapter continuation only. Full Work CLI and the exact executable CLI action required by P.8, general workflows, portable work-package discovery and the complete production agent contract remain open. No Code 8, global semantic success, process completion authentication or release approval is claimed. Every actual operation independently repeats its current checks; prompt data grants no write authority. Native cancellation continues to refuse unresolved transaction state and never removes Recovery data.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -5612,7 +5790,11 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0627",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -5845,7 +6027,8 @@
         "Initial read-only host APIs and whole-byte ZIP32 processing only. Full Work CLI, general executable workflows, normative work export with current transaction/receipt proof and explicit write-target mapping, incremental large export and multipart archives remain open. No native Recovery substitute, executable code loading, authenticity from internal self-consistency, semantic success from generic data, or release approval is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -5853,7 +6036,11 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+        "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+        "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
       ],
       "requirement_id": "SR-REQ-0628",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -6016,11 +6203,19 @@
         "Complete project/command input closure, durable object storage, checkpoint publication, imported-state validation, reconstruction/resume and command-level missing-payload diagnostics remain future plan work. Native cooperating-writer exclusion and live declared-source closure are covered; no atomic external filesystem snapshot, Code 8 or complete requirement satisfaction is claimed.",
         "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
-        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+        "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+        "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+        "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+        "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+        "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]"
       ],
       "requirement_id": "SR-REQ-0630",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -6087,7 +6282,8 @@
       "open_items": [
         "General multi-unit scheduling and finite completion beyond the closed single-handler plan, persistent consumption/blocker state, global Work finalization and CLI/Code-8 integration remain open. No total memory or preemptive timing bound is asserted.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -6095,7 +6291,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0631",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -6189,7 +6387,8 @@
       "open_items": [
         "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -6197,7 +6396,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0633",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -6303,7 +6504,8 @@
       "open_items": [
         "The live adapter covers only the closed six-command bootstrap plan. Arbitrary planner data remains inert, not execution proof. General multi-unit graph/closure execution, normative success receipts, CLI/Code-8 continuation and large external output delivery remain open. No release or full requirement approval is claimed.",
         "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
       ],
       "plan_extension_test_ids": [
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
@@ -6311,7 +6513,9 @@
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
         "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
         "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
+        "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+        "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+        "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes"
       ],
       "requirement_id": "SR-REQ-0636",
       "scope": "Concrete Plan extension only; existing shared-contract tests and all unresolved obligations retained.",
@@ -7585,5 +7789,5 @@
   ],
   "evidence_status": "prepared_not_executed",
   "format_version": 1,
-  "stage": "21.u.W"
+  "stage": "21.u.R"
 }

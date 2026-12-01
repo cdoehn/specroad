@@ -14,7 +14,7 @@ keine Reviewentscheidung und keine Schreibberechtigung.
 | Inventar | Vollständige aktuelle native Modellpfade und notwendige Legacy-Originale; keine Stichprobe. Enumeration/Preflight bleibt der bestehende native Eingangskern. |
 | Capture | Maximal 65.536 Originalbytes pro Block, genaue Pfad-/Inode-/Dateibindung, Inhaltshash; mindestens ein sicherer Block trotz kleinen Schrittfensters. |
 | Prüfung | Jeder benötigte Block wird vor Versiegelung gegen die Quelle geprüft; danach vollständige Inventar- und Bindungsprüfung. Ein Quellenwechsel wird nicht als neue gleichartige Eingabe ausgegeben. |
-| Scan | 128 neue physische Zeilen pro Fenster außerhalb eines reservierten Metadatenobjekts; ein vollständiges JSON-Metadatenobjekt bleibt hier atomar. Kommentar-, Code- und Beschreibungszustand bleiben erhalten. Geschlossene Records und Originalbytes bleiben im nativen Journal. |
+| Scan | 128 neue physische Zeilen pro Fenster, Zustände für Kommentare, Code und Metadaten sowie offene Beschreibung. Geschlossene Records und Originalbytes bleiben im nativen Journal. |
 | Projektion | Erst ein vollständiger Träger darf die vorhandene native PlanProjectionInventory-Prüfung durchlaufen. Kein leeres oder lokales Teilergebnis ersetzt diese Abnahme. |
 | Kontextgraph | 128 Knoten-/Kantenschritte je Fenster mit Frontier, aktuellem Knoten, Kantenindex und besuchten IDs. Komplette Träger bleiben Transportkontext; Anzeige-Paging verkürzt keine fachliche Closure. |
 | Abschluss | Deklarierte globale Träger-, Graph-, Coverage-/Progress-/Impact-Prüfung und vollständige Ergebnisbildung. Der Kontextabschluss prüft gespeicherte Closure gegen die eigenen vollständigen Eingänge. |

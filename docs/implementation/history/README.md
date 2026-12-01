@@ -755,3 +755,5 @@
 - [Bundle 864: zehn kleine native Fixture-Optimierungen in einem OFF-PLAN-Commit](bundle-864-small-native-fixtures.md)
 
 - [Bundle 865: vollständigen Fixture-Einzelcommit mit gültiger Goal-ID und Primärdokument fortführen](bundle-865-native-fixture-repair.md)
+
+- [Bundle 866 — vollständiger Rest 21.u.R/C](bundle-866-plan-work-right-clean.md).

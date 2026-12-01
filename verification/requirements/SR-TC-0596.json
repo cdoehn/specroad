@@ -16,7 +16,8 @@
   "open_items": [
     "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
     "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+    "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
   ],
   "oracle": {
     "kind": "behavior",
@@ -136,6 +137,8 @@
     "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
     "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
     "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+    "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+    "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[100]",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[1]",
     "tests/test_work_evaluation.py::test_direct_native_results_equal_completed_durable_windows[constrained-100]",

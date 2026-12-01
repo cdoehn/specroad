@@ -14,7 +14,8 @@
     "Work identity, persistent generations, source-snapshot binding, portable/process-independent resume, automatic roots, locks and all-command integration remain open for subsequent plan steps. The live cursor does not import arbitrary state; durable_checkpoint remains false. Prepared path transport does not implement Why search/frontier preservation. Intermediate runs remain retained. Batch goals and work windows do not promise total RSS, host quota, cross-platform completion or preemptive wall-clock control.",
     "11.r.W: finer cursors within composition/query/row generation, bounded total memory, automatic document CLI integration and automatic inline/file delivery selection remain open. Supplied inventory scope is explicit; no current disk completeness, full validation, authentication or write/approval authority is inferred.",
     "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+    "PLAN-WORK-866: 21.u.R prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
   ],
   "oracle": {
     "kind": "behavior",
@@ -319,6 +320,8 @@
     "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
     "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
     "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+    "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+    "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
     "tests/test_spooling_right.py::test_all_prepared_shortest_paths_survive_tiny_work_and_output_windows[1-1-1]",
     "tests/test_spooling_right.py::test_all_prepared_shortest_paths_survive_tiny_work_and_output_windows[65536-10000-1000]",
     "tests/test_spooling_right.py::test_all_prepared_shortest_paths_survive_tiny_work_and_output_windows[8192-17-7]",

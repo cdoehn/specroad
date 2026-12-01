@@ -94,37 +94,114 @@ def _comments(line, inside):
     return inside, first
 
 
-def scan_window(raw, path, state=None, *, max_lines=128):
-    """Resume the lexical cursor on immutable bytes, retaining every record."""
-    if type(max_lines) is not int or max_lines < 1:
-        raise ValueError("Positive scan window required")
+class _WindowLines:
+    """Index only the new suffix; a checkpoint supplies its exact byte cursor."""
+    def __init__(self, raw, line, offset, count):
+        self.raw, self.count = raw, count
+        self.offsets = {line: offset}
+        self.last = line
+
+    def __len__(self):
+        return self.count
+
+    def offset(self, index):
+        while self.last < index:
+            start = self.offsets[self.last]
+            end = self.raw.find(b'\n', start)
+            self.last += 1
+            self.offsets[self.last] = len(self.raw) if end < 0 else end + 1
+        return self.offsets[index]
+
+    def __getitem__(self, index):
+        return self.raw[self.offset(index):self.offset(index+1)].decode('utf-8')
+
+
+class _Offsets:
+    def __init__(self, lines):
+        self.lines = lines
+
+    def __getitem__(self, index):
+        return self.lines.offset(index)
+
+
+def _metadata(raw, path, pending, end):
+    """The smallest indivisible parser kernel is one complete JSON object."""
+    indent = pending['indent']
+    original = raw[pending['json_start']:end]
+    parts=original.decode('utf-8').split('\n')
+    lines=[line+'\n' for line in parts[:-1]]+([parts[-1]] if parts[-1] else [])
+    normalized = ''.join(line[indent:] if line.startswith(' '*indent) else line for line in lines)
     try:
-        text = raw.decode('utf-8')
-    except UnicodeDecodeError as error:
-        raise _error('invalid_utf8', raw, path, error.start) from error
-    if raw.startswith(b'\xef\xbb\xbf'):
-        raise _error('plan_bom_forbidden', raw, path, 0)
-    if b'\r' in raw:
-        raise _error('plan_lf_required', raw, path, raw.index(b'\r'))
-    lines = text.split('\n')
-    lines = [line + '\n' for line in lines[:-1]] + ([lines[-1]] if lines[-1] else [])
-    offsets, offset = [], 0
-    for line in lines:
-        offsets.append(offset)
-        offset += len(line.encode('utf-8'))
-    offsets.append(len(raw))
-    records, code, comment, list_indent = [], None, False, None
-    i = 0
-    if state is not None:
-        i, records, code, comment, list_indent = (state[k] for k in
-            ('line', 'records', 'code', 'comment', 'list_indent'))
-        records = list(records)
-        if records: records[-1] = dict(records[-1])
-    start = i
+        return parse_json_object(normalized.encode('utf-8'), path=path)
+    except ModelError as error:
+        row = min(max(0,(error.line or 1)-1),len(lines))
+        prefix = ''.join(lines[:row]).encode('utf-8')
+        next_line=raw.find(b'\n',end)
+        line=lines[row] if row<len(lines) else raw[end:len(raw) if next_line<0 else next_line+1].decode('utf-8')
+        column = (error.column or 1)-1+indent
+        location = pending['json_start']+len(prefix)+len(line[:column].encode('utf-8'))
+        if error.pointer and error.line is None:
+            from .plan_json_spans import member_spans
+            try:
+                key=error.pointer.split('/')[1].replace('~1','/').replace('~0','~')
+                matches=[m for m in member_spans(original) if m[0]==key]
+                if matches:location=pending['json_start']+matches[-1][1]
+            except (ValueError,RecursionError):
+                pass
+        raise _error(error.reason,raw,path,location,pointer=error.pointer) from error
+
+
+def scan_window(raw, path, state=None, *, max_lines=128):
+    """Resume physical lines, including a partial reserved metadata fence.
+
+    Closed records occur once in the Work journal. This cursor contains only
+    the current body record and the offsets of an unfinished metadata object.
+    No partial metadata object can create a Plan or PlanEntry projection.
+    """
+    if type(max_lines) is not int or max_lines < 1:
+        raise ValueError('Positive scan window required')
+    if state is None:
+        try:raw.decode('utf-8')
+        except UnicodeDecodeError as error:
+            raise _error('invalid_utf8',raw,path,error.start) from error
+        if raw.startswith(b'\xef\xbb\xbf'):
+            raise _error('plan_bom_forbidden',raw,path,0)
+        if b'\r' in raw:
+            raise _error('plan_lf_required',raw,path,raw.index(b'\r'))
+        count=raw.count(b'\n')+bool(raw and not raw.endswith(b'\n'))
+        i,offset,records,code,comment,list_indent,pending=0,0,[],None,False,None,None
+    else:
+        i,offset,count,records,code,comment,list_indent,pending=(state[k] for k in
+            ('line','byte_offset','line_count','records','code','comment','list_indent','metadata'))
+        if not (type(i) is int and type(offset) is int and type(count) is int
+                and 0<=i<=count and 0<=offset<=len(raw)):
+            raise _error('plan_scan_cursor_invalid',raw,path,0)
+        records=list(records)
+        if records:records[-1]=dict(records[-1])
+    lines=_WindowLines(raw,i,offset,count);offsets=_Offsets(lines)
+    start=i
+    def saved(complete):
+        return dict(line=i,byte_offset=offsets[i],line_count=count,records=records,
+            code=code,comment=comment,list_indent=list_indent,metadata=pending,complete=complete)
     while i < len(lines):
-        if i - start >= max_lines:
-            return dict(line=i, records=records, code=code, comment=comment,
-                        list_indent=list_indent, complete=False)
+        if i-start>=max_lines:
+            return saved(False)
+        if pending is not None:
+            line=lines[i];closing=_fence(line);indent=pending['indent'];head=pending['head']
+            if closing is not None and closing[1]=='`' and closing[2]>=pending['fence_length'] and not closing[3]:
+                if (closing[0]!=indent if head['kind']=='list' else closing[0]>3):
+                    raise _error('plan_metadata_indentation',raw,path,offsets[i])
+                meta=_metadata(raw,path,pending,offsets[i])
+                if records:records[-1]['body_end']=pending['start']
+                records.append({**head,'meta':meta,'line':pending['line']+1,'start':pending['start'],
+                    'header_end':pending['header_end'],'json_start':pending['json_start'],'json_end':offsets[i],
+                    'body_start':offsets[i+1],'body_end':len(raw),'body_indent':indent})
+                list_indent=head['indent'] if head['kind']=='list' else None
+                pending=None
+            elif line.strip(' \t\n') and not line.startswith(' '*indent):
+                raise _error('plan_metadata_indentation',raw,path,offsets[i])
+            i+=1
+            continue
         line = lines[i]
         fence = _fence(line)
         if code is not None:
@@ -186,45 +263,12 @@ def scan_window(raw, path, state=None, *, max_lines=128):
             raise _error('plan_metadata_header_mismatch', raw, path, offsets[j])
         if head['kind'] == 'list' and head['indent'] % 2:
             raise _error('plan_list_indentation', raw, path, offsets[i])
-        k, json_lines = j + 1, []
-        while k < len(lines):
-            closing = _fence(lines[k])
-            if closing is not None and closing[1] == '`' and closing[2] >= following[2] and not closing[3]:
-                if (closing[0] != indent if head['kind'] == 'list' else closing[0] > 3):
-                    raise _error('plan_metadata_indentation', raw, path, offsets[k])
-                break
-            if lines[k].strip(' \t\n') and not lines[k].startswith(' ' * indent):
-                raise _error('plan_metadata_indentation', raw, path, offsets[k])
-            json_lines.append(lines[k][indent:] if lines[k].startswith(' ' * indent) else lines[k])
-            k += 1
-        if k == len(lines):
-            raise _error('plan_unclosed_metadata', raw, path, offsets[j])
-        try:
-            meta = parse_json_object(''.join(json_lines).encode('utf-8'), path=path)
-        except ModelError as error:
-            row = min(j + (error.line or 1), k)
-            column = (error.column or 1) - 1 + indent
-            location = offsets[row] + len(lines[row][:column].encode('utf-8'))
-            if error.pointer and error.line is None:
-                from .plan_json_spans import member_spans
-                try:
-                    key = error.pointer.split('/')[1].replace('~1', '/').replace('~0', '~')
-                    members = member_spans(raw[offsets[j+1]:offsets[k]])
-                    matches = [m for m in members if m[0] == key]
-                    if matches:
-                        location = offsets[j+1] + matches[-1][1]
-                except (ValueError, RecursionError):
-                    pass
-            raise _error(error.reason, raw, path, location, pointer=error.pointer) from error
-        if records:
-            records[-1]['body_end'] = offsets[i]
-        records.append({**head, 'meta': meta, 'line': i + 1, 'start': offsets[i],
-            'header_end': offsets[i + 1], 'json_start': offsets[j + 1], 'json_end': offsets[k],
-            'body_start': offsets[k + 1], 'body_end': len(raw), 'body_indent': indent})
-        list_indent = head['indent'] if head['kind'] == 'list' else None
-        i = k + 1
-    return dict(line=i, records=records, code=code, comment=comment,
-                list_indent=list_indent, complete=True)
+        pending=dict(head=head,line=i,start=offsets[i],header_end=offsets[i+1],
+            json_start=offsets[j+1],open_offset=offsets[j],indent=indent,fence_length=following[2])
+        i=j+1
+    if pending is not None:
+        raise _error('plan_unclosed_metadata',raw,path,pending['open_offset'])
+    return saved(True)
 
 
 def _scan(raw, path):

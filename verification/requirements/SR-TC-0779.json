@@ -21,7 +21,7 @@
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
-    "21.u.W prepared; only its own successful native Apply result proves this exact stage.",
+    "21.u.R prepared; only its own successful native Apply result proves this exact stage. W and fixture optimizations are confirmed separately by the source of bundle 866.",
     "21.v/w/x original-result consolidation and integration, final human review and RESOURCE-FINAL-809 remain required. No runtime/resource/release approval."
   ],
   "oracle": {
@@ -31,7 +31,7 @@
     "scope": "Complete native Plan read commands, actual byte/lexical/graph checkpoints, independent original-byte and scope oracles, full Merge/Analyzer inputs, global closing checks and no project writes."
   },
   "preconditions": [
-    "21.u.W: independently authored actual native inputs; behavior executes only in each Apply gate."
+    "21.u.R: independent full native inputs; execution only in its own Apply gate."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {
@@ -66,6 +66,18 @@
     "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
     "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
     "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+    "tests/test_plan_resource_work_right.py::test_after_seal_live_edits_do_not_relabel_the_owned_snapshot",
+    "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
+    "tests/test_plan_resource_work_right.py::test_large_complete_context_is_spooled_and_verified_without_sampling",
+    "tests/test_plan_resource_work_right.py::test_late_unclosed_metadata_never_returns_a_valid_empty_or_prefix_plan",
+    "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+    "tests/test_plan_resource_work_right.py::test_nanosecond_source_change_with_unchanged_bytes_is_not_rounded_away",
+    "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[invalid_configuration]",
+    "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[missing_root]",
+    "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_carrier]",
+    "tests/test_plan_resource_work_right.py::test_needed_source_change_before_sealing_is_a_conflict_not_a_partial_plan[removed_configuration]",
+    "tests/test_plan_resource_work_right.py::test_sealed_context_survives_export_restore_and_total_loss_of_original_paths",
+    "tests/test_plan_resource_work_right.py::test_unsealed_work_cannot_be_exported_as_a_self_contained_package"
   ]
 }

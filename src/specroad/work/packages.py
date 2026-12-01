@@ -164,6 +164,9 @@ def _checked_package(raw, expected_sha256, registry, build):
         chain = _decode(metadata, payloads, registry, build)
     except (WorkManifestError, ModelError) as error:
         raise ArchiveError('invalid_work_package') from error
+    if chain[-1].as_dict()['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact'):
+        from .plan import checked
+        _require('seal' in checked(chain[-1])[3], 'plan_work_snapshot_incomplete')
     return chain, payloads
 
 

@@ -9,7 +9,7 @@ from ..storage.resource_discovery import current_model_paths
 from ..security.paths import _signature
 from ..security.resource_access import opened_resource
 from ..query.show import _preflight
-from ..qualification.errors import require
+from ..qualification.errors import require, QualificationError
 from .snapshot import _locked_sources
 
 BLOCK = 65536
@@ -46,17 +46,33 @@ def describe(root, command, arguments, options, selection=None):
 
 def source_for(control):
     root = Path(control['project'])
-    require(root.resolve(strict=True) == root, 'plan_work_root_changed', exit_code=6)
-    source = ProjectSource(root, expected_project_id=control['project_id'])
-    require(identity_binding(source.boundary._root_identity) == control['root_identity'],
-            'plan_work_root_changed', exit_code=6)
-    require(sha256(source.configuration_bytes).hexdigest() == control['configuration_sha256'],
-            'plan_work_configuration_changed', exit_code=6)
-    _preflight(source)
-    return source
+    try:
+        require(root.resolve(strict=True) == root, 'plan_work_root_changed', exit_code=6)
+        from ..security import ProjectBoundary
+        boundary=ProjectBoundary(root)
+        require(identity_binding(boundary._root_identity)==control['root_identity'],
+                'plan_work_root_changed',exit_code=6)
+        require(sha256(boundary.read_bytes('specroad.json')).hexdigest()==control['configuration_sha256'],
+                'plan_work_configuration_changed',exit_code=6)
+        source = ProjectSource(root, expected_project_id=control['project_id'])
+        require(identity_binding(source.boundary._root_identity)==control['root_identity'],
+                'plan_work_root_changed',exit_code=6)
+        require(sha256(source.configuration_bytes).hexdigest()==control['configuration_sha256'],
+                'plan_work_configuration_changed',exit_code=6)
+        _preflight(source)
+        return source
+    except FileNotFoundError as error:
+        raise QualificationError('plan_work_source_missing',exit_code=6) from error
 
 
 def capture(control, part):
+    try:
+        return _capture(control,part)
+    except FileNotFoundError as error:
+        raise QualificationError('plan_work_source_missing',exit_code=6) from error
+
+
+def _capture(control, part):
     source = source_for(control)
     row = control['files'][part['file']]
     with _locked_sources({'project': source.boundary}):
@@ -73,6 +89,13 @@ def capture(control, part):
 
 
 def seal(control, files):
+    try:
+        return _seal(control, files)
+    except FileNotFoundError as error:
+        raise QualificationError('plan_work_source_missing', exit_code=6) from error
+
+
+def _seal(control, files):
     source = source_for(control)
     with _locked_sources({'project': source.boundary}):
         names = sorted(set(current_model_paths(source)) | {'specroad.json'})
