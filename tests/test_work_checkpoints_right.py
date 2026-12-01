@@ -100,6 +100,41 @@ def test_self_consistent_record_hashes_do_not_validate_false_generation_metadata
     reject_read(store, location.path)
 
 
+@pytest.mark.parametrize('change', ['no_progress', 'rewritten_evidence'])
+def test_individually_valid_stored_manifests_still_require_a_valid_successor(tmp_path, change):
+    from specroad.work.manifest import read_work_manifest
+    from test_work_manifest_right import put as put_object, replace_rows
+
+    initial, _, location, store = setup(tmp_path)
+    previous = successor(initial)
+    latest = successor(previous)
+    for candidate in (initial, previous, latest):
+        store.publish(candidate)
+    value = (previous if change == 'no_progress' else latest).as_dict()
+    objects = dict(latest.objects)
+    value['checkpoint_generation'] = latest.as_dict()['checkpoint_generation']
+    if change == 'rewritten_evidence':
+        rows = latest.entries('completed')
+        rows[0]['evidence'] = put_object(b'{"forged":true}', objects)
+        replace_rows(value, objects, 'completed', rows)
+    raw = sealed(value)
+    # Each manifest is valid on its own; its relationship to the actual
+    # predecessor must still be checked when reading the persisted chain.
+    with no_write_attempts():
+        assert read_work_manifest(raw, objects, registry=initial._registry,
+            expected_tool_build=initial.as_dict()['tool_build']).raw == raw
+    pointer, record = documents(location.path)
+    for payload in objects.values():
+        put(location.path, 'objects', payload)
+    record['manifest'] = put(location.path, 'objects', raw)
+    record['checkpoint_sha256'] = json.loads(raw)['checkpoint_sha256']
+    pointer['checkpoint_sha256'] = record['checkpoint_sha256']
+    segment = {'format_version': 'work-manifest-segment-v1', 'kind': 'checkpoint-objects',
+        'entries': [{'sha256': key, 'size': len(payload)} for key, payload in sorted(objects.items())]}
+    point_segment(location.path, pointer, record, segment, len(objects))
+    reject_read(store, location.path, WorkManifestError)
+
+
 @pytest.mark.parametrize('change', ['duplicate', 'missing_entry', 'reverse', 'bool_size', 'kind', 'branch_duplicate'])
 def test_rehashed_inventory_still_requires_a_complete_unique_ordered_object_set(tmp_path, change):
     initial, _, location, store = setup(tmp_path);store.publish(initial)

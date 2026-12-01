@@ -22,6 +22,11 @@ def context_command(invocation):
             if type(value) is not str or not value.isascii() or not value.isdigit():
                 raise ModelError('plan_context_nonnegative_page_required')
             page[flag[2:]]=int(value)
+        from .plan_work import selected, start
+        if selected(invocation):
+            from ..graph._plan_context_request import context_request
+            request = context_request(request)
+            return start(invocation,selection=request)
         return complete_read_steps(_plan_context_steps(invocation.resolved.project_root,request,
             **page,input_binding=(boundary,path.name,raw)),call=invocation.consumption_call)
     except (ModelError,SafetyViolation,OSError) as error:
@@ -31,15 +36,14 @@ def context_command(invocation):
 def context_commands():
     return (CommandSpec('plan.context',('plan','context'),CommandClass.READ_ONLY,
         PreflightProfile.PROJECT_READ,EffectScope.EXTERNAL_OUTPUT,handler=context_command,
-        requires_project=True,configuration_schema_required=True,
+        requires_project=True,configuration_schema_required=True,budget_policy_version='runtime-budget-v2',
         options=(OptionSpec('--input',takes_value=True,required=True),
             OptionSpec('--offset',takes_value=True),OptionSpec('--limit',takes_value=True),
             OptionSpec('--project',takes_value=True),
             OptionSpec('--format',takes_value=True,choices=('pretty','json')),
-            OptionSpec('--quiet'),OptionSpec('--no-color')),
+            OptionSpec('--quiet'),OptionSpec('--no-color'), OptionSpec('--work-dir',takes_value=True)),
         protocol=CommandProtocol('plan-context-v1',{'command_id':'plan.context',
             'options':{'--input':'selection.json','--format':'json'}},
-            handler_exit_codes=(0,2,3,4,5,6,7),diagnostic_codes=(
+            handler_exit_codes=(0,2,3,4,5,6,7,8),diagnostic_codes=(
                 'CORE_USAGE','CORE_MODEL','CORE_SECURITY','CORE_CONFLICT','CORE_ENVIRONMENT'),
-            work=WorkContract('plan_context',('complete_current_plan_inventory',
-                'bound_original_snapshot','full_selection_before_page','revalidate_before_delivery')))),)
+            work=WorkContract('plan_context',('complete_current_plan_inventory','bound_original_snapshot','full_global_closure'), continuation_supported=True, checkpoint_algorithms=('work-manifest-segments-v1',), external_side_effects=('external_work_directory',)))),)

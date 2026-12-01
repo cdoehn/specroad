@@ -3,8 +3,9 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-WORK-v1",
     "SR-FIX-OWNED-TEMP-v1",
-    "SR-FIX-ACCEPTANCE-WORK-v1"
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -12,7 +13,8 @@
   "open_items": [
     "Initial read-only host APIs and whole-byte ZIP32 processing only. Full Work CLI, general executable workflows, normative work export with current transaction/receipt proof and explicit write-target mapping, incremental large export and multipart archives remain open. No native Recovery substitute, executable code loading, authenticity from internal self-consistency, semantic success from generic data, or release approval is claimed.",
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -47,6 +49,20 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0563",
   "test_ids": [
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-csv]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-document]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-evaluation]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-ndjson]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-reqif]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-reqifz]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-csv]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-document]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-evaluation]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-ndjson]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-reqif]",
+    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-reqifz]",
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
     "tests/test_work_packages.py::test_a_new_process_restores_only_the_retained_package_and_bound_runtime",
     "tests/test_work_packages.py::test_every_closed_handler_resumes_or_replays_after_root_loss[capabilities-0]",
     "tests/test_work_packages.py::test_every_closed_handler_resumes_or_replays_after_root_loss[capabilities-1]",
@@ -109,18 +125,6 @@
     "tests/test_work_packages_right.py::test_replaced_destination_inode_does_not_redirect_remaining_publication",
     "tests/test_work_packages_right.py::test_runtime_change_during_actual_package_validation_prevents_target_allocation",
     "tests/test_work_packages_right.py::test_unsafe_restore_ancestors_are_rejected_without_probe_writes[protected_ancestor]",
-    "tests/test_work_packages_right.py::test_unsafe_restore_ancestors_are_rejected_without_probe_writes[symlink_ancestor]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-csv]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-document]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-evaluation]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-ndjson]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-reqif]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[constrained-reqifz]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-csv]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-document]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-evaluation]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-ndjson]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-reqif]",
-    "tests/test_acceptance_work_matrix_right.py::test_each_confirmed_prefix_restores_exactly_and_cannot_be_repeated_as_progress[standard-reqifz]"
+    "tests/test_work_packages_right.py::test_unsafe_restore_ancestors_are_rejected_without_probe_writes[symlink_ancestor]"
   ]
 }

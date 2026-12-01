@@ -81,7 +81,16 @@ class ProposalOriginal:
 
     @property
     def data(self):
-        return RecordArtifact(self.source_bytes, expected_type='proposal', path=self.path).data
+        from copy import deepcopy
+        from ..qualification.owned import checked_bytes
+        # Reuse only schema decoding of exact bytes within the current call.
+        # Returned dictionaries remain private; this is never review authority.
+        raw, path = self.source_bytes, self.path
+        def read():
+            return RecordArtifact(raw, expected_type='proposal', path=path).data
+        if type(raw) is not bytes or type(path) is not str:
+            return read()
+        return checked_bytes('proposal-original-data', (raw, path), read, copy_result=deepcopy)
 
     @property
     def sha256(self):

@@ -14,10 +14,10 @@ from ..srx.errors import SrxError
 from ..storage.project import ProjectSource
 from ._validation_input import ProposalInput
 from ._validation_result import validation_failure
-from .context import ProposalContext, reconstruct_proposal_target
+from .context import ProposalContext
 from .project_validation import _preflight
 from .scope import specification_manifest
-from .validation import validate_proposal
+from .validation import _validated_target
 from .values import require
 from ._check_workspace import CheckWorkspace
 from ._check_services import _specification_files, _qualify, _services
@@ -29,8 +29,7 @@ def _isolated(snapshot, original, workspace, report, services):
     private = InspectionSnapshot(basis_root, None, include_archive_objects=True,
                                  include_plan_sources=True)
     context = ProposalContext(original, private.model)
-    validate_proposal(context)
-    target = reconstruct_proposal_target(context)
+    _, target = _validated_target(context)
     # Preserve packages which have native identities but no TargetModel source path.
     extra = {p: raw for p, raw in private.raw.items() if p not in private.model.source_files}
     target_root = workspace.materialize('target', {**extra, **target.source_files})

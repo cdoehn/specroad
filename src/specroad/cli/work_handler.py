@@ -40,6 +40,9 @@ def continuation(command, store, expected, *, migration_gates=()):
             if value['command_id'] in ('analyzer.request','analyzer.run'):
                 from ..work.analyzer import checked
                 checked(current)
+            elif value['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact'):
+                from ..work.plan import checked
+                checked(current)
             elif value['command_id'] == 'proposal.check':
                 from ..work.proposal import checked
                 checked(current)
@@ -121,6 +124,9 @@ def _work(invocation):
     if store._initial.as_dict()['command_id'] in ('analyzer.request','analyzer.run'):
         from .analyzer_work import work_command as analyzer_work_command
         return analyzer_work_command(invocation, store, operation)
+    if store._initial.as_dict()['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact'):
+        from .plan_work import work_command as plan_work_command
+        return plan_work_command(invocation,store,operation)
     if store._initial.as_dict()['command_id'] == 'proposal.check':
         from .proposal_work import work_command as proposal_work_command
         return proposal_work_command(invocation, store, operation)

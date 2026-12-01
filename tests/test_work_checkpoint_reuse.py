@@ -154,6 +154,29 @@ def test_reusing_a_payload_as_metadata_still_enforces_the_metadata_bound(tmp_pat
     assert inventory(location.path) == before
 
 
+def test_cached_payload_bytes_do_not_count_as_canonical_metadata(tmp_path):
+    value = {'format_version': 'work-manifest-segment-v1',
+             'kind': 'checkpoint-objects', 'entries': []}
+    raw = json.dumps(value, indent=2).encode()
+    assert raw != canonical_json_bytes(value)
+    data = [{'root_id': 'input', 'path': 'metadata-as-payload.json', 'raw': raw}]
+    location, store, _, shared = published_pair(tmp_path, data=data)
+
+    def payload_index(previous):
+        previous['objects'] = {'id': 'SEG-' + shared.name, 'sha256': shared.name,
+                               'size': len(raw), 'count': 0}
+
+    # The latest generation reads and caches these bytes as ordinary input;
+    # the predecessor's index must still pass the distinct metadata contract.
+    rewrite_predecessor(location.path, payload_index)
+    before = inventory(location.path)
+    with no_write_attempts(), pytest.raises(CheckpointStorageError) as error:
+        store.read()
+    assert error.value.reason == 'noncanonical_checkpoint_segment'
+    assert error.value.path == 'objects/' + shared.name
+    assert inventory(location.path) == before
+
+
 @pytest.mark.parametrize('limit', ['_MAX_REUSED_OBJECT_BYTES', '_MAX_REUSED_OBJECTS'])
 def test_exhausted_reuse_budget_keeps_exact_results_and_current_file_checks(tmp_path, monkeypatch, limit):
     location, store, expected, shared = published_pair(tmp_path)

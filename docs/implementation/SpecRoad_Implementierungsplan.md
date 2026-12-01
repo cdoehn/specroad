@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 610 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
+**Planrevision:** 616 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -167,6 +167,28 @@ Der einzelne R-Fehler betrifft die fehlende explizite Scopeoption im
 Bundle-Ausgabetest. Der vollständige Rest 21.t.R/C behält IDs, Rollen
 und eigene Gates. Zielzähler 950 und 951 gelten erst nach erfolgreichen
 Commits; anschließend bleibt die vollständige Gruppe 21.u offen.
+
+[Bundle 859](history/bundle-859-plan-resource-work.md) bestätigt 21.t.R/C sauber (**951/999**).
+Die vollständige Gruppe 21.u behält getrennte W/R/C-Gates. Zielzähler 952–954
+gelten erst nach dem jeweiligen erfolgreichen Commit; anschließend 21.v.W.
+
+[Korrektur 860](history/bundle-860-plan-work-bindings.md) erhält den vollständigen Rest
+21.u.W/R/C nach 16 Fehlmeldungen ohne Commit. Exakte Dateibindungen, native
+Merge-Fixture und Work-Fähigkeitsoracles werden gemeinsam korrigiert.
+**951/999** bleiben bestätigt; Ziele 952–954 benötigen eigene Gates.
+Danach folgt die vollständige Originalresult-Bilanz 21.v.
+
+[Manuelle Ein-Commit-Übergabe 861](history/bundle-861-plan-work-speed.md) enthält das vollständige
+korrigierte 21.u.W gemeinsam mit den beauftragten Testlaufzeitoptimierungen.
+Bundle 860 erzeugte keinen Commit; **951/999** bleiben bis zum neuen Gate bestätigt.
+Das Ziel **952/999** zählt ausschließlich W; 21.u.R/C bleiben vollständig offen
+mit eigenen Gates. Der native Startcheckpoint erhält den gesamten Fehlerstand.
+
+[Manueller Graph-Einzellauf 862](history/bundle-862-small-native-graph.md) setzt nach dem kontrollierten
+Abbruch von 861 den vollständigen W-/Optimierungsstand in einem Commit fort.
+Der ausdrücklich beauftragte einzelne Graph-Test ersetzt diesmal die Ausführung
+des normalen Gates, belegt dieses aber nicht. **951/999** bleiben bestätigt;
+21.u.W-Abnahme sowie 21.u.R/C bleiben vollständig offen.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -567,14 +589,14 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 610
+plan_revision: 616
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 951
 last_completed_plan_commit: 21.t.C
 next_plan_commit: 21.u.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 858
+last_completed_numbered_bundle: 862
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
@@ -593,7 +615,7 @@ plan_setup_message: "docs(plan): add detailed SpecRoad WRC implementation plan"
 Die ausdrücklich genehmigte [verlustfreie Aufteilung von 21.e](decisions/force-domains-812.md)
 führt 21.e1 und 21.e2 mit eigenen vollständigen W/R/C-Folgen. Der Umfang und
 alle alten Restfälle bleiben erhalten; Gesamtumfang jetzt **999** Positionen,
-Zielstand nach dem eigenen erfolgreichen Gate **951** abgeschlossene. Nächste Position **21.u.W**.
+Bestätigt sind **951** abgeschlossene Positionen. Die normale Abnahme von **21.u.W** bleibt offen.
 Die normative Detailklärung steht in X.12.2; technische Umsetzung und
 Apply-Abnahme bleiben eigene, nachfolgende Stages. 21.f folgt erst auf 21.e2.C.
 

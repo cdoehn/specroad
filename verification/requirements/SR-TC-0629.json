@@ -70,6 +70,8 @@
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[pointer_file]",
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[source_directory]",
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[target_directory]",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[no_progress]",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[rewritten_evidence]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-index]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-manifest]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-record]",

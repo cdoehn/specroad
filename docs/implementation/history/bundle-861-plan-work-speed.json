@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "bundle_number": 861,
+  "commit_id": "OFF-PLAN-TEST-EFFICIENCY-21U",
+  "role": "implementation",
+  "message": "OFF-PLAN fix(plan): 21.u.W reparieren und Testlaufzeiten reduzieren",
+  "execution_authority": "explicit_manual_user_request_2026-12-01",
+  "included_plan_commits": [
+    "21.u.W"
+  ],
+  "remaining_plan_commits": [
+    "21.u.R",
+    "21.u.C"
+  ],
+  "remaining_roles": [
+    "implementation",
+    "implementation"
+  ],
+  "previous_plan_sha256": "017288003d0143dae146d3eb2b0b179e7904cee137bf0f3c54ba58fc0ccb8590",
+  "stopped_result_sha256": "7a731f6b1a1e0f44754f89ebf7353a527f11dedc0841e58c3e5fb7b3981fcc37",
+  "source_result_sha256": "b0dbc0a515d131bf46cafcc1c5d3c0b023706b518083dd5a5d71cade3eae4aa1",
+  "required_carry_forward_paths": [
+    "src/specroad/changes/target_model.py",
+    "src/specroad/graph/plan_sources.py",
+    "src/specroad/proposals/check.py",
+    "src/specroad/proposals/validation.py",
+    "src/specroad/proposals/values.py",
+    "src/specroad/storage/_plan_scan.py",
+    "src/specroad/work/checkpoints.py",
+    "src/specroad/work/manifest.py",
+    "tests/support/proposal_dialog.py",
+    "tests/test_plan_graph_right.py",
+    "tests/test_plan_markdown_right.py",
+    "tests/test_plan_resource_work.py",
+    "tests/test_proposal_data_right.py",
+    "tests/test_work_checkpoint_reuse.py",
+    "tests/test_work_checkpoints_right.py",
+    "verification/apply_test_numbers.json",
+    "verification/requirements/SR-TC-0154.json",
+    "verification/requirements/SR-TC-0162.json",
+    "verification/requirements/SR-TC-0607.json",
+    "verification/requirements/SR-TC-0609.json",
+    "verification/requirements/SR-TC-0629.json",
+    "verification/requirements/SR-TC-0650.json",
+    "verification/requirements/SR-TC-0744.json",
+    "verification/requirements/SR-TC-0745.json",
+    "verification/requirements/SR-TC-0772.json",
+    "verification/requirements/SR-TC-0779.json"
+  ],
+  "own_gate_required_for_every_commit": true,
+  "worker_split": false
+}

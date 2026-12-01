@@ -8,7 +8,10 @@ def collect_paths(index, plan_ids, contexts, selected):
     assignments, outside, invalid, paths = [], [], [], []
     bound = {(identity, b['requirement_id']):b for identity, value in index.items()
              for b in value.get('requirement_bindings', [])}
-    for identity, value in sorted(index.items()):
+    for position, (identity, value) in enumerate(sorted(index.items())):
+        if position % 128 == 0:
+            from ..runtime.plan_work import boundary
+            boundary('plan_coverage')
         if value.get('plan_id') not in plan_ids:
             continue
         for binding in value.get('requirement_bindings', []):

@@ -111,7 +111,7 @@ class TargetModel:
             raise TargetError('target_document_required')
         documents = tuple(ModelDocument(d.path, d.content) for d in documents)
         files = tuple(ModelDocument(d.path, d.content) for d in files)
-        from ..graph.plan_sources import own_sources, resource, records as plan_records
+        from ..graph.plan_sources import own_sources, resource, _owned_records
         plan_sources = own_sources(plan_sources)
         paths = ['specroad.json', *(d.path for d in documents + files), *(s.path for s in plan_sources)]
         if len(set(p.casefold() for p in paths)) != len(paths):
@@ -132,7 +132,7 @@ class TargetModel:
             if document.path != expected:
                 raise TargetError('target_artifact_path_mismatch')
             records.append(r)
-        for r in plan_records(plan_sources):
+        for r in _owned_records(plan_sources):
             if r.identity.id_prefix != configuration.id_prefix or r.identity.id in seen:
                 raise TargetError('target_plan_identity_conflict')
             seen.add(r.identity.id)

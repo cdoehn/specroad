@@ -3,7 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -11,7 +12,8 @@
   "open_items": [
     "Complete project/command input closure, durable object storage, checkpoint publication, imported-state validation, reconstruction/resume and command-level missing-payload diagnostics remain future plan work. Native cooperating-writer exclusion and live declared-source closure are covered; no atomic external filesystem snapshot, Code 8 or complete requirement satisfaction is claimed.",
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -110,6 +112,8 @@
     "tests/test_input_snapshot_right.py::test_unsafe_replacement_after_capture_is_never_followed_or_opened_as_data[directory]",
     "tests/test_input_snapshot_right.py::test_unsafe_replacement_after_capture_is_never_followed_or_opened_as_data[fifo]",
     "tests/test_input_snapshot_right.py::test_unsafe_replacement_after_capture_is_never_followed_or_opened_as_data[socket]",
-    "tests/test_input_snapshot_right.py::test_unsafe_replacement_after_capture_is_never_followed_or_opened_as_data[symlink]"
+    "tests/test_input_snapshot_right.py::test_unsafe_replacement_after_capture_is_never_followed_or_opened_as_data[symlink]",
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
   ]
 }

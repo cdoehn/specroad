@@ -391,10 +391,11 @@ def read_work_manifest(raw, objects, *, registry, expected_tool_build):
         from .analyzer import checked_value
         checked_value(value, objects, registry)
     _hash(value['checkpoint_sha256'])
-    sealed = _parse(_seal(value))
+    sealed_raw = _seal(value)
+    sealed = _parse(sealed_raw)
     _require(sealed['checkpoint_sha256'] == value['checkpoint_sha256'])
     instance = object.__new__(WorkManifest)
-    object.__setattr__(instance, 'raw', canonical_json_bytes(value))
+    object.__setattr__(instance, 'raw', sealed_raw)
     object.__setattr__(instance, 'objects', objects)
     object.__setattr__(instance, '_registry', registry)
     return instance
@@ -410,6 +411,16 @@ def read_work_successor(raw, objects, *, previous, registry, expected_tool_build
     _require(type(previous) is WorkManifest)
     current = read_work_manifest(raw, objects, registry=registry,
                                  expected_tool_build=expected_tool_build)
+    return _checked_successor(previous, current, registry=registry)
+
+
+def _checked_successor(previous, current, *, registry):
+    """Check transitions between manifests just validated in this same read.
+
+    Internal callers own both byte images and must have run read_work_manifest
+    with the current registry/build. This is not a reader for supplied objects.
+    """
+    _require(type(previous) is WorkManifest and type(current) is WorkManifest)
     before, after = previous.as_dict(), current.as_dict()
     unchanged = all(canonical_json_bytes(before[name]) == canonical_json_bytes(after[name])
                     for name in _BINDING_FIELDS)
@@ -418,6 +429,10 @@ def read_work_successor(raw, objects, *, previous, registry, expected_tool_build
         _require(all(before[key] == after[key] for key in _BINDING_FIELDS
             if key not in ('source_bindings','input_manifest_sha256','task_manifest_sha256')))
         snapshot_successor(previous, current)
+    elif not unchanged and before['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact'):
+        from .plan import window_successor
+        _require(all(before[key] == after[key] for key in _BINDING_FIELDS if key != 'task_manifest_sha256'))
+        window_successor(previous,current)
     else:
         _require(unchanged)
     _require(after['checkpoint_generation'] == before['checkpoint_generation'] + 1)

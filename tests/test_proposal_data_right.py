@@ -14,6 +14,32 @@ from support.read_only import no_write_attempts
 from test_proposal_data import IDENTITY, MODEL, inputs
 
 
+def test_owned_proposal_reads_keep_byte_versions_and_mutable_results_separate():
+    from specroad.qualification.owned import owned_checks
+
+    @owned_checks
+    def observe():
+        first = prepare_proposal(**inputs(actor_type='ai')).original
+        expected = first.data
+        exposed = first.data
+        exposed['changes'][0]['sources'][0]['excerpt'] = 'Caller mutation'
+        exposed['base']['scope_descriptor']['selector']['forged'] = True
+        assert first.data == expected
+        changed = deepcopy(expected)
+        changed['rationale'] = 'Another fully bound original at the same path'
+        changed['content_sha256'] = content_sha256(changed)
+        second = ProposalOriginal(canonical_json_bytes(changed), path=first.path)
+        assert second.data == changed and first.data == expected
+        assert second.binding.content_sha256 != first.binding.content_sha256
+        second.data['reviews'].append({'forged': True})
+        assert first.data['reviews'] == second.data['reviews'] == []
+        return first, expected
+
+    with no_write_attempts():
+        first, expected = observe()
+        assert first.data == expected
+
+
 @pytest.mark.parametrize('field', MODEL_FIELDS)
 def test_each_unknown_model_value_keeps_its_explicit_individual_reason(field):
     supplied = inputs(actor_type='ai')

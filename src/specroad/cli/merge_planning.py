@@ -25,6 +25,12 @@ def _result(command, document, code=0):
 
 
 def planning_command(invocation):
+    from ..runtime.plan_work import measured_plan_work
+    with measured_plan_work(invocation.consumption_call):
+        return _planning_command(invocation)
+
+
+def _planning_command(invocation):
     if invocation.options.get('--for-apply'):
         from .merge_publication_plan import publication_plan_command
         return publication_plan_command(invocation)
@@ -73,7 +79,9 @@ def planning_command(invocation):
             store._publish_held(held, initial, None)
         # Source observation is sealed now. Future passive work uses these bytes,
         # not mutable paths and not any stored executable host provider.
-        manifest = resume_merge_work(store, services=invocation.restore_services)
+        from ..runtime.plan_work import measured_plan_work
+        with measured_plan_work(invocation.consumption_call):
+            manifest = resume_merge_work(store, services=invocation.restore_services)
         from .work_handler import continuation
         return continuation('merge.plan', store, manifest)
     except (ModelError, BundleError, SrxError, SafetyViolation, OSError, WorkResumeError,
@@ -102,7 +110,9 @@ def work_command(invocation, store, operation):
                                                lambda current: nullcontext()))
         if operation != 'resume':
             raise WorkResumeError('merge_work_operation_invalid', exit_code=2)
-        manifest = resume_merge_work(store, services=invocation.restore_services)
+        from ..runtime.plan_work import measured_plan_work
+        with measured_plan_work(invocation.consumption_call):
+            manifest = resume_merge_work(store, services=invocation.restore_services)
         if manifest.as_dict()['state'] != 'completed':
             return continuation('work.resume', store, manifest)
         document, code = merge_work_result(store, services=invocation.restore_services)

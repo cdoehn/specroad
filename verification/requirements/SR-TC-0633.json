@@ -6,14 +6,16 @@
     1
   ],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
   "method": "automated_behavior",
   "open_items": [
     "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -46,6 +48,12 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0633",
   "test_ids": [
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[100]",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[1]",
     "tests/test_work_evaluation.py::test_direct_native_results_equal_completed_durable_windows[constrained-100]",

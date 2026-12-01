@@ -3,8 +3,9 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-RECOVERY-REMOVAL-W-v1",
-    "SR-FIX-RECOVERY-REMOVAL-R-v1"
+    "SR-FIX-PLAN-WORK-v1",
+    "SR-FIX-RECOVERY-REMOVAL-R-v1",
+    "SR-FIX-RECOVERY-REMOVAL-W-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -12,7 +13,8 @@
   "open_items": [
     "Initial read-only host APIs and whole-byte ZIP32 processing only. Full Work CLI, general executable workflows, normative work export with current transaction/receipt proof and explicit write-target mapping, incremental large export and multipart archives remain open. No native Recovery substitute, executable code loading, authenticity from internal self-consistency, semantic success from generic data, or release approval is claimed.",
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -90,6 +92,12 @@
     "tests/test_bundle_work_backup_right.py::test_source_paths_are_explicit_canonical_regular_files[relative]",
     "tests/test_bundle_work_backup_right.py::test_source_paths_are_explicit_canonical_regular_files[symlink]",
     "tests/test_bundle_work_backup_right.py::test_source_paths_are_explicit_canonical_regular_files[traversal]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
     "tests/test_recovery_removal.py::test_public_command_contract_has_no_repair_writer_or_repair_profile",
     "tests/test_recovery_removal.py::test_removed_public_repair_never_starts_or_writes[argv-lock.recover]",
     "tests/test_recovery_removal.py::test_removed_public_repair_never_starts_or_writes[argv-recover.cleanup]",

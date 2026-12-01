@@ -105,6 +105,11 @@ def parse_plan(raw, *, path=None, id_prefix=None):
     if type(raw) is not bytes:
         raise ModelError('bytes_required', path=path)
     records = _scan(raw, path)
+    return _compile_records(raw, path, id_prefix, records)
+
+
+def _compile_records(raw, path, id_prefix, records):
+    """Close the complete scanned carrier; never admit a partial projection."""
     if not records or records[0]['level'] != 1:
         raise _error('plan_heading_required', raw, path, 0)
     if any(r['level'] == 1 for r in records[1:]):

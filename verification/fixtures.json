@@ -656,6 +656,10 @@
       "kind": "Independent authored UTF-8 plan carriers, exact expected projections and physical bytes; real native ProjectSource reads, no-op and minimal span candidates, current-file changes and native safety failures. Synthetic metadata only, no persisted approval or renderer oracle. Body indentation uses physical LF only; the Unicode separator case independently asserts exact authored input bytes before parsing.",
       "provider": "tests/support/plan_sources.py; tests/test_plan_markdown.py; tests/test_plan_markdown_right.py"
     },
+    "SR-FIX-PLAN-WORK-v1": {
+      "kind": "Independently authored native Plan/requirement Markdown and JSON, exact owned bytes and real Work checkpoint/export/restore paths. Explicit counter and build fixtures are not resource or release evidence.",
+      "provider": "tests/test_plan_resource_work.py"
+    },
     "SR-FIX-PLANNING-BUILTIN-VIEWS-v1": {
       "kind": "Native owned Roadmap, Verification coverage and ReleaseReadiness contexts with actual stored/external selections, explicit synthetic host proofs and failed/missing gates. Read-only view adapters, exact source/model mismatch and forbidden-I/O observations. No rendered text or production human approval is an oracle.",
       "provider": "tests/test_planning_builtin_views.py:roadmap_values"
@@ -1305,6 +1309,7 @@
     "SR-FIX-PLAN-PROGRESS-v1",
     "SR-FIX-PLAN-READINESS-v1",
     "SR-FIX-PLAN-SOURCE-v1",
+    "SR-FIX-PLAN-WORK-v1",
     "SR-FIX-PLANNING-BOUNDARIES-v1",
     "SR-FIX-PLANNING-BUILTIN-VIEWS-v1",
     "SR-FIX-PLANNING-BUILTIN-WORK-v1",

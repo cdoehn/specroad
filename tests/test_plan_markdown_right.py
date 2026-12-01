@@ -10,6 +10,40 @@ from support.plan_sources import block, metadata, small_source, project, token
 from support.read_only import inventory, no_write_attempts
 
 
+@pytest.mark.parametrize('fence', ['```', '~~~'], ids=['backticks', 'tildes'])
+@pytest.mark.parametrize('entry_style', ['heading', 'list'])
+def test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans(fence, entry_style):
+    from specroad.model.canonical import canonical_json_bytes
+    from specroad.storage._plan_scan import scan_window
+    from specroad.storage.plan_markdown import _compile_records
+
+    body = fence + 'text\n' + 'Literal source line.\n' * 256 + fence + '\nLast original line.\n'
+    raw = block('# [PLAN] תכנית 😀', plan(), 'Original plan body.\n')
+    head, indent = ('## [ ] [A] تطبيق 日本語 😀', 0) if entry_style == 'heading' else ('- [ ] [A] تطبيق 日本語 😀', 2)
+    raw += block(head, entry(), body, indent=indent)
+    expected = parse_plan(raw)
+    state, crossed_code = None, False
+    with no_write_attempts():
+        for _ in range(20):
+            previous = 0 if state is None else state['line']
+            state = scan_window(raw, None, state)
+            # The actual Work serializer accepts JSON arrays, never tuples.
+            state = json.loads(canonical_json_bytes(state))
+            assert state['line'] > previous
+            crossed_code |= state['code'] is not None
+            if state['complete']:
+                break
+        else:
+            raise AssertionError('Finite original carrier did not finish scanning')
+        actual = _compile_records(raw, None, None, state['records'])
+    assert crossed_code
+    assert actual.source_bytes == expected.source_bytes == raw
+    assert [p.data for p in actual.projections] == [p.data for p in expected.projections]
+    assert actual.sections == expected.sections
+    assert actual.sections[1].title.read(raw) == 'تطبيق 日本語 😀'.encode('utf-8')
+    assert actual.sections[1].checkbox.read(raw) == b' '
+
+
 def test_unicode_offsets_are_bytes_and_columns_are_characters():
     raw, _, _ = small_source(title='תכנית 😀', entry_title='تطبيق 日本語 😀')
     parsed = parse_plan(raw)

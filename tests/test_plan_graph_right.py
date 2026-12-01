@@ -18,6 +18,22 @@ from support.plan_sources import token
 from support.read_only import inventory, no_write_attempts
 
 
+def test_target_snapshot_rebuilds_plan_records_from_bytes_after_projection_tampering(tmp_path):
+    from dataclasses import replace
+    project(tmp_path)
+    model = AuthoringSources(tmp_path).model
+    expected, files = model.artifacts, dict(model.source_files)
+    before = inventory(tmp_path)
+    # Caller-owned derived sections are not evidence for the next snapshot.
+    object.__setattr__(model, 'plan_sources', tuple(
+        replace(source, sections=()) for source in model.plan_sources))
+    with no_write_attempts():
+        restored = model.snapshot()
+    assert restored.artifacts == expected and restored.source_files == files
+    assert all(source.sections for source in restored.plan_sources)
+    assert inventory(tmp_path) == before
+
+
 def test_native_move_keeps_parent_edge_id_and_changes_inverse_owner(tmp_path):
     path,tasks,req=project(tmp_path);other=carrier(tmp_path,11,[])
     old=build_project_relation_index(ProjectSource(tmp_path));before={p:p.read_bytes() for p in tmp_path.rglob('*.json')}

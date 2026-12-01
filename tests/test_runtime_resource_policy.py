@@ -147,8 +147,11 @@ def test_command_describes_resolved_policy_without_inventing_a_work_engine():
     analyzer_work_only = CommandRegistry(tuple(command for command in proposal_work_only.commands
         if command.command_id != 'proposal.check'))
     assert dispatch_result(['capabilities'], registry=analyzer_work_only).as_dict()['result']['semantic']['work'] == capabilities
-    without_work = CommandRegistry(tuple(command for command in analyzer_work_only.commands
+    plan_work_only = CommandRegistry(tuple(command for command in analyzer_work_only.commands
         if command.command_id not in ('analyzer.request', 'analyzer.run')))
+    assert dispatch_result(['capabilities'], registry=plan_work_only).as_dict()['result']['semantic']['work'] == capabilities
+    without_work = CommandRegistry(tuple(command for command in plan_work_only.commands
+        if command.command_id not in ('plan.context', 'plan.progress', 'plan.coverage', 'plan.impact')))
     unavailable = dispatch_result(['capabilities'], registry=without_work)
     assert unavailable.exit_code == 0
     assert unavailable.as_dict()['result']['semantic']['work'] == {

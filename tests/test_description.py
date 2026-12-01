@@ -222,7 +222,8 @@ class DescriptionRobustnessTests(unittest.TestCase):
             with self.subTest(command=command.command_id):
                 document = describe_command(registry, command.command_id)
                 work = document['work']
-                continuation = command.command_id in ('work.resume', 'migrate.plan', 'migrate.verify', 'merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run')
+                continuation = command.command_id in ('work.resume', 'migrate.plan', 'migrate.verify', 'merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run',
+                    'plan.context', 'plan.progress', 'plan.coverage', 'plan.impact')
                 self.assertEqual(work['continuation_supported'], continuation)
                 self.assertEqual(document['stdout']['continuation']['supported'], continuation)
                 self.assertEqual(work['external_side_effects'], ['external_work_directory'] if continuation else [])
@@ -234,7 +235,7 @@ class DescriptionRobustnessTests(unittest.TestCase):
                 self.assertEqual(8 in document['exit_codes'], continuation)
                 self.assertEqual(document['budget_policy_version'],
                                  'runtime-budget-v2' if command.command_id in (
-                                     'environment.check', 'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff',
+                                     'environment.check', 'plan.context', 'plan.progress', 'plan.coverage', 'plan.impact', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff',
                                      'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify',
                                      'render', 'view.render', 'diagram', 'work.resume',
                                      'migrate.plan', 'migrate.apply', 'migrate.verify', 'merge.plan', 'proposal.check',
@@ -313,6 +314,14 @@ class DescriptionRobustnessTests(unittest.TestCase):
                 self.assertTrue(document['work']['continuation_supported'])
                 self.assertEqual(document['command_class'], 'generated_output')
                 self.assertEqual(document['lock_kind'], 'none')
+                rejected = ('--resume','--request-id','--dry-run','--actor-id','--actor-type','--as-proposal')
+            elif command.command_id in ('plan.context', 'plan.progress', 'plan.coverage', 'plan.impact'):
+                self.assertIn('--work-dir', accepted)
+                self.assertTrue(document['work']['continuation_supported'])
+                self.assertEqual(document['command_class'], 'read_only')
+                self.assertEqual(document['preflight_profile'], 'project_read')
+                self.assertEqual(document['lock_kind'], 'none')
+                self.assertTrue(document['requires_project'])
                 rejected = ('--resume','--request-id','--dry-run','--actor-id','--actor-type','--as-proposal')
             elif command.command_id == 'merge.apply':
                 self.assertIn('--dry-run', accepted)

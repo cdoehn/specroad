@@ -35,8 +35,8 @@ def _heading(line):
         return {'invalid': True, 'indent': indent, 'kind': kind, 'level': level}
     display_group, title_group = (1, 2) if level == 1 else (2, 3)
     def span(group):
-        return (len(text[:begin + values.start(group)].encode('utf-8')),
-                len(text[:begin + values.end(group)].encode('utf-8')))
+        return [len(text[:begin + values.start(group)].encode('utf-8')),
+                len(text[:begin + values.end(group)].encode('utf-8'))]
     return {'invalid': False, 'indent': indent, 'kind': kind, 'level': level,
         'display_id': values[display_group], 'title': values[title_group],
         'status': None if level == 1 else values[1], 'display_span': span(display_group),
@@ -94,7 +94,10 @@ def _comments(line, inside):
     return inside, first
 
 
-def _scan(raw, path):
+def scan_window(raw, path, state=None, *, max_lines=128):
+    """Resume the lexical cursor on immutable bytes, retaining every record."""
+    if type(max_lines) is not int or max_lines < 1:
+        raise ValueError("Positive scan window required")
     try:
         text = raw.decode('utf-8')
     except UnicodeDecodeError as error:
@@ -112,7 +115,16 @@ def _scan(raw, path):
     offsets.append(len(raw))
     records, code, comment, list_indent = [], None, False, None
     i = 0
+    if state is not None:
+        i, records, code, comment, list_indent = (state[k] for k in
+            ('line', 'records', 'code', 'comment', 'list_indent'))
+        records = list(records)
+        if records: records[-1] = dict(records[-1])
+    start = i
     while i < len(lines):
+        if i - start >= max_lines:
+            return dict(line=i, records=records, code=code, comment=comment,
+                        list_indent=list_indent, complete=False)
         line = lines[i]
         fence = _fence(line)
         if code is not None:
@@ -132,7 +144,7 @@ def _scan(raw, path):
             if fence[1] == '`' and fence[3] in ('specroad-plan-v1', 'specroad-entry-v1'):
                 raise _error('plan_orphan_metadata', raw, path, offsets[i])
             if fence[1] == '~' or '`' not in fence[3]:
-                code = fence
+                code = list(fence)
             i += 1
             continue
         # Comment contents cannot activate a header. A closed inline comment
@@ -155,7 +167,7 @@ def _scan(raw, path):
             if fence[1] == '`' and fence[3] in ('specroad-plan-v1', 'specroad-entry-v1'):
                 raise _error('plan_orphan_metadata', raw, path, offsets[i])
             if fence[1] == '~' or '`' not in fence[3]:
-                code = fence
+                code = list(fence)
             i += 1
             continue
         head = _heading(line)
@@ -211,4 +223,15 @@ def _scan(raw, path):
             'body_start': offsets[k + 1], 'body_end': len(raw), 'body_indent': indent})
         list_indent = head['indent'] if head['kind'] == 'list' else None
         i = k + 1
-    return records
+    return dict(line=i, records=records, code=code, comment=comment,
+                list_indent=list_indent, complete=True)
+
+
+def _scan(raw, path):
+    from ..runtime.plan_work import boundary
+    state = None
+    while state is None or not state['complete']:
+        boundary('plan_scan', 'start')
+        state = scan_window(raw, path, state)
+        boundary('plan_scan', 'end')
+    return state['records']

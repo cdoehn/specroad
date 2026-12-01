@@ -12,8 +12,13 @@ def _command(registry, request, *, normative=False, transport=False, planning=Fa
     # uses its own closed parser and explicit option projection.
     _require(all(type(v) is bool for v in (normative, transport, planning))
              and sum((normative, transport, planning)) <= 1
-             and (normative or transport or not request.options))
+             and (normative or transport or not request.options or request.command_id in
+                 ('plan.context','plan.progress','plan.coverage','plan.impact')))
     _text(request.command_id)
+    plan_read = request.command_id in ('plan.context','plan.progress','plan.coverage','plan.impact')
+    if plan_read:
+        allowed = {'--input','--offset','--limit'} if request.command_id == 'plan.context' else ({'--configuration'} if request.command_id == 'plan.coverage' else set())
+        _require(set(request.options) <= allowed)
     def options(value):
         return {k: list(v) if transport and k == '--profile' and type(v) is tuple else v
                 for k, v in value.items()}
@@ -35,7 +40,7 @@ def _command(registry, request, *, normative=False, transport=False, planning=Fa
                  and invocation.command.effect_scope is EffectScope.TRANSPORT_OUTPUT)
     return {'command_id': request.command_id, 'command_class': expected.value,
             'normalized_arguments': {'arguments': dict(invocation.arguments),
-                                    'options': options(invocation.options) if normative or transport else {}}}
+                                    'options': options(invocation.options) if normative or transport or plan_read else {}}}
 
 
 def _tool(value):

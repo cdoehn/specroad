@@ -110,6 +110,10 @@
     "tests/test_plan_markdown_right.py::test_matched_derived_metadata_is_updated_with_only_the_requested_field",
     "tests/test_plan_markdown_right.py::test_minimal_metadata_updates_preserve_literal_escapes_and_other_tokens",
     "tests/test_plan_markdown_right.py::test_native_read_boundary_rejects_linked_carriers",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-tildes]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-tildes]",
     "tests/test_plan_markdown_right.py::test_nested_examples_and_inline_comments_do_not_change_parent_stack",
     "tests/test_plan_markdown_right.py::test_new_optional_metadata_only_inserts_tokens_and_never_manufactures_proof",
     "tests/test_plan_markdown_right.py::test_unicode_offsets_are_bytes_and_columns_are_characters"

@@ -34,7 +34,10 @@ def projection_records(values, paths=None, hashes=None):
     index = {v['id']: v for v in values}
     _ownership(index)
     result = []
-    for value in values:
+    for position, value in enumerate(values):
+        if position % 128 == 0:
+            from ..runtime.plan_work import boundary
+            boundary('plan_projection')
         record = SourceRelations(canonical_json_bytes(value), path=paths.get(value['id']))
         if any(edge.type in ('contains', 'plans', 'requires_entry') for edge in record.relations):
             raise ModelError('plan_derived_relation_stored_twice', path=record.path)
@@ -57,7 +60,11 @@ def projection_records(values, paths=None, hashes=None):
 
 
 def records(sources):
-    sources = own_sources(sources)
+    return _owned_records(own_sources(sources))
+
+
+def _owned_records(sources):
+    """Derive records immediately after owning original bytes in this call."""
     return projection_records([p.data for s in sources for p in s.projections],
         {p.data['id']:s.path for s in sources for p in s.projections},
         {p.data['id']:s.file_sha256 for s in sources for p in s.projections})

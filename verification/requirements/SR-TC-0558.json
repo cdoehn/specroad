@@ -10,7 +10,8 @@
     7
   ],
   "fixture_ids": [
-    "SR-FIX-NORMAL-ADAPTERS-v1"
+    "SR-FIX-NORMAL-ADAPTERS-v1",
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -18,7 +19,8 @@
   "open_items": [
     "18.v/18.w/18.x: finish specialist/bootstrap integration, removal of legacy repair entrypoints and complete format/manual Git restart acceptance.",
     "This stage is prepared in Dev; actual passing Apply evidence and explicit product release remain required.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "expected": "A fully checked normal effect and bound original completion, or a preserved refusal/interruption state. No automatic repair, duplicate revision or inferred current target from historical receipts.",
@@ -128,6 +130,8 @@
     "tests/test_normal_write_adapters_right.py::test_unknown_owner_blocks_normal_calls_without_repair_or_model_loading[foreign_owner]",
     "tests/test_normal_write_adapters_right.py::test_unknown_owner_blocks_normal_calls_without_repair_or_model_loading[mutex_without_record]",
     "tests/test_normal_write_adapters_right.py::test_unknown_owner_blocks_normal_calls_without_repair_or_model_loading[unverifiable_owner]",
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
     "tests/test_preflight_profiles.py::test_bootstrap_ignores_broken_project_and_pending_transaction[arguments0]",
     "tests/test_preflight_profiles.py::test_bootstrap_ignores_broken_project_and_pending_transaction[arguments1]",
     "tests/test_preflight_profiles.py::test_bootstrap_ignores_broken_project_and_pending_transaction[arguments2]",

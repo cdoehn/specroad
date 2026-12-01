@@ -741,3 +741,11 @@
 - [Bundle 857 — native Optionen im Inspektionstest weiterreichen](bundle-857-inspection-wrapper.md).
 
 - [Bundle 858 — expliziter Scope im Bundle-Ausgabetest](bundle-858-bundle-output-scope.md).
+
+- [Bundle 859 — vollständige native Planarbeit](bundle-859-plan-resource-work.md).
+
+- [Bundle 860 — verlustfreie Dateibindungen und vollständiger Plan-Work-Rest](bundle-860-plan-work-bindings.md).
+
+- [Bundle 861 — vollständiges 21.u.W und gezielte Testlaufzeitoptimierungen](bundle-861-plan-work-speed.md).
+
+- [Bundle 862 — kleiner nativer Mehrfenster-Graph und manueller Einzellauf](bundle-862-small-native-graph.md).

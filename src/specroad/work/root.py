@@ -52,7 +52,11 @@ class WorkDirectory:
         if passive_analyzer:
             from .analyzer import checked
             checked(manifest)
-        passive_migration = passive_migration or passive_merge or passive_proposal or passive_analyzer
+        passive_plan = value['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact')
+        if passive_plan:
+            from .plan import checked
+            checked(manifest)
+        passive_migration = passive_migration or passive_merge or passive_proposal or passive_analyzer or passive_plan
         if type(protected_paths) is not tuple:
             raise ValueError('Explicit protected paths are required')
         protected_paths = tuple(_path(path) for path in protected_paths)

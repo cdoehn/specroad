@@ -182,6 +182,9 @@ def export_work_package(store):
 def _export_held(store, held, build):
     """Retain the original checkpoint observation for an external publisher."""
     pointer, current = _read(store, held, build); _supported(current)
+    if current.as_dict()['command_id'] in ('plan.context','plan.progress','plan.coverage','plan.impact'):
+        from .plan import checked
+        _require('seal' in checked(current)[3], 'plan_work_snapshot_incomplete')
     from .package_guard import passive_guard
     from .result_files import _verify_files
     with passive_guard(current):
@@ -239,7 +242,7 @@ def restore_work_package(raw, *, expected_sha256, registry, protected_roots, dir
     from .open_existing import protected_paths
     from .result_files import _publish_file, _verify_files
     reserved = (protected_paths(chain[0])
-                if chain[0].as_dict()['command_id'] in ('bundle.create','analyzer.request','analyzer.run') else ())
+                if chain[0].as_dict()['command_id'] in ('bundle.create','analyzer.request','analyzer.run','plan.context','plan.progress','plan.coverage','plan.impact') else ())
     location = WorkDirectory(chain[0], protected_roots=protected_roots,
                              protected_paths=reserved, directory=directory)
     results = ()

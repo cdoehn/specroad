@@ -16,6 +16,9 @@ def plan_observation_command(invocation):
     command = invocation.command.command_id
     project = None
     try:
+        from .plan_work import selected, start
+        if selected(invocation):
+            return start(invocation)
         source = ProjectSource(invocation.resolved.project_root)
         project = {'project_root': str(source.boundary.root),
                    'project_id': source.configuration.project_id}
@@ -40,16 +43,17 @@ def plan_observation_command(invocation):
 
 
 def plan_read_commands():
+    from .commands import _read_runtime_options
     return tuple(CommandSpec(command, tuple(command.split('.')), CommandClass.READ_ONLY,
-        PreflightProfile.PROJECT_READ, EffectScope.NONE, handler=plan_observation_command,
-        requires_project=True, configuration_schema_required=True,
+        PreflightProfile.PROJECT_READ, EffectScope.EXTERNAL_OUTPUT, handler=plan_observation_command,
+        requires_project=True, configuration_schema_required=True,budget_policy_version='runtime-budget-v2',
         positionals=(PositionalSpec('target'),), options=(OptionSpec('--project', takes_value=True),
             OptionSpec('--format', takes_value=True, choices=('pretty','json')),
-            OptionSpec('--quiet'), OptionSpec('--no-color')) +
+            OptionSpec('--quiet'), OptionSpec('--no-color'), OptionSpec('--work-dir',takes_value=True), *_read_runtime_options()) +
             ((OptionSpec('--configuration', takes_value=True),) if command == 'plan.coverage' else ()),
         protocol=CommandProtocol('plan-observation-command-v1', {'command_id':command,
             'arguments':{'target':'SR-IPLAN-'+'0'*26}, 'options':{'--format':'json'}},
-            handler_exit_codes=(0,2,3,4,5,6,7), diagnostic_codes=(
+            handler_exit_codes=(0,2,3,4,5,6,7,8), diagnostic_codes=(
                 'CORE_MODEL','CORE_SECURITY','CORE_CONFLICT','CORE_ENVIRONMENT'),
-            work=WorkContract('plan_observation', ('complete_current_plan_inventory',))))
+            work=WorkContract('plan_observation',('complete_current_plan_inventory','bound_original_snapshot','full_global_closure'), continuation_supported=True, checkpoint_algorithms=('work-manifest-segments-v1',), external_side_effects=('external_work_directory',))))
         for command in ('plan.progress','plan.coverage','plan.impact'))

@@ -80,8 +80,8 @@ class DialogCase(ApplyCase):
     def apply_options(self, **changes):
         return super().apply_options(**{'planned_at': '2026-11-19T00:00:00Z', **changes})
 
-    def replan(self, operations):
-        model = self.model
+    def replan(self, operations, *, model=None):
+        model = self.model if model is None else model
         value = self.original.data['change_plan']
         value.pop('change_plan_sha256')
         value['operations'] = operations
@@ -95,11 +95,12 @@ class DialogCase(ApplyCase):
 
     def prepare(self, action='update', *, dry_run=False, request_id=None):
         original = self.original
+        model = self.model
         operations = original.data['change_plan']['operations']
         identity = original.data['changes'][0]['change_id']
         arguments = {}
         if action == 'add':
-            create = multiple_change(self.model)['change_plan'].data['operations'][0]
+            create = multiple_change(model)['change_plan'].data['operations'][0]
             # The embedded plan owns its own audit defaults.
             fields = original.data['change_plan']
             create['artifact'].update(created_by=fields['actor'], updated_by=fields['actor'],
@@ -120,8 +121,8 @@ class DialogCase(ApplyCase):
             from specroad.model.canonical import canonical_json_bytes
             plan = ChangePlan(canonical_json_bytes(original.data['change_plan']))
         else:
-            plan = self.replan(operations)
-        return prepare_proposal_change_for_model(self.model,
+            plan = self.replan(operations, model=model)
+        return prepare_proposal_change_for_model(model,
             Proposal(original.source_bytes, path=original.path), action=action,
             change_plan=plan, expected_revision=Revision(original.data['revision']),
             actor=Actor('human', 'synthetic-dialog-author'), planned_at=UtcTimestamp(self.time),

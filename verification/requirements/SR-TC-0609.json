@@ -3,7 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -11,7 +12,8 @@
   "open_items": [
     "Command resume/compatibility, actual completion evidence, portable restore, explicit orphan recovery, incremental publication/readback, bounded total memory and full runtime/cache integration remain open. Native persistent declared-work data is covered; no release or complete requirement pass is claimed.",
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -43,6 +45,25 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0609",
   "test_ids": [
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+    "tests/test_work_checkpoint_reuse.py::test_a_later_reference_cannot_change_the_size_of_reused_bytes",
+    "tests/test_work_checkpoint_reuse.py::test_cached_payload_bytes_do_not_count_as_canonical_metadata",
+    "tests/test_work_checkpoint_reuse.py::test_exhausted_reuse_budget_keeps_exact_results_and_current_file_checks[_MAX_REUSED_OBJECTS]",
+    "tests/test_work_checkpoint_reuse.py::test_exhausted_reuse_budget_keeps_exact_results_and_current_file_checks[_MAX_REUSED_OBJECT_BYTES]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[hardlink]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[missing]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[public]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[same_bytes_new_inode]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[same_size]",
+    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[symlink]",
+    "tests/test_work_checkpoint_reuse.py::test_reusing_a_payload_as_metadata_still_enforces_the_metadata_bound",
+    "tests/test_work_checkpoint_reuse.py::test_shared_bytes_are_read_once_per_chain_but_fresh_on_the_next_call",
+    "tests/test_work_checkpoint_reuse.py::test_shared_bytes_are_rechecked_at_the_pointer_publication_barrier",
     "tests/test_work_checkpoints.py::test_active_publisher_mutex_blocks_an_independent_reader",
     "tests/test_work_checkpoints.py::test_all_payload_files_are_synced_before_the_current_pointer_can_change",
     "tests/test_work_checkpoints.py::test_an_independent_runtime_reads_exactly_the_last_published_generation",
@@ -70,6 +91,8 @@
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[pointer_file]",
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[source_directory]",
     "tests/test_work_checkpoints_right.py::test_fsync_failure_keeps_the_actual_complete_pointer_and_retains_predecessors[target_directory]",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[no_progress]",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[rewritten_evidence]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-index]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-manifest]",
     "tests/test_work_checkpoints_right.py::test_missing_or_changed_required_metadata_cannot_be_a_checkpoint[missing-record]",
@@ -108,18 +131,6 @@
     "tests/test_work_checkpoints_right.py::test_unsafe_storage_is_not_followed_repaired_or_replaced[public-pointer]",
     "tests/test_work_checkpoints_right.py::test_unsafe_storage_is_not_followed_repaired_or_replaced[symlink-input]",
     "tests/test_work_checkpoints_right.py::test_unsafe_storage_is_not_followed_repaired_or_replaced[symlink-pointer]",
-    "tests/test_work_checkpoints_right.py::test_wrong_object_size_is_detected_before_reading_the_object",
-    "tests/test_work_checkpoint_reuse.py::test_a_later_reference_cannot_change_the_size_of_reused_bytes",
-    "tests/test_work_checkpoint_reuse.py::test_exhausted_reuse_budget_keeps_exact_results_and_current_file_checks[_MAX_REUSED_OBJECTS]",
-    "tests/test_work_checkpoint_reuse.py::test_exhausted_reuse_budget_keeps_exact_results_and_current_file_checks[_MAX_REUSED_OBJECT_BYTES]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[hardlink]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[missing]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[public]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[same_bytes_new_inode]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[same_size]",
-    "tests/test_work_checkpoint_reuse.py::test_reused_bytes_do_not_hide_changes_before_chain_acceptance[symlink]",
-    "tests/test_work_checkpoint_reuse.py::test_reusing_a_payload_as_metadata_still_enforces_the_metadata_bound",
-    "tests/test_work_checkpoint_reuse.py::test_shared_bytes_are_read_once_per_chain_but_fresh_on_the_next_call",
-    "tests/test_work_checkpoint_reuse.py::test_shared_bytes_are_rechecked_at_the_pointer_publication_barrier"
+    "tests/test_work_checkpoints_right.py::test_wrong_object_size_is_detected_before_reading_the_object"
   ]
 }

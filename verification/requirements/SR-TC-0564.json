@@ -10,6 +10,7 @@
     7
   ],
   "fixture_ids": [
+    "SR-FIX-PLAN-WORK-v1",
     "SR-FIX-PUBLICATION-RECHECK-v1"
   ],
   "implementation_status": "partial",
@@ -20,7 +21,8 @@
     "Existing prepared current-JSON inventory plus all bound resource bytes are checked; no complete archive/history or durable publication proof.",
     "Native Linux support, actual filesystem/CPython matrix and host authentication require real target/CI verification.",
     "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -49,11 +51,13 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0564",
   "test_ids": [
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
     "tests/test_publication_check.py::test_deleted_source_is_conflict_not_empty_model",
     "tests/test_publication_check.py::test_same_size_and_reset_mtime_do_not_hide_byte_change",
     "tests/test_publication_check.py::test_second_invocation_cannot_reuse_early_success_after_first_write",
-    "tests/test_publication_check_right.py::test_valid_create_missing_parent_has_no_early_mkdir",
+    "tests/test_publication_check_right.py::test_no_permission_probe_support_fails_closed",
     "tests/test_publication_check_right.py::test_readonly_destination_parent_is_not_permission_from_old_preflight",
-    "tests/test_publication_check_right.py::test_no_permission_probe_support_fails_closed"
+    "tests/test_publication_check_right.py::test_valid_create_missing_parent_has_no_early_mkdir"
   ]
 }

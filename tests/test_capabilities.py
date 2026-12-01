@@ -51,8 +51,13 @@ class CapabilitiesWorkTests(unittest.TestCase):
             analyzer_only = CommandRegistry(tuple(command for command in builtin_registry().commands
                 if command.command_id == name))
             self.assertEqual(capabilities(analyzer_only)['semantic']['work'], semantic['work'])
+        for name in ('plan.context', 'plan.progress', 'plan.coverage', 'plan.impact'):
+            plan_only = CommandRegistry(tuple(command for command in builtin_registry().commands
+                if command.command_id == name))
+            self.assertEqual(capabilities(plan_only)['semantic']['work'], semantic['work'])
         read_only = CommandRegistry(tuple(command for command in builtin_registry().commands
-            if command.command_id not in ('merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run')
+            if command.command_id not in ('merge.plan', 'proposal.check', 'analyzer.request', 'analyzer.run',
+                'plan.context', 'plan.progress', 'plan.coverage', 'plan.impact')
             and not command.command_id.startswith(('work.', 'migrate.'))))
         self.assertEqual(capabilities(read_only)['semantic']['work'],
             {'engine_available': False, 'checkpoint_algorithms': [], 'budget_policy_version': None})

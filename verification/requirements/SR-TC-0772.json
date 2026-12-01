@@ -668,6 +668,7 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_plan_graph_right.py::test_target_snapshot_rebuilds_plan_records_from_bytes_after_projection_tampering",
     "tests/test_plan_impact.py::test_cli_impact_and_rebind_use_real_request_contract",
     "tests/test_plan_impact.py::test_current_bindings_empty_and_manual_hash_change_is_observed_without_writes",
     "tests/test_plan_impact.py::test_incomplete_inventory_is_not_empty_complete_success",

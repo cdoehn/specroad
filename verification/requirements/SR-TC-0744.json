@@ -53,6 +53,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0744",
   "test_ids": [
+    "tests/test_plan_graph_right.py::test_target_snapshot_rebuilds_plan_records_from_bytes_after_projection_tampering",
     "tests/test_plan_markdown.py::test_bad_metadata_is_localized_and_never_yields_a_partial_plan[[]-object_required]",
     "tests/test_plan_markdown.py::test_bad_metadata_is_localized_and_never_yields_a_partial_plan[{\"extra\":true}-artifact_type_mismatch]",
     "tests/test_plan_markdown.py::test_bad_metadata_is_localized_and_never_yields_a_partial_plan[{\"x\":1,\"x\":2}-duplicate_key]",

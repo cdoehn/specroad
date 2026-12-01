@@ -12,7 +12,8 @@
   "fixture_ids": [
     "SR-FIX-ANALYZER-ENGINE-IDENTITY-v1",
     "SR-FIX-ANALYZER-LANGUAGE-POLICY-v1",
-    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1"
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
+    "SR-FIX-PLAN-WORK-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -20,7 +21,8 @@
   "open_items": [
     "Target 19.x.C requires its own native Apply gate and commit; no behavior test ran in Dev.",
     "Human language-corpus reviews and 19.t remain required before 19.y; release and supported-platform full-suite gates remain separate.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -171,6 +173,7 @@
     "tests/test_analyzer_resume_right.py::test_retained_unit_never_changes_request_policy_engine_or_original[score]",
     "tests/test_analyzer_resume_right.py::test_retained_unit_never_changes_request_policy_engine_or_original[status]",
     "tests/test_analyzer_resume_right.py::test_short_subjects_abstain_without_dependency_and_keep_complete_coverage",
-    "tests/test_analyzer_resume_right.py::test_v1_work_retains_its_original_unavailable_contract"
+    "tests/test_analyzer_resume_right.py::test_v1_work_retains_its_original_unavailable_contract",
+    "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work"
   ]
 }

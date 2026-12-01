@@ -70,7 +70,10 @@ def start(invocation):
                     storage_unavailable=True
                 else:
                     return continuation(invocation.command.command_id,store,current)
-            current=advance(current, executor=worker);chain.append(current)
+            from ..runtime.plan_work import measured_plan_work
+            with measured_plan_work(call):
+                current=advance(current, executor=worker)
+            chain.append(current)
             call.account_bytes('memory',len(current.raw)+sum(len(raw) for digest,raw in current.objects.items() if digest not in known))
             known.update(current.objects)
             pause=_pause(call)
@@ -133,7 +136,9 @@ def work_command(invocation, store, operation):
             require('--fail-on' not in options or options['--fail-on'] == control.get('fail_on', options['--fail-on']),
                     'analyzer_work_threshold_changed', exit_code=6)
             while current.as_dict()['state'] != 'completed':
-                current = resume_analyzer_work(store, executor=worker)
+                from ..runtime.plan_work import measured_plan_work
+                with measured_plan_work(call):
+                    current = resume_analyzer_work(store, executor=worker)
                 if current.as_dict()['state'] != 'completed' and _pause(call):
                     return continuation('work.resume',store,current)
             return deliver(invocation,current)

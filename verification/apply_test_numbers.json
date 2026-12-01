@@ -31581,6 +31581,25 @@
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments1-pretty]",
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments2-pretty]",
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments3-pretty]",
-    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments4-json]"
+    "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments4-json]",
+    "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_large_native_merge_uses_the_same_full_plan_parser_across_checkpoint_windows",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict",
+    "tests/test_plan_graph_right.py::test_target_snapshot_rebuilds_plan_records_from_bytes_after_projection_tampering",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-tildes]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-tildes]",
+    "tests/test_proposal_data_right.py::test_owned_proposal_reads_keep_byte_versions_and_mutable_results_separate",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[no_progress]",
+    "tests/test_work_checkpoints_right.py::test_individually_valid_stored_manifests_still_require_a_valid_successor[rewritten_evidence]",
+    "tests/test_work_checkpoint_reuse.py::test_cached_payload_bytes_do_not_count_as_canonical_metadata"
   ]
 }

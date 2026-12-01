@@ -3,8 +3,9 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-RELATIONS-v1",
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-PLAN-WORK-v1",
+    "SR-FIX-RELATIONS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -13,7 +14,8 @@
   "method": "automated_behavior",
   "open_items": [
     "Integration into future CLI/impact/scope operations and non-relation dependency closure remain open; observations are not atomic snapshots.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result."
   ],
   "oracle": {
     "kind": "behavior",
@@ -96,6 +98,12 @@
     "test_relation_index_right.RelationIndexRightTests.test_symlink_source_is_rejected_without_reading_external_bytes",
     "test_relation_index_right.RelationIndexRightTests.test_unknown_strategy_is_rejected",
     "test_relation_index_right.RelationIndexRightTests.test_unreadable_current_source_never_falls_back_to_cached_success",
-    "test_relation_index_right.RelationIndexRightTests.test_wrong_source_path_is_not_treated_as_valid_index_entry"
+    "test_relation_index_right.RelationIndexRightTests.test_wrong_source_path_is_not_treated_as_valid_index_entry",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection"
   ]
 }

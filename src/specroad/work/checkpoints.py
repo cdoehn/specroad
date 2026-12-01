@@ -13,7 +13,8 @@ from ..changes._staging_files import _write_new
 from ..model.canonical import canonical_json_bytes
 from ._data_contract import _object, _parse, _hash, _count
 from ._checkpoint_files import _directory, read_file, verify_bindings
-from .manifest import WorkManifest, read_work_manifest, read_work_successor, _tree, _entries
+from .manifest import (WorkManifest, read_work_manifest, read_work_successor,
+                       _checked_successor, _tree, _entries)
 from .root import WorkDirectory
 
 
@@ -92,6 +93,7 @@ class _StoredObjects:
         self.bindings = bindings
         self.cache = {}
         self.cached_bytes = 0
+        self._canonical = set()
 
     def _bytes(self, digest, *, expected_size=None, maximum=None):
         _hash(digest)
@@ -121,8 +123,13 @@ class _StoredObjects:
         # A 64-entry inventory segment has only fixed hash references/counts.
         # This metadata limit is unrelated to the size of stored input bytes.
         raw = self._bytes(digest, maximum=65536)
-        _check(canonical_json_bytes(_parse(raw)) == raw, 'noncanonical_checkpoint_segment',
-               path='objects/' + digest)
+        if raw not in self._canonical:
+            _check(canonical_json_bytes(_parse(raw)) == raw, 'noncanonical_checkpoint_segment',
+                   path='objects/' + digest)
+            # Only retain exact bytes already charged to this chain's bounded
+            # cache. An ordinary payload read never proves canonical metadata.
+            if digest in self.cache:
+                self._canonical.add(raw)
         return raw
 
 
@@ -205,8 +212,9 @@ class CheckpointStore:
         _check(previous.raw == self._initial.raw
                and dict(previous.objects) == dict(self._initial.objects))
         for manifest in reversed(chain):
-            previous = read_work_successor(manifest.raw, manifest.objects, previous=previous,
-                registry=self._registry, expected_tool_build=self._build)
+            # Every manifest above was fully checked from freshly bound bytes.
+            # Validate every transition without decoding that same value again.
+            previous = _checked_successor(previous, manifest, registry=self._registry)
         value = previous.as_dict()
         _check(value['checkpoint_generation'] == current['checkpoint_generation']
                and value['checkpoint_sha256'] == current['checkpoint_sha256'])

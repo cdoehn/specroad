@@ -1,21 +1,38 @@
 {
   "evidence_kind": "specroad-dev-pytest-v1",
-  "expected_diagnostics": [],
-  "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "expected_diagnostics": [
+    "CORE_MODEL",
+    "CORE_ENVIRONMENT",
+    "CORE_CONFLICT",
+    "CORE_SECURITY"
+  ],
+  "expected_exit_codes": [
+    0,
+    3,
+    5,
+    6,
+    7,
+    8
+  ],
+  "fixture_ids": [
+    "SR-FIX-PLAN-WORK-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.u.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "21.u.W prepared; only its own successful native Apply result proves this exact stage.",
+    "21.v/w/x original-result consolidation and integration, final human review and RESOURCE-FINAL-809 remain required. No runtime/resource/release approval."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
+    "regression_id": "R-87",
     "requirement_contract": "Große Plan-, Kontext-, Graph-, Merge-, Abdeckungs- und Analyzeraufträge MÜSSEN nach X.10 vollständig mit den vorhandenen Ressourcen-/Workverträgen fortsetzbar sein; stilles Sampling ist unzulässig.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Complete native Plan read commands, actual byte/lexical/graph checkpoints, independent original-byte and scope oracles, full Merge/Analyzer inputs, global closing checks and no project writes."
   },
-  "preconditions": [],
+  "preconditions": [
+    "21.u.W: independently authored actual native inputs; behavior executes only in each Apply gate."
+  ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +46,26 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
-  "steps": [],
+  "steps": [
+    "Complete native Plan read commands, actual byte/lexical/graph checkpoints, independent original-byte and scope oracles, full Merge/Analyzer inputs, global closing checks and no project writes.",
+    "Compare complete resumed and direct results, exact original hashes, full declared task prefix and read-only side effects."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0779",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[heading-tildes]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-backticks]",
+    "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-tildes]",
+    "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
+    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
+    "tests/test_plan_resource_work.py::test_large_native_merge_uses_the_same_full_plan_parser_across_checkpoint_windows",
+    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+    "tests/test_plan_resource_work.py::test_read_only_plan_work_rejects_work_root_inside_project",
+    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
+    "tests/test_plan_resource_work.py::test_source_change_during_partial_capture_is_an_explicit_conflict"
+  ]
 }
