@@ -2,13 +2,15 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-STANDARD-PERFORMANCE-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "20.i",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.i.W",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "no_automated_tests",
@@ -64,16 +66,20 @@
       "unexecuted_test_ids": []
     }
   },
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Final obligation remains open: reference_measurement; owner 21.y/20.i/20.j/20.n. Performance-Abnahmeläufe MÜSSEN ohne Swap, ohne konkurrierende Last, mit `LC_ALL=C`, `TZ=UTC` und festgelegtem CPU-Governor erfolgen. No synthetic, transferred or selected-test success substitutes for this original evidence."
+    "Final obligation remains open: reference_measurement; owner 21.y/20.i/20.j/20.n. Performance-Abnahmeläufe MÜSSEN ohne Swap, ohne konkurrierende Last, mit `LC_ALL=C`, `TZ=UTC` und festgelegtem CPU-Governor erfolgen. No synthetic, transferred or selected-test success substitutes for this original evidence.",
+    "Prepared 20.i instrumentation requires its own Apply gate. Actual final CPU/Wall/RSS targets, complete reference/runtime/distribution matrix and original evidence remain required under RESOURCE-FINAL-809 / 20.n.",
+    "Native validate and plan.update expose no resource-profile option. Their complete operations are retained with effective_profile=null, verified=false and runtime_profile_unverified. Before final 20.n acceptance, prove actual required profile support and exact-build observations; 20.j/20.n own this technical prerequisite. Unsupported constrained execution is refused, never substituted. The unchanged final obligation remains mandatory."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Performance-Abnahmeläufe MÜSSEN ohne Swap, ohne konkurrierende Last, mit `LC_ALL=C`, `TZ=UTC` und festgelegtem CPU-Governor erfolgen.",
-    "scope": "Not implemented. No automated pass oracle is claimed."
+    "scope": "Executable measurement instrumentation and native command behavior only. Separate operator targets, all six ordered trials, raw CPU/Wall/RSS/output evidence, unchanged reference dimensions. Final isolated exact-build reference acceptance remains open. Unsupported native profile selection remains explicit and invalidates profile evidence; neither tiny behavioral tests nor unprofiled full operations discharge the final obligation."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Tiny complete native project, actual built portable distribution, real subprocess observations; full prescribed reference presets remain separate and unmeasured."
+  ],
   "primary_verification_id": "SR-VER-0034",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -87,8 +93,72 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
-  "steps": [],
+  "steps": [
+    "Exercise every normal/Force operator and actual private plan write; retain all source bytes and full structured results.",
+    "Check exact numeric boundaries and retained original bindings; preserve pending final reference measurement.",
+    "Keep all four previously failing native validate/write normal/Force cases; unsupported profile bindings must not become an acceptance pass. R additionally checks actual PYZ observations and verifier invalidation with four records and two plans."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0498",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_final_measurement_preparation.py::test_comparison_preserves_originals_and_reports_each_measured_phase",
+    "tests/test_final_measurement_preparation.py::test_native_fixture_is_reproducible_with_exact_normative_size_and_acyclic_edges",
+    "tests/test_final_measurement_preparation.py::test_one_actual_process_retains_stdout_stderr_cpu_wall_and_rss_without_retry[0]",
+    "tests/test_final_measurement_preparation.py::test_one_actual_process_retains_stdout_stderr_cpu_wall_and_rss_without_retry[7]",
+    "tests/test_final_measurement_preparation.py::test_preparation_binds_actual_build_fixture_and_unexecuted_recipe",
+    "tests/test_final_measurement_preparation.py::test_real_markdown_contains_deep_hierarchy_overlap_and_cross_plan_prerequisites",
+    "tests/test_final_measurement_preparation.py::test_reference_dimensions_are_not_scaled_down_for_tests",
+    "tests/test_final_measurement_preparation_right.py::test_absent_preparation_never_starts_a_process_or_creates_output",
+    "tests/test_final_measurement_preparation_right.py::test_atomic_new_directory_never_replaces_concurrent_destination",
+    "tests/test_final_measurement_preparation_right.py::test_bad_dimensions_fail_before_any_output[dimensions0]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_dimensions_fail_before_any_output[dimensions1]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_dimensions_fail_before_any_output[dimensions2]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_dimensions_fail_before_any_output[dimensions3]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_original_profile_is_not_a_comparison_baseline[artifact]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_original_profile_is_not_a_comparison_baseline[phase]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_original_profile_is_not_a_comparison_baseline[selection]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_original_profile_is_not_a_comparison_baseline[source]",
+    "tests/test_final_measurement_preparation_right.py::test_bad_original_profile_is_not_a_comparison_baseline[unfinished]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[governor-unknown_or_changed_governor]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[other-concurrent_cpu_activity]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[reused-concurrent_cpu_activity]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[swap-swap_active_or_unknown]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[throttle-throttling_or_unknown]",
+    "tests/test_final_measurement_preparation_right.py::test_invalid_windows_are_retained_even_when_command_succeeded[unknown-throttling_or_unknown]",
+    "tests/test_final_measurement_preparation_right.py::test_measured_child_and_ancestors_are_exempt_but_sibling_is_not",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[host]",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[identity]",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[instrumentation]",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[runtime]",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[unbound]",
+    "tests/test_final_measurement_preparation_right.py::test_mismatched_comparisons_have_no_rows_or_speedup[worker]",
+    "tests/test_final_measurement_preparation_right.py::test_special_input_is_rejected_without_writing_or_waiting[fifo]",
+    "tests/test_final_measurement_preparation_right.py::test_special_input_is_rejected_without_writing_or_waiting[hardlink]",
+    "tests/test_final_measurement_preparation_right.py::test_special_input_is_rejected_without_writing_or_waiting[symlink]",
+    "tests/test_final_measurement_preparation_right.py::test_unknown_reference_platform_is_never_an_environment_pass",
+    "tests/test_final_measurement_preparation_right.py::test_zero_baseline_never_invents_a_percentage",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[impact-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[impact-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-coverage-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-coverage-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-impact-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-impact-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-parse-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-parse-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-progress-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-progress-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-write-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-write-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[query-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[query-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[show-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[show-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[trace-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[trace-normal]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[validate-force]",
+    "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[validate-normal]",
+    "tests/test_standard_performance.py::test_exact_thresholds_and_full_reference_case_matrix",
+    "tests/test_standard_performance.py::test_preparation_binds_native_build_complete_inputs_and_future_measurements",
+    "tests/test_standard_performance.py::test_single_slow_run_is_not_hidden_by_good_median"
+  ]
 }

@@ -21,6 +21,15 @@ def parser():
     run.add_argument('--distribution', choices=['module','pyz'], required=True)
     run.add_argument('--profile', choices=['standard','constrained'], required=True)
     run.add_argument('--output', type=Path, required=True)
+    perf = commands.add_parser('performance-prepare')
+    perf.add_argument('--fixture', choices=sorted(PRESETS), required=True)
+    perf.add_argument('--output', type=Path, required=True)
+    run = commands.add_parser('performance-run')
+    run.add_argument('--directory', type=Path, required=True)
+    run.add_argument('--expected-plan-sha256', required=True)
+    run.add_argument('--python', type=Path, required=True)
+    run.add_argument('--distribution', choices=['module','pyz'], required=True)
+    run.add_argument('--output', type=Path, required=True)
     for name in ('profile-plan','profile-compare'):
         command = commands.add_parser(name)
         command.add_argument('--before-database', type=Path, required=True)
@@ -40,7 +49,14 @@ def parser():
 def main(root, argv=None):
     args = parser().parse_args(argv)
     try:
-        if args.command == 'measure-prepare':
+        if args.command == 'performance-prepare':
+            from .performance import prepare_performance
+            value = prepare_performance(root,args.output,args.fixture)
+        elif args.command == 'performance-run':
+            from .performance import run_performance
+            value = run_performance(args.directory,args.output,expected_plan_sha256=args.expected_plan_sha256,
+                python=args.python,distribution=args.distribution)
+        elif args.command == 'measure-prepare':
             from .measurement import prepare
             value = prepare(root, args.output, args.fixture)
         elif args.command == 'measure-run':

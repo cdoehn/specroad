@@ -7,7 +7,7 @@ import time
 from analyzer_benchmark.records import time_values
 from .files import regular, encoded, inventory, write
 
-def observe_command(command, directory, environment):
+def observe_command(command, directory, environment, *, cwd=None):
     """One actual child, complete outputs, no timeout or automatic retry."""
     directory = Path(directory)
     from .platform import sample, window_reasons
@@ -16,7 +16,7 @@ def observe_command(command, directory, environment):
     start = time.monotonic_ns()
     with (directory/'stdout').open('xb') as stdout, (directory/'stderr').open('xb') as stderr:
         with subprocess.Popen(['/usr/bin/time','-v','-o',str(directory/'time.txt'),*command],
-                env=environment, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr) as result:
+                env=environment, cwd=cwd, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr) as result:
             finished = threading.Event()
             def observe():
                 try:

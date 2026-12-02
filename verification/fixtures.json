@@ -1036,6 +1036,10 @@
       "kind": "owned explicit AST policies and soft work targets; in-process observations, not persisted checkpoints or host quota proof",
       "provider": "tests/support/srx_resources.py:observed"
     },
+    "SR-FIX-STANDARD-PERFORMANCE-v1": {
+      "kind": "Four native records, one relation and at most two short plans; immutable portable build per worker/module, complete normal/Force operators and private actual writes. R adds real short PYZ query/validate/write observations; unknown profiles remain invalid. Synthetic boundary vectors prove only evaluator behavior; all large reference dimensions retained.",
+      "provider": "tests/test_standard_performance.py"
+    },
     "SR-FIX-STRONG-CLOSURE-v1": {
       "kind": "Synthetic explicit resource-use, attachment and current-review observations bound to source bytes; not authentic freshness decisions, live inventory or writes.",
       "provider": "tests/support/closure.py:observe"
@@ -1417,6 +1421,7 @@
     "SR-FIX-SRX-NUMERIC-v1",
     "SR-FIX-SRX-QUANTIFIERS-v1",
     "SR-FIX-SRX-RESOURCES-v1",
+    "SR-FIX-STANDARD-PERFORMANCE-v1",
     "SR-FIX-STRONG-CLOSURE-v1",
     "SR-FIX-TASK-DONE-REVIEW-v1",
     "SR-FIX-TRANSACTION-COMMITTING-v1",

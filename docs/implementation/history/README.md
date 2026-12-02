@@ -775,3 +775,7 @@
 - [Bundle 874 — Mess- und Reviewvorbereitung](bundle-874-final-preparation.md).
 
 - [Bundle 875 – native Abschlussvorbereitung korrigieren](bundle-875-native-preparation-readers.md): drei belegte W-Fehler, vollständiger 21.y/21.z-Rest und getrennte Gates.
+
+- [Bundle 876 — Standardperformance-Instrumentierung](bundle-876-standard-performance.md).
+
+- [Bundle 877 — native Messaufrufe und offener Profilnachweis](bundle-877-native-measurement-invocation.md).

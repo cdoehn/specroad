@@ -113,3 +113,62 @@ nutzbar, werden aber nicht nachträglich mit dem heutigen Host versehen:
 `missing_original_host_runtime_binding` verhindert den Prozentvergleich.
 Eine neue autorisierte Vergleichsbasis braucht echte Originalbeobachtungen,
 keine geschätzte oder aus Erinnerung nachgetragene Herkunft.
+
+
+## Vollständige Standardfälle (20.i)
+
+`performance-prepare` ergänzt die 21.y-Referenzdaten um einen geschlossenen,
+bytegebundenen Fallplan. Alle fünf Presets sind erforderlich: `standard-small`,
+`standard-large`, `plans-many`, `plans-deep`, `plans-overlap`. Je Preset und
+unterstützter CPython-Minor-Version beide Distributionen auf dem isolierten
+Referenzmessplatz ausführen; `standard` bleibt das geforderte Zielprofil,
+nativer Cache-off bleibt fest. Fehlende Profilfähigkeit wird unten ausgewiesen.
+Diese Befehle sind ausschließlich explizite spätere Bedienaktionen nach
+RESOURCE-FINAL-809, kein neuer automatischer Apply- oder CI-Auftrag.
+
+```sh
+python3 -I -B tools/prepare_final.py performance-prepare --fixture standard-large --output /messplatz/standard-gross
+python3 -I -B tools/prepare_final.py performance-run --directory /messplatz/standard-gross --expected-plan-sha256 SHA256_DER_PERFORMANCE_JSON --python /runtimes/python3.14 --distribution pyz --output /messplatz/gross-pyz-314
+```
+
+Jeder gültig ausführbare Profilfall benötigt getrennt Warm-up und fünf kalte
+Prozesse. Ein ungültiger erster Versuch wird vollständig erhalten und beendet
+diesen Fall ohne Retry; er erfüllt die Sechsversuchsanforderung nicht.
+Ausgaben bleiben vollständig, Größe und SHA-256 werden gebunden. Die
+Originalvorbereitung ist unveränderlich. Für jeden Planwrite wird vor dem
+Messfenster eine separate bytegleiche Kopie erstellt; der vertrauenswürdige
+Messadapter erlaubt nur Writes in dieser eigenen synthetischen Kopie. Diese
+lokale Testautorität ist keine menschliche Produktfreigabe. Der Write-Messwert
+enthält Interpreter, Distribution, echten CLI-/Writerpfad und den expliziten
+Hostadapter; Kopierkosten und nachgelagerte Inventur sind separat außerhalb.
+Read-Fälle benutzen die normale gebaute CLI. Aufwärmung, Fehler und
+unvollständige Ausgaben werden nicht weggeworfen oder automatisch wiederholt.
+
+`performance-results.json` bindet Plattform, Methode, Interpreter, Fixture,
+Vorbereitung, vollständige Originaldateien und alle einzelnen Fallbefunde.
+Die normalen Referenzfälle prüfen ihre bestehenden numerischen Ziele; neue
+Plan- und Force-Fälle erhalten eigene Werte ohne erfundene Zielgrenzen.
+Auch ein erfolgreiches Ergebnis behält `final_acceptance=pending` und
+`release_accepted=false`: vollständige finale Matrix und Originalprüfung
+gehören zur finalen Abnahme in 20.n.
+
+
+## Native Profilfähigkeit und offene Abnahme (Korrektur 877)
+
+Die registrierten Verträge von `validate` und `plan update` bieten aktuell
+keinen `--resource-profile`-Schalter. Beide Messadapter rufen deshalb die volle
+native Operation ohne diesen Schalter auf; Reader mit deklarierter Unterstützung
+erhalten weiterhin ausdrücklich `standard`. Jeder Fall bindet das angeforderte
+Profil und dessen Unterstützung in `resource_profile`. Bei Validate/Planwrite
+sind `effective_profile=null` und `verified=false`; dies behauptet keinen
+wirksamen Standard- oder Constrained-Modus.
+
+Solche Beobachtungen behalten ihre vollständigen Originale, enthalten aber
+`runtime_profile_unverified` und bleiben unvollständig/ungültig für die finale
+Profilabnahme. Weitere Messversuche ersetzen diesen Befund nicht. Der ältere
+21.y-Adapter weist unsupported constrained-Aufträge vor Plattformprobes und
+Kindprozessen zurück. Die Vorbereitung erhält die vollständige geforderte
+Profilmatrix; sie ist noch kein ausführbarer oder bestandener Profilnachweis.
+Vor 20.n müssen Profilfähigkeit und die vollständige endgültige Referenzmessung
+nachgewiesen werden. Die Zuständigkeit 20.j/20.n, §14-Ziele und
+RESOURCE-FINAL-809 bleiben verbindlich. Die Korrektur erweitert keine Core-API.

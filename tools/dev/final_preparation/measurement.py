@@ -10,6 +10,7 @@ from build_core import build_core
 from analyzer_benchmark.records import TRIALS
 from .files import destination, digest, encoded, inventory, regular, require, write
 from .fixtures import PRESETS, generate, identity
+from .invocation import profile_binding, resource_arguments
 
 
 def method_inventory():
@@ -66,7 +67,7 @@ def launch(python, workspace, distribution, profile, operator):
     workspace = Path(workspace)
     target = workspace / 'distribution' / ('module' if distribution == 'module' else 'specroad.pyz')
     return [str(python), '-I', '-B', str(target), *operator,
-            '--project', str(workspace/'fixture/project'), '--resource-profile', profile]
+            '--project', str(workspace/'fixture/project'), *resource_arguments(operator, profile)]
 
 
 from .observation import observe_command
@@ -77,6 +78,8 @@ def measure(workspace, output, *, expected_preparation_sha256, python=sys.execut
     recipe, binding = check_preparation(workspace)
     require(binding == expected_preparation_sha256, 'preparation_binding_mismatch')
     require(distribution in recipe['distributions'] and profile in recipe['profiles'], 'unprepared_measurement_mode')
+    # Refuse unsupported constrained requests before platform probes or children.
+    for operator in recipe['operators']: resource_arguments(operator, profile)
     python = Path(python).resolve(strict=True)
     runtime = digest(regular(python))
     require(Path('/usr/bin/time').is_file(), 'gnu_time_required')
@@ -100,6 +103,8 @@ def measure(workspace, output, *, expected_preparation_sha256, python=sys.execut
                 directory.mkdir(parents=True)
                 command = launch(python, workspace, distribution, profile, operator)
                 observation = observe_command(command, directory, environment)
+                if not profile_binding(operator,profile)['verified']:
+                    observation['invalid_window_reasons'].append('runtime_profile_unverified')
                 try:
                     _, after = check_preparation(workspace)
                     require(after == binding and digest(regular(python)) == runtime, 'measurement_input_changed')
@@ -112,7 +117,7 @@ def measure(workspace, output, *, expected_preparation_sha256, python=sys.execut
                 if observation['exit_code'] or observation['invalid_window_reasons']:
                     break
             measured = rows[1:]
-            reports.append(dict(operator=operator, trials=rows, complete=len(rows) == 6 and all(r['exit_code'] == 0 for r in rows),
+            reports.append(dict(operator=operator, resource_profile=profile_binding(operator,profile), trials=rows, complete=len(rows) == 6 and all(r['exit_code'] == 0 for r in rows),
                 median_wall_ns=statistics.median(r['wall_ns'] for r in measured) if len(measured) == 5 else None,
                 median_cpu_seconds=statistics.median(r['cpu_seconds'] for r in measured) if len(measured) == 5 else None,
                 maximum_rss_bytes=max((r['maxrss_bytes'] for r in measured),default=None)))

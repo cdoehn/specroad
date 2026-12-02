@@ -20482,7 +20482,8 @@
         "tests/test_plan_view_sources.py",
         "tests/test_plan_view_sources_right.py",
         "tests/test_plan_views.py",
-        "tests/test_plan_views_right.py"
+        "tests/test_plan_views_right.py",
+        "tests/test_standard_performance.py"
       ],
       "test_ids": [
         "tests/test_acceptance_python_matrix.py::test_real_minor_completes_native_offline_roundtrip_and_separate_host_review[module-3.10]",
@@ -22168,7 +22169,30 @@
         "tests/test_plan_views_right.py::test_retained_table_evidence_rejects_rehashed_false_original_binding[removed]",
         "tests/test_plan_views_right.py::test_selected_variant_hides_rows_but_never_rewrites_parent_progress_or_sources",
         "tests/test_plan_views_right.py::test_srx_plan_relations_use_owned_projection_even_when_cached_edges_are_forged",
-        "tests/test_plan_views_right.py::test_table_and_language_annotation_keep_computed_cells_separate_from_stored_records"
+        "tests/test_plan_views_right.py::test_table_and_language_annotation_keep_computed_cells_separate_from_stored_records",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[impact-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[impact-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-coverage-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-coverage-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-impact-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-impact-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-parse-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-parse-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-progress-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-progress-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-write-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[plan-write-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[query-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[query-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[show-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[show-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[trace-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[trace-normal]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[validate-force]",
+        "tests/test_standard_performance.py::test_complete_native_operator_and_private_writes[validate-normal]",
+        "tests/test_standard_performance.py::test_exact_thresholds_and_full_reference_case_matrix",
+        "tests/test_standard_performance.py::test_preparation_binds_native_build_complete_inputs_and_future_measurements",
+        "tests/test_standard_performance.py::test_single_slow_run_is_not_hidden_by_good_median"
       ]
     }
   ],
