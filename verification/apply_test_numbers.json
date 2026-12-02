@@ -31816,6 +31816,13 @@
     "tests/test_plan_python_matrix_right.py::test_relocated_unactivated_no_pip_build_keeps_plan_and_force_semantics[pyz-3.11]",
     "tests/test_plan_python_matrix_right.py::test_relocated_unactivated_no_pip_build_keeps_plan_and_force_semantics[pyz-3.12]",
     "tests/test_plan_python_matrix_right.py::test_relocated_unactivated_no_pip_build_keeps_plan_and_force_semantics[pyz-3.13]",
-    "tests/test_plan_python_matrix_right.py::test_relocated_unactivated_no_pip_build_keeps_plan_and_force_semantics[pyz-3.14]"
+    "tests/test_plan_python_matrix_right.py::test_relocated_unactivated_no_pip_build_keeps_plan_and_force_semantics[pyz-3.14]",
+    "tests/test_final_measurement_preparation.py::test_comparison_preserves_originals_and_reports_each_measured_phase",
+    "tests/test_final_measurement_preparation.py::test_native_fixture_is_reproducible_with_exact_normative_size_and_acyclic_edges",
+    "tests/test_final_measurement_preparation.py::test_one_actual_process_retains_stdout_stderr_cpu_wall_and_rss_without_retry[0]",
+    "tests/test_final_measurement_preparation.py::test_one_actual_process_retains_stdout_stderr_cpu_wall_and_rss_without_retry[7]",
+    "tests/test_final_measurement_preparation.py::test_preparation_binds_actual_build_fixture_and_unexecuted_recipe",
+    "tests/test_final_measurement_preparation.py::test_real_markdown_contains_deep_hierarchy_overlap_and_cross_plan_prerequisites",
+    "tests/test_final_measurement_preparation.py::test_reference_dimensions_are_not_scaled_down_for_tests"
   ]
 }

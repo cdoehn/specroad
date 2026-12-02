@@ -1,0 +1,59 @@
+"""Explicit one-shot preparation commands; external scheduling remains external."""
+import argparse
+import json
+from pathlib import Path
+import sqlite3
+
+from .files import destination, encoded, write
+
+
+def parser():
+    result = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    commands = result.add_subparsers(dest='command', required=True)
+    prepare = commands.add_parser('measure-prepare')
+    from .fixtures import PRESETS
+    prepare.add_argument('--fixture', choices=sorted(PRESETS), required=True)
+    prepare.add_argument('--output', type=Path, required=True)
+    run = commands.add_parser('measure-run')
+    run.add_argument('--workspace', type=Path, required=True)
+    run.add_argument('--python', type=Path, required=True)
+    run.add_argument('--distribution', choices=['module','pyz'], required=True)
+    run.add_argument('--profile', choices=['standard','constrained'], required=True)
+    run.add_argument('--output', type=Path, required=True)
+    for name in ('profile-plan','profile-compare'):
+        command = commands.add_parser(name)
+        command.add_argument('--before-database', type=Path, required=True)
+        command.add_argument('--before-run', required=True)
+        command.add_argument('--output', type=Path, required=True)
+        if name == 'profile-compare':
+            command.add_argument('--after-database', type=Path, required=True)
+            command.add_argument('--after-run', required=True)
+    return result
+
+
+def main(root, argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == 'measure-prepare':
+            from .measurement import prepare
+            value = prepare(root, args.output, args.fixture)
+        elif args.command == 'measure-run':
+            from .measurement import measure
+            value = measure(args.workspace, args.output, python=args.python,
+                distribution=args.distribution, profile=args.profile)
+        else:
+            from .profiles import snapshot, comparison_plan, compare
+            before = snapshot(args.before_database, args.before_run)
+            if args.command == 'profile-plan':
+                value = comparison_plan(before)
+            else:
+                value = compare(before, snapshot(args.after_database, args.after_run))
+            with destination(args.output) as stage:
+                write(stage, 'report.json', encoded(value))
+                if args.command == 'profile-plan':
+                    write(stage, 'selection.json', encoded(value['selection']))
+        print(json.dumps(value, sort_keys=True))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as error:
+        print(json.dumps(dict(error=type(error).__name__, reason=str(error), release_accepted=False)), file=__import__('sys').stderr)
+        return 2

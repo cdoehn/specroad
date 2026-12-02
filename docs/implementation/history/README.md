@@ -771,3 +771,7 @@
 - [Bundle 872 — aktuelle Integrationsmatrix und Distributionsparität](bundle-872-current-integration-matrix.md).
 
 - [Bundle 873 — vollständiger Work-Korrekturrest 21.x.R/C](bundle-873-plan-matrix-work-continuation.md).
+
+- [Bundle 874 — Mess- und Reviewvorbereitung](bundle-874-final-preparation.md).
+
+- [Bundle 875 – native Abschlussvorbereitung korrigieren](bundle-875-native-preparation-readers.md): drei belegte W-Fehler, vollständiger 21.y/21.z-Rest und getrennte Gates.
