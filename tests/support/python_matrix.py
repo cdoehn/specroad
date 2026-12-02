@@ -17,15 +17,19 @@ def runtime_prefix(row, minor):
         + 'assert "VIRTUAL_ENV" not in os.environ and "PYTHONPATH" not in os.environ\n'
         + 'assert not any("site-packages" in p or "dist-packages" in p for p in sys.path)\n')
 
+def isolated_preamble(row, minor):
+    return NETWORK_ISOLATION + runtime_prefix(row, minor) + CORE_GUARD
+
+
 def fresh_cli(row, minor, distribution, cwd, arguments):
-    body = (NETWORK_ISOLATION + runtime_prefix(row, minor) + CORE_GUARD
+    body = (isolated_preamble(row, minor)
         + 'import runpy\nsys.argv = ' + repr([str(distribution), *arguments]) + '\n'
         + 'runpy.run_path(sys.argv[0], run_name="__main__")\n')
     return run_python(['-I', '-S', '-B', '-c', body], cwd,
                       python=row['executable'], capture=True)
 
 def runtime_evidence(row, minor, distribution, cwd):
-    body = (NETWORK_ISOLATION + runtime_prefix(row, minor) + CORE_GUARD
+    body = (isolated_preamble(row, minor)
         + 'import json\nsys.path.insert(0, ' + repr(str(distribution)) + ')\n'
         + 'from specroad.runtime.identity import version_info\n'
         + 'print(json.dumps({"runtime": version_info(), "isolation": network_isolation, '
@@ -77,7 +81,7 @@ print(json.dumps({'runtime': sys.version.split()[0], 'target_sha256': specificat
 
 
 def fresh_request(row, minor, source, cwd, value):
-    program = (NETWORK_ISOLATION + runtime_prefix(row, minor) + CORE_GUARD
+    program = (isolated_preamble(row, minor)
         + 'import json\nsys.path.insert(0,' + repr(str(source)) + ')\n'
         + 'from specroad.cli.application import execute_request\n'
         + 'result=execute_request(' + repr(value) + ').result\n'

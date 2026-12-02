@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from support.plan_python_matrix import small_project, plan_program, native_program
+from support.plan_python_matrix import small_project, plan_program, native_program, PLAN_REVIEW_PROGRAM
 from support.plan_transport import returned
 from support.transport_receive import receive, diagnostic
 from support.plan_bundles import snapshot
@@ -47,45 +47,7 @@ def test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime
     # rooted in the selected built distribution before fixture helpers are added.
     body='import json\nfrom pathlib import Path\nroot=Path('+repr(str(root))+')\nproposal_path='+repr(proposal.original.path)+'\n'
     body+='sys.path.append('+repr(str(Path(__file__).parent))+')\n'
-    body+=r'''
-from specroad.changes import PublicationAuthority
-from specroad.proposals import ProposalOriginal,ProposalContext
-from specroad.proposals.review_start import review_start_project
-from specroad.proposals.scope import specification_manifest
-from specroad.model.errors import ModelError
-from specroad.authoring._inspection_snapshot import InspectionSnapshot
-from specroad.proposals._review_control import read_review_start_observations
-from specroad.proposals._decision_control import read_review_observations
-from support.proposal_apply import ApplyCase
-def snapshot(root):return InspectionSnapshot(root,None,include_plan_sources=True).model
-class PlanCase(ApplyCase):
-    def capture(self,*,start=False):
-        before=self.original
-        current=ProposalOriginal((self.root/before.path).read_bytes(),path=before.path)
-        if start:self.controls.extend(read_review_start_observations(current,0,self.contexts[-1]))
-        else:
-            review,controls=read_review_observations(current,self.contexts[-1])
-            self.reviews.append(review);self.controls.extend(controls)
-        self.originals.append(current);self.contexts.append(ProposalContext(current,snapshot(self.root)))
-model=snapshot(root);original=ProposalOriginal(model.source_files[proposal_path],path=proposal_path)
-case=PlanCase.__new__(PlanCase)
-case.root=root;case.originals=[original];case.contexts=[ProposalContext(original,model)]
-case.reviews=[];case.controls=[];case.current_decisions=True;case.requests=[]
-case.authority=PublicationAuthority('synthetic-distribution-host','1',lambda request:True)
-try:case.apply()
-except ModelError:pass
-else:raise AssertionError('Transport invented human approval')
-assert snapshot(root).source_files==model.source_files
-review_start_project(root,original.data['id'],expected_revision=1,
-    actor={'actor_type':'human','actor_id':'synthetic-author'},planned_at='2026-11-11T01:00:00Z',
-    change_plan_id='transport-start',transaction_id='transport-start',authority=case.authority)
-case.capture(start=True);case.decide();case.before=snapshot(root)
-applied=case.apply();assert applied['proposal_status']=='applied' and applied['completion'] is not None
-final=snapshot(root)
-assert specification_manifest(final).sha256==original.data['change_plan']['expected_result']['model_root_sha256']
-print(json.dumps({'target':specification_manifest(final).sha256,'plans':len(final.plan_sources),
-    'runtime':sys.version.split()[0]}))
-'''
+    body+=PLAN_REVIEW_PROGRAM
     # Native original-backed synthetic host decisions need no installed pytest
     # or other third-party library in the selected interpreter.
     from support.transport_outbound import child

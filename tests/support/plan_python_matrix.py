@@ -4,9 +4,7 @@ import json
 from support.domain import domain_value
 from support.records import record_value
 from support.plan_coverage import requirement, binding, pair, project
-from support.python_matrix import runtime_prefix
-from support.network_isolation import NETWORK_ISOLATION
-from support.security_boundary import CORE_GUARD
+from support.python_matrix import isolated_preamble
 from support.processes import run_python
 
 
@@ -20,7 +18,7 @@ def small_project(root):
 
 
 def native_program(row, minor, source, cwd, body):
-    program = (NETWORK_ISOLATION + runtime_prefix(row, minor) + CORE_GUARD
+    program = (isolated_preamble(row, minor)
         + 'import json\nfrom pathlib import Path\n'
         + 'sys.path.insert(0,' + repr(str(source)) + ')\n'
         + 'import specroad\nassert str(specroad.__file__).startswith(' + repr(str(source) + '/') + ')\n'
@@ -121,3 +119,44 @@ def plan_program(root, cwd, requirements, plans):
         + 'plan_id='+repr(plans[0][0]['id'])+'\nother_plan='+repr(plans[1][0]['id'])+'\n'
         + 'entry_id='+repr(plans[0][1]['id'])+'\nrequirement_ids='+repr([r['id'] for r in requirements])+'\n'
         + PLAN_PROGRAM)
+
+
+PLAN_REVIEW_PROGRAM = r'''
+from specroad.changes import PublicationAuthority
+from specroad.proposals import ProposalOriginal,ProposalContext
+from specroad.proposals.review_start import review_start_project
+from specroad.proposals.scope import specification_manifest
+from specroad.model.errors import ModelError
+from specroad.authoring._inspection_snapshot import InspectionSnapshot
+from specroad.proposals._review_control import read_review_start_observations
+from specroad.proposals._decision_control import read_review_observations
+from support.proposal_apply import ApplyCase
+def snapshot(root):return InspectionSnapshot(root,None,include_plan_sources=True).model
+class PlanCase(ApplyCase):
+    def capture(self,*,start=False):
+        before=self.original
+        current=ProposalOriginal((self.root/before.path).read_bytes(),path=before.path)
+        if start:self.controls.extend(read_review_start_observations(current,0,self.contexts[-1]))
+        else:
+            review,controls=read_review_observations(current,self.contexts[-1])
+            self.reviews.append(review);self.controls.extend(controls)
+        self.originals.append(current);self.contexts.append(ProposalContext(current,snapshot(self.root)))
+model=snapshot(root);original=ProposalOriginal(model.source_files[proposal_path],path=proposal_path)
+case=PlanCase.__new__(PlanCase)
+case.root=root;case.originals=[original];case.contexts=[ProposalContext(original,model)]
+case.reviews=[];case.controls=[];case.current_decisions=True;case.requests=[]
+case.authority=PublicationAuthority('synthetic-distribution-host','1',lambda request:True)
+try:case.apply()
+except ModelError:pass
+else:raise AssertionError('Transport invented human approval')
+assert snapshot(root).source_files==model.source_files
+review_start_project(root,original.data['id'],expected_revision=1,
+    actor={'actor_type':'human','actor_id':'synthetic-author'},planned_at='2026-11-11T01:00:00Z',
+    change_plan_id='transport-start',transaction_id='transport-start',authority=case.authority)
+case.capture(start=True);case.decide();case.before=snapshot(root)
+applied=case.apply();assert applied['proposal_status']=='applied' and applied['completion'] is not None
+final=snapshot(root)
+assert specification_manifest(final).sha256==original.data['change_plan']['expected_result']['model_root_sha256']
+print(json.dumps({'target':specification_manifest(final).sha256,'plans':len(final.plan_sources),
+    'runtime':sys.version.split()[0]}))
+'''

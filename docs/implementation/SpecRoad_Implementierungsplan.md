@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 638 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 639 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -632,22 +632,22 @@ den vollständigen R/C-Rest und korrigiert die belegten Testerwartungen.
 Bestätigt bleiben 955/999; Ziel 21.v.C erst nach seinem eigenen Gate und Commit.
 
 [Bundle 872](history/bundle-872-current-integration-matrix.md) bestätigt 957/999 nach dem sauberen 871-Result.
-Der folgende Zielstand 962/999 nach 21.x.R gilt erst nach dessen eigenem
-erfolgreichen Apply-Gate und Commit; danach 21.x.C.
+Der folgende Zielstand 963/999 nach 21.x.C gilt erst nach dessen eigenem
+erfolgreichen Apply-Gate und Commit; danach 21.y.W.
 
 [Korrektur 873](history/bundle-873-plan-matrix-work-continuation.md) bestätigt 21.w.W/R/C und 21.x.W,
 damit **961/999**. Der vollständige Rest 21.x.R/C erhält eigene Gates;
-der folgende Zielstand 21.x.R gilt erst nach seinem erfolgreichen Commit.
+der folgende Zielstand 21.x.C gilt erst nach seinem erfolgreichen Commit.
 
 ```yaml
-plan_revision: 638
+plan_revision: 639
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 962
-last_completed_plan_commit: 21.x.R
-next_plan_commit: 21.x.C
+implementation_plan_commits_completed: 963
+last_completed_plan_commit: 21.x.C
+next_plan_commit: 21.y.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 871
+last_completed_numbered_bundle: 873
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
