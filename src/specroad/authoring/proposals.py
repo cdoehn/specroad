@@ -47,7 +47,7 @@ def prepare_authoring_proposal(plan, model, *, command_id, proposal_fields,
         from ..changes._saved_plan_fold import fold_saved_plan
         folded, _, _ = fold_saved_plan(plan, model,
             observed_base_root=value['base']['model_root_sha256'], observed_scope=value['base']['scope_descriptor'])
-        from ..changes.attachment_payloads import documents as incoming
+        from ..changes.incoming_resources import documents as incoming
         target = materialize_target(folded.target_model, incoming(model, value['operations']))
     else:
         target = materialize_target(model, checked.publication_documents)

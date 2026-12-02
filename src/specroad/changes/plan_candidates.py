@@ -64,7 +64,7 @@ def prepare(model, operations, *, metadata_policy_version, actor, planned_at, pr
         from ..storage.json_syntax import parse_json_object
         raw=old_documents.get(path)
         documents.append(ModelDocument(path,raw if raw is not None and parse_json_object(raw)==v else jcs(v)))
-    from .attachment_payloads import documents as attachment_documents
+    from .incoming_resources import documents as attachment_documents
     from ._target_materialization import materialize_target
     current = materialize_target(model, tuple(documents) + attachment_documents(model, operations))
     current = rebuild(current, initial)

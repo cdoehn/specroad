@@ -70,7 +70,7 @@ def _fold(model, operations, actor, time):
     from ..changes.evidence_import import import_mode, prepare_import_candidates
     from ..changes.reviews import review_mode, prepare_review_candidates
     options = dict(metadata_policy_version='change-metadata-v1', actor=actor, planned_at=time)
-    from ..changes.attachment_payloads import documents as incoming_documents
+    from ..changes.incoming_resources import documents as incoming_documents
     resources = incoming_documents(model, operations)
     from ..changes.standard_approval import mode as standard_mode, prepare as prepare_standard
     if standard_mode(operations):

@@ -63,7 +63,7 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
     candidates = tuple(ModelDocument(artifact_path(v['artifact']['artifact_type'],v['artifact']['id'],model.configuration.id_prefix), jcs(v['artifact']))
         for v in data['result_artifacts'] if v['artifact']['artifact_type'] not in ('implementation_plan','plan_entry'))
     from ..changes.baselines import baseline_mode, object_documents
-    from ..changes.attachment_payloads import documents as incoming_documents
+    from ..changes.incoming_resources import documents as incoming_documents
     resources = (*incoming_documents(model, operations),
         *(object_documents(operations[0]) if baseline_mode(operations) else ()))
     target = (folded.target_model if hasattr(folded, 'target_model') else

@@ -54,7 +54,7 @@ def reconstruct_proposal_target(context):
     folded, normalize, _ = fold_saved_plan(plan, model,
         observed_base_root=manifest.sha256, observed_scope=manifest.data['scope_descriptor'])
     if hasattr(folded, 'target_model'):
-        from ..changes.attachment_payloads import documents as incoming
+        from ..changes.incoming_resources import documents as incoming
         target = materialize_target(folded.target_model, incoming(model, plan.data['operations']))
         actual = specification_manifest(target)
         require(actual.sha256 == plan.data['expected_result']['model_root_sha256'],
@@ -79,7 +79,7 @@ def reconstruct_proposal_target(context):
         from ..changes._normalization_target import normalization_documents
         documents, resources, _ = normalization_documents(model, plan.data['operations'])
         documents = (*documents, *resources)
-    from ..changes.attachment_payloads import documents as incoming
+    from ..changes.incoming_resources import documents as incoming
     target = materialize_target(model, (*documents, *incoming(model, plan.data['operations'])))
     actual = specification_manifest(target)
     require(actual.sha256 == plan.data['expected_result']['model_root_sha256'],

@@ -60,7 +60,7 @@ def assess_change_target(plan, model, *, policy, gates=(), strict=False):
         documents.append(ModelDocument(artifact_path(artifact['artifact_type'],artifact['id'],model.configuration.id_prefix), raw))
     documents = tuple(sorted(documents,key=lambda d:d.path))
     representation = {}
-    from .attachment_payloads import documents as attachment_documents
+    from .incoming_resources import documents as attachment_documents
     resource_documents = (*tuple(ModelDocument(s.path, s.source_bytes) for s in model.plan_sources),
         *attachment_documents(model, value['operations']),
         *(object_documents(value['operations'][0]) if baseline else ()))
@@ -187,7 +187,7 @@ def prepare_change_target(model, operations, *, change_plan_id, request_id, acto
             preconditions=preconditions, source_files=model.source_files, **model.reservations,
             **({'profile': model.profile} if review_mode(operations) else {}))
         target_model = model
-    from .attachment_payloads import documents as attachment_documents
+    from .incoming_resources import documents as attachment_documents
     incoming = attachment_documents(model, operations)
     if incoming or any(op['op'] in ('attachment_add', 'attachment_remove') for op in operations):
         target_model = materialize_target(target_model, tuple(ModelDocument(
