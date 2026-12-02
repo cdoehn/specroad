@@ -51,7 +51,7 @@ def test_partial_or_failed_results_cannot_claim_full_measurement(status,complete
 def observation_fixture(tmp_path_factory):
     root=tmp_path_factory.mktemp('performance-observer')
     # One tiny immutable project exercises reads and a private real write.
-    # Unsupported runtime profiles remain visible and cannot become acceptance.
+    # Real explicit runtime profiles still cannot confer release acceptance.
     with pytest.MonkeyPatch.context() as patch:
         patch.setitem(PRESETS,'test-observer',dict(artifacts=4,relations=1,normative_bytes=0,plans=2,depth=2,overlap=2))
         original=perf.cases_for
@@ -74,11 +74,11 @@ def test_actual_observer_and_verifier_preserve_originals(observation_fixture):
     summary=json.loads(raw);reports={r['case_id']:r for r in summary['reports']}
     rows=reports['query-normal']['rows']
     for case in ('validate-normal','plan-write-normal'):
-        assert reports[case]['resource_profile']['effective_profile'] is None
-        assert not reports[case]['resource_profile']['verified']
-        assert reports[case]['assessment']['target_status']=='incomplete'
-        assert all(r['complete'] and r['exit_code']==0 and 'runtime_profile_unverified' in r['invalid_window_reasons'] for r in reports[case]['rows'])
-        assert case+':invalid_observation' in checked['failures']
+        assert reports[case]['resource_profile']['effective_profile'] == 'standard'
+        assert reports[case]['resource_profile']['verified']
+        assert all(r['complete'] and r['exit_code']==0 and 'runtime_profile_unverified' not in r['invalid_window_reasons'] for r in reports[case]['rows'])
+        if any(r['invalid_window_reasons'] for r in reports[case]['rows']):
+            assert case+':invalid_observation' in checked['failures']
     platform=json.loads((root/'observed/benchmark-platform.json').read_bytes())
     assert 'governors' in platform and 'power_supplies' in platform
     assert rows and rows[0]['trial']=='warmup'

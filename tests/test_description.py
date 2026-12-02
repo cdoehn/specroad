@@ -235,6 +235,9 @@ class DescriptionRobustnessTests(unittest.TestCase):
                 self.assertEqual(8 in document['exit_codes'], continuation)
                 self.assertEqual(document['budget_policy_version'],
                                  'runtime-budget-v2' if command.command_id in (
+                                     'validate', 'bundle.extract', 'plan.create', 'plan.update', 'plan.remove',
+                                     'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove',
+                                     'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind',
                                      'environment.check', 'plan.context', 'plan.progress', 'plan.coverage', 'plan.impact', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff',
                                      'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify',
                                      'render', 'view.render', 'diagram', 'work.resume',

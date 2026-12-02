@@ -518,7 +518,8 @@ def builtin_registry() -> CommandRegistry:
     commands += import_commands()
     from .analyzer_commands import analyzer_commands
     commands += analyzer_commands()
-    readers = {'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
+    from ..model.plan_command_ids import COMMANDS as PLAN_WRITES
+    readers = {'validate', 'bundle.extract', *PLAN_WRITES, 'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
     registry = CommandRegistry(tuple(replace(command, options=command.options + _read_runtime_options(),
         budget_policy_version='runtime-budget-v2') if command.command_id in readers else command
         for command in commands))

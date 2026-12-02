@@ -2,13 +2,15 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-LOW-RESOURCE-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "21.u",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.j.W",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "no_automated_tests",
@@ -64,16 +66,19 @@
       "unexecuted_test_ids": []
     }
   },
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Final obligation remains open: reference_measurement; owner 21.y/20.i/20.j/20.n. Die Release-Abnahme MUSS die Start-, Preflight-, CPU- und Speichergrenzen aus Kapitel 14.6 für beide portablen Distributionen nachweisen. No synthetic, transferred or selected-test success substitutes for this original evidence."
+    "Final obligation remains open: reference_measurement; owner 21.y/20.i/20.j/20.n. Die Release-Abnahme MUSS die Start-, Preflight-, CPU- und Speichergrenzen aus Kapitel 14.6 für beide portablen Distributionen nachweisen. No synthetic, transferred or selected-test success substitutes for this original evidence.",
+    "20.j requires its own separate Apply gate for this exact state. RESOURCE-FINAL-809 final CPython 3.10–3.14 / both distributions / full fixtures and raw numerical observations remain open under 20.n; no previous or synthetic timing is transferred."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Die Release-Abnahme MUSS die Start-, Preflight-, CPU- und Speichergrenzen aus Kapitel 14.6 für beide portablen Distributionen nachweisen.",
-    "scope": "Not implemented. No automated pass oracle is claimed."
+    "scope": "Executable §14.6 preparation, actual cold-process/native-preflight instrumentation, complete functions and resource-profile selection. Final isolated exact-build numeric/matrix acceptance remains unperformed and mandatory."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Tiny complete native project and both built portable distributions; actual process observation is an instrumentation test, not a final isolated reference benchmark."
+  ],
   "primary_verification_id": "SR-VER-0038",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -87,8 +92,26 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
-  "steps": [],
+  "steps": [
+    "Execute the newly bound full native constrained/profile/instrumentation cases in the current Apply gate; retain all final resource obligations and all existing cases."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0597",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-pyz]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[help-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[help-pyz]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[version-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[version-pyz]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[constrained-module]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[constrained-pyz]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[standard-module]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[standard-pyz]",
+    "tests/test_low_resource_acceptance.py::test_internal_native_preflight_observes_no_history_or_model[module]",
+    "tests/test_low_resource_acceptance.py::test_internal_native_preflight_observes_no_history_or_model[pyz]",
+    "tests/test_low_resource_acceptance.py::test_preparation_keeps_full_reference_dimensions_but_tiny_behavior_fixture",
+    "tests/test_low_resource_acceptance.py::test_profile_reaches_native_plan_write_and_retains_publication[module]",
+    "tests/test_low_resource_acceptance.py::test_profile_reaches_native_plan_write_and_retains_publication[pyz]"
+  ]
 }

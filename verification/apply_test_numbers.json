@@ -31951,6 +31951,21 @@
     "tests/test_standard_performance_right.py::test_partial_or_failed_results_cannot_claim_full_measurement[failed-True]",
     "tests/test_standard_performance_right.py::test_partial_or_failed_results_cannot_claim_full_measurement[partial-True]",
     "tests/test_standard_performance_right.py::test_partial_or_failed_results_cannot_claim_full_measurement[success-False]",
-    "tests/test_standard_performance_right.py::test_wrong_plan_refused_before_any_child_or_output"
+    "tests/test_standard_performance_right.py::test_wrong_plan_refused_before_any_child_or_output",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-pyz]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[help-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[help-pyz]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[version-module]",
+    "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[version-pyz]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[constrained-module]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[constrained-pyz]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[standard-module]",
+    "tests/test_low_resource_acceptance.py::test_full_validation_selects_real_profile_and_complete_native_result[standard-pyz]",
+    "tests/test_low_resource_acceptance.py::test_internal_native_preflight_observes_no_history_or_model[module]",
+    "tests/test_low_resource_acceptance.py::test_internal_native_preflight_observes_no_history_or_model[pyz]",
+    "tests/test_low_resource_acceptance.py::test_preparation_keeps_full_reference_dimensions_but_tiny_behavior_fixture",
+    "tests/test_low_resource_acceptance.py::test_profile_reaches_native_plan_write_and_retains_publication[module]",
+    "tests/test_low_resource_acceptance.py::test_profile_reaches_native_plan_write_and_retains_publication[pyz]"
   ]
 }

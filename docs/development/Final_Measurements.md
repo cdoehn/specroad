@@ -122,7 +122,7 @@ bytegebundenen Fallplan. Alle fünf Presets sind erforderlich: `standard-small`,
 `standard-large`, `plans-many`, `plans-deep`, `plans-overlap`. Je Preset und
 unterstützter CPython-Minor-Version beide Distributionen auf dem isolierten
 Referenzmessplatz ausführen; `standard` bleibt das geforderte Zielprofil,
-nativer Cache-off bleibt fest. Fehlende Profilfähigkeit wird unten ausgewiesen.
+nativer Cache-off bleibt fest. Die aktuelle Profilfähigkeit wird unten ausgewiesen.
 Diese Befehle sind ausschließlich explizite spätere Bedienaktionen nach
 RESOURCE-FINAL-809, kein neuer automatischer Apply- oder CI-Auftrag.
 
@@ -167,22 +167,37 @@ Einzelausreißer und RSS-Grenzen unabhängig neu. `invalid` oder unvollständige
 Befunde sind kein Messpass; ein erfolgreicher CLI-Aufruf allein genügt nicht.
 
 
-## Native Profilfähigkeit und offene Abnahme (Korrektur 877)
+## Native Profilfähigkeit und Low-Resource-Vorbereitung (20.j)
 
-Die registrierten Verträge von `validate` und `plan update` bieten aktuell
-keinen `--resource-profile`-Schalter. Beide Messadapter rufen deshalb die volle
-native Operation ohne diesen Schalter auf; Reader mit deklarierter Unterstützung
-erhalten weiterhin ausdrücklich `standard`. Jeder Fall bindet das angeforderte
-Profil und dessen Unterstützung in `resource_profile`. Bei Validate/Planwrite
-sind `effective_profile=null` und `verified=false`; dies behauptet keinen
-wirksamen Standard- oder Constrained-Modus.
+`validate`, native Planwriter und `bundle extract` akzeptieren jetzt die
+vorhandenen Ressourcenprofil-/Budgetoptionen. Der vollständige native Pfad
+bleibt erhalten. `--metrics` weist das gewählte Profil und dessen gemessenen
+Aufruf aus; diese Softziele sind keine harte Hostquotierung und kein Messpass.
+Der vollständige Standardadapter kann seine bislang unprofilierte Validierung
+und Planwrites nun ausdrücklich profilieren. Alte Beobachtungen aus 877
+bleiben historische unprofilierte Belege, keine umgedeuteten Erfolge.
 
-Solche Beobachtungen behalten ihre vollständigen Originale, enthalten aber
-`runtime_profile_unverified` und bleiben unvollständig/ungültig für die finale
-Profilabnahme. Weitere Messversuche ersetzen diesen Befund nicht. Der ältere
-21.y-Adapter weist unsupported constrained-Aufträge vor Plattformprobes und
-Kindprozessen zurück. Die Vorbereitung erhält die vollständige geforderte
-Profilmatrix; sie ist noch kein ausführbarer oder bestandener Profilnachweis.
-Vor 20.n müssen Profilfähigkeit und die vollständige endgültige Referenzmessung
-nachgewiesen werden. Die Zuständigkeit 20.j/20.n, §14-Ziele und
-RESOURCE-FINAL-809 bleiben verbindlich. Die Korrektur erweitert keine Core-API.
+```sh
+python3 -I -B tools/prepare_final.py low-resource-prepare --output /messplatz/constrained
+python3 -I -B tools/prepare_final.py low-resource-run --directory /messplatz/constrained --expected-plan-sha256 SHA256_DER_LOW_RESOURCE_JSON --python /runtimes/python3.14 --distribution pyz --output /messplatz/constrained-pyz-314
+```
+
+Dies sind spätere explizite Messplatzaktionen gemäß RESOURCE-FINAL-809. Kein
+Gate startet dadurch jetzt den vollständigen Referenzlauf. Beide portablen
+Distributionen und alle unterstützten Python-Minors brauchen eigene Originale.
+Vorbereitung bindet den aktuellen Build, sämtliche nativen Fixturebytes,
+Messmethode und Historyfälle mit genau 0 und 100000 Einträgen. Das große
+Referenzfixture wird nicht in gewöhnliche Beobachtertests hineinkopiert.
+
+Version/Help/Capabilities werden als echte kalte Prozesse gemessen; Help
+besitzt keinen Text-/Layoutoracle. Interner Preflight wird separat nach dem
+nativen Version-Bootstrap instrumentiert, ohne einen Fachhandler zu starten.
+Sein internes CPU-/Wallintervall und zusätzlicher Prozesspeak-RSS stehen neben
+GNU-time-Werten des gesamten Beobachterprozesses. Nur Projektkonfiguration
+und aktuelle begrenzte Betriebsmetadaten dürfen geöffnet/enumeriert werden;
+Receiptgeschichte, Modelldaten, Anhänge, Code und Archive sind keine Inputs.
+
+Numerische Fälle verwenden Warm-up plus fünf Läufe: Median, doppelte
+Einzellauf-Zeitgrenze und RSS jedes Versuchs einschließlich Warm-up bleiben
+getrennte Prüfungen. Kein Wegwerfen oder Retry eines fehlgeschlagenen Laufs.
+Jeder Bericht bleibt `final_acceptance=pending`, `release_accepted=false`.

@@ -126,14 +126,14 @@ def test_metadata_binds_variant_effects_without_loading_runtime(command, kind):
     assert 'explicit_external_private_workspace' in variant['operating_effects']
     assert variant['result_schema'] == 'ai-runtime-' + command.split('.')[1] + '-v1'
     # W.4.1 preserves the ordinary command's budget contract (N.2/O).
-    expected_budget = {'bundle.verify': 'runtime-budget-v2', 'bundle.extract': None}[command]
+    expected_budget = 'runtime-budget-v2'
     assert variant['budget_policy_version'] == expected_budget
     assert invocation.command.budget_policy_version == expected_budget
     assert described.as_dict()['result']['budget_policy_version'] == expected_budget
     document = described.as_dict()['result']
     with no_write_attempts():
         validate_result_document('command-description-v1', document)
-        # Budgeted Verify and nullable Extract variants remain closed and typed;
+        # Both budgeted variants remain closed and typed;
         # adding its declared fields must not admit arbitrary machine claims.
         for field, value in (('result_schema', ''), ('result_schema', False),
                 ('required_write_paths', 'runtime_workspace'), ('required_write_paths', [False]),

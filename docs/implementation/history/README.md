@@ -779,3 +779,5 @@
 - [Bundle 876 — Standardperformance-Instrumentierung](bundle-876-standard-performance.md).
 
 - [Bundle 877 — native Messaufrufe und offener Profilnachweis](bundle-877-native-measurement-invocation.md).
+
+- [Bundle 878 — vollständige Low-Resource-Instrumentierung](bundle-878-low-resource.md).

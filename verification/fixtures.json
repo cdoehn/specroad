@@ -484,6 +484,10 @@
       "kind": "Owned exact-tag glossary terms, literal text selectors and explicit placeholders; no linguistic interpretation, live inventory or approval.",
       "provider": "tests/support/literal_lint.py:observe"
     },
+    "SR-FIX-LOW-RESOURCE-v1": {
+      "kind": "Four complete native records, one relation, two short plans; immutable portable build; private actual writes. Separate single 100000-receipt boundary. Full reference data retained outside regular instrumentation fixtures.",
+      "provider": "tests/test_low_resource_acceptance.py"
+    },
     "SR-FIX-MERGE-CLI-v1": {
       "description": "Small complete native Base/Ours/Theirs variants with primary document and real baseline/source adapters, isolated Work/transport/backup/writer paths and explicit synthetic host authority; no fabricated validation or permission.",
       "kind": "native_synthetic_projects"
@@ -1267,6 +1271,7 @@
     "SR-FIX-LANGUAGE-REGISTRY-v1",
     "SR-FIX-LEGACY-MANIFEST-v1",
     "SR-FIX-LITERAL-LINT-v1",
+    "SR-FIX-LOW-RESOURCE-v1",
     "SR-FIX-MERGE-CLI-v1",
     "SR-FIX-MERGE-COLLECTIONS-v1",
     "SR-FIX-MERGE-CONFLICTS-v1",

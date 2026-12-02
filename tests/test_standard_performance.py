@@ -33,10 +33,7 @@ def test_complete_native_operator_and_private_writes(performance_workspace,tmp_p
     assert result.returncode == 0,(result.stdout,result.stderr)
     value = complete_result(result.stdout)
     binding=case['resource_profile']
-    if case_id.startswith(('validate-', 'plan-write-')):
-        assert binding['effective_profile'] is None and not binding['verified']
-    else:
-        assert binding['effective_profile'] == 'standard' and binding['verified']
+    assert binding['effective_profile'] == 'standard' and binding['verified']
     assert value['summary']['force']['requested'] == case_id.endswith('-force')
     assert value['summary']['complete'] and value['result'] is not None
     if case_id.startswith('query-'):
@@ -74,10 +71,8 @@ def test_exact_thresholds_and_full_reference_case_matrix():
     from dev.final_preparation.invocation import resource_arguments
     from dev.final_preparation.measurement import launch
     for operator in (['validate'], ['plan','update',identity('IPLAN',1)]):
-        with pytest.raises(ValueError,match='resource_profile_not_supported'):
-            resource_arguments(operator,'constrained')
-    with pytest.raises(ValueError,match='resource_profile_not_supported'):
-        launch(sys.executable,Path('unused'),'module','constrained',['validate'])
+        assert resource_arguments(operator,'constrained') == ['--resource-profile','constrained']
+    assert launch(sys.executable,Path('unused'),'module','constrained',['validate'])[-2:] == ['--resource-profile','constrained']
     assert {c['case_id'] for c in cases_for('plans-many')} >= {
         n+'-'+mode for n in ('plan-parse','plan-write','plan-progress','plan-coverage','plan-impact') for mode in ('normal','force')}
 

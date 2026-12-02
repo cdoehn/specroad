@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 652 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 653 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -658,12 +658,16 @@ nach vier Aufruffehlern ohne Commit. **969/999** bleiben bestätigt; die unten
 vorbereitete Position 972/999 benötigt das eigene Gate von 20.i.C.
 Fehlende native Profilfähigkeit bleibt offen; danach 20.j.W.
 
+[Bundle 878](history/bundle-878-low-resource.md) bestätigt den sauberen Stand 972/999.
+Der Zielstand 973/999 nach 20.j.W gilt erst nach dessen eigenem erfolgreichen
+Apply-Gate und Commit; danach 20.j.R. Finale Ressourcenbelege bleiben offen.
+
 ```yaml
-plan_revision: 652
+plan_revision: 653
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 972
-last_completed_plan_commit: 20.i.C
-next_plan_commit: 20.j.W
+implementation_plan_commits_completed: 973
+last_completed_plan_commit: 20.j.W
+next_plan_commit: 20.j.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 877

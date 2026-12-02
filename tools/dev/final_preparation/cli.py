@@ -21,6 +21,14 @@ def parser():
     run.add_argument('--distribution', choices=['module','pyz'], required=True)
     run.add_argument('--profile', choices=['standard','constrained'], required=True)
     run.add_argument('--output', type=Path, required=True)
+    low = commands.add_parser('low-resource-prepare')
+    low.add_argument('--output', type=Path, required=True)
+    low = commands.add_parser('low-resource-run')
+    low.add_argument('--directory', type=Path, required=True)
+    low.add_argument('--expected-plan-sha256', required=True)
+    low.add_argument('--python', type=Path, required=True)
+    low.add_argument('--distribution', choices=['module','pyz'], required=True)
+    low.add_argument('--output', type=Path, required=True)
     perf = commands.add_parser('performance-prepare')
     perf.add_argument('--fixture', choices=sorted(PRESETS), required=True)
     perf.add_argument('--output', type=Path, required=True)
@@ -53,7 +61,14 @@ def parser():
 def main(root, argv=None):
     args = parser().parse_args(argv)
     try:
-        if args.command == 'performance-prepare':
+        if args.command == 'low-resource-prepare':
+            from .low_resource import prepare_low_resource
+            value = prepare_low_resource(root,args.output)
+        elif args.command == 'low-resource-run':
+            from .low_resource import run_low_resource
+            value = run_low_resource(args.directory,args.output,expected_plan_sha256=args.expected_plan_sha256,
+                python=args.python,distribution=args.distribution)
+        elif args.command == 'performance-prepare':
             from .performance import prepare_performance
             value = prepare_performance(root,args.output,args.fixture)
         elif args.command == 'performance-run':
