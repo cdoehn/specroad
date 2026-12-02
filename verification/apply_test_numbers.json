@@ -31740,6 +31740,9 @@
     "tests/test_legacy_cli_completion.py::test_format_history_accepts_only_original_or_exact_prepared_normalization[third_representation]",
     "tests/test_legacy_cli_completion.py::test_validate_checks_native_document_roles_without_writes",
     "tests/test_legacy_cli_completion.py::test_validate_empty_selection_and_live_source_service_keep_their_boundaries",
-    "tests/test_legacy_cli_completion.py::test_validate_rechecks_original_bytes_after_native_specialists"
+    "tests/test_legacy_cli_completion.py::test_validate_rechecks_original_bytes_after_native_specialists",
+    "tests/test_integration_matrix.py::test_closed_inventory_is_open_without_a_current_execution",
+    "tests/test_integration_matrix.py::test_original_current_run_is_bound_without_granting_human_or_resource_acceptance",
+    "tests/test_integration_matrix.py::test_required_native_plan_selects_each_exact_identity_once"
   ]
 }

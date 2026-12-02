@@ -28,7 +28,7 @@ class LegacyTests(unittest.TestCase):
 '''
 
 
-def seed(root, *, outcome='passed', regressions=False):
+def seed(root, *, outcome='passed', regressions=False, integration=False):
     snippets = {
         'passed': '',
         'failed': '    assert False, "owned intentional failure"\n',
@@ -60,6 +60,9 @@ def seed(root, *, outcome='passed', regressions=False):
             'regressions': [{'regression_id': 'R-%02d' % i, 'requirement_id': 'SR-REQ-0650',
                 'verification_id': 'SR-VER-0041', 'contract': 'Toy binding validation only, not production R-case evidence.',
                 'test_ids': [NATIVE_IDS[0] if i % 2 else LEGACY_ID]} for i in range(1, 48)]}))
+    if integration:
+        from support.integration_matrix import seed_matrix
+        seed_matrix(root, [*NATIVE_IDS, LEGACY_ID])
     code, collection = check(root)
     assert code == 0 and collection['tests_run'] == 0
     target = root / 'build/evidence.json'

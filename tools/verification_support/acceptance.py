@@ -12,6 +12,7 @@ from .common import CatalogError, json_bytes, read_object, sha256
 from .acceptance_evidence import selected_run_status
 from .regressions import load_regressions, regression_report
 from .identity import source_identity
+from .integration_matrix import load_integration_matrix, integration_report
 
 
 def assemble_acceptance(root, collection, *, binding=None, report=None):
@@ -29,6 +30,7 @@ This report is a development inventory, never a release authorization.
     index, _ = read_object(root / 'verification/catalog.json')
     _, fixture_hash = read_object(root / 'verification/fixtures.json')
     regressions = load_regressions(root, collection)
+    integration = load_integration_matrix(root, collection)
     status, outcomes = selected_run_status(catalog, collection, source, binding, report)
     nodes = {v: k for k, v in collection['nodeid_to_test_id'].items()}
     rows = []
@@ -71,6 +73,12 @@ This report is a development inventory, never a release authorization.
                                for s in ('open', 'partial', 'failed', 'passed', 'stale', 'invalid')},
         'automation_policy': index.get('automation_policy'),
         'regressions': regression_report(regressions, status, report),
+        'integration_matrix': integration_report(integration, status, report, evidence_binding={
+            'source_sha256': source, 'specification_sha256': catalog.specification_sha256,
+            'catalog_sha256': catalog.catalog_sha256,
+            'collection_sha256': sha256(json_bytes(collection)),
+            'report_sha256': sha256(json_bytes(report)) if report is not None else None,
+            'selected_run': dict(binding) if binding is not None else None}),
         'behavior_evidence_complete': catalog.complete and bool(rows) and all(r['status'] == 'passed' for r in rows),
         'original_specification_accepted': False, 'release_approved': False,
         'release_gate': 'not_evaluated',

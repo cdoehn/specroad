@@ -35,6 +35,10 @@ def test_actual_subset_gate_keeps_unexecuted_partial_and_manual_cases_separate(t
     index = json.loads(index_path.read_bytes())
     index['test_case_ids'] = index['required_test_case_ids'] = [row['test_case_id'] for row in (first, partial, manual)]
     index_path.write_bytes(json_bytes(index))
+    from support.integration_matrix import seed_matrix
+    matrix = seed_matrix(root, [ids[0]])
+    matrix['cases'][86]['test_ids'] = ids[1:3]
+    (root / 'verification/integration_matrix.json').write_bytes(json_bytes(matrix))
     (root / '.gitignore').write_text('build/\n__pycache__/\n*.pyc\n')
     (root / POLICY).write_bytes(json_bytes(POLICY_VALUE))
     (root / 'verification/test_runtime_policy.json').write_bytes(json_bytes({
@@ -66,6 +70,15 @@ def test_actual_subset_gate_keeps_unexecuted_partial_and_manual_cases_separate(t
     assert rows[2]['not_automated_by_user_policy'] == 'TD-001' and rows[2]['evidence_binding'] is None
     assert all(row['original_requirement_accepted'] is False for row in rows)
     assert report['full_suite_passed'] is None and report['release_approved'] is False
+    integration = report['integration_matrix']
+    assert integration['counts']['passed'] == 94 and integration['counts']['partial'] == 1
+    assert not integration['all_technical_cases_passed']
+    uncompleted = integration['cases'][86]
+    assert uncompleted['case_id'] == 'R-87' and uncompleted['executed_test_ids'] == [ids[1]]
+    assert uncompleted['unexecuted_test_ids'] == [ids[2]]
+    assert uncompleted['evidence_binding']['observations_sha256'] == report['gate']['observations_sha256']
+    assert integration['human_acceptance'] == integration['resource_acceptance'] == 'not_evaluated'
+    assert not integration['release_approved']
     assert report['original_report_sha256']['observations.json'] == sha256((gate / 'observations.json').read_bytes()).hexdigest()
     assert report == assemble_apply_acceptance(root, gate, source=source, head=head, test_plan=plan)
     output = root / 'build/selected-acceptance.json'

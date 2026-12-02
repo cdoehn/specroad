@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 631 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 632 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -631,12 +631,16 @@ der folgende Zielstand 21.v.C gilt erst nach dessen eigenem erfolgreichen Gate.
 den vollständigen R/C-Rest und korrigiert die belegten Testerwartungen.
 Bestätigt bleiben 955/999; Ziel 21.v.C erst nach seinem eigenen Gate und Commit.
 
+[Bundle 872](history/bundle-872-current-integration-matrix.md) bestätigt 957/999 nach dem sauberen 871-Result.
+Der folgende Zielstand 958/999 nach 21.w.W gilt erst nach dessen eigenem
+erfolgreichen Apply-Gate und Commit; danach 21.w.R.
+
 ```yaml
-plan_revision: 631
+plan_revision: 632
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 957
-last_completed_plan_commit: 21.v.C
-next_plan_commit: 21.w.W
+implementation_plan_commits_completed: 958
+last_completed_plan_commit: 21.w.W
+next_plan_commit: 21.w.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 871

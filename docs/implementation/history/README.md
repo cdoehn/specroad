@@ -767,3 +767,5 @@
 - [Bundle 870 — vollständiger Korrekturrest 21.v.R/C](bundle-870-legacy-cli-correction.md).
 
 - [Bundle 871 — vollständiger Korrekturrest 21.v.R/C](bundle-871-legacy-cli-correction.md).
+
+- [Bundle 872 — aktuelle Integrationsmatrix und Distributionsparität](bundle-872-current-integration-matrix.md).

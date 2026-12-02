@@ -11,6 +11,7 @@ from .acceptance import assemble_acceptance
 from .apply_gate import verify_commit_gate
 from .common import CatalogError, read_object, sha256
 from .identity import source_identity
+from .integration_matrix import load_integration_matrix, integration_report
 
 
 def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
@@ -23,6 +24,14 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
     selection, _ = read_object(directory / 'selection.json')
     observed, _ = read_object(directory / 'observations.json')
     inventory = assemble_acceptance(root, collection)
+    integration = integration_report(load_integration_matrix(root, collection), 'current', observed,
+        evidence_binding={'source_sha256': source, 'base_commit': head,
+            'commit_id': test_plan['commit_id'],
+            'specification_sha256': inventory['specification_sha256'],
+            'catalog_sha256': inventory['catalog_sha256'],
+            'collection_sha256': inventory['collection_sha256'],
+            'selection_sha256': proof['selection_sha256'],
+            'observations_sha256': proof['observations_sha256']})
     rows = []
     actual = observed['test_outcomes']
     for original in inventory['cases']:
@@ -68,6 +77,7 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'unmapped_test_ids': inventory['unmapped_test_ids'],
         'catalog_complete': inventory['catalog_complete'],
         'cases': rows, 'case_counts': dict(sorted(Counter(row['status'] for row in rows).items())),
+        'integration_matrix': integration,
         'legacy_case_count': sum('legacy_acceptance' in row for row in rows),
         'full_suite_passed': None, 'original_specification_accepted': False,
         'release_approved': False, 'release_gate': 'not_evaluated'}
