@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 642 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 643 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -640,21 +640,21 @@ damit **961/999**. Der vollständige Rest 21.x.R/C erhält eigene Gates;
 der folgende Zielstand 21.x.C gilt erst nach seinem erfolgreichen Commit.
 
 [Bundle 874](history/bundle-874-final-preparation.md) bestätigt den sauberen Stand 963/999.
-Der Zielstand 965/999 nach 21.y.R gilt erst nach dessen erfolgreichem
-eigenem Apply-Gate und Commit; danach 21.y.C.
+Der Zielstand 966/999 nach 21.y.C gilt erst nach dessen erfolgreichem
+eigenem Apply-Gate und Commit; danach 21.z.W.
 
 [Korrektur 875](history/bundle-875-native-preparation-readers.md) erhält nach dem Fehler-Result von 874
 den bestätigten Stand **963/999** und alle sechs offenen IDs/Rollen.
 Native Requirement-Leser und die Trägerpfade der Revieweingänge werden
-korrigiert. Der folgende Zielstand 965/999 nach 21.y.R gilt erst
-nach dem eigenen erfolgreichen Apply-Gate und Commit; danach 21.y.C.
+korrigiert. Der folgende Zielstand 966/999 nach 21.y.C gilt erst
+nach dem eigenen erfolgreichen Apply-Gate und Commit; danach 21.z.W.
 
 ```yaml
-plan_revision: 642
+plan_revision: 643
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 965
-last_completed_plan_commit: 21.y.R
-next_plan_commit: 21.y.C
+implementation_plan_commits_completed: 966
+last_completed_plan_commit: 21.y.C
+next_plan_commit: 21.z.W
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 873
