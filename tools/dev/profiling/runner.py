@@ -24,6 +24,7 @@ from .process import execute, interrupt_on_term
 from .resources import cpu_slots
 from .selection import history_path, slowest
 from .store import Store
+from .environment import measurement_environment
 
 
 def execution_command(snapshot, directory, request, workers, limit, trace):
@@ -84,7 +85,8 @@ def run(root, args, selectors):
                     worker_limit=args.worker_limit, platform=platform_identity(),
                     python=sys.executable, traced=True,
                     profiler='cProfile per setup/call/teardown in the test worker thread',
-                    line_events='sys.monitoring for the test function on Python 3.12+')
+                    line_events='sys.monitoring for the test function on Python 3.12+',
+                    measurement_environment=measurement_environment(trace))
     pairs, observation, code, error, status = {}, {}, None, None, 'failed'
     with Store(database, root, create=True) as store, interrupt_on_term():
         store.create_run(identifier, root, directory, settings)
@@ -127,6 +129,8 @@ def run(root, args, selectors):
                            samples=directory / 'raw' / 'resources.jsonl')
             observation, _ = read_object(directory / 'observations.json')
             check_observation(observation, pairs, code, resources)
+            if measurement_environment(trace) != settings['measurement_environment']:
+                raise ValueError('The profiling host or runtime changed during execution')
             if source_identity(snapshot) != source:
                 raise ValueError('Profiled source changed during execution')
             pids = [row[0] for row in store.db.execute('SELECT DISTINCT pid FROM tests WHERE run_id=?', (identifier,))]

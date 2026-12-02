@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import tempfile
+import re
 
 from dev.profiling.artifacts import export
 from dev.profiling.common import digest as profile_digest
@@ -9,6 +10,14 @@ from dev.profiling.store import reader
 from .files import digest, encoded, require
 
 PHASES = ('setup', 'call', 'teardown')
+
+
+def host_bound(value):
+    return (type(value) is dict and set(value) == {'host_sha256','kernel','machine','python_build','python_sha256','tracer_sha256'}
+        and all(type(value[k]) is str and re.fullmatch('[0-9a-f]{64}', value[k]) for k in ('host_sha256','python_sha256','tracer_sha256'))
+        and all(type(value[k]) is str and value[k] for k in ('kernel','machine'))
+        and type(value['python_build']) is list and len(value['python_build']) == 2
+        and all(type(v) is str and v for v in value['python_build']))
 
 
 def snapshot(database, identifier):
@@ -42,12 +51,14 @@ def snapshot(database, identifier):
                 path.unlink()
         originals = {a['path']:dict(kind=a['kind'],sha256=a['sha256'],size=a['byte_count']) for a in artifacts}
         settings = json.loads(run['settings_json'])
-        require(run['source_sha256'] and type(run['workers']) is int and run['workers'] > 0, 'unbound_profile')
+        require(type(run['source_sha256']) is str and re.fullmatch('[0-9a-f]{64}',run['source_sha256'])
+                and type(run['workers']) is int and run['workers'] > 0, 'unbound_profile')
         comparable = {k:settings.get(k) for k in ('platform','python','traced','profiler','line_events','worker_limit')}
         require(all(value is not None for value in comparable.values()), 'missing_profile_environment')
         return dict(source_sha256=run['source_sha256'], selection_sha256=run['selection_sha256'],
             workers=run['workers'], environment=comparable, tests=timings, originals=originals,
-            original_inventory_sha256=digest(encoded(originals)), instrumented=True)
+            original_inventory_sha256=digest(encoded(originals)), instrumented=True,
+            measurement_environment=settings.get('measurement_environment'))
 
 
 def comparison_plan(before):
@@ -63,6 +74,10 @@ def comparison_plan(before):
 
 def compare(before, after):
     reasons = []
+    if not all(host_bound(v.get('measurement_environment')) for v in (before,after)):
+        reasons.append('missing_original_host_runtime_binding')
+    elif before['measurement_environment'] != after['measurement_environment']:
+        reasons.append('different_host_runtime')
     for field in ('selection_sha256','workers','environment'):
         if before[field] != after[field]:
             reasons.append('different_' + field)

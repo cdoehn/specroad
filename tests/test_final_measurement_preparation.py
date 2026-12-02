@@ -91,7 +91,8 @@ def test_one_actual_process_retains_stdout_stderr_cpu_wall_and_rss_without_retry
     assert result['maxrss_bytes'] > 0
     assert (tmp_path/'stdout').read_bytes() == b'complete output\n'
     assert (tmp_path/'stderr').read_bytes() == b'diagnostic\n'
-    assert set(result['files']) == {'stdout','stderr','time.txt'}
+    assert set(result['files']) == {'stdout','stderr','time.txt','environment-samples.json'}
+    assert type(result['invalid_window_reasons']) is list
 
 
 def test_preparation_binds_actual_build_fixture_and_unexecuted_recipe(tmp_path,monkeypatch):

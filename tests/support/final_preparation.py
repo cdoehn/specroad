@@ -13,7 +13,9 @@ def profile(root, name='run', elapsed=100):
     node, tid = 'tests/test_example.py::test_example', 'test_example'
     settings = dict(platform={'implementation':'cpython','python':'3.14.4','system':'Linux','machine':'x86_64'},
         python='/synthetic/python', traced=True, profiler='cProfile per setup/call/teardown in the test worker thread',
-        line_events='sys.monitoring for the test function on Python 3.12+', worker_limit=1)
+        line_events='sys.monitoring for the test function on Python 3.12+', worker_limit=1,
+        measurement_environment=dict(host_sha256='1'*64,kernel='synthetic-kernel',machine='x86_64',
+            python_build=['synthetic','build'],python_sha256='2'*64,tracer_sha256='3'*64))
     with Store(path, root, create=True) as store:
         store.create_run(name, root, raw, settings)
         store.select(name, {node:tid}, {}, digest(name), digest({node:tid}), 1)

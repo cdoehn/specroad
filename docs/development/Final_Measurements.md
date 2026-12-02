@@ -30,7 +30,7 @@ mit wenigen vollständigen Artefakten aufgerufen; keine Referenzmessung läuft
 als Nebenwirkung des normalen Testgates.
 
 ```sh
-python3 -I -B tools/prepare_final.py measure-run --workspace /messplatz/klein --python /runtimes/python3.14 --distribution pyz --profile standard --output /messplatz/lauf-1
+python3 -I -B tools/prepare_final.py measure-run --workspace /messplatz/klein --expected-preparation-sha256 VOLLSTAENDIGER_SHA256 --python /runtimes/python3.14 --distribution pyz --profile standard --output /messplatz/lauf-1
 ```
 
 Ein Warm-up und fünf serielle kalte Prozesse liefern volle stdout-/stderr-
@@ -76,3 +76,40 @@ Die Ausgabe enthält pro Test alle drei Zeiten und Differenzen. Ein Nullwert
 im Vorher-Nenner liefert keinen Prozentwert. Instrumentierte Zeiten sind
 ausdrücklich keine uninstrumentierten Produktbenchmarks und kein Beweis
 einer allgemeinen Beschleunigung der Gesamtsuite.
+
+## Gültige Messfenster und ursprüngliche Hostbindung
+
+Vor dem expliziten Start den vollständigen SHA-256 von `preparation.json`
+übergeben. Matrix, Messskripte, Core und vollständige Fixturebytes werden
+erneut geprüft. `benchmark-platform.json` erfasst CPU-Modell, Stepping,
+Microcode, physische/logische Kerne, RAM, Kernel, Distribution, Dateisystem,
+Mountoptionen, Blockgerät, exakte CPython-Version/-Build und Interpreterhash.
+Nicht ohne besondere Rechte beobachtbarer RAM-Takt bleibt ausdrücklich
+unbekannt; ein unbekannter verpflichtender Plattformwert erlaubt keinen Pass.
+
+Der unabhängige Beobachter protokolliert Governor, Swap, Throttlingzähler
+und fremde CPU-Aktivität während des Prozesses. Samples können kürzere
+Aktivität zwischen Abtastungen nicht ausschließen; sie sind keine Reservierung
+des Hosts. Der Betreiber muss den Messplatz vorher nach dem vorhandenen
+Reservierungsverfahren aus dem Testpool nehmen, laufende fremde Aufgaben
+beenden lassen und hinterher den ursprünglichen Betrieb wiederherstellen.
+Das Werkzeug verändert weder Hostpool noch Governor, Swap oder Dienste.
+Unklare Bedingungen und Änderungen werden als ungültiges Fenster erhalten;
+keine automatische Wiederholung zur Auswahl günstigerer Messwerte.
+
+Raw-Dateien, Plattform, Vorbereitung, Messmethode und Ausgabeinventar sind
+miteinander gebunden. Die Beobachter-CPU wird separat ausgewiesen. `observed`
+bezeichnet nur vollständige beobachtete Messfenster: kein Pass für Zielwerte,
+keine vollständige Runtime-/Distributionsmatrix und keine Finalfreigabe.
+GNU-time-RSS wird nach der bestehenden Linux-Semantik mit 1024 in Bytes
+umgerechnet. Der Wallwert umfasst den tatsächlichen Prozessaufruf samt
+GNU-time-Wrapper; die Monitor-Abschlusszeit wird nicht hinzuaddiert.
+Zusätzliche Analyzer-Prozessbäume behalten ihre eigene T.10-Messmethode.
+
+Künftige explizite Profilingläufe speichern Host-, Kernel-, Interpreter- und
+Tracerbindung und prüfen sie zum Abschluss erneut. Historische Profile ohne
+diesen Originalbeleg bleiben für Ursachenanalyse und identische Testauswahl
+nutzbar, werden aber nicht nachträglich mit dem heutigen Host versehen:
+`missing_original_host_runtime_binding` verhindert den Prozentvergleich.
+Eine neue autorisierte Vergleichsbasis braucht echte Originalbeobachtungen,
+keine geschätzte oder aus Erinnerung nachgetragene Herkunft.

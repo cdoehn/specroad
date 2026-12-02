@@ -16,6 +16,7 @@ def parser():
     prepare.add_argument('--output', type=Path, required=True)
     run = commands.add_parser('measure-run')
     run.add_argument('--workspace', type=Path, required=True)
+    run.add_argument('--expected-preparation-sha256', required=True)
     run.add_argument('--python', type=Path, required=True)
     run.add_argument('--distribution', choices=['module','pyz'], required=True)
     run.add_argument('--profile', choices=['standard','constrained'], required=True)
@@ -39,7 +40,7 @@ def main(root, argv=None):
             value = prepare(root, args.output, args.fixture)
         elif args.command == 'measure-run':
             from .measurement import measure
-            value = measure(args.workspace, args.output, python=args.python,
+            value = measure(args.workspace, args.output, expected_preparation_sha256=args.expected_preparation_sha256, python=args.python,
                 distribution=args.distribution, profile=args.profile)
         else:
             from .profiles import snapshot, comparison_plan, compare
