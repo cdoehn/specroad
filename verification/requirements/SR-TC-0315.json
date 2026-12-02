@@ -14,7 +14,8 @@
     7
   ],
   "fixture_ids": [
-    "SR-FIX-NORMAL-ADAPTERS-v1"
+    "SR-FIX-NORMAL-ADAPTERS-v1",
+    "SR-FIX-OWNED-TEMP-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -34,14 +35,20 @@
   ],
   "legacy_acceptance": {
     "assigned_group": "21.r",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "0f88610389d85c15267cc1bc75b154e91897a047dd3613dbfeefbf4fe0bfa2ff",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -53,19 +60,45 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "18.v/18.w/18.x: finish specialist/bootstrap integration, removal of legacy repair entrypoints and complete format/manual Git restart acceptance.",
+        "This stage is prepared in Dev; actual passing Apply evidence and explicit product release remain required.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "171d705ad239a11fbbef358e2d3cc7b13fb357649fb9235a4a904b2e8ff5c28f"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 127,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "171d705ad239a11fbbef358e2d3cc7b13fb357649fb9235a4a904b2e8ff5c28f",
+      "mapped_tests": 127,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "18.v/18.w/18.x: finish specialist/bootstrap integration, removal of legacy repair entrypoints and complete format/manual Git restart acceptance.",
-    "This stage is prepared in Dev; actual passing Apply evidence and explicit product release remain required.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "expected": "A fully checked normal effect and bound original completion, or a preserved refusal/interruption state. No automatic repair, duplicate revision or inferred current target from historical receipts.",
     "kind": "behavior",
     "requirement_contract": "`import apply` MUSS den vollständig an Eingang und aktuelle Basis gebundenen Importplan über den gemeinsamen Change-Plan- und Schreibschutzvertrag anwenden.",
-    "scope": "18.u normal ChangePlan adapters, common preflight and completion readers. Specialist/root creation and recovery-command removal remain 18.v/18.w; final format/manual Git restart acceptance is 18.x."
+    "scope": "18.u normal ChangePlan adapters, common preflight and completion readers. Specialist/root creation and recovery-command removal remain 18.v/18.w; final format/manual Git restart acceptance is 18.x. 21.v.R: Actual CSV/NDJSON/ReqIF/ReqIFZ bytes, explicit mapping/profile and original metadata, unaccepted losses, native original preservation, single-Plan preconditions, guarded publication, byte conflicts, exact replay and Force overrides. Incoming attachments and registry candidates use the same target/writer/receipt path."
   },
   "preconditions": [
     "Actual Apply evidence for the guarded normal writer and current 18.u adapter integration is required. Fixture authorities are synthetic; no human approval or release is inferred."
@@ -212,11 +245,46 @@
     "tests/test_import_execution_right.py::test_untyped_host_inputs_fail_without_trusting_submitted_fields[plan_bytes-not-bytes]",
     "tests/test_import_execution_right.py::test_untyped_host_inputs_fail_without_trusting_submitted_fields[policy-value1]",
     "tests/test_import_execution_right.py::test_untyped_host_inputs_fail_without_trusting_submitted_fields[strict-1]",
+    "tests/test_incoming_resource_operations.py::test_attachment_remove_keeps_original_payload_bytes",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_is_a_native_guarded_effect_and_an_exact_model_declaration",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[content]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[existing]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[hash]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[immutable]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[path]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[size]",
+    "tests/test_incoming_resource_operations.py::test_registry_resource_cannot_rebind_or_remove_existing_external_identity",
     "tests/test_normal_write_adapters.py::test_each_normal_adapter_has_one_complete_guarded_effect[import]",
     "tests/test_normal_write_adapters.py::test_each_normal_adapter_has_one_complete_guarded_effect[measurement-import]",
     "tests/test_normal_write_adapters.py::test_each_normal_adapter_refuses_without_modifying_originals[blocked-import]",
     "tests/test_normal_write_adapters.py::test_each_normal_adapter_refuses_without_modifying_originals[blocked-measurement-import]",
     "tests/test_normal_write_adapters.py::test_each_normal_adapter_refuses_without_modifying_originals[denied-import]",
-    "tests/test_normal_write_adapters.py::test_each_normal_adapter_refuses_without_modifying_originals[denied-measurement-import]"
+    "tests/test_normal_write_adapters.py::test_each_normal_adapter_refuses_without_modifying_originals[denied-measurement-import]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-plan.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-request.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[supplier.csv]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[create_new_revision]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[error]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[skip]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[update_if_unchanged]",
+    "tests/test_raw_import_cli.py::test_csv_publication_has_actual_completion_and_exact_repeat",
+    "tests/test_raw_import_cli.py::test_explicit_force_retains_wrong_report_hash_as_override",
+    "tests/test_raw_import_cli.py::test_import_dry_run_never_claims_completion_and_honors_fail_on_change",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[csv]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[ndjson]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[reqif]",
+    "tests/test_raw_import_cli.py::test_input_replacement_during_real_authorization_cannot_commit",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[duplicate_id]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[missing_template]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unknown_metadata]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unmapped_column]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[wrong_mapping]",
+    "tests/test_raw_import_cli.py::test_ndjson_native_plan_keeps_exact_operations_and_preconditions",
+    "tests/test_raw_import_cli.py::test_raw_import_redirect_creates_only_a_reviewable_draft_and_replays",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[ndjson]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqif]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]"
   ]
 }

@@ -30,7 +30,7 @@ def test_all_operation_shapes_can_coexist_without_execution():
                               {'kind':'file','path':'attachments/a.bin','expected_byte_sha256':'f'*64},
                               {'kind':'absent','path':'spec/new.json'}]
     plan = prepare_change_plan(value)
-    assert len(plan.operations) == 15
+    assert len(plan.operations) == 16
     assert {op.op for op in plan.operations} == set(OPERATION_TYPES) - {'plan_edit', 'resource_replace'}
     raw = resource_plan()
     assert ChangePlan(raw.canonical_bytes).data == raw.data

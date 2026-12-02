@@ -17,6 +17,13 @@ def example_inputs(root, command):
 
 def assert_example_outcome(command, result):
     """Keep all prior success assertions; bind new unavailable examples exactly."""
+    if command.command_id == 'release.readiness':
+        # The new example intentionally supplies an unapproved Release.
+        # A complete negative observation must not advertise approval.
+        value = result.as_dict()['result']
+        assert result.exit_code == 3 and value['ready'] is False, result.as_dict()
+        assert len(value['gates']) == 8
+        return
     unavailable = command.command_id in ('analyzer.run', 'analyzer.evaluate')
     assert result.exit_code == (5 if unavailable else 0), (command.command_id, result.as_dict())
     if command.command_id == 'analyzer.run':

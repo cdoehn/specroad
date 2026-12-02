@@ -10,14 +10,20 @@
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "21.f",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "dfe3fefd2f9cb27d1148466cdcc7b487f61dc66dddd5718a8e4256a43f678e46",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -29,19 +35,45 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "Bind registered relation-status CLI/envelopes and authentic complete current project/history acquisition; integrate active review policy in remaining product assessments.",
+        "Verify applicable supported-platform and full product acceptance contracts.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+        "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
+      ],
+      "manifest_sha256": "739e396d18d94a7b6a435184a4b0bbc8db4f3f60fd98b1dca695ff306bef2a47"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 65,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "739e396d18d94a7b6a435184a4b0bbc8db4f3f60fd98b1dca695ff306bef2a47",
+      "mapped_tests": 65,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "Bind registered relation-status CLI/envelopes and authentic complete current project/history acquisition; integrate active review policy in remaining product assessments.",
-    "Verify applicable supported-platform and full product acceptance contracts.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.f; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-    "Bundle 819: shared plan graph/review integration prepared; original normal-mode and final release requirements retained, stage-specific Apply still required."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "`specroad relation status [<ID>]` MUSS alle Relationsreviewzustände einschließlich auslösender Revisionen, letzter Reviewentscheidung und erforderlicher Reparatur stabil sortiert ausgeben.",
-    "scope": "Owned read-only relation-status-v1 API reports stable incident-edge selection, current and reviewed endpoint revisions/hashes, controlling versus latest historical decision, hash-change causes, distinct required repairs, exact diagnostic positions and bound profile severity. No registered CLI, on-disk complete history acquisition or approval is claimed. R: compact and enriched APIs agree under active profile severity; protected structural and negative outcomes, exact history ties, passive metadata gaps, incident filtering and complete-input validation remain observable. Native rejection then confirmation and receipt retry leave the Requirement proposed/5 and byte-identical while the relation becomes current. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained."
+    "scope": "Owned read-only relation-status-v1 API reports stable incident-edge selection, current and reviewed endpoint revisions/hashes, controlling versus latest historical decision, hash-change causes, distinct required repairs, exact diagnostic positions and bound profile severity. No registered CLI, on-disk complete history acquisition or approval is claimed. R: compact and enriched APIs agree under active profile severity; protected structural and negative outcomes, exact history ties, passive metadata gaps, incident filtering and complete-input validation remain observable. Native rejection then confirmation and receipt retry leave the Requirement proposed/5 and byte-identical while the relation becomes current. Shared real Markdown/JSON inventory, exact stored and derived edges, many-to-many tasks, native checkbox byte isolation, inverse/public trace and original review binding. Existing graph, hierarchy, obligation, review history, lifecycle and release behavior references are retained. 21.v.R: Native Baseline show/verify/compare and relation/coverage/readiness read adapters over original current bytes. Incomplete readiness remains negative with eight native gates; no human decision is inferred."
   },
   "preconditions": [
     "Owned complete supplied TargetModel with exact Core-first profile resources and field-valid passive review history; no host or history authenticity is inferred.",
@@ -69,6 +101,41 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0281",
   "test_ids": [
+    "tests/test_legacy_cli_completion.py::test_bad_verification_descriptor_never_becomes_a_coverage_success",
+    "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[validate]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options0-lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options0-validate]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options1-lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options1-validate]",
+    "tests/test_legacy_cli_completion.py::test_create_publishes_original_receipt_and_replays_without_allocating_again",
+    "tests/test_legacy_cli_completion.py::test_format_check_and_publication_keep_semantic_root_and_immutable_originals",
+    "tests/test_legacy_cli_completion.py::test_format_dry_run_on_normal_bytes_has_no_change_policy_failure",
+    "tests/test_legacy_cli_completion.py::test_lint_approved_placeholder_observes_only_explicit_prose_fields",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.add]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.move]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.remove]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.update]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.create]",
+    "tests/test_legacy_cli_completion.py::test_proposal_change_publication_preserves_inner_target_and_conflict_boundary",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.add]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.move]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.remove]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.update]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.create]",
+    "tests/test_legacy_cli_completion.py::test_proposal_validation_admits_sarif_and_preserves_original[proposal.check]",
+    "tests/test_legacy_cli_completion.py::test_proposal_validation_admits_sarif_and_preserves_original[proposal.validate]",
+    "tests/test_legacy_cli_completion.py::test_proposal_wrong_base_scope_is_usage_error_without_publication",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.compare]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.show]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.verify]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[coverage]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[lint]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[proposal.show]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[relation.status]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[release.readiness]",
+    "tests/test_legacy_cli_completion.py::test_unchanged_inner_edit_still_reports_the_new_proposal_draft",
+    "tests/test_legacy_cli_completion.py::test_validate_accepts_multiple_explicit_ids_and_configuration",
     "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",

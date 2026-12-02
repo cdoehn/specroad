@@ -24,8 +24,8 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
     if type(model) is not TargetModel:
         raise TargetError('target_model_required')
     owned = model.snapshot()
-    sources = tuple(SourceRelations(document.content, path=document.path)
-        for document in owned.documents)
+    from ..migration.model_inputs import records
+    sources = records(owned)
     statuses = RelationReviewStatuses(sources, force_provenance=owned.force_provenance)
     index = {source.identity.id: source for source in sources}
     if artifact_id is not None:

@@ -34,8 +34,10 @@ def read_commands():
           OptionSpec('--output-format', takes_value=True, choices=('mermaid', 'dot'))),
          {'arguments': {'kind': 'trace', 'id': 'SR-REQ-' + '0' * 26}, 'options': {
              '--direction': 'both', '--max-depth': '3', '--max-nodes': '100', '--max-edges': '200'}}),
-        ('validate', ('validate',), (), (PositionalSpec('id', required=False),),
-         (OptionSpec('--partial'), *global_options('--fail-on', '--strict')),
+        ('validate', ('validate',), (), (PositionalSpec('id', required=False),
+         PositionalSpec('additional_ids', required=False, repeatable=True)),
+         (OptionSpec('--configuration', takes_value=True), OptionSpec('--partial'), OptionSpec('--changed-only', excludes=('--partial',)),
+          OptionSpec('--against', takes_value=True, excludes=('--partial',)), *global_options('--fail-on', '--strict')),
          {'options': {'--partial': True}}),
     )
     return tuple(CommandSpec(command_id=name, words=words, aliases=aliases,

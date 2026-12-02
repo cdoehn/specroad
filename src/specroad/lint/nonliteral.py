@@ -65,7 +65,7 @@ def _minimum_findings(checks, index, selected, profile):
     return diagnostics
 
 
-def lint_core(sources, *, selected_ids=None, profile=None, fail_on="error", strict=False):
+def lint_core(sources, *, selected_ids=None, profile=None, fail_on="error", strict=False, allow_empty_selection=False):
     """Reuse current maturity/field and minimum rules without granting approval.
 
     All supplied references must resolve before their minima can be counted.
@@ -73,6 +73,8 @@ def lint_core(sources, *, selected_ids=None, profile=None, fail_on="error", stri
     Literal checks remain in lint_literals; neither API claims semantic language
     understanding or evidence/review freshness.
     """
+    if type(allow_empty_selection) is not bool:
+        raise ModelError("core_lint_empty_selection_policy_invalid")
     if type(sources) not in (tuple, list) or any(type(s) is not SourceRelations for s in sources):
         raise ModelError("core_lint_sources_required")
     if profile is not None and type(profile) is not EffectiveProfile:
@@ -88,7 +90,7 @@ def lint_core(sources, *, selected_ids=None, profile=None, fail_on="error", stri
     if selected_ids is None:
         selected = tuple(sorted(index))
     else:
-        if (type(selected_ids) not in (tuple, list) or not selected_ids
+        if (type(selected_ids) not in (tuple, list) or (not selected_ids and not allow_empty_selection)
                 or any(type(i) is not str or not i for i in selected_ids)
                 or len(set(selected_ids)) != len(selected_ids)):
             raise ModelError("core_lint_selection_required")

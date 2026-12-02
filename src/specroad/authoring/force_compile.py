@@ -25,6 +25,14 @@ def _observe(decisions, callback, intent):
 
 def compile_target(sources, intent, actor, time, decisions, *, services=None):
     name = intent['command_id']
+    if name == 'format':
+        from .formatting import operations
+        from ..model.representation import NormalizationCandidate
+        require(intent == {'command_id': 'format'}, 'invalid_authoring_intent', exit_code=2)
+        target = dict(sources.before)
+        for op in operations(sources.configuration, sources.before):
+            target[op['path']] = NormalizationCandidate(op['path'], sources.before[op['path']]).normalized_bytes
+        return target
     if name.startswith('plan.'):
         from .force_plan import target_plan
         return target_plan(sources, intent, actor, time, decisions)

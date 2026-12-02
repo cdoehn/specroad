@@ -43,4 +43,4 @@ def test_proposal_version_requires_an_actual_registered_native_reader():
     assert capabilities(removed)['semantic']['supported_versions']['proposal'] == []
     assert SchemaCatalog(removed).get('urn:specroad:schema:0.2.0:artifact-record:proposal')
     assert 'python.authoring.proposal' in capabilities(CommandRegistry(()))['semantic']['capability_ids']
-    assert 'cli.proposal.create' not in capabilities(registry)['semantic']['capability_ids']
+    assert 'cli.proposal.create' in capabilities(registry)['semantic']['capability_ids']

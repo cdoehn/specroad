@@ -105,4 +105,28 @@ def _dispatch(state, seen, prefixes, used, value):
         return _apply_relation_add(state, used, value)
     if kind == "relation_remove":
         return _apply_relation_remove(state, value)
+    if kind in ('attachment_add', 'attachment_remove'):
+        target = value['target']
+        if target not in state:
+            raise FoldError('missing_operation_target', code='SRV146')
+        old = state[target]
+        from ._common import _generic
+        from ..model.attachments import mutable_attachment_owner
+        _generic(artifact_identity(old), '/target')
+        if not mutable_attachment_owner(old['artifact_type']):
+            raise FoldError('artifact_attachments_not_supported')
+        path = value['attachment']['path'] if kind == 'attachment_add' else value['path']
+        matches = [a for a in old.get('attachments', []) if a['path'] == path]
+        if kind == 'attachment_add':
+            if matches and matches != [value['attachment']]:
+                raise FoldError('attachment_descriptor_conflict', code='SRV146')
+            attachments = old.get('attachments', []) if matches else [*old.get('attachments', []), value['attachment']]
+        else:
+            if len(matches) != 1 or matches[0]['sha256'] != value['expected_sha256']:
+                raise FoldError('attachment_descriptor_changed', code='SRV146')
+            attachments = [a for a in old.get('attachments', []) if a['path'] != path]
+        candidate = {**old, 'attachments': attachments}
+        _artifact(candidate, '/target')
+        state[target] = candidate
+        return target
     raise FoldError("operation_requires_specialized_planner", pointer="/op")

@@ -12,7 +12,7 @@ from support.payload_identity import reference_payload, reference_digest
 from support.transport_outbound import child, ROOT, tree
 from support.transport_return import origin, sandbox, offline_export
 from support.transport_receive import receive
-from support.records import ref
+from support.records import record_value, ref
 from specroad.storage import _relation_cache
 from support.domain import domain_value
 from test_proposal_basis import project as validation_project
@@ -97,25 +97,47 @@ def test_real_minor_completes_native_offline_roundtrip_and_separate_host_review(
     assert complete['result']['source_report']['identified_ids'] == [ref('GOAL')]
     assert not complete['result']['approval_granted'] and not complete['result']['write_authorized']
     assert files_under(validation_root) == validation_before
-    # The transported document/configuration require semantic gates that this
-    # public reader does not supply. Exact refusal is not complete validation.
-    cwd = remote / 'validate-unavailable'; cwd.mkdir()
+    # The public reader now supplies the actual native document/configuration
+    # gates. Their successful checks must be complete and grant no authority.
+    cwd = remote / 'validate-roundtrip'; cwd.mkdir()
     answer = fresh_cli(row, minor, source, cwd,
                        ['validate', '--project', str(project), '--format=json'])
+    assert answer.returncode == 0, answer.stdout.decode(errors='replace') + answer.stderr.decode(errors='replace')
+    validated = json.loads(answer.stdout)
+    assert validated['summary']['complete'] is True
+    assessment = validated['result']
+    assert assessment['status'] == 'success' and assessment['checks_complete'] is True
+    assert not assessment['approval_granted'] and not assessment['write_authorized']
+    assert assessment['source_report']['identified_ids'] == sorted([ref('CFG'), ref('DOC'), ref('GOAL')])
+    stages = {stage['stage']: stage for stage in assessment['source_report']['stages']}
+    assert all(stage['status'] in ('passed', 'not_applicable') for stage in stages.values())
+    for name, identity in (('document_model', ref('DOC')), ('configuration', ref('CFG'))):
+        assert stages[name]['status'] == 'passed'
+        assert stages[name]['checked_ids'] == [identity]
+        assert stages[name]['diagnostics'] == []
+    assert validated['diagnostics'] == []
+    assert files_under(project) == protected
+    # Preserve a real unavailable-input case in every interpreter/distribution:
+    # one source with a content binding, whose external bytes were not supplied.
+    unavailable_root = remote / 'unavailable-project'
+    external = record_value('source', content_sha256=sha256(b'External original bytes').hexdigest())
+    validation_project(unavailable_root, bundled=False, artifacts=[external])
+    unavailable_before = files_under(unavailable_root)
+    cwd = remote / 'validate-unavailable'; cwd.mkdir()
+    answer = fresh_cli(row, minor, source, cwd,
+                       ['validate', '--project', str(unavailable_root), '--format=json'])
     assert answer.returncode == 5, answer.stdout.decode(errors='replace') + answer.stderr.decode(errors='replace')
     unavailable = json.loads(answer.stdout)
-    assert unavailable['summary']['complete'] is False
-    assessment = unavailable['result']
-    assert assessment['status'] == 'failed' and assessment['checks_complete'] is False
-    assert not assessment['approval_granted'] and not assessment['write_authorized']
-    stages = {stage['stage']: stage for stage in assessment['source_report']['stages']}
-    assert {name for name, stage in stages.items() if stage['status'] == 'unavailable'} == {'document_model', 'configuration'}
-    for name, identity in (('document_model', ref('DOC')), ('configuration', ref('CFG'))):
-        assert stages[name]['checked_ids'] == [identity]
-        assert stages[name]['diagnostics'] == [{'reason': 'validation_required_gate_unavailable',
-                                               'severity': 'error', 'gate_id': name}]
-    assert {d['code'] for d in unavailable['diagnostics']} == {'VALIDATION_UNAVAILABLE'}
-    assert files_under(project) == protected
+    assert unavailable['status'] == 'failed' and unavailable['summary']['complete'] is False
+    assert unavailable['result'] is None
+    assert unavailable['summary']['full_semantic_validation'] is False
+    assert not unavailable['summary']['approval_granted'] and not unavailable['summary']['write_authorized']
+    failure = unavailable['summary']['native_input_failure']
+    assert failure['reason'] == 'restore_source_content_provider_required'
+    assert failure['path'] == external['id'] and failure['mutation_possible'] is False
+    assert [(d['code'], d['severity'], d['rationale']) for d in unavailable['diagnostics']] == [
+        ('VALIDATION_UNAVAILABLE', 'error', 'restore_source_content_provider_required')]
+    assert files_under(unavailable_root) == unavailable_before
     # Query and rendering remain successful fresh public CLI calls; only
     # structured results and file effects are oracles, never rendered text.
     for index, args in enumerate((['query', '--limit', '100'], ['render', ref('DOC')])):
@@ -154,6 +176,7 @@ def test_real_minor_completes_native_offline_roundtrip_and_separate_host_review(
     evidence['sandbox_return_sha256'] = returned['file']['sha256']
     evidence['validation'] = {'goal_complete': complete['result']['checks_complete'],
         'roundtrip_complete': assessment['checks_complete'],
-        'unavailable_gates': sorted(name for name, stage in stages.items() if stage['status'] == 'unavailable')}
+        'unavailable_gates': sorted(name for name, stage in stages.items() if stage['status'] == 'unavailable'),
+        'unavailable_input': failure['reason'], 'unavailable_complete': unavailable['summary']['complete']}
     evidence['host'] = {'git_and_entrypoint_required': True, 'synthetic_review': True, **reviewed}
     record_property('python_matrix_roundtrip', json.dumps(evidence, sort_keys=True))

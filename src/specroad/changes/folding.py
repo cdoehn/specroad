@@ -36,6 +36,8 @@ def fold_operations(artifacts, operations, *, preconditions=(), source_files=Non
         for index, value in enumerate(ops):
             try:
                 operation = ChangeOperation(value)
+                if operation.op not in SUPPORTED_FOLD_OPERATIONS:
+                    raise FoldError("operation_requires_specialized_planner", pointer="/op")
                 target = _dispatch(state, seen, prefixes, used, operation.data)
                 touched.setdefault(target, []).append(index)
             except ModelError as error:

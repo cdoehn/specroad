@@ -28,7 +28,11 @@ def read_json(path, *, max_bytes=1_000_000):
     inspect_directory(path.parent)
     for _ in range(8):
         named = path.lstat()
-        inspect_file(named)
+        # lstat can observe the old inode after a concurrent atomic unlink.
+        # Do not admit or read that generation; retry the live name instead.
+        _inspect_file(named, links=(0, 1))
+        if named.st_nlink == 0:
+            continue
         # A substituted FIFO must not block before its descriptor is checked.
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:

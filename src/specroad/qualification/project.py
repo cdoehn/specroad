@@ -57,7 +57,7 @@ def _project_bytes(files):
     return model_provenance(model, journals), native.sha256
 
 
-def project_validation_report(files, *, services=None):
+def project_validation_inputs(files, *, services=None):
     """No user-supplied success callbacks, fake reviews or gate overrides.
 
     Full native model and specialist checks apply to the actual stored states.
@@ -164,9 +164,14 @@ def project_validation_report(files, *, services=None):
     gates += task_gate(model, services)
     from .force_provenance import provenance_gate
     gates += provenance_gate(model, independently_approved=approvals.keys())
+    return model, root, gates, tuple(pair[0] for pair in approvals.values())
+
+
+def project_validation_report(files, *, services=None):
+    model, root, gates, approvals = project_validation_inputs(files, services=services)
     report = validate_model(model.documents, profile=model.profile, resources=validation_resources(model),
                             gates=gates, document_role_scope='full_project',
-                            approval_contexts=tuple(pair[0] for pair in approvals.values()),
+                            approval_contexts=approvals,
                             legacy=model.legacy_manifest, plan_sources=model.plan_sources)
     return model, root, report
 

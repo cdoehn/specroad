@@ -14,7 +14,8 @@
   ],
   "fixture_ids": [
     "SR-FIX-ARTIFACT-IMPORT-PLAN-REUSE-v1",
-    "SR-FIX-ARTIFACT-IMPORT-PLAN-v1"
+    "SR-FIX-ARTIFACT-IMPORT-PLAN-v1",
+    "SR-FIX-OWNED-TEMP-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -31,14 +32,20 @@
   ],
   "legacy_acceptance": {
     "assigned_group": "21.r",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "27ad7ecb77a80d9ba22f32fdab682181e9c5821b3404b273df73d1192d3faf77",
     "original_open_item_count": 1,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -50,17 +57,43 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "CLI format parsing, relation/registry candidates, incoming attachment byte publication, guarded transactional import/loss acceptance and a real import-completion receipt remain in subsequent assigned import steps. This is a planning report, not completed-import or release evidence.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "290da1868a3c4e9b0866437195e6bcb6eec05ea94ee81af6306671331fb0f5c8"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 133,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "290da1868a3c4e9b0866437195e6bcb6eec05ea94ee81af6306671331fb0f5c8",
+      "mapped_tests": 133,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "CLI format parsing, relation/registry candidates, incoming attachment byte publication, guarded transactional import/loss acceptance and a real import-completion receipt remain in subsequent assigned import steps. This is a planning report, not completed-import or release evidence.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "`specroad import plan <FORMAT> <INPUT>` MUSS Eingabeformat, Mapping, neue und aktualisierte Artefakte, Konflikte, Informationsverluste, Anhänge, Diagnosen, einen ausführbaren Change Plan und die erwartete Zielmodellwurzel ausgeben, ohne den Projektstand zu verändern.",
-    "scope": "14.d.W implements an owned artifact-import-plan-v1 observation from explicit parsed artifact candidates. Actual mapping bytes, native-owner lookup and the five-case policy derive regular create/update operations with explicit IDs, actor and time. The ordinary Change Plan service recomputes regular revisions/history and validates the complete supplied target. Exact input bytes, canonical and byte mapping hashes, candidate content, base/root, resource/source bindings and Change Plan hash are retained. Reports include planned created/updated IDs, skipped objects, unresolved conflicts, individual unaccepted unmapped-field losses and byte-verified existing attachment references. No-op/local/skip/reject preserve native history; safe adoption keeps the same ID and preserves unrelated fields and identities. A missing gate, divergent conflict, unaccepted loss or invalid complete target never exposes a valid executable plan. The regular saved plan reproduces the target on the same supplied model. No input parsing, filesystem completeness, authorization, transaction or completed import is claimed. 14.d.R adds assess_import_plan: strict JSON bytes are passive saved data. Full re-preparation from explicit current inputs must reproduce every bound field and observation; no expected input, actor/time, policy or gate is taken from the saved report. All source/resource bytes, candidates, untouched base members, reservations, metadata and current target checks remain bound. A changed gate result or input requires a new preparation; matching invalid reports remain non-executable. JSON envelope layout may differ, not the bound source bytes. No live inventory, source parsing, authority, transaction or import completion is claimed."
+    "scope": "14.d.W implements an owned artifact-import-plan-v1 observation from explicit parsed artifact candidates. Actual mapping bytes, native-owner lookup and the five-case policy derive regular create/update operations with explicit IDs, actor and time. The ordinary Change Plan service recomputes regular revisions/history and validates the complete supplied target. Exact input bytes, canonical and byte mapping hashes, candidate content, base/root, resource/source bindings and Change Plan hash are retained. Reports include planned created/updated IDs, skipped objects, unresolved conflicts, individual unaccepted unmapped-field losses and byte-verified existing attachment references. No-op/local/skip/reject preserve native history; safe adoption keeps the same ID and preserves unrelated fields and identities. A missing gate, divergent conflict, unaccepted loss or invalid complete target never exposes a valid executable plan. The regular saved plan reproduces the target on the same supplied model. No input parsing, filesystem completeness, authorization, transaction or completed import is claimed. 14.d.R adds assess_import_plan: strict JSON bytes are passive saved data. Full re-preparation from explicit current inputs must reproduce every bound field and observation; no expected input, actor/time, policy or gate is taken from the saved report. All source/resource bytes, candidates, untouched base members, reservations, metadata and current target checks remain bound. A changed gate result or input requires a new preparation; matching invalid reports remain non-executable. JSON envelope layout may differ, not the bound source bytes. No live inventory, source parsing, authority, transaction or import completion is claimed. 21.v.R: Actual CSV/NDJSON/ReqIF/ReqIFZ bytes, explicit mapping/profile and original metadata, unaccepted losses, native original preservation, single-Plan preconditions, guarded publication, byte conflicts, exact replay and Force overrides. Incoming attachments and registry candidates use the same target/writer/receipt path."
   },
   "preconditions": [
     "Explicit parsed artifact candidates, actual source bytes, exact selected mapping, complete supplied TargetModel and explicit native creation envelopes/actor/time. Trusted target policy/gates are caller registrations, not source data."
@@ -220,6 +253,41 @@
     "tests/test_import_planning_right.py::test_selected_mapping_is_bound_by_actual_bytes_and_full_versioned_content[bytes]",
     "tests/test_import_planning_right.py::test_selected_mapping_is_bound_by_actual_bytes_and_full_versioned_content[content]",
     "tests/test_import_planning_right.py::test_selected_mapping_is_bound_by_actual_bytes_and_full_versioned_content[identity]",
-    "tests/test_import_planning_right.py::test_selected_mapping_is_bound_by_actual_bytes_and_full_versioned_content[version]"
+    "tests/test_import_planning_right.py::test_selected_mapping_is_bound_by_actual_bytes_and_full_versioned_content[version]",
+    "tests/test_incoming_resource_operations.py::test_attachment_remove_keeps_original_payload_bytes",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_is_a_native_guarded_effect_and_an_exact_model_declaration",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[content]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[existing]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[hash]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[immutable]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[path]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[size]",
+    "tests/test_incoming_resource_operations.py::test_registry_resource_cannot_rebind_or_remove_existing_external_identity",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-plan.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-request.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[supplier.csv]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[create_new_revision]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[error]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[skip]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[update_if_unchanged]",
+    "tests/test_raw_import_cli.py::test_csv_publication_has_actual_completion_and_exact_repeat",
+    "tests/test_raw_import_cli.py::test_explicit_force_retains_wrong_report_hash_as_override",
+    "tests/test_raw_import_cli.py::test_import_dry_run_never_claims_completion_and_honors_fail_on_change",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[csv]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[ndjson]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[reqif]",
+    "tests/test_raw_import_cli.py::test_input_replacement_during_real_authorization_cannot_commit",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[duplicate_id]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[missing_template]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unknown_metadata]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unmapped_column]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[wrong_mapping]",
+    "tests/test_raw_import_cli.py::test_ndjson_native_plan_keeps_exact_operations_and_preconditions",
+    "tests/test_raw_import_cli.py::test_raw_import_redirect_creates_only_a_reviewable_draft_and_replays",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[ndjson]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqif]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]"
   ]
 }

@@ -22,7 +22,7 @@ def materialize_target(model, documents, *, replace_plan_sources=False):
             from ..storage.plan_markdown import parse_plan
             plans[document.path] = parse_plan(document.content, path=document.path)
         elif (document.path in resources or
-              classify_path(document.path, model.configuration) is PathClass.ARCHIVE_OBJECT):
+              classify_path(document.path, model.configuration) in (PathClass.ARCHIVE_OBJECT, PathClass.ATTACHMENT, PathClass.MAPPING)):
             resources[document.path] = document
         else:
             artifacts[document.path] = document
@@ -31,9 +31,23 @@ def materialize_target(model, documents, *, replace_plan_sources=False):
         **{s.path: s.source_bytes for s in plans.values()}}
     origins = [dict(row, current_sha256=None if row['path'] not in target_files else
         sha256(target_files[row['path']]).hexdigest()) for row in model.force_provenance]
+    from ..model.attachments import AttachmentDescriptor
+    from ..storage.json_syntax import parse_json_object
+    old_declared = {a['path'] for artifact in model.artifacts for a in artifact.get('attachments', [])}
+    # Explicit external bindings survive; a removed native reference stops
+    # contributing to the model root without deleting its original file.
+    descriptors = {a.path: a for a in model.attachment_descriptors if a.path not in old_declared}
+    for document in artifacts.values():
+        for value in parse_json_object(document.content).get('attachments', []):
+            descriptor = AttachmentDescriptor.from_data(value)
+            if descriptor.path in descriptors and descriptor != descriptors[descriptor.path]:
+                from .target_values import TargetError
+                raise TargetError('target_attachment_descriptor_conflict')
+            descriptors[descriptor.path] = descriptor
+    resources = {p: d for p, d in resources.items() if p not in old_declared or p in descriptors}
     return TargetModel(configuration, model.binding, tuple(artifacts.values()),
         profile=model.profile, resource_files=tuple(resources.values()),
-        attachments=model.attachment_descriptors, language_packages=model.language_packages,
+        attachments=tuple(descriptors.values()), language_packages=model.language_packages,
         plan_sources=tuple(plans.values()), force_provenance=origins, **model.reservations)
 
 

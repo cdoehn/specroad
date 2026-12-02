@@ -92,6 +92,10 @@ def command_example_inputs(root, command):
     The Work fixture labels its synthetic build identity explicitly. No native
     model/recovery/checkpoint validator or command handler is replaced.
     """
+    from support.acceptance_cli import COMMANDS as acceptance_commands, example as acceptance_example
+    if command.command_id in acceptance_commands:
+        yield acceptance_example(root, command)
+        return
     from specroad.model.plan_command_ids import COMMANDS as plan_commands
     from specroad.authoring.native_intents import COMMANDS as native_commands
     if command.command_id in (*plan_commands, *native_commands, 'change.apply'):

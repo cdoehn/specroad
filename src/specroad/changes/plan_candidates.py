@@ -64,7 +64,10 @@ def prepare(model, operations, *, metadata_policy_version, actor, planned_at, pr
         from ..storage.json_syntax import parse_json_object
         raw=old_documents.get(path)
         documents.append(ModelDocument(path,raw if raw is not None and parse_json_object(raw)==v else jcs(v)))
-    current = rebuild(model,initial,documents=tuple(documents))
+    from .attachment_payloads import documents as attachment_documents
+    from ._target_materialization import materialize_target
+    current = materialize_target(model, tuple(documents) + attachment_documents(model, operations))
+    current = rebuild(current, initial)
     for op in rows:
         step = prepare_step(current,[op],metadata_policy_version=metadata_policy_version,
             actor=actor,planned_at=planned_at,preconditions=(),final_checks=False)

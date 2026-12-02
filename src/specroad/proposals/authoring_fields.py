@@ -15,7 +15,7 @@ def validate_explanations(value, plan):
         if operation.op == 'plan_edit':
             from ..changes.plan_source_operation import explanation_targets
             targets = explanation_targets(operation.data)
-        if operation.op == 'representation_normalize':
+        if operation.op in ('representation_normalize', 'external_registry_update'):
             targets = [operation.data['path']]
         require(row['targets'] == targets, 'proposal_explanation_targets', pointer=pointer + '/targets')
         refs = row['requirement_or_issue_ids']

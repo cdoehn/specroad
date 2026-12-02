@@ -24,7 +24,8 @@ def proposal_metadata(fields, sources, plan, *, recorded=None):
         raise AuthoringError('proposal_request_conflict', exit_code=6)
     for index, operation in enumerate(plan.operations):
         change_id = allocate_change_id(tuple(row['change_id'] for row in rows)) if recorded is None else recorded['changes'][index]['change_id']
-        targets = explanation_targets(operation.data) if operation.op == 'plan_edit' else list(operation.result_ids)
+        targets = (explanation_targets(operation.data) if operation.op == 'plan_edit' else
+            [operation.data['path']] if operation.op in ('representation_normalize', 'external_registry_update') else list(operation.result_ids))
         rows.append({**deepcopy(explanation),'change_id':change_id,'targets':targets})
     result = {**deepcopy(fields), 'identity':identity, 'changes':rows}
     if recorded is not None:

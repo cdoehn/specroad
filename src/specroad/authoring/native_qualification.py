@@ -11,6 +11,12 @@ def publication_gates(sources, target, *, services=None, transaction_id=None, re
     services = native_services(services)
     expected = {v['id']: v for v in target.artifacts}
     files = {**target.source_files, **{p: sources.snapshot.raw[p] for p in sources.packages}}
+    normalized_configuration = None
+    if target.configuration_bytes != sources.model.configuration_bytes:
+        from ..model.representation import normal_json_bytes
+        normalized_configuration = normal_json_bytes(sources.model.configuration_bytes)
+        if target.configuration_bytes != normalized_configuration:
+            raise ModelError('authoring_configuration_normalization_unbound')
     def dependencies(context):
         return context.dependency_result({i: list(context.all_ids) for i in context.subjects})
     def check(context):
@@ -19,7 +25,7 @@ def publication_gates(sources, target, *, services=None, transaction_id=None, re
                     {d.path: d.content for d in target.documents}):
             raise ModelError('authoring_target_binding_changed')
         sources.verify_history(transaction_id=transaction_id, request_id=request_id,
-            new_archives={p:b for p,b in target.source_files.items() if p.startswith('archive/objects/') and p not in sources.archives})
+            normalized_configuration=normalized_configuration, new_archives={p:b for p,b in target.source_files.items() if p.startswith('archive/objects/') and p not in sources.archives})
         # Real whole-target validators reobserve external inputs on every call.
         # Old receipt lineage was verified against the original source. It is
         # not misrepresented as a receipt for this still-unpublished target.

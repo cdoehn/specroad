@@ -121,8 +121,9 @@ from ..force_operations import plan_scope
 @audited
 def apply_force_plan(root, plan, *, actor, request_id, force=False, force_reason=None,
                      dry_run=False, authority=None, services=None, _attempt=None,
-                     _command_id='change.apply', _native_findings=(), _observed_source=None):
-    require(type(plan) is ChangePlan and type(dry_run) is bool, 'force_change_plan_required', exit_code=2)
+                     _command_id='change.apply', _native_findings=(), _observed_source=None, _fail_on_change=False):
+    require(type(plan) is ChangePlan and type(dry_run) is bool and type(_fail_on_change) is bool,
+        'force_change_plan_required', exit_code=2)
     request = ForceRequest(force, force_reason); data = plan.data
     _attempt['force'] = ForceDecisions(request).summary
     command = _command_id
@@ -234,6 +235,13 @@ def apply_force_plan(root, plan, *, actor, request_id, force=False, force_reason
             for end in range(len(parts) + 1):
                 with probe_files.directory(parts[:end]) as fd:
                     if fd is not None: _rights(fd, path)
+    if dry_run and _fail_on_change:
+        decisions.decide(target == before, gate_id='schema:fail_on_change',
+            diagnostic_code='CORE_POLICY', subject='project', operation=command,
+            observed_binding={'would_change': target != before, 'plan_sha256': plan.sha256,
+                'operations_sha256': operations_hash(data), 'target_inventory_sha256': digest(inventory(target))},
+            requested_binding={'dry_run': True, 'fail_on_change': True},
+            effect='return_complete_dry_run_preserving_change_policy_failure')
     summary = decisions.summary
     if _attempt is not None:
         _attempt['force'] = summary

@@ -24,14 +24,20 @@
   ],
   "legacy_acceptance": {
     "assigned_group": "21.u",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "9c258618ab7252a11da0f441e43fd9f3da7adb90e804ad5c690b6fab01d72764",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -43,13 +49,38 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "Profile selection is consolidated in the registered CommandSpec by 6.a.C; all existing W/R behavior tests remain unchanged. Cross-invocation detail continuation with persisted Work manifests/checkpoints remains assigned to 6.i-6.l; full resource budgets, actual write/recovery/root-creation prerequisites and further project command families remain open. No runtime/platform-matrix approval.",
+        "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "a1888f5a3e70f350dbbc1c09ae2713448eec51b677a11f9c1f88b162bc16fbb0"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 70,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "a1888f5a3e70f350dbbc1c09ae2713448eec51b677a11f9c1f88b162bc16fbb0",
+      "mapped_tests": 70,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "Profile selection is consolidated in the registered CommandSpec by 6.a.C; all existing W/R behavior tests remain unchanged. Cross-invocation detail continuation with persisted Work manifests/checkpoints remains assigned to 6.i-6.l; full resource budgets, actual write/recovery/root-creation prerequisites and further project command families remain open. No runtime/platform-matrix approval.",
-    "RECOVERY-REMOVAL-006: existing test references cover only their still-valid implemented scope. Changed interruption/receipt/preflight/work oracles require fresh implementation and evidence in 18.s–18.x; old repair/crash recovery results are not acceptance of the new contract.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
   ],
   "oracle": {
     "kind": "behavior",

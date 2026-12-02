@@ -206,3 +206,40 @@ def test_unverifiable_continuous_replacement_is_bounded_and_closes_descriptors(c
         read_json(path)
     assert 1 < len(events) <= 32
     assert_closed(opened)
+
+
+@pytest.mark.parametrize('replacement', ['private', 'public', 'hardlink', 'symlink'])
+def test_unlinked_lstat_generation_retries_and_checks_the_new_name(control_file, monkeypatch, replacement):
+    from pathlib import Path
+    path = control_file
+    native = Path.lstat
+    events = []
+
+    def observed(candidate, *args, **kwargs):
+        if candidate == path and not events:
+            events.append(True)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                write(path, {'generation': 'new'})
+                if replacement == 'public':
+                    path.chmod(0o644)
+                elif replacement == 'hardlink':
+                    os.link(path, path.parent/'alias')
+                elif replacement == 'symlink':
+                    other = path.parent/'other.json'
+                    path.rename(other)
+                    path.symlink_to(other)
+                stale = os.fstat(fd)
+                assert stale.st_nlink == 0
+                return stale
+            finally:
+                os.close(fd)
+        return native(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', observed)
+    if replacement == 'private':
+        assert read_json(path) == {'generation': 'new'}
+    else:
+        with pytest.raises((ValueError, OSError)):
+            read_json(path)
+    assert events == [True]

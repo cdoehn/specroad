@@ -759,3 +759,11 @@
 - [Bundle 866 — vollständiger Rest 21.u.R/C](bundle-866-plan-work-right-clean.md).
 
 - [Bundle 867 — Einzelbilanz der alten Abnahmen, 21.v.W](bundle-867-legacy-acceptance-work.md).
+
+- [Bundle 868 — Alte CLI-Lücken und Katalogwahrheit, 21.v.R/C](bundle-868-legacy-cli-right-clean.md).
+
+- [Bundle 869 — vollständiger Korrekturrest 21.v.R/C](bundle-869-legacy-cli-correction.md).
+
+- [Bundle 870 — vollständiger Korrekturrest 21.v.R/C](bundle-870-legacy-cli-correction.md).
+
+- [Bundle 871 — vollständiger Korrekturrest 21.v.R/C](bundle-871-legacy-cli-correction.md).

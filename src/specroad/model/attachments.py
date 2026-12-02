@@ -5,6 +5,8 @@ import re
 
 from .errors import ModelError
 from .paths import project_path
+from .record_contracts import SPECIAL_STATES
+from .versions import PLAN_TYPES
 
 
 @dataclass(frozen=True)
@@ -38,3 +40,27 @@ class AttachmentDescriptor:
     def data(self):
         return {"path": self.path, "media_type": self.media_type,
                 "size": self.size, "sha256": self.sha256}
+
+
+def mutable_attachment_owner(kind):
+    return kind not in SPECIAL_STATES and kind not in PLAN_TYPES
+
+
+def descriptor_schema():
+    return {'type':'object', 'additionalProperties':False,
+        'required':['path','media_type','size','sha256'], 'properties':{
+            'path':{'type':'string','minLength':1}, 'media_type':{'type':'string','minLength':1},
+            'size':{'type':'integer','minimum':0},
+            'sha256':{'type':'string','pattern':'^[0-9a-f]{64}$'}}}
+
+
+def declarations(value):
+    rows = value.get('attachments', [])
+    if type(rows) is not list:
+        raise ModelError('attachment_sequence_required', pointer='/attachments')
+    result = tuple(AttachmentDescriptor.from_data(row) for row in rows)
+    if any(not row.path.startswith('attachments/') for row in result):
+        raise ModelError('attachment_path_required', pointer='/attachments')
+    if len({row.path for row in result}) != len(result):
+        raise ModelError('duplicate_attachment', pointer='/attachments')
+    return result

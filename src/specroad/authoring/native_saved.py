@@ -18,7 +18,7 @@ from .execution import _replay, _apply_saved_plan
 
 @audited
 def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
-                authority=None, services=None, expected_model_root=None, force=False, force_reason=None, _attempt=None):
+                authority=None, services=None, expected_model_root=None, force=False, force_reason=None, _attempt=None, _fail_on_change=False):
     plan = ChangePlan(intent['plan_bytes']); data = plan.data; _attempt['plan'] = plan
     if actor != data['actor'] or request_id != data['request_id']:
         raise AuthoringError('saved_authoring_identity_mismatch', exit_code=6)
@@ -37,7 +37,7 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
                                    operational_binding=selected)
             _attempt['plan'] = plan
         return apply_force_plan(root, plan, actor=actor, request_id=request_id, force=force,
-            force_reason=force_reason, dry_run=dry_run, authority=authority, services=services, _attempt=_attempt)
+            force_reason=force_reason, dry_run=dry_run, authority=authority, services=services, _attempt=_attempt, _fail_on_change=_fail_on_change)
     operations = data['operations']
     request = prepare_authoring_request(command_id='change apply', actor=actor,
         request_id=request_id, operations=operations, dry_run=dry_run)
@@ -63,9 +63,13 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
     candidates = tuple(ModelDocument(artifact_path(v['artifact']['artifact_type'],v['artifact']['id'],model.configuration.id_prefix), jcs(v['artifact']))
         for v in data['result_artifacts'] if v['artifact']['artifact_type'] not in ('implementation_plan','plan_entry'))
     from ..changes.baselines import baseline_mode, object_documents
-    resources = object_documents(operations[0]) if baseline_mode(operations) else ()
+    from ..changes.attachment_payloads import documents as incoming_documents
+    resources = (*incoming_documents(model, operations),
+        *(object_documents(operations[0]) if baseline_mode(operations) else ()))
     target = (folded.target_model if hasattr(folded, 'target_model') else
               materialize_target(model, candidates + resources))
+    if hasattr(folded, 'target_model'):
+        target = materialize_target(target, resources)
     if normalize:
         from ..changes._normalization_target import normalization_documents
         normalized, normalized_resources, _ = normalization_documents(model, operations)

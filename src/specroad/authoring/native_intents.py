@@ -13,6 +13,9 @@ from ..model.authoring_command_ids import COMMANDS, BASIC_COMMANDS, SPECIAL_COMM
 
 def compile_intent(intent, sources, actor, time, *, recorded=None):
     command = intent['command_id']
+    if command == 'format':
+        from .formatting import compile_intent as compile_format
+        return compile_format(intent, sources, recorded=recorded)
     if command in SPECIAL_COMMANDS:
         from .native_specialists import compile_specialist
         return compile_specialist(intent, sources, actor, time, recorded=recorded)

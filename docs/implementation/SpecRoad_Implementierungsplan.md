@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 623 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 630 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -217,6 +217,9 @@ Der Zielzähler 955 gilt erst nach dessen eigenem Gate; danach folgt 21.v.R.
 
 [LEGACY-CLI-868](decisions/legacy-cli-868.md) bindet die fehlenden CLI-Eingabeformen für 21.v.R.
 21.v.W ist sauber bestätigt (955/999); der Klärungspräfix zählt keine Produktposition weiter.
+
+[Bundle 868](history/bundle-868-legacy-cli-right-clean.md) bestätigt 955/999 aus 21.v.W.
+21.v.R bereitet Ziel 956 und nächste Position 21.v.C vor; gültig erst nach eigenem Gate.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -616,15 +619,27 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
+[Bundle 869](history/bundle-869-legacy-cli-correction.md) bestätigt den committeden Klärungspräfix,
+aber keinen R-Erfolg aus 868. Der vollständige Rest R/C wird korrigiert;
+der folgende Zielstand 21.v.R gilt erst nach dessen eigenem erfolgreichen Gate.
+
+[Bundle 870](history/bundle-870-legacy-cli-correction.md) korrigiert den vollständig offenen
+R/C-Rest nach dem Fehler-Result von 869. Kein Commit aus 869 ist erfolgreich;
+der folgende Zielstand 21.v.R gilt erst nach dessen eigenem erfolgreichen Gate.
+
+[Bundle 871](history/bundle-871-legacy-cli-correction.md) erhält nach dem Fehler-Result von 870
+den vollständigen R/C-Rest und korrigiert die belegten Testerwartungen.
+Bestätigt bleiben 955/999; Ziel 21.v.R erst nach seinem eigenen Gate und Commit.
+
 ```yaml
-plan_revision: 623
+plan_revision: 630
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 955
-last_completed_plan_commit: 21.v.W
-next_plan_commit: 21.v.R
+implementation_plan_commits_completed: 956
+last_completed_plan_commit: 21.v.R
+next_plan_commit: 21.v.C
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 867
+last_completed_numbered_bundle: 871
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

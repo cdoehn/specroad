@@ -34,7 +34,7 @@ from .production import production_gates, formal_findings, profile_applies
 
 def validate_model(documents, *, profile=None, selected_ids=None, gates=(), resources=None,
                    configuration_id=None, document_role_scope=None, currentness=None, partial=None,
-                   approval_contexts=(), legacy=None, plan_sources=()):
+                   approval_contexts=(), legacy=None, plan_sources=(), allow_empty_selection=False):
     """Validate all loaded documents, or a conservatively expanded selection.
 
     Parsing/schema/reference checks inspect the ENTIRE supplied model, even for
@@ -106,7 +106,9 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     if profile is not None and type(profile) is not EffectiveProfile:
         raise ModelError("validation_effective_profile_required")
     selected = None if selected_ids is None else _ids(selected_ids)
-    if selected == ():
+    if type(allow_empty_selection) is not bool:
+        raise ModelError("validation_empty_selection_policy_invalid")
+    if selected == () and not allow_empty_selection:
         raise ModelError("empty_validation_selection")
     gates = _sequence(gates, "validation_gates_required")
     if any(type(g) is not ModelGate for g in gates):

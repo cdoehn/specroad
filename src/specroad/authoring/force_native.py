@@ -35,7 +35,7 @@ from ..force_operations import invocation_scope
 def author_force(root, intent, *, actor, request_id=None, dry_run=False,
                  expected_model_root=None, authority=None, services=None,
                  as_proposal=False, proposal_fields=None, force=False,
-                 force_reason=None, _attempt=None, execution_binding=None):
+                 force_reason=None, _attempt=None, execution_binding=None, _fail_on_change=False):
     request = ForceRequest(force, force_reason)
     _attempt['force'] = ForceDecisions(request).summary
     require(request.requested and type(dry_run) is bool, 'explicit_force_required', exit_code=2)
@@ -65,7 +65,7 @@ def author_force(root, intent, *, actor, request_id=None, dry_run=False,
         return apply_force_plan(root, previous, actor=actor, request_id=request_id,
             force=True, force_reason=force_reason, dry_run=dry_run,
             authority=authority, services=services, _attempt=_attempt,
-            _command_id=original['command_id'])
+            _command_id=original['command_id'], _fail_on_change=_fail_on_change)
     from ..bundles._receipts import receipt_path
     before = {p: b for p, b in observed.items() if not p.startswith('.specroad/')}
     history = {p: b for p, b in observed.items() if receipt_path(p)}
@@ -107,7 +107,7 @@ def author_force(root, intent, *, actor, request_id=None, dry_run=False,
     return apply_force_plan(root, plan, actor=actor, request_id=request_id, dry_run=dry_run,
         force=True, force_reason=force_reason, authority=authority, services=services,
         _attempt=_attempt, _command_id=original['command_id'],
-        _native_findings=decisions.summary['overrides'], _observed_source=before)
+        _native_findings=decisions.summary['overrides'], _observed_source=before, _fail_on_change=_fail_on_change)
 
 
 def byte_plan(before, target, original, actor, request_id, time, project_id, request, base_root, target_root):

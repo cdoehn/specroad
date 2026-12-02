@@ -19,12 +19,12 @@ def _diff_steps(root, against, *, against_kind='git', configuration_id=None,
     project = None
     details = read_details()
     try:
-        if type(against_kind) is not str or against_kind not in ('git', 'local', 'bundle'):
+        if type(against_kind) is not str or against_kind not in ('git', 'local', 'bundle', 'baseline'):
             raise ModelError('comparison_source_unavailable')
         if type(against) is not str or not against.strip() or '\0' in against:
             raise ModelError('comparison_reference_required')
-        before = (ComparisonSourceSnapshot(root, kind='git', reference=against)
-                  if against_kind == 'git' else ComparisonSourceSnapshot(
+        before = (ComparisonSourceSnapshot(root, kind=against_kind, reference=against)
+                  if against_kind in ('git', 'baseline') else ComparisonSourceSnapshot(
                       against, kind=against_kind, allow_partial=True))
         after = ComparisonSourceSnapshot(root, expected_project_id=before.configuration.project_id, allow_partial=True)
         project = {'project_root': after.source_root, 'project_id': after.configuration.project_id}

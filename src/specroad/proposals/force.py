@@ -109,6 +109,10 @@ def _native(sources, path, value, intent, actor, time, services):
 
 def compile_target(sources, intent, actor, time, decisions, *, services=None):
     command = intent['command_id']
+    from .command_authoring import COMMANDS as AUTHORING
+    if command in AUTHORING:
+        from .command_authoring import force_target
+        return force_target(sources, intent, actor, time, decisions, services)
     allowed = {'command_id', 'operand', 'expected_revision', 'working_directory'}
     allowed |= {'decision', 'comment'} if command == 'proposal.review' else {'checked_work'} if command == 'proposal.apply' else set()
     require(not intent.keys() - allowed, 'invalid_authoring_intent', exit_code=2)

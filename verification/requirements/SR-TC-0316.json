@@ -7,7 +7,8 @@
     3
   ],
   "fixture_ids": [
-    "SR-FIX-EXCHANGE-MAPPINGS-v1"
+    "SR-FIX-EXCHANGE-MAPPINGS-v1",
+    "SR-FIX-OWNED-TEMP-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -20,14 +21,20 @@
   ],
   "legacy_acceptance": {
     "assigned_group": "21.r",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "3e8c4e65d273abf6acf01aea5e39e235aa300a89889b3cb89bd40f5f95f52fba",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -39,18 +46,44 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "14.a.C cleans this completed W/R resource and pure projection slice without changing behavior.",
+        "Format parsers, explicit import/export profiles, history, loss decisions, native target validation and guarded project publication remain in their separate plan steps.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "84f1074e827bd8632b8d2db6adfb3b81cf9682ad98d59849bcce862fa27dd20f"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 205,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "84f1074e827bd8632b8d2db6adfb3b81cf9682ad98d59849bcce862fa27dd20f",
+      "mapped_tests": 205,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "14.a.C cleans this completed W/R resource and pure projection slice without changing behavior.",
-    "Format parsers, explicit import/export profiles, history, loss decisions, native target validation and guarded project publication remain in their separate plan steps.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Jeder Import MUSS eine versionierte Mapping-Datei oder ein eindeutig benanntes eingebautes Mappingprofil verwenden, das externe Typen, Attribute, Statuswerte, Beziehungen und Einheiten auf das SpecRoad-Modell abbildet.",
-    "scope": "14.a.W: exact passive exchange-mapping-v1 selection and pure typed projection, with separate external-identity-registry-v1 resources bound to actual mapping bytes. All four table families, null/empty distinction, canonical typed keys, structured rest data, duplicate rejection and source/hash ownership are executable. Registry entries remain non-artifacts in distinct class/system/document namespaces; revisions do not disambiguate identity. No parser, complete format roundtrip, import history, native artifact approval or completed import is claimed. 14.a.R additionally covers closed declarations, strict JSON/Unicode/numeric boundaries, exact content-version selection, typed structured value keys, joint registry collisions, detached selection observations, legacy resource preservation and isolated failure paths. Selection keeps its original binding even when returned resource observations are reinitialized."
+    "scope": "14.a.W: exact passive exchange-mapping-v1 selection and pure typed projection, with separate external-identity-registry-v1 resources bound to actual mapping bytes. All four table families, null/empty distinction, canonical typed keys, structured rest data, duplicate rejection and source/hash ownership are executable. Registry entries remain non-artifacts in distinct class/system/document namespaces; revisions do not disambiguate identity. No parser, complete format roundtrip, import history, native artifact approval or completed import is claimed. 14.a.R additionally covers closed declarations, strict JSON/Unicode/numeric boundaries, exact content-version selection, typed structured value keys, joint registry collisions, detached selection observations, legacy resource preservation and isolated failure paths. Selection keeps its original binding even when returned resource observations are reinitialized. 21.v.R: Actual CSV/NDJSON/ReqIF/ReqIFZ bytes, explicit mapping/profile and original metadata, unaccepted losses, native original preservation, single-Plan preconditions, guarded publication, byte conflicts, exact replay and Force overrides. Incoming attachments and registry candidates use the same target/writer/receipt path."
   },
   "preconditions": [
     "Explicit original UTF-8 resource bytes, exact identity/version and expected canonical SHA-256; no discovery or external service."
@@ -119,26 +152,6 @@
     "tests/test_exchange_mappings.py::test_value_tables_use_typed_canonical_keys[1.0-number]",
     "tests/test_exchange_mappings.py::test_value_tables_use_typed_canonical_keys[True-boolean]",
     "tests/test_exchange_mappings.py::test_wrong_expected_hash_never_selects_a_resource",
-    "tests/test_external_identity_registry.py::test_all_four_classes_are_distinct_namespaces_and_preserve_entries",
-    "tests/test_external_identity_registry.py::test_generic_legacy_mapping_is_preserved_but_not_selected_as_v1",
-    "tests/test_external_identity_registry.py::test_joint_registry_collection_rejects_collisions_before_any_lookup",
-    "tests/test_external_identity_registry.py::test_mapping_and_registry_are_available_in_isolated_read_only_runtimes[core]",
-    "tests/test_external_identity_registry.py::test_mapping_and_registry_are_available_in_isolated_read_only_runtimes[pyz]",
-    "tests/test_external_identity_registry.py::test_registry_change_changes_model_root_but_not_mapping_rules",
-    "tests/test_external_identity_registry.py::test_registry_own_expected_hash_is_also_required",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[class]",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[empty_revision]",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[extension]",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[loader]",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[missing_revision]",
-    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[nonobject_data]",
-    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[missing]",
-    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[self_reference]",
-    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[wrong_hash]",
-    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[wrong_version]",
-    "tests/test_external_identity_registry.py::test_revision_is_data_and_cannot_disambiguate_duplicate_identity",
-    "tests/test_external_identity_registry.py::test_source_document_and_system_namespaces_are_exact_and_missing_lookup_creates_nothing",
-    "tests/test_external_identity_registry.py::test_two_nonoverlapping_registries_keep_their_own_hash_bindings",
     "tests/test_exchange_mappings_right.py::test_bad_projected_values_fail_with_the_mapping_error_contract[None]",
     "tests/test_exchange_mappings_right.py::test_bad_projected_values_fail_with_the_mapping_error_contract[fields1]",
     "tests/test_exchange_mappings_right.py::test_bad_projected_values_fail_with_the_mapping_error_contract[fields2]",
@@ -229,6 +242,26 @@
     "tests/test_exchange_mappings_right.py::test_structured_and_numeric_canonical_aliases_are_ambiguous[left2-right2]",
     "tests/test_exchange_mappings_right.py::test_success_and_late_failure_preserve_project_bytes_modes_and_source_values",
     "tests/test_exchange_mappings_right.py::test_valid_new_versions_are_independent_of_input_order_and_formatting",
+    "tests/test_external_identity_registry.py::test_all_four_classes_are_distinct_namespaces_and_preserve_entries",
+    "tests/test_external_identity_registry.py::test_generic_legacy_mapping_is_preserved_but_not_selected_as_v1",
+    "tests/test_external_identity_registry.py::test_joint_registry_collection_rejects_collisions_before_any_lookup",
+    "tests/test_external_identity_registry.py::test_mapping_and_registry_are_available_in_isolated_read_only_runtimes[core]",
+    "tests/test_external_identity_registry.py::test_mapping_and_registry_are_available_in_isolated_read_only_runtimes[pyz]",
+    "tests/test_external_identity_registry.py::test_registry_change_changes_model_root_but_not_mapping_rules",
+    "tests/test_external_identity_registry.py::test_registry_own_expected_hash_is_also_required",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[class]",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[empty_revision]",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[extension]",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[loader]",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[missing_revision]",
+    "tests/test_external_identity_registry.py::test_registry_rejects_bad_entries_and_executable_controls[nonobject_data]",
+    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[missing]",
+    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[self_reference]",
+    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[wrong_hash]",
+    "tests/test_external_identity_registry.py::test_registry_requires_actual_rules_with_exact_identity_and_hash[wrong_version]",
+    "tests/test_external_identity_registry.py::test_revision_is_data_and_cannot_disambiguate_duplicate_identity",
+    "tests/test_external_identity_registry.py::test_source_document_and_system_namespaces_are_exact_and_missing_lookup_creates_nothing",
+    "tests/test_external_identity_registry.py::test_two_nonoverlapping_registries_keep_their_own_hash_bindings",
     "tests/test_external_identity_registry_right.py::test_duplicate_registry_collections_or_selections_are_rejected_even_when_identical[bindings]",
     "tests/test_external_identity_registry_right.py::test_duplicate_registry_collections_or_selections_are_rejected_even_when_identical[mappings]",
     "tests/test_external_identity_registry_right.py::test_duplicate_registry_collections_or_selections_are_rejected_even_when_identical[resources]",
@@ -281,6 +314,41 @@
     "tests/test_external_identity_registry_right.py::test_selection_binding_errors_remain_machine_readable_for_direct_python_inputs[bad3]",
     "tests/test_external_identity_registry_right.py::test_selection_binding_errors_remain_machine_readable_for_direct_python_inputs[bad4]",
     "tests/test_external_identity_registry_right.py::test_selection_binding_errors_remain_machine_readable_for_direct_python_inputs[bad5]",
-    "tests/test_external_identity_registry_right.py::test_selection_binding_rejects_a_bad_unicode_extra_key_without_echoing_it"
+    "tests/test_external_identity_registry_right.py::test_selection_binding_rejects_a_bad_unicode_extra_key_without_echoing_it",
+    "tests/test_incoming_resource_operations.py::test_attachment_remove_keeps_original_payload_bytes",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_is_a_native_guarded_effect_and_an_exact_model_declaration",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[content]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[existing]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[hash]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[immutable]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[path]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[size]",
+    "tests/test_incoming_resource_operations.py::test_registry_resource_cannot_rebind_or_remove_existing_external_identity",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-plan.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-request.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[supplier.csv]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[create_new_revision]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[error]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[skip]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[update_if_unchanged]",
+    "tests/test_raw_import_cli.py::test_csv_publication_has_actual_completion_and_exact_repeat",
+    "tests/test_raw_import_cli.py::test_explicit_force_retains_wrong_report_hash_as_override",
+    "tests/test_raw_import_cli.py::test_import_dry_run_never_claims_completion_and_honors_fail_on_change",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[csv]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[ndjson]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[reqif]",
+    "tests/test_raw_import_cli.py::test_input_replacement_during_real_authorization_cannot_commit",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[duplicate_id]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[missing_template]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unknown_metadata]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unmapped_column]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[wrong_mapping]",
+    "tests/test_raw_import_cli.py::test_ndjson_native_plan_keeps_exact_operations_and_preconditions",
+    "tests/test_raw_import_cli.py::test_raw_import_redirect_creates_only_a_reviewable_draft_and_replays",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[ndjson]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqif]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]"
   ]
 }

@@ -9,7 +9,7 @@ from ..model.authoring_command_ids import COMMANDS, BASIC_COMMANDS, SPECIAL_COMM
 def common_options():
     return (OptionSpec('--actor-type', takes_value=True, required=True, choices=('human', 'ai', 'ci', 'tool')),
         OptionSpec('--actor-id', takes_value=True, required=True), OptionSpec('--request-id', takes_value=True),
-        OptionSpec('--dry-run'), OptionSpec('--as-proposal'), OptionSpec('--proposal-input', takes_value=True),
+        OptionSpec('--dry-run'), OptionSpec('--fail-on-change'), OptionSpec('--as-proposal'), OptionSpec('--proposal-input', takes_value=True),
         OptionSpec('--expected-model-root-sha256', takes_value=True), OptionSpec('--project', takes_value=True),
         OptionSpec('--format', takes_value=True, choices=('pretty', 'json')), OptionSpec('--quiet'), OptionSpec('--no-color'))
 
@@ -97,13 +97,18 @@ def command(invocation):
             request_id=options.get('--request-id'), dry_run=options.get('--dry-run',False),
             expected_model_root=options.get('--expected-model-root-sha256'),
             **redirect,
-            authority=invocation.publication_authority, services=invocation.restore_services)
+            authority=invocation.publication_authority, services=invocation.restore_services,
+            _fail_on_change=options.get('--fail-on-change', False))
         if result.get('format_version') == 'force-authoring-execution-v1':
             from .force_domain_result import result as force_result
             return force_result(name, result, payload={'format_version':'native-authoring-command-v1',
                 'command_id': name, 'outcome': result})
-        return CommandResult(name, result={'format_version':'native-authoring-command-v1',
-                                           'command_id':name, 'outcome':result})
+        payload = {'format_version':'native-authoring-command-v1', 'command_id':name, 'outcome':result}
+        if options.get('--dry-run', False) and options.get('--fail-on-change', False) and result.get('would_change', not result.get('no_change', False)):
+            from ..diagnostics import Diagnostic
+            return CommandResult.failed(name, FailureKind.POLICY, complete=True, result=payload,
+                diagnostics=(Diagnostic('CORE_POLICY','error','authoring','The dry run would change the project.'),))
+        return CommandResult(name, result=payload)
     except (ModelError, BundleError, SafetyViolation, OSError) as error:
         code = 7 if isinstance(error, SafetyViolation) else 5 if isinstance(error, OSError) else getattr(error,'exit_code',3)
         raise OperationFailure(FailureKind(code), getattr(error,'reason','Authoring failed'),
@@ -147,7 +152,7 @@ def commands():
             positionals=(PositionalSpec(positional,choices=tuple(kinds) if name=='artifact.create' else ()),),
             options=common_options()+tuple(extras),
             protocol=CommandProtocol('native-authoring-command-v1', {'command_id':name,'arguments':args,'options':example},
-                handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY'),
+                handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_POLICY','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY'),
                 lock_kind='writer',work=WorkContract('native_project_authoring',('complete_history_inventory','full_target_qualification','native_writer')))))
     for name in SPECIAL_COMMANDS:
         positional = ()
@@ -172,7 +177,7 @@ def commands():
             positionals=positional, options=common_options()+extra,
             protocol=CommandProtocol('native-authoring-command-v1', {'command_id':name,
                 'options':{'--input':'intent.json','--actor-type':'human','--actor-id':'author'}},
-                handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY'),
+                handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_POLICY','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY'),
                 lock_kind='writer',work=WorkContract('native_project_authoring',
                     ('complete_history_inventory','explicit_specialist_input','full_target_qualification','native_writer')))))
     result.append(CommandSpec('change.apply',('change','apply'),CommandClass.NORMATIVE_WRITE,
@@ -182,6 +187,6 @@ def commands():
         options=tuple(o for o in common_options() if o.flag not in ('--as-proposal','--proposal-input')),
         protocol=CommandProtocol('native-authoring-command-v1', {'command_id':'change.apply',
             'arguments':{'plan_file':'change-plan.json'},'options':{'--actor-type':'human','--actor-id':'author'}},
-            handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY', *known_codes()),
+            handler_exit_codes=tuple(range(8)),diagnostic_codes=('CORE_USAGE','CORE_POLICY','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY', *known_codes()),
             lock_kind='writer',work=WorkContract('native_saved_authoring',('unchanged_plan','complete_inventory','native_writer')))))
     return tuple(result)

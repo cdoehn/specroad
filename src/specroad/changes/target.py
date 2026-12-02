@@ -60,11 +60,13 @@ def assess_change_target(plan, model, *, policy, gates=(), strict=False):
         documents.append(ModelDocument(artifact_path(artifact['artifact_type'],artifact['id'],model.configuration.id_prefix), raw))
     documents = tuple(sorted(documents,key=lambda d:d.path))
     representation = {}
+    from .attachment_payloads import documents as attachment_documents
     resource_documents = (*tuple(ModelDocument(s.path, s.source_bytes) for s in model.plan_sources),
+        *attachment_documents(model, value['operations']),
         *(object_documents(value['operations'][0]) if baseline else ()))
     target_model = materialize_target(model, documents + resource_documents)
     if hasattr(folded, 'target_model'):
-        target_model = folded.target_model
+        target_model = materialize_target(folded.target_model, attachment_documents(model, value['operations']))
         documents = target_model.documents
         artifact_paths = {d.path for d in documents}
         resource_documents = tuple(ModelDocument(p, raw) for p, raw in sorted(target_model.source_files.items())
@@ -185,6 +187,12 @@ def prepare_change_target(model, operations, *, change_plan_id, request_id, acto
             preconditions=preconditions, source_files=model.source_files, **model.reservations,
             **({'profile': model.profile} if review_mode(operations) else {}))
         target_model = model
+    from .attachment_payloads import documents as attachment_documents
+    incoming = attachment_documents(model, operations)
+    if incoming or any(op['op'] in ('attachment_add', 'attachment_remove') for op in operations):
+        target_model = materialize_target(target_model, tuple(ModelDocument(
+            artifact_path(a['artifact_type'], a['id'], model.configuration.id_prefix), canonical_json_bytes(a))
+            for a in folded.artifacts if a['artifact_type'] not in ('implementation_plan', 'plan_entry')) + incoming)
     plan = prepare_change_plan({'format_version':'1.2.0',
         'metadata_policy_version':metadata_policy_version, 'change_plan_id':change_plan_id,
         'request_id':request_id, 'actor':actor, 'planned_at':planned_at,

@@ -63,7 +63,8 @@ def attachment_add_schema():
     base = {"op": {"const": 'attachment_add'}}
     ref = text()
     blob = {"type": "object"}
-    return obj({**base, 'target': ref, 'attachment': obj({'path': text(), 'media_type': text(), 'size': {'type': 'integer', 'minimum': 0}, 'sha256': digest()})})
+    return obj({**base, 'target': ref, 'attachment': obj({'path': text(), 'media_type': text(), 'size': {'type': 'integer', 'minimum': 0}, 'sha256': digest()}),
+        'content_base64': {'type': 'string'}}, ['op', 'target', 'attachment'])
 
 def attachment_remove_schema():
     base = {"op": {"const": 'attachment_remove'}}

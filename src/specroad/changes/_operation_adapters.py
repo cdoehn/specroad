@@ -67,6 +67,8 @@ def validate_attachment_add(value, pointer):
     _at(pointer + '/attachment', AttachmentDescriptor.from_data, value['attachment'])
     if not value['attachment']['path'].startswith('attachments/'):
         raise ChangePlanError('attachment_path_required', pointer=pointer + '/attachment/path')
+    from .attachment_payloads import content
+    _at(pointer, content, value)
 
 def validate_attachment_remove(value, pointer):
     _at(pointer + '/path', project_path, value['path'])

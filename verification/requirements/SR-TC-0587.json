@@ -15,14 +15,20 @@
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "21.u",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "4fcd5a718b9137c2b71c7284300b75690a8220b6b6078fbf3a33b41c40f1b0f2",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -34,20 +40,46 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
+        "Changed-only source composition remains a library scope: full CLI/Work, literal/full lint, broader resource semantics, live freshness and scalable processing remain open.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
+        "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
+        "PLAN-WORK-866: 21.u.C prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
+      ],
+      "manifest_sha256": "00092142f8fe324ee115788e1204d647013d7886ef83dc2c4c71e3a88bf60387"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 108,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "00092142f8fe324ee115788e1204d647013d7886ef83dc2c4c71e3a88bf60387",
+      "mapped_tests": 108,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification.",
-    "Changed-only source composition remains a library scope: full CLI/Work, literal/full lint, broader resource semantics, live freshness and scalable processing remain open.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.u; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit.",
-    "PLAN-WORK-859: 21.u.W prepares the assigned Plan extension using real native Work/inputs. Existing broader contracts, original results and final human/resource/runtime evidence remain separate; this is not a passed result.",
-    "PLAN-WORK-866: 21.u.C prepares the complete remaining Plan robustness/cleanup scope. Accepted W and fixture optimizations are retained; this stage still needs its own native Apply result. All broader final obligations remain separate."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Inkrementelle Prüfungen MÜSSEN ihren tatsächlich geprüften Umfang einschließlich notwendiger Abhängigkeiten korrekt ausweisen.",
-    "scope": "The selected closure contains exactly three dependent goals from four supplied sources; all source bytes are structurally examined. Every completed result retains the native source report, scope and diagnostics. Malformed model inputs and unfinished work cannot claim completion. Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification. R additionally checks the complete retained native phase/scope/diagnostic contract and reports concrete lost snapshot resources, without rerunning confirmed native evaluations. Current-host EMFILE from a real reduced descriptor limit and late build changes retain the actual checkpoint; compatible later calls reuse only confirmed units. These are consistency and current-host behavior checks, not authentication, bounded-memory completion or full release portability approval. 8.k.W composes captured Git/current sources, changed artifact/configuration seeds, byte-bound current profiles, native validation dependency expansion and Core lint. Incoming/transitive and declared gate dependencies are retained; actual SRX profile edits detect failures in unchanged artifacts. Profile/configuration changes and removals conservatively seed current artifacts; unsupported changed normative resources fail. Native reports, failure policy, exact checked/dependency IDs and raw bindings are retained. No-change/empty-current cases do not fabricate checks. This is loaded-model validation and Core lint only, not full-project, literal/full-lint, live-file, Work or approval coverage. 8.k.R preserves known warning-threshold failures even when required semantic services remain unavailable, without changing native reports, completion or unavailable-only unknown results. Real unchanged SRX graph rules find failures in unchanged artifacts after target or edge changes. Failed/unbound/incomplete dependency discovery never runs a falsely narrowed check; faulty check observations preserve native errors and actual scope. Coverage includes outside references, cyclic declared dependencies, unresolved real Git refs, early base guards, ambiguous/unused profiles, unexecuted empty scopes and owned snapshots without live freshness claims. All earlier behavior proofs and test identities are retained. 8.k.C extracts the same seed-selection and native validation/assessment/Core-lint blocks into two private helpers. A static AST extraction proof verifies the two substitutions and unchanged guards, reports, module bindings and profile behavior. All 285 existing test files and 9503 prior test IDs remain unchanged; targeted W/R regression rechecks behavior. No new semantics, error contracts, side effects or authority are introduced."
+    "scope": "The selected closure contains exactly three dependent goals from four supplied sources; all source bytes are structurally examined. Every completed result retains the native source report, scope and diagnostics. Malformed model inputs and unfinished work cannot claim completion. Closed trusted host API for finite explicitly saved model/profile inputs and complete native evaluation units. Whole evaluations and the input set are currently memory-resident; general CLI/Code-8 integration, evaluation Work-package export/restore, bounded within-evaluation durable cursors, later commands and full platform/sandbox/release coverage remain open. Rename cases preserve inode identities and use identical built bytes. Hash consistency does not authenticate foreign Work data; results do not claim current project-file verification. R additionally checks the complete retained native phase/scope/diagnostic contract and reports concrete lost snapshot resources, without rerunning confirmed native evaluations. Current-host EMFILE from a real reduced descriptor limit and late build changes retain the actual checkpoint; compatible later calls reuse only confirmed units. These are consistency and current-host behavior checks, not authentication, bounded-memory completion or full release portability approval. 8.k.W composes captured Git/current sources, changed artifact/configuration seeds, byte-bound current profiles, native validation dependency expansion and Core lint. Incoming/transitive and declared gate dependencies are retained; actual SRX profile edits detect failures in unchanged artifacts. Profile/configuration changes and removals conservatively seed current artifacts; unsupported changed normative resources fail. Native reports, failure policy, exact checked/dependency IDs and raw bindings are retained. No-change/empty-current cases do not fabricate checks. This is loaded-model validation and Core lint only, not full-project, literal/full-lint, live-file, Work or approval coverage. 8.k.R preserves known warning-threshold failures even when required semantic services remain unavailable, without changing native reports, completion or unavailable-only unknown results. Real unchanged SRX graph rules find failures in unchanged artifacts after target or edge changes. Failed/unbound/incomplete dependency discovery never runs a falsely narrowed check; faulty check observations preserve native errors and actual scope. Coverage includes outside references, cyclic declared dependencies, unresolved real Git refs, early base guards, ambiguous/unused profiles, unexecuted empty scopes and owned snapshots without live freshness claims. All earlier behavior proofs and test identities are retained. 8.k.C extracts the same seed-selection and native validation/assessment/Core-lint blocks into two private helpers. A static AST extraction proof verifies the two substitutions and unchanged guards, reports, module bindings and profile behavior. All 285 existing test files and 9503 prior test IDs remain unchanged; targeted W/R regression rechecks behavior. No new semantics, error contracts, side effects or authority are introduced. 21.v.R: Native validate/lint --changed-only --against with exact Git/current bytes, surviving dependency closure, empty selection and rejected half-bindings; existing Work oracles remain distinct."
   },
   "preconditions": [
     "Owned temporary model/profile files and Work roots; real native model, graph, SRX, checkpoint and transaction paths. In-process tests use an explicitly labelled recorded-build fixture; process tests build and run the actual module/zipapp. Trusted host registry, initial binding and normative publication authority are explicit test harness inputs.",
@@ -77,6 +109,41 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0587",
   "test_ids": [
+    "tests/test_legacy_cli_completion.py::test_bad_verification_descriptor_never_becomes_a_coverage_success",
+    "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[validate]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options0-lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options0-validate]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options1-lint]",
+    "tests/test_legacy_cli_completion.py::test_changed_selection_rejects_half_a_binding[options1-validate]",
+    "tests/test_legacy_cli_completion.py::test_create_publishes_original_receipt_and_replays_without_allocating_again",
+    "tests/test_legacy_cli_completion.py::test_format_check_and_publication_keep_semantic_root_and_immutable_originals",
+    "tests/test_legacy_cli_completion.py::test_format_dry_run_on_normal_bytes_has_no_change_policy_failure",
+    "tests/test_legacy_cli_completion.py::test_lint_approved_placeholder_observes_only_explicit_prose_fields",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.add]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.move]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.remove]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.update]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.create]",
+    "tests/test_legacy_cli_completion.py::test_proposal_change_publication_preserves_inner_target_and_conflict_boundary",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.add]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.move]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.remove]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.update]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.create]",
+    "tests/test_legacy_cli_completion.py::test_proposal_validation_admits_sarif_and_preserves_original[proposal.check]",
+    "tests/test_legacy_cli_completion.py::test_proposal_validation_admits_sarif_and_preserves_original[proposal.validate]",
+    "tests/test_legacy_cli_completion.py::test_proposal_wrong_base_scope_is_usage_error_without_publication",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.compare]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.show]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[baseline.verify]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[coverage]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[lint]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[proposal.show]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[relation.status]",
+    "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[release.readiness]",
+    "tests/test_legacy_cli_completion.py::test_unchanged_inner_edit_still_reports_the_new_proposal_draft",
+    "tests/test_legacy_cli_completion.py::test_validate_accepts_multiple_explicit_ids_and_configuration",
     "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
     "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
     "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",

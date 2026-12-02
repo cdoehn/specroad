@@ -29,7 +29,7 @@ def described_fixture(handler):
             'options': {'--mode': 'a'}}))
 
 
-NATIVE_WRITERS = ('artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
+NATIVE_WRITERS = ('format', 'proposal.create', 'proposal.change.add', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
 
 
 class DescriptionWorkTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class DescriptionWorkTests(unittest.TestCase):
                     assert_example_outcome(command, result)
                     self.assertEqual(result.command, command.command_id)
                     input_only = command.command_id in ('migrate.plan', 'migrate.apply', 'migrate.verify', 'merge.apply')
-                    if command.command_id in (*NATIVE_WRITERS, 'proposal.review.start', 'proposal.review', 'proposal.apply', 'analyzer.request'):
+                    if command.command_id in (*NATIVE_WRITERS, 'import.plan', 'proposal.review.start', 'proposal.review', 'proposal.apply', 'analyzer.request'):
                         # These handlers return their operation
                         # result; the outer envelope only binds the selected root.
                         self.assertEqual(dict(result.project), {
@@ -343,9 +343,41 @@ class DescriptionRobustnessTests(unittest.TestCase):
                 self.assertEqual(document['write_effects']['scope'], 'normative_transaction')
                 self.assertFalse(document['work']['continuation_supported'])
                 rejected = ('--work-dir', '--resume', '--as-proposal')
-            elif command.command_id in NATIVE_WRITERS:
+            elif command.command_id in ('proposal.create', 'proposal.change.add',
+                    'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply'):
                 required = {option['flag'] for option in document['options'] if option['required']}
                 self.assertTrue({'--actor-type', '--actor-id'} <= required)
+                self.assertTrue({'--request-id', '--dry-run', '--fail-on-change'} <= accepted)
+                self.assertNotIn('--expected-model-root-sha256', accepted)
+                if command.command_id.startswith('proposal.change.'):
+                    self.assertIn('--expected-revision', required)
+                elif command.command_id == 'import.apply':
+                    self.assertTrue({'--plan', '--metadata', '--expected-plan-sha256'} <= required)
+                else:
+                    self.assertTrue({'--title', '--rationale'} <= required)
+                self.assertEqual(document['command_class'], 'normative_write')
+                self.assertEqual(document['preflight_profile'], 'project_write')
+                self.assertEqual(document['lock_kind'], 'writer')
+                self.assertEqual(document['write_effects']['scope'], 'normative_transaction')
+                self.assertEqual('--as-proposal' in accepted, command.command_id == 'import.apply')
+                rejected = ('--work-dir', '--resume')
+            elif command.command_id == 'import.plan':
+                self.assertIn('--metadata', accepted)
+                self.assertEqual(document['command_class'], 'plan_output')
+                self.assertEqual(document['preflight_profile'], 'project_read')
+                self.assertEqual(document['lock_kind'], 'none')
+                rejected += ('--actor-type', '--as-proposal')
+            elif command.command_id in NATIVE_WRITERS:
+                required = {option['flag'] for option in document['options'] if option['required']}
+                if command.command_id == 'format':
+                    # --check has no actor. Publication still requires both,
+                    # rejected by the parser before project access.
+                    self.assertTrue({'--actor-type', '--actor-id', '--check'} <= accepted)
+                    self.assertFalse({'--actor-type', '--actor-id'} & required)
+                    for options in ({}, {'--actor-type': 'human'}, {'--actor-id': 'author'}):
+                        self.assertEqual(execute_request({'command_id': 'format', 'options': options}).result.exit_code, 2)
+                else:
+                    self.assertTrue({'--actor-type', '--actor-id'} <= required)
                 self.assertTrue({'--request-id', '--dry-run', '--expected-model-root-sha256'} <= accepted)
                 self.assertEqual(document['command_class'], 'normative_write')
                 self.assertEqual(document['preflight_profile'], 'project_write')

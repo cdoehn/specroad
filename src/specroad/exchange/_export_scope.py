@@ -154,8 +154,8 @@ def _native_manifest(model, descriptor, inventory, seeds, closure, records, by_r
     return native, tuple(selected[key].data for key in closure.artifact_ids)
 
 
-def export_scope(model, descriptor):
-    """Bind native selection and closure; never accept asserted inventories/hashes."""
+def native_scope_bindings(model):
+    """Derive closure dependencies from the actual native model and payloads."""
     from ..migration.model_inputs import records as model_records
     records = model_records(model)
     by_resource, resources = _scope_resources(model)
@@ -177,6 +177,12 @@ def export_scope(model, descriptor):
         uses={key: tuple(value) for key, value in uses.items()},
         current_reviews={r.relation_id: r.matching_review_ids for r in reviews.statuses},
         attachments=attachments)
+    return records, by_resource, inventory, dependencies
+
+
+def export_scope(model, descriptor):
+    """Bind native selection and closure; never accept asserted inventories/hashes."""
+    records, by_resource, inventory, dependencies = native_scope_bindings(model)
     page = _query_page(model, descriptor, records, inventory)
     seeds = resolve_scope_seeds(descriptor, inventory, query_page=page)
     closure = resolve_scope_closure(seeds, dependencies, query_page=page)

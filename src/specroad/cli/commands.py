@@ -396,7 +396,7 @@ def builtin_registry() -> CommandRegistry:
         preflight_profile=PreflightProfile.PROJECT_READ, effect_scope=EffectScope.NONE,
         handler=_diff, requires_project=True,
         options=(OptionSpec('--against', takes_value=True, required=True),
-            OptionSpec('--against-kind', takes_value=True, choices=('git', 'local', 'bundle')),
+            OptionSpec('--against-kind', takes_value=True, choices=('git', 'local', 'bundle', 'baseline')),
             OptionSpec('--configuration', takes_value=True),
             OptionSpec('--project', takes_value=True),
             OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
@@ -494,6 +494,16 @@ def builtin_registry() -> CommandRegistry:
     from .document_commands import read_commands
     from .metadata_commands import metadata_commands
     commands += read_commands()
+    from .lint_command import spec as lint_command
+    commands += (lint_command(),)
+    from .verification_reads import commands as verification_commands
+    commands += verification_commands()
+    from .proposal_authoring import commands as proposal_authoring_commands
+    commands += proposal_authoring_commands()
+    from .format_command import command as format_command
+    commands += (format_command(),)
+    from .acceptance_readers import commands as acceptance_read_commands
+    commands += acceptance_read_commands()
     from .proposal_commands import proposal_commands
     commands += proposal_commands()
     commands += metadata_commands()
@@ -504,6 +514,8 @@ def builtin_registry() -> CommandRegistry:
     commands += migration_commands()
     from .merge_commands import merge_commands
     commands += merge_commands()
+    from .import_commands import commands as import_commands
+    commands += import_commands()
     from .analyzer_commands import analyzer_commands
     commands += analyzer_commands()
     readers = {'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}

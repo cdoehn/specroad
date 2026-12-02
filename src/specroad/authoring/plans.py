@@ -17,7 +17,7 @@ from ..changes.negative_reviews import prepare_review_outcome_gates
 from ..changes.receipt_values import _created_ids
 from ..validation import ModelGate
 
-_OPERATIONS = {'view.create': ('create',), 'artifact.create': ('create',), 'artifact.update': ('update',),
+_OPERATIONS = {'format': ('representation_normalize',), 'view.create': ('create',), 'artifact.create': ('create',), 'artifact.update': ('update',),
     'lifecycle.transition': ('transition', 'retire'),
     'relation.add': ('relation_add',), 'relation.remove': ('relation_remove',),
     'relation.review': ('relation_review_record',), 'baseline.create': ('baseline_create',),
@@ -34,6 +34,17 @@ _SCOPE = {'scope_version': 'scope-v1', 'scope_kind': 'project', 'selector': {},
 
 
 def _operations(command_id, operations):
+    if command_id == 'import.apply':
+        if type(operations) not in (list, tuple):
+            raise AuthoringError('explicit_operation_sequence_required')
+        return [ChangeOperation(value).data for value in operations]
+    if command_id == 'format':
+        if type(operations) not in (list, tuple) or not operations:
+            raise AuthoringError('format_current_scope_required')
+        owned = [ChangeOperation(value).data for value in operations]
+        if any(value['op'] != 'representation_normalize' for value in owned):
+            raise AuthoringError('authoring_command_operation_mismatch')
+        return owned
     if command_id == 'evidence.import':
         from ..changes.evidence_import import import_mode
         if type(operations) not in (list, tuple) or not operations:
@@ -72,6 +83,8 @@ def prepare_authoring_target(model, operations, *, policy, **fields):
 
 
 def _execution_policy(command_id):
+    if command_id == 'import.apply':
+        return TargetPolicy(command_id, 'raw-import-publication-v1', ('extension:import-inputs',))
     if command_id in PLAN_COMMANDS:
         return TargetPolicy(command_id, 'plan-authoring-v1', ('extension:plan-authoring',))
     if command_id == 'evidence.import':
@@ -90,6 +103,8 @@ def _execution_inputs(model, command_id, operations, actor, planned_at, gates):
         raise AuthoringError('explicit_authoring_gates_required')
     gates = tuple(gates)
     policy = _execution_policy(command_id)
+    if command_id == 'import.apply':
+        return owned, policy, gates
     operation = ChangeOperation(owned[0])
     lifecycle = any(type(gate) is ModelGate and gate.gate_id == 'lifecycle' for gate in gates)
     if command_id == 'artifact.update' and not lifecycle:

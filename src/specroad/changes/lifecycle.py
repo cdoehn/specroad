@@ -37,7 +37,7 @@ def _ordinary(state, base, seen, prefixes, used, value):
     """
     from .json_patch import apply_json_patch
     kind = value['op']
-    owner = value.get('target') if kind == 'update' else value.get('source')
+    owner = value.get('target') if kind in ('update', 'attachment_add', 'attachment_remove') else value.get('source')
     original = state.get(owner)
     base_approved = owner in base and base[owner]['maturity'] == 'approved'
     if original is None or not base_approved:
@@ -85,6 +85,8 @@ def prepare_change_lifecycle(artifacts, operations, *, metadata_policy_version, 
     for index, raw in enumerate(ops):
         try:
             value = ChangeOperation(raw).data
+            if value['op'] == 'external_registry_update':
+                continue
             if value['op'] in ('transition', 'retire'):
                 target, event = _transition(state, value, index, binding)
                 if event is not None: events.append(event)

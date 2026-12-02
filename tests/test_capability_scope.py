@@ -52,8 +52,8 @@ class CapabilityScopeTests(unittest.TestCase):
         actual_ids = {command['command_id'] for command in semantic['commands']}
         advertised_cli = {key[4:] for key in semantic['capability_ids'] if key.startswith('cli.')}
         self.assertEqual(advertised_cli, actual_ids)
-        self.assertTrue({'query', 'diff', 'validate', 'proposal.apply'} <= actual_ids)
-        for command in ('srx.evaluate', 'proposal.create'):
+        self.assertTrue({'query', 'diff', 'validate', 'proposal.apply', 'proposal.create'} <= actual_ids)
+        for command in ('srx.evaluate', 'proposal.create.unavailable'):
             with self.subTest(command=command):
                 self.assertNotIn(command, actual_ids)
                 self.assertEqual(dispatch_result(command.split('.')).exit_code, 2)
@@ -82,9 +82,15 @@ class CapabilityScopeTests(unittest.TestCase):
         self.assertEqual([(c['command_id'], c['command_class'], c['result_schema'])
                           for c in proposals], [
             ('proposal.apply', 'normative_write', 'proposal-apply-v1'),
+            ('proposal.change.add', 'normative_write', 'proposal-authoring-v1'),
+            ('proposal.change.move', 'normative_write', 'proposal-authoring-v1'),
+            ('proposal.change.remove', 'normative_write', 'proposal-authoring-v1'),
+            ('proposal.change.update', 'normative_write', 'proposal-authoring-v1'),
             ('proposal.check', 'read_only', 'proposal-check-v1'),
+            ('proposal.create', 'normative_write', 'proposal-authoring-v1'),
             ('proposal.review', 'normative_write', 'proposal-review-v1'),
             ('proposal.review.start', 'normative_write', 'proposal-review-start-v1'),
+            ('proposal.show', 'read_only', 'proposal-show-v1'),
             ('proposal.validate', 'read_only', 'proposal-validation-v1')])
         # Registration comes from implemented commands, never passive schemas.
         without_proposals = CommandRegistry(tuple(command for command in builtin_registry().commands

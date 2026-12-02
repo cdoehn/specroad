@@ -119,9 +119,10 @@ class AuthoringSources:
         self.verify_history()
         self.receipts.verify_current()
 
-    def verify_history(self, *, transaction_id=None, request_id=None, new_archives=None):
-        """Allow only this writer's new receipts, never a foreign extra record."""
-        source = self.source
+    def verify_history(self, *, transaction_id=None, request_id=None, new_archives=None,
+                       normalized_configuration=None):
+        """Allow only this writer's new receipts and exact normalization bytes."""
+        source = self._history_source(normalized_configuration)
         current_archives = set(_archive_paths(source))
         new_archives = {} if new_archives is None else dict(new_archives)
         if (not set(self.archive_paths) <= current_archives <= set(self.archive_paths) | set(new_archives)
@@ -152,3 +153,33 @@ class AuthoringSources:
                         ((info.st_dev, info.st_ino), entries) != original):
                     raise InspectionChanged('authoring_receipt_inventory_changed', path=path)
         source.check_current()
+        if source is not self.source:
+            # Keep the original legacy observation through the final read,
+            # even if a replacement reader captured a newer manifest.
+            from ..storage.legacy import check_legacy_current
+            check_legacy_current(source, self.source._legacy_manifest)
+
+    def _history_source(self, normalized_configuration):
+        source = self.source
+        if normalized_configuration is None:
+            return source
+        from ..model.representation import normal_json_bytes
+        from ..storage.project import ProjectSource
+        from ..storage.legacy import check_legacy_current
+        if normal_json_bytes(source.configuration_bytes) != normalized_configuration:
+            raise InspectionChanged('authoring_configuration_normalization_unbound')
+        if source.boundary.read_bytes('specroad.json') == source.configuration_bytes:
+            return source
+        # Publication qualifies both before and after its own replacement.
+        # A fresh reader must match the one prepared target exactly, including
+        # its project/root/origin and the original legacy bindings. A third,
+        # merely equivalent representation never becomes an allowed source.
+        current = ProjectSource(source.boundary.root,
+                                expected_project_id=source.configuration.project_id)
+        if (current.configuration_bytes != normalized_configuration
+                or current.boundary._root_identity != source.boundary._root_identity
+                or current._bundle_origin != source._bundle_origin):
+            raise InspectionChanged('authoring_configuration_changed')
+        check_legacy_current(current, source._legacy_manifest)
+        current.check_current()
+        return current

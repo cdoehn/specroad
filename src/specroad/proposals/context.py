@@ -54,13 +54,16 @@ def reconstruct_proposal_target(context):
     folded, normalize, _ = fold_saved_plan(plan, model,
         observed_base_root=manifest.sha256, observed_scope=manifest.data['scope_descriptor'])
     if hasattr(folded, 'target_model'):
-        target = folded.target_model
+        from ..changes.attachment_payloads import documents as incoming
+        target = materialize_target(folded.target_model, incoming(model, plan.data['operations']))
         actual = specification_manifest(target)
         require(actual.sha256 == plan.data['expected_result']['model_root_sha256'],
                 'proposal_original_target_mismatch', path=original.path)
         return target
     from ..storage.json_syntax import parse_json_object
-    originals = {parse_json_object(d.content)['id']: d for d in model.documents}
+    from ..migration.model_inputs import is_original
+    originals = {parse_json_object(d.content)['id']: d for d in model.documents
+        if not is_original(model, d)}
     documents = []
     from ..model.canonical import canonical_json_sha256
     from ..storage.json_syntax import parse_json_object
@@ -76,7 +79,8 @@ def reconstruct_proposal_target(context):
         from ..changes._normalization_target import normalization_documents
         documents, resources, _ = normalization_documents(model, plan.data['operations'])
         documents = (*documents, *resources)
-    target = materialize_target(model, documents)
+    from ..changes.attachment_payloads import documents as incoming
+    target = materialize_target(model, (*documents, *incoming(model, plan.data['operations'])))
     actual = specification_manifest(target)
     require(actual.sha256 == plan.data['expected_result']['model_root_sha256'],
             'proposal_original_target_mismatch', path=original.path)

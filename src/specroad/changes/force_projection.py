@@ -78,7 +78,7 @@ def recorded_target(plan, before, decisions):
     if any(op['op'] in ('schema_migrate', 'merge_publish') for op in operations):
         return _specialist_target(data, before, decisions)
     if any(op['op'] == 'plan_edit' for op in operations):
-        return _plan_target(data, before, decisions)
+        return _incoming_target(operations, before, _plan_target(data, before, decisions), decisions)
     try:
         config = parse_json_object(before['specroad.json'])
         prefix = config['id_prefix']
@@ -110,6 +110,27 @@ def recorded_target(plan, before, decisions):
             for document in object_documents(operation):
                 effect_path(document.path)
                 target[document.path] = document.content
+    return _incoming_target(operations, before, target, decisions)
+
+
+def _incoming_target(operations, before, target, decisions):
+    for op in operations:
+        if op['op'] == 'external_registry_update':
+            path = op['path']; effect_path(path)
+            raw = before.get(path)
+            actual = None if raw is None else sha256(raw).hexdigest()
+            _decision(decisions, actual == op['expected_byte_sha256'],
+                'hash:registry_source', path, actual, op['expected_byte_sha256'])
+            target[path] = jcs(op['record'])
+        elif op['op'] == 'attachment_add':
+            from .attachment_payloads import content
+            raw = content(op)
+            if raw is not None:
+                path = op['attachment']['path']; effect_path(path)
+                _decision(decisions, path not in before or before[path] == raw,
+                    'immutable:attachment_payload', path,
+                    None if path not in before else sha256(before[path]).hexdigest(), sha256(raw).hexdigest())
+                target[path] = raw
     return target
 
 
@@ -174,6 +195,13 @@ def check_recorded_effects(data, targets, effects, resources):
         if kind in ('schema_migrate', 'merge_publish'):
             for row in op['changes']:
                 expected[row['path']] = metadata(None if row['after_bytes_base64'] is None else unb64(row['after_bytes_base64']))
+        elif kind == 'external_registry_update':
+            expected[op['path']] = metadata(jcs(op['record']))
+        elif kind == 'attachment_add':
+            from .attachment_payloads import content
+            raw = content(op)
+            if raw is not None:
+                expected[op['attachment']['path']] = metadata(raw)
         elif kind == 'plan_edit':
             continue  # One final physical carrier per whole program, not per projection.
         elif kind == 'representation_normalize':

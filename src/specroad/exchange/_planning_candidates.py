@@ -27,7 +27,7 @@ class _CandidateChanges:
 def _prepare_candidate_changes(model, candidates, selected, *, strategy,
                                input_bytes, planned_at, start_index=0, prior_objects=()):
     resource = selected.resource
-    native = NativeIdentityIndex([SourceRelations(d.content, path=d.path) for d in model.documents])
+    native = NativeIdentityIndex.from_model(model)
     artifacts = {value["id"]: value for value in model.artifacts}
     operations, objects, diagnostics, conflicts = [], [], [], []
     losses = LossInventory()

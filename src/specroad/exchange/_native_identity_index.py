@@ -75,6 +75,26 @@ class NativeIdentityIndex:
                           relation.data["external_identities"], at)
         object.__setattr__(self, "_entries", MappingProxyType(entries))
 
+    @classmethod
+    def from_model(cls, model):
+        """Reconstruct all JSON/original/Markdown owners from their actual carriers."""
+        from ..changes.target_model import TargetModel
+        from ..migration.model_inputs import records
+        if type(model) is not TargetModel:
+            raise ImportIdentityError('import_target_model_required')
+        owned = model.snapshot()
+        entries = {}
+        for source in records(owned):
+            value = source.data
+            cls._add(entries, 'artifact', value['id'], None, source.path,
+                value.get('external_identities', []), '')
+            for i, relation in enumerate(source.relations):
+                cls._add(entries, 'relation', value['id'], relation.identity.id, source.path,
+                    relation.data['external_identities'], '/relations/' + str(i))
+        result = object.__new__(cls)
+        object.__setattr__(result, '_entries', MappingProxyType(entries))
+        return result
+
     @staticmethod
     def _add(entries, kind, artifact_id, relation_id, path, values, prefix):
         try:

@@ -99,7 +99,8 @@ def task_gate(model, services):
 def external_checks(model, services, subjects):
     from ..storage.record_artifact import RecordArtifact
     from ..verification.code_reference_state import assess_code_reference
-    documents = {parse_json_object(d.content)['id']: d for d in model.documents}
+    from ..migration.model_inputs import is_original
+    documents = {parse_json_object(d.content)['id']: d for d in model.documents if not is_original(model, d)}
     for identity in subjects:
         document = documents[identity]
         kind = parse_json_object(document.content)['artifact_type']

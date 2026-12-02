@@ -59,13 +59,19 @@ def _replay(root, intent, actor, request_id, *, as_proposal, proposal_fields, ex
 
 
 def _fold(model, operations, actor, time):
+    from ..changes._normalization_target import normalization_mode, normalization_documents
+    if normalization_mode(operations):
+        from ..changes._target_materialization import materialize_target
+        documents, resources, _ = normalization_documents(model, operations)
+        return materialize_target(model, documents + resources)
     from ..changes.requirement_approval import approval_mode, prepare_requirement_candidates
     from ..changes.baselines import baseline_mode, prepare_baseline_candidates, object_documents
     from ..changes.evidence import evidence_mode, prepare_evidence_candidates
     from ..changes.evidence_import import import_mode, prepare_import_candidates
     from ..changes.reviews import review_mode, prepare_review_candidates
     options = dict(metadata_policy_version='change-metadata-v1', actor=actor, planned_at=time)
-    resources = ()
+    from ..changes.attachment_payloads import documents as incoming_documents
+    resources = incoming_documents(model, operations)
     from ..changes.standard_approval import mode as standard_mode, prepare as prepare_standard
     if standard_mode(operations):
         folded = prepare_standard(model, operations, **options)
@@ -128,7 +134,7 @@ from .native_attempt import audited
 @audited
 def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
                    expected_model_root=None, authority=None, services=None,
-                   as_proposal=False, proposal_fields=None, force=False, force_reason=None, _attempt=None):
+                   as_proposal=False, proposal_fields=None, force=False, force_reason=None, _attempt=None, _fail_on_change=False):
     from ..force import ForceRequest
     requested = ForceRequest(force, force_reason)
     if requested.requested:
@@ -136,7 +142,7 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
         return author_force(root, intent, actor=actor, request_id=request_id, dry_run=dry_run,
             expected_model_root=expected_model_root, authority=authority, services=services,
             as_proposal=as_proposal, proposal_fields=proposal_fields, force=True,
-            force_reason=force_reason, _attempt=_attempt)
+            force_reason=force_reason, _attempt=_attempt, _fail_on_change=_fail_on_change)
     if type(intent) is not dict or intent.get('command_id') not in COMMANDS:
         raise AuthoringError('invalid_authoring_intent')
     if type(dry_run) is not bool or type(as_proposal) is not bool:
@@ -206,7 +212,7 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             from .native_proposal import proposal_metadata
             proposal = prepare_authoring_proposal(checked.plan, model, command_id=command,
                 gates=original_gates, proposal_fields=proposal_metadata(proposal_fields, sources, checked.plan))
-            outcome = {**outcome, 'proposal': proposal.data, 'publication_kind': 'proposal_draft'}
+            outcome = {**outcome, 'would_change': True, 'proposal': proposal.data, 'publication_kind': 'proposal_draft'}
         sources.verify_current()
         return _created_paths({**outcome, 'audit': _audit(checked.plan, command, dry_run=True, write_state='not_committed')}, model.configuration.id_prefix)
     with project_lock(root, kind='writer', command='change apply', project_id=model.binding.project_id,

@@ -112,8 +112,8 @@ def assess_verification_coverage(model, verification=None, *, currentness=None):
         report = {**observed['observation']['coverage'], 'currentness': observed}
         return _result(report)
     model, bound = checked_model_input(model, verification)
-    documents = {parse_json_object(d.content)['id']: parse_json_object(d.content)
-                 for d in model.documents}
+    from ..migration.model_inputs import records
+    documents = {r.identity.id: r.data for r in records(model)}
     aggregation = bound['aggregation']
     selection = aggregation['replacement_assessment']['assessment']['selection']
     required = selection['coverage']['required_set']['required_checks']

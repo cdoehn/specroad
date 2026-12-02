@@ -66,25 +66,27 @@ def _profile_origin(rule, identity, path):
             "rule_sha256": canonical_json_sha256(rule)}
 
 
-def _profile(context, resources):
-    sources, paths = _observed_sources(context)
+def profile_lint_findings(sources, subjects, profile, resources, *, configuration=None, legacy=None):
+    """Evaluate actual profile rules over explicit native source records."""
+    paths = {source.identity.id: source.path for source in sources}
+    values = {source.identity.id: source.data for source in sources}
     findings = []
-    for rule in context.profile_data["merge"]["lint_rules"]:
+    for rule in profile["merge"]["lint_rules"]:
         rule_id = rule["rule_id"]
-        graph = LoadedGraph(sources, rule_id=rule_id, legacy=context.legacy_manifest)
-        for identity in context.subjects:
-            artifact = context.artifact(identity)
+        graph = LoadedGraph(sources, rule_id=rule_id, legacy=legacy)
+        for identity in subjects:
+            artifact = values[identity]
             if not rule_applies(rule, artifact):
                 continue
             common = _profile_origin(rule, identity, paths[identity])
             try:
-                project = _rule_project(resources, context.profile_data, rule_id)
-                selected = context.configuration_data
+                project = _rule_project(resources, profile, rule_id)
+                selected = configuration
                 from ..configurations._context import srx_configuration_root
-                configuration = None if selected is None else srx_configuration_root(
+                srx_configuration = None if selected is None else srx_configuration_root(
                     selected['configuration_id'], selected['effective_values'])
                 roots = graph.candidate_roots({"project": project,
-                    "configuration": configuration}, identity, rule_id=rule_id)
+                    "configuration": srx_configuration}, identity, rule_id=rule_id)
                 result = evaluate(SrxProgram(rule["program"], rule_id=rule_id),
                     EvaluationContext(roots, rule_id=rule_id, graph=graph))
                 if type(result) is not bool:
@@ -95,7 +97,13 @@ def _profile(context, resources):
                         "reason": "profile_lint_predicate_false", "pointer": ""})
             except SrxError as error:
                 findings.append({**error.diagnostic(), **common, "severity": "error"})
-    return context.result(findings)
+    return findings
+
+
+def _profile(context, resources):
+    return context.result(profile_lint_findings(context.source_records, context.subjects,
+        context.profile_data, resources, configuration=context.configuration_data,
+        legacy=context.legacy_manifest))
 
 
 def production_gates(resources, profile):

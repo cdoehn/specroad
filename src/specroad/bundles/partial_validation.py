@@ -17,14 +17,14 @@ from ._partial_read import partial_read_snapshot
 from ._read_context import PartialReadContext
 
 
-def validate_partial_project(root, *, selected_ids=None, gates=(), fail_on='error', strict=False):
+def validate_partial_project(root, *, selected_ids=None, configuration_id=None, gates=(), fail_on='error', strict=False):
     try:
         snapshot = partial_read_snapshot(root)
         if snapshot is None:
             raise ModelError('partial_validation_partial_root_required')
         model = PartialDocumentModel(snapshot)
         report = validate_model(model.documents, profile=model.profile, selected_ids=selected_ids,
-                                gates=gates, partial=snapshot, plan_sources=model.plan_sources)
+                                gates=gates, partial=snapshot, configuration_id=configuration_id, plan_sources=model.plan_sources)
         assessment = assess_validation(report, fail_on=fail_on, strict=strict, documents=model.validation_documents)
         result = validation_command_result('validate', assessment)
         snapshot.verify_current()
@@ -37,24 +37,52 @@ def validate_partial_project(root, *, selected_ids=None, gates=(), fail_on='erro
 def validate_command(invocation):
     root = invocation.resolved.project_root
     selected = invocation.arguments.get('id')
-    selected = None if selected is None else [selected]
+    # Preserve the existing structured single-ID request while accepting the
+    # complete CLI selection. No selected identity becomes an implicit prefix.
+    selected = None if selected is None else [selected, *invocation.arguments.get('additional_ids', ())]
     policy = {key: invocation.resolved.values[key] for key in ('fail_on', 'strict')}
     if invocation.options.get('--partial') is True:
-        return validate_partial_project(root, selected_ids=selected, **policy)
+        return validate_partial_project(root, selected_ids=selected, configuration_id=invocation.options.get('--configuration'), **policy)
     try:
-        from ..authoring._inspection_snapshot import InspectionSnapshot
+        from ..authoring.project_sources import AuthoringSources
+        from ..qualification.project import project_validation_inputs
         from ..changes._target_materialization import validation_resources
         from ..runtime.preflight import require_project_read_preflight
         from ..storage.preflight_metadata import MetadataPhases
-        snapshot = InspectionSnapshot(root, None, include_plan_sources=True)
-        source, model = snapshot.source, snapshot.model
+        sources = AuthoringSources(root)
+        source, model = sources.source, sources.model
         require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
+        from ..cli.changed_selection import changed_selection
+        selected, changed, comparisons = changed_selection(invocation, model, selected)
+        gates, approvals = (), ()
+        if selected is None or selected:
+            # An explicitly empty Git selection still checks loaded structure,
+            # but must not request services for an invented whole-model scope.
+            model, _, gates, approvals = project_validation_inputs(
+                {**sources.snapshot.raw, **sources.receipts.payloads},
+                services=invocation.restore_services)
         report = validate_model(model.documents, profile=model.profile, selected_ids=selected,
-                                resources=validation_resources(model), plan_sources=model.plan_sources)
+                                allow_empty_selection=changed is not None,
+                                configuration_id=invocation.options.get('--configuration'),
+                                resources=validation_resources(model), gates=gates,
+                                approval_contexts=approvals, legacy=model.legacy_manifest,
+                                plan_sources=model.plan_sources)
         assessment = assess_validation(report, documents=model.validation_documents, **policy)
-        snapshot.verify_current()
-        return replace(validation_command_result('validate', assessment),
+        for comparison in comparisons:
+            comparison.verify_before_result()
+        sources.verify_current()
+        require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
+        result = validation_command_result('validate', assessment)
+        return replace(result, details={**result.details, 'changed_selection': changed},
             project={'project_root': str(source.boundary.root),
                      'project_id': model.configuration.project_id})
     except (BundleError, OperationFailure, ModelError, SafetyViolation, OSError) as error:
+        from ..qualification.errors import QualificationError
+        if isinstance(error, QualificationError) and error.reason.endswith('_provider_required'):
+            from ..cli.results import CommandResult, FailureKind
+            from ..diagnostics import Diagnostic
+            return CommandResult.failed('validate', FailureKind.ENVIRONMENT,
+                diagnostics=(Diagnostic('VALIDATION_UNAVAILABLE', 'error', 'validation',
+                    'A required native input provider is unavailable.', rationale=error.reason),),
+                details={**read_details(), 'native_input_failure': error.diagnostic()})
         return read_failure('validate', error, None, read_details())

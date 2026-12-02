@@ -23,6 +23,15 @@ def _operations(plan):
     return plan.data['operations']
 
 
+def _targets(operation):
+    if operation.op in ('representation_normalize', 'external_registry_update'):
+        return [operation.data['path']]
+    if operation.op == 'plan_edit':
+        from ..changes.plan_source_operation import explanation_targets
+        return explanation_targets(operation.data)
+    return list(operation.result_ids)
+
+
 @dataclass(frozen=True, init=False)
 class ProposalChanges:
     """An immutable planning value; identities travel with their explanations.
@@ -110,8 +119,7 @@ class ProposalChanges:
         require(type(explanation) is dict and set(explanation) == {
             'rationale', 'requirement_or_issue_ids', 'sources', 'assumptions', 'confidence'},
             'proposal_change_explanation_required', pointer='/explanation')
-        targets = ([operation.data['path']] if operation.op == 'representation_normalize'
-                   else list(operation.result_ids))
+        targets = _targets(operation)
         changes = self.changes
         row = {**explanation, 'change_id': 'CHG-' + '0' * 26, 'targets': targets}
         # Validate the input before requesting entropy; the temporary identity
@@ -154,7 +162,7 @@ class ProposalChanges:
             'proposal_change_explanation_required', pointer='/explanation')
         op = change_plan.operations[index]
         changes[index] = {**explanation, 'change_id': change_id,
-                         'targets': [op.data['path']] if op.op == 'representation_normalize' else list(op.result_ids)}
+                         'targets': _targets(op)}
         unchanged = (canonical_json_bytes(changes) == canonical_json_bytes(self.changes)
                      and change_plan.canonical_bytes == self.change_plan.canonical_bytes)
         return self._replace(change_plan, changes, operations, () if unchanged else (change_id,))

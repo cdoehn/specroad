@@ -69,11 +69,13 @@ def example(root, command):
         put(root,"intent.json",jcs(intent))
         return {"command_id":name,"options":{"--input":str(root/"intent.json"),"--project":str(root),
             "--actor-type":"human","--actor-id":"synthetic-author","--dry-run":True,"--format":"json"}}
-    setup(root)
+    setup(root, bundled=False) if name == 'format' else setup(root)
     request=command.protocol.example.as_dict()
     request['options']['--project']=str(root)
     request['options']['--dry-run']=True
     request['options']['--format']='json'
+    if name == 'format':
+        return request
     if name=='change.apply':
         from specroad.authoring.native_generic import author_generic
         goal=next(v for v in values(root).values() if v['artifact_type']=='goal')

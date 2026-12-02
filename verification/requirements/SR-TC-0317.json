@@ -8,7 +8,8 @@
     3
   ],
   "fixture_ids": [
-    "SR-FIX-NATIVE-IMPORT-IDENTITIES-v1"
+    "SR-FIX-NATIVE-IMPORT-IDENTITIES-v1",
+    "SR-FIX-OWNED-TEMP-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -20,14 +21,20 @@
   ],
   "legacy_acceptance": {
     "assigned_group": "21.r",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "selected_scope_passed",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "partial",
     "original_manifest_sha256": "904a1b3b7e0bc67b2211a7027838f7d04e101fb75511dc6daa678359c14cd485",
     "original_open_item_count": 2,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": null,
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -39,18 +46,44 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": null,
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "14.b.C cleans this identity/history slice without changing behavior. End-to-end format import remains outside this partial contract.",
+        "Format-specific parsers, conflict policies, import plans and guarded project publication remain in later steps; no completed import or full model approval is asserted.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "b486f9e1ed89bc60bcb264a863cf1ee58e5c7577e41d63b69b0fe533ae298acb"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "selected_scope_passed",
+      "executed_tests": 147,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "b486f9e1ed89bc60bcb264a863cf1ee58e5c7577e41d63b69b0fe533ae298acb",
+      "mapped_tests": 147,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "automated_behavior",
   "open_items": [
-    "14.b.C cleans this identity/history slice without changing behavior. End-to-end format import remains outside this partial contract.",
-    "Format-specific parsers, conflict policies, import plans and guarded project publication remain in later steps; no completed import or full model approval is asserted.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.r; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Ein importiertes Objekt MUSS seine externe Identität als Kombination aus `source_system`, `source_document`, `external_id` und optionaler `external_revision` verlustfrei speichern.",
-    "scope": "14.b.W: owned native identities preserve the existing relation field contract for artifacts and relations. Explicit imported/source mapping projections receive separate canonical SHA-256 values; original payload bytes and supplied UTC time are retained distinctly. A passive index resolves the exact class/system/document/id key to an existing native artifact or relation independent of external revision. Original source bytes, legacy unbound data and namespaced extensions remain intact; construction or history generation grants no write, conflict or completeness authority. 14.b.R additionally retains unknown extensions at identity, artifact and relation level through complete data roundtrips. Literal source namespaces remain distinct across case, whitespace, Unicode spelling and document order. Native paths and byte values are checked before use; reader positions and serializable diagnostics survive rejected input, and failed construction leaves previous observations intact."
+    "scope": "14.b.W: owned native identities preserve the existing relation field contract for artifacts and relations. Explicit imported/source mapping projections receive separate canonical SHA-256 values; original payload bytes and supplied UTC time are retained distinctly. A passive index resolves the exact class/system/document/id key to an existing native artifact or relation independent of external revision. Original source bytes, legacy unbound data and namespaced extensions remain intact; construction or history generation grants no write, conflict or completeness authority. 14.b.R additionally retains unknown extensions at identity, artifact and relation level through complete data roundtrips. Literal source namespaces remain distinct across case, whitespace, Unicode spelling and document order. Native paths and byte values are checked before use; reader positions and serializable diagnostics survive rejected input, and failed construction leaves previous observations intact. 21.v.R: Actual CSV/NDJSON/ReqIF/ReqIFZ bytes, explicit mapping/profile and original metadata, unaccepted losses, native original preservation, single-Plan preconditions, guarded publication, byte conflicts, exact replay and Force overrides. Incoming attachments and registry candidates use the same target/writer/receipt path."
   },
   "preconditions": [
     "Explicit native source bytes, external identity values, mapping projections, source payload bytes and UTC timestamp; no implicit discovery, clock or import authority."
@@ -151,6 +184,15 @@
     "tests/test_import_identity_history_right.py::test_isolated_runtime_keeps_document_namespaces_extensions_and_failure_contract[pyz]",
     "tests/test_import_identity_history_right.py::test_legacy_identity_unknown_extensions_are_not_promoted_to_active_history",
     "tests/test_import_identity_history_right.py::test_payload_hash_uses_arbitrary_original_bytes_without_decoding_or_format_inference",
+    "tests/test_incoming_resource_operations.py::test_attachment_remove_keeps_original_payload_bytes",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_is_a_native_guarded_effect_and_an_exact_model_declaration",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[content]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[existing]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[hash]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[immutable]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[path]",
+    "tests/test_incoming_resource_operations.py::test_incoming_attachment_refuses_unbound_or_protected_targets[size]",
+    "tests/test_incoming_resource_operations.py::test_registry_resource_cannot_rebind_or_remove_existing_external_identity",
     "tests/test_native_identity_index.py::test_aliases_on_one_object_resolve_to_the_same_owner_without_collapsing_history",
     "tests/test_native_identity_index.py::test_artifact_and_relation_with_same_external_key_have_distinct_owners",
     "tests/test_native_identity_index.py::test_artifact_identity_fields_are_validated_at_import_boundary[identities0]",
@@ -223,6 +265,32 @@
     "tests/test_native_identity_index_right.py::test_native_artifact_types_do_not_disambiguate_duplicate_external_artifact_identity",
     "tests/test_native_identity_index_right.py::test_reordered_sources_and_equal_ids_in_distinct_documents_keep_separate_history[artifact]",
     "tests/test_native_identity_index_right.py::test_reordered_sources_and_equal_ids_in_distinct_documents_keep_separate_history[relation]",
-    "tests/test_native_identity_index_right.py::test_success_unknown_identity_and_failure_leave_original_project_bytes_and_modes"
+    "tests/test_native_identity_index_right.py::test_success_unknown_identity_and_failure_leave_original_project_bytes_and_modes",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-plan.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[import-request.json]",
+    "tests/test_raw_import_cli.py::test_apply_rejects_changed_original_source_metadata_and_saved_report[supplier.csv]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[create_new_revision]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[error]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[skip]",
+    "tests/test_raw_import_cli.py::test_csv_plan_reads_real_fields_and_does_not_publish[update_if_unchanged]",
+    "tests/test_raw_import_cli.py::test_csv_publication_has_actual_completion_and_exact_repeat",
+    "tests/test_raw_import_cli.py::test_explicit_force_retains_wrong_report_hash_as_override",
+    "tests/test_raw_import_cli.py::test_import_dry_run_never_claims_completion_and_honors_fail_on_change",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[csv]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[ndjson]",
+    "tests/test_raw_import_cli.py::test_inapplicable_metadata_never_disappears_silently[reqif]",
+    "tests/test_raw_import_cli.py::test_input_replacement_during_real_authorization_cannot_commit",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[duplicate_id]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[missing_template]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unknown_metadata]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[unmapped_column]",
+    "tests/test_raw_import_cli.py::test_invalid_or_lossy_sources_never_produce_a_valid_import_plan[wrong_mapping]",
+    "tests/test_raw_import_cli.py::test_ndjson_native_plan_keeps_exact_operations_and_preconditions",
+    "tests/test_raw_import_cli.py::test_raw_import_redirect_creates_only_a_reviewable_draft_and_replays",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[ndjson]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqif]",
+    "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
+    "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]"
   ]
 }

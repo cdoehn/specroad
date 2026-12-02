@@ -7,18 +7,20 @@
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "21.t",
+    "current_stage": {
+      "commit_id": "21.v.R",
+      "execution_status": "pending",
+      "prior_evidence_is_current": false,
+      "prior_scope_status": "no_automated_tests",
+      "requirement_accepted": false,
+      "source_scope_changed": true
+    },
     "original_base_commit": "098d2f3170ebd3a360145c00695673bf5e5eb85d",
     "original_implementation_status": "open",
     "original_manifest_sha256": "cec4ea60d8278ae1cb733e93c58d84fd4a52be4e19928182ebf1d5f2fc242fb1",
     "original_open_item_count": 1,
     "original_result_sha256": "0eeb7eb12c5dae70a26bcdb3b4f909519b909edbff66cd5a7132d957ed76bfa0",
-    "remaining_final_obligation": {
-      "kind": "human_review",
-      "owner": "20.l/20.m/20.n",
-      "requirement_contract": "Informationen DÜRFEN NICHT ausschließlich durch Farbe codiert werden."
-    },
-    "requirement_accepted": false,
-    "source_gate": {
+    "prior_source_gate": {
       "base_commit": "451af0484702cda910400632f58b43ce793b7047",
       "commit_id": "21.u.C",
       "current_stage_evidence": false,
@@ -30,13 +32,41 @@
       "source_result_sha256": "c197ea1c5d1c5ab5d99bbf9407487c06a06061b6ef6329068172639588e24614",
       "source_sha256": "77df9d740070a1a7b5d5ddff93fef91c04bac523782e62555aaebeb761021181",
       "unexecuted_test_ids": []
+    },
+    "remaining_final_obligation": {
+      "kind": "human_review",
+      "owner": "20.l/20.m/20.n",
+      "requirement_contract": "Informationen DÜRFEN NICHT ausschließlich durch Farbe codiert werden."
+    },
+    "requirement_accepted": false,
+    "retained_scope_notes": {
+      "interpretation": "Historical scope and limitation statements; the bound 21.v.W gate proves only the mapped technical oracle. Current-stage and release obligations are listed separately; no historical note is itself an unqualified current absence or success claim.",
+      "items": [
+        "Implement the assigned plan steps, define real fixtures and executable behavior tests, then collect current bound evidence.",
+        "IMPLEMENTATION-PLANS-791: current remaining owner 21.t; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+      ],
+      "manifest_sha256": "27d3e84687a8b1fa1d0f143efdd3d9c0d1925b027efa52ac648c2ec3bc6e4189"
+    },
+    "source_gate": {
+      "acceptance_sha256": "1e879a63612e55f20449a5d403d80b6d196c0c116ca234ddb57e3dab76271c0c",
+      "base_commit": "7e730aca5fa2643bf26827c3fcd8d5e8d81b2509",
+      "commit_id": "21.v.W",
+      "current_stage_evidence": false,
+      "evidence_status": "no_automated_tests",
+      "executed_tests": 0,
+      "gate_parent_commit": "451af0484702cda910400632f58b43ce793b7047",
+      "manifest_sha256": "27d3e84687a8b1fa1d0f143efdd3d9c0d1925b027efa52ac648c2ec3bc6e4189",
+      "mapped_tests": 0,
+      "observations_sha256": "b36ea1d337c7c417d4d82c562582d2ed98a923604a72acb3d4013fddb5e36916",
+      "source_result_sha256": "21f199df64e97b098eb1446629072c94654fda742348526fdc53dd50243be350",
+      "source_sha256": "7d809e1db1ff532cc426228991d58fcb9c081d7a1401a992a01039dd76a68da6",
+      "unexecuted_test_ids": []
     }
   },
   "method": "manual_presentation",
   "not_automated_by_user_policy": "TD-001",
   "open_items": [
-    "Implement the assigned plan steps, define real fixtures and executable behavior tests, then collect current bound evidence.",
-    "IMPLEMENTATION-PLANS-791: current remaining owner 21.t; consolidate the exact existing technical gaps/original evidence in 21.v, integration in 21.w/x, final current release proof in 20.n. Existing normal-mode test references and original evidence are retained; new plan/Force/JSON behavior is not accepted by this documentation commit."
+    "Final obligation remains open: human_review; owner 20.l/20.m/20.n. Informationen DÜRFEN NICHT ausschließlich durch Farbe codiert werden. No synthetic, transferred or selected-test success substitutes for this original evidence."
   ],
   "oracle": {
     "kind": "manual_presentation",

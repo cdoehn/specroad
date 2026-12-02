@@ -54,11 +54,19 @@ class CommandRegistry:
                     requires_project=True, configuration_schema_required=True,
                     preflight_profile=PreflightProfile.PROJECT_READ,
                     protocol=replace(command.protocol, example=example))
+        self._format_check = None
+        if 'format' in by_id:
+            from .format_command import check_contract
+            self._format_check = check_contract(by_id['format'])
         for command in self.commands:
             if command.protocol is not None:
                 self.bind_request(command.protocol.example)
 
     def _bound_variant(self, command, options):
+        if command.command_id == 'format' and self._format_check is not None:
+            from .format_command import select_check
+            if select_check(options):
+                return self._format_check
         if command.command_id in ('analyzer.request','analyzer.run') and '--analysis-id' in options:
             import re
             if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', options['--analysis-id']) is None:
@@ -84,6 +92,8 @@ class CommandRegistry:
         return command
 
     def variants(self, command):
+        if command.command_id == 'format' and self._format_check is not None:
+            return (self._format_check,)
         if command.command_id in self._analyzer_project:
             return (self._analyzer_project[command.command_id],)
         if command.command_id in self._opening:

@@ -43,21 +43,14 @@ def _read_json_entry(source, path):
 
 
 def _attachment_declarations(value, path):
-    if value.get("artifact_type") != "evidence":
-        return ()
-    declarations = value.get("attachments", [])
-    if type(declarations) is not list:
-        raise ModelError("attachment_sequence_required", path=path, pointer="/attachments")
-    result = tuple(AttachmentDescriptor.from_data(item) for item in declarations)
-    if len({item.path for item in result}) != len(result):
-        raise ModelError("duplicate_attachment", path=path, pointer="/attachments")
-    return result
+    from ..model.attachments import declarations
+    return declarations(value)
 
 
 def inventory_project(source, *, attachments=()):
     """Observe every current resource or fail. Never return a partial inventory.
 
-    Additional declarations must be explicit. Only the defined evidence field is
+    Additional declarations must be explicit. Only the defined native attachment field is
     traversed automatically; strings/paths in extensions remain passive values.
     Full artifact/profile/graph validation belongs to the later validation layer.
     """

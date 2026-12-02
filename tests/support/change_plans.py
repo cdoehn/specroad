@@ -11,6 +11,10 @@ def scope():
 
 
 def operation(kind='create'):
+    if kind == 'external_registry_update':
+        from support.exchange_mappings import selected, registry_value
+        return {'op': kind, 'path': 'mappings/identities.json', 'expected_byte_sha256': None,
+            'record': registry_value(selected().resource, entries=[])}
     if kind == 'plan_edit':
         from .plan_sources import small_source
         from .plan_models import PLAN, ENTRY

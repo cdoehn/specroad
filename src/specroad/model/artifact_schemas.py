@@ -15,6 +15,7 @@ from .relation_fields import relation_identity_fields
 from .audit_fields import audit_definitions
 from .metadata_fields import metadata_schemas, extensions_schema
 from .artifact_types import ArtifactType, artifact_type, artifact_types
+from .attachments import mutable_attachment_owner, descriptor_schema, declarations
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 VALIDATION_SCOPE = "common_fields_only"
@@ -47,6 +48,7 @@ def _properties(kind):
     text = {"$ref": "#/$defs/text"}
     actor = {"$ref": "#/$defs/actor"}
     return {
+        **({'attachments': {'type': 'array', 'items': descriptor_schema()}} if mutable_attachment_owner(kind) else {}),
         "schema_version": {"const": artifact_type(kind).schema_version}, "id": dict(text),
         "id_scheme": {"enum": ["random128-v1", "legacy-sequential-v1"]},
         "artifact_type": {"const": kind}, "title": dict(text),
@@ -107,5 +109,7 @@ def validate_common_fields(value, *, expected_type=None):
         raise ModelError("artifact_type_mismatch", pointer="/artifact_type")
     try:
         validate_builtin(value, artifact_common_schema(item.artifact_type))
+        if mutable_attachment_owner(item.artifact_type) and 'attachments' in value:
+            declarations(value)
     except RecursionError as error:
         raise ModelError("unsupported_json_nesting") from error

@@ -12,7 +12,7 @@ from .errors import ChangePlanError
 from ._common import _at, _text, _reference, _generic
 from . import _operation_schemas as schemas
 from . import _operation_adapters as adapters
-from . import plan_source_operation, resource_replace
+from . import plan_source_operation, resource_replace, external_registry
 
 @dataclass(frozen=True)
 class OperationContract:
@@ -51,6 +51,7 @@ def _target_owner(value):
 
 
 _CONTRACTS = MappingProxyType({
+    "external_registry_update": OperationContract(external_registry.operation_schema, external_registry.validate, _no_owner),
     "resource_replace": OperationContract(resource_replace.operation_schema,
         resource_replace.validate_operation, _no_owner, "explicit_resource_replace"),
     "plan_edit": OperationContract(plan_source_operation.operation_schema, plan_source_operation.validate_operation,

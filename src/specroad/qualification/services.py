@@ -39,11 +39,12 @@ class QualificationServices:
     code_source: Callable | None = field(default=None, repr=False)
     source_content: Callable | None = field(default=None, repr=False)
     proposal_inputs: Callable | None = field(default=None, repr=False)
+    release_blockers: Callable | None = field(default=None, repr=False)
 
     def __post_init__(self):
         if any(value is not None and not callable(value) for value in
                (self.requirement_review, self.task_done, self.code_source, self.source_content,
-                self.proposal_inputs)):
+                self.proposal_inputs, self.release_blockers)):
             raise ModelError('restore_native_services_required')
 
 

@@ -30,7 +30,7 @@ def proposal_commands():
         configuration_schema_required=True, handler=_validate,
         positionals=(PositionalSpec('proposal'),), options=(
             OptionSpec('--project', takes_value=True),
-            OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
+            OptionSpec('--format', takes_value=True, choices=('pretty', 'json', 'sarif')),
             OptionSpec('--quiet'), OptionSpec('--no-color')),
         protocol=CommandProtocol('proposal-validation-v1', {'command_id': 'proposal.validate',
             'arguments': {'proposal': 'SR-PROP-' + '0' * 26}},
@@ -43,7 +43,7 @@ def proposal_commands():
         positionals=(PositionalSpec('proposal'),), options=(
             OptionSpec('--project', takes_value=True), OptionSpec('--keep-workspace'),
             OptionSpec('--work-dir', takes_value=True), *_read_runtime_options(),
-            OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
+            OptionSpec('--format', takes_value=True, choices=('pretty', 'json', 'sarif')),
             OptionSpec('--quiet'), OptionSpec('--no-color')),
         budget_policy_version='runtime-budget-v2',
         protocol=CommandProtocol('proposal-check-v1', {'command_id': 'proposal.check',

@@ -85,6 +85,42 @@ def _with_currentness(schema, *, comparison=False):
 
 
 def _fields(schema_id):
+    text = {"type": "string"}; nonempty = {"type": "string", "minLength": 1}
+    obj = {"type": "object"}; boolean = {"type": "boolean"}
+    count = {"type": "integer", "minimum": 0}
+    strings = _array(text)
+    sha = {"type": "string", "pattern": r"^[0-9a-f]{64}(?![\s\S])"}
+    if schema_id == 'raw-import-command-v1':
+        return _object({'format_version': {'const': schema_id}, 'plan': {'type': 'object'},
+            'plan_sha256': {'type': 'string', 'pattern': r'^[0-9a-f]{64}(?![\s\S])'},
+            'project_writes_performed': {'const': False}, 'approval_granted': {'const': False}})
+    if schema_id == 'raw-import-execution-v1':
+        return _object({'format_version': {'const': schema_id}, 'input_parsed': {'type': 'boolean'},
+            'source_sha256': {'type': 'string', 'pattern': r'^[0-9a-f]{64}(?![\s\S])'},
+            'historical_completion': {'type': 'boolean'}, 'import_completed': {'type': 'boolean'},
+            'outcome': {'type': 'object'}, 'approval_granted': {'const': False}})
+    if schema_id in ('proposal-authoring-v1', 'proposal-show-v1'):
+        return _object({'format_version': {'const': schema_id}, 'proposal': obj,
+            'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
+    if schema_id in ('release-readiness-v1', 'verification-coverage-v1'):
+        return _object({'format_version': {'const': schema_id}, 'input_sha256': sha,
+            'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
+    if schema_id == 'native-lint-v1':
+        return _object({'format_version': {'const': 'native-lint-v1'}, 'checked_ids': _array(nonempty),
+            'checks_complete': boolean, 'exit_code': count, 'diagnostics': _array(obj),
+            'core': obj, 'native_findings': _array(obj), 'literal_checks': _array(obj),
+            'language_capabilities': obj, 'optional_analyzers_started': {'const': False},
+            'full_model_validation': {'const': False}, 'changed_selection': _nullable(obj)},
+            ('format_version', 'checked_ids', 'checks_complete', 'exit_code'), extra=True)
+    if schema_id == 'format-check-v1':
+        return _object({'format_version': {'const': 'format-check-v1'},
+            'files': _array({'type': 'object'}), 'changed_paths': _array({'type': 'string'}),
+            'change_required': {'type': 'boolean'}, 'project_writes_performed': {'const': False},
+            'approval_granted': {'const': False}})
+    if schema_id == 'acceptance-read-v1':
+        return _object({'format_version': {'const': 'acceptance-read-v1'},
+            'command_id': {'enum': ['relation.status', 'baseline.show', 'baseline.verify', 'baseline.compare']},
+            'observation': {'type': 'object'}})
     if schema_id == 'plan-context-v1':
         return _object({'format_version':{'const':'plan-context-v1'},
             'context':_object({
@@ -154,11 +190,6 @@ def _fields(schema_id):
     if schema_id == 'migration-command-v1':
         from .migration_result import schema
         return schema()
-    text = {"type": "string"}; nonempty = {"type": "string", "minLength": 1}
-    obj = {"type": "object"}; boolean = {"type": "boolean"}
-    count = {"type": "integer", "minimum": 0}
-    strings = _array(text)
-    sha = {"type": "string", "pattern": r"^[0-9a-f]{64}(?![\s\S])"}
     diagnostic = diagnostic_schema()
     reference = _object({"path": nonempty, "media_type": nonempty, "size": count,
                          "sha256": sha, "result_schema": nonempty})
@@ -603,7 +634,7 @@ def _fields(schema_id):
 def _public_fields(schema_id):
     fields = _fields(schema_id)
     if schema_id in ('proposal-apply-v1', 'proposal-review-v1', 'proposal-review-start-v1',
-            'merge-apply-command-v1', 'migration-command-v1'):
+            'merge-apply-command-v1', 'migration-command-v1', 'proposal-authoring-v1', 'raw-import-execution-v1'):
         from .force_domain_result import schema
         return {'anyOf': [fields, schema()]}
     if schema_id == 'artifact-impact-v1':

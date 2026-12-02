@@ -11,7 +11,7 @@
   "open_items": [
     "Implement complete 21.w.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
     "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval.",
-    "21.v.R must finish actual technical implementation gaps exposed by the complete legacy inventory; no whole-requirement acceptance is granted by a mapped subset."
+    "21.v.R/C complete the audited public/input gaps and reconcile every retained original case against the actual 21.v.W result; their own current Apply gates are pending. Full 21.w/x and final obligations remain unchanged."
   ],
   "oracle": {
     "kind": "behavior",
@@ -40,6 +40,10 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0788",
   "test_ids": [
-    "tests/test_apply_acceptance.py::test_actual_subset_gate_keeps_unexecuted_partial_and_manual_cases_separate"
+    "tests/test_apply_acceptance.py::test_actual_subset_gate_keeps_unexecuted_partial_and_manual_cases_separate",
+    "tests/test_legacy_cli_completion.py::test_force_dry_run_retains_the_actual_change_policy_override[format]",
+    "tests/test_legacy_cli_completion.py::test_force_dry_run_retains_the_actual_change_policy_override[import.apply]",
+    "tests/test_legacy_cli_completion.py::test_force_dry_run_retains_the_actual_change_policy_override[proposal.create]",
+    "tests/test_legacy_cli_completion.py::test_force_format_dry_run_does_not_invent_a_noop_policy_failure"
   ]
 }

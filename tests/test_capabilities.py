@@ -35,7 +35,7 @@ class CapabilitiesWorkTests(unittest.TestCase):
         self.assertEqual(semantic['output_formats'], ['json', 'pretty', 'sarif'])
         sarif_commands = [row['command_id'] for row in semantic['commands']
                           if 'sarif' in row['output_formats']]
-        self.assertEqual(sarif_commands, ['validate'])
+        self.assertEqual(sarif_commands, ['lint', 'proposal.check', 'proposal.validate', 'validate'])
         self.assertEqual(semantic['exchange_formats'], ['csv', 'ndjson', 'reqif', 'reqifz'])
         self.assertEqual(semantic['supported_versions']['schema'], ['0.2.0', '0.3.0'])
         self.assertEqual(semantic['supported_versions']['srx'], ['1.0'])
