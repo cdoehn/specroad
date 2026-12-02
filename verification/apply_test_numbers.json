@@ -31766,6 +31766,26 @@
     "tests/test_integration_matrix_right.py::test_unqualified_evidence_is_not_current_even_for_a_complete_inventory[missing_binding]",
     "tests/test_integration_matrix_right.py::test_unqualified_evidence_is_not_current_even_for_a_complete_inventory[unknown_outcome]",
     "tests/test_integration_matrix_right.py::test_unqualified_evidence_is_not_current_even_for_a_complete_inventory[unknown_status]",
-    "tests/test_integration_matrix_right.py::test_unqualified_evidence_is_not_current_even_for_a_complete_inventory[wrong_hash]"
+    "tests/test_integration_matrix_right.py::test_unqualified_evidence_is_not_current_even_for_a_complete_inventory[wrong_hash]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[module-3.10]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[module-3.11]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[module-3.12]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[module-3.13]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[module-3.14]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[pyz-3.10]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[pyz-3.11]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[pyz-3.12]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[pyz-3.13]",
+    "tests/test_plan_python_matrix.py::test_actual_plan_transport_and_separate_host_review_use_the_selected_runtime[pyz-3.14]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[module-3.10]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[module-3.11]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[module-3.12]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[module-3.13]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[module-3.14]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[pyz-3.10]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[pyz-3.11]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[pyz-3.12]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[pyz-3.13]",
+    "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution[pyz-3.14]"
   ]
 }
