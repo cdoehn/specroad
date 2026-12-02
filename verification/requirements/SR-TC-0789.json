@@ -2,20 +2,24 @@
   "evidence_kind": "specroad-dev-pytest-v1",
   "expected_diagnostics": [],
   "expected_exit_codes": [],
-  "fixture_ids": [],
-  "implementation_status": "open",
+  "fixture_ids": [
+    "SR-FIX-FINAL-REVIEW-v1"
+  ],
+  "implementation_status": "partial",
   "json_pointers": [],
-  "method": "pending",
+  "method": "automated_behavior",
   "open_items": [
-    "Implement complete 21.z.W/R/C and its X-contract; define real independent fixtures and behavior oracles before claiming implementation.",
-    "Actual Apply tests and current integration evidence in 21.w/x; genuine human acceptance remains at the final M19/M20 block. This specification/planning commit is not implementation or release approval."
+    "Each stage requires its own current Apply gate. Preparation is not a passed behavioral or resource measurement.",
+    "20.i/j/m technical closure, RESOURCE-FINAL-809, actual corpus provenance/usage, language reviews, manual operation and final user approval remain open. Human completion follows 20.m.C."
   ],
   "oracle": {
-    "kind": "pending",
+    "kind": "behavior",
     "requirement_contract": "Technische Implementierung, automatisierte Abnahmen und Messvorbereitung MÜSSEN vor den abschließenden menschlichen Fach-/Sprach-/Bedienreviews planbar sein; X.13 erlaubt keine fingierte menschliche oder produktive Benutzungsfreigabe.",
-    "scope": "Normative target only. No executable implementation or current pass evidence claimed."
+    "scope": "Actual reproducible technical review artifacts, native plan/merge inputs, actual isolated built CLI description and unchanged portable review modules with exact pending criteria/item bindings. Existing personal records remain originals; no human/release acceptance is inferred."
   },
-  "preconditions": [],
+  "preconditions": [
+    "Actual current Core/module/PYZ, passive native CLI registry and two tiny overlapping Plans. Existing review modules stay intact; no personal records are synthesized."
+  ],
   "primary_verification_id": "SR-VER-0061",
   "required_environment": {
     "declared_minimum_python": "3.10",
@@ -29,8 +33,15 @@
     "owned_temporary_files": true
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
-  "steps": [],
+  "steps": [
+    "Prepare the immutable native review inputs and validate exact source, artifact and item bindings.",
+    "Keep all new human tasks pending; preserve original module coverage and reject missing, stale or fabricated evidence."
+  ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0789",
-  "test_ids": []
+  "test_ids": [
+    "tests/test_final_review_preparation.py::test_changed_review_artifact_is_not_accepted_under_original_binding",
+    "tests/test_final_review_preparation.py::test_package_retains_actual_distribution_native_sources_and_pending_reviews",
+    "tests/test_final_review_preparation.py::test_passive_contracts_match_actual_built_cli_without_running_writes"
+  ]
 }

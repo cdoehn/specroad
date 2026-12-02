@@ -29,6 +29,11 @@ def parser():
         if name == 'profile-compare':
             command.add_argument('--after-database', type=Path, required=True)
             command.add_argument('--after-run', required=True)
+    review = commands.add_parser('review-prepare')
+    review.add_argument('--output', type=Path, required=True)
+    check = commands.add_parser('review-verify')
+    check.add_argument('--directory', type=Path, required=True)
+    check.add_argument('--expected-sha256', required=True)
     return result
 
 
@@ -42,6 +47,12 @@ def main(root, argv=None):
             from .measurement import measure
             value = measure(args.workspace, args.output, expected_preparation_sha256=args.expected_preparation_sha256, python=args.python,
                 distribution=args.distribution, profile=args.profile)
+        elif args.command == 'review-prepare':
+            from .review_package import prepare_reviews
+            value = prepare_reviews(root,args.output)
+        elif args.command == 'review-verify':
+            from .review_package import verify_reviews
+            value = verify_reviews(args.directory,args.expected_sha256,current_root=root)
         else:
             from .profiles import snapshot, comparison_plan, compare
             before = snapshot(args.before_database, args.before_run)

@@ -404,6 +404,10 @@
       "kind": "Eight native records, twelve distinct acyclic relations, exact 32 KiB normative bytes, two short native Plans, complete tiny SQLite profiling artifacts and actual short processes. Synthetic data confer no reference measurement or approval.",
       "provider": "tests/test_final_measurement_preparation.py; tests/support/final_preparation.py"
     },
+    "SR-FIX-FINAL-REVIEW-v1": {
+      "kind": "One immutable native distribution per test worker, four records, two overlapping Plans, actual B/O/T inputs and portable pending review modules. Changed-output cases get private copies; no person, decision or final evidence is invented.",
+      "provider": "tests/test_final_review_preparation.py"
+    },
     "SR-FIX-FORCE-COMMON-v1": {
       "kind": "Owned native JSON projects with original bytes, explicit synthetic actor/host inputs and direct normal/forced API/CLI outcomes. Complete resource bytes, unparseable targets, negative findings, exact request/receipt bindings and native failure boundaries. No invented host, reviewer or measurement success.",
       "provider": "tests/support/force_cases.py; tests/test_force_contract.py; tests/test_force_native.py; tests/test_force_right.py"
@@ -1235,6 +1239,7 @@
     "SR-FIX-EXCHANGE-EXPORT-v1",
     "SR-FIX-EXCHANGE-MAPPINGS-v1",
     "SR-FIX-FINAL-MEASUREMENT-v1",
+    "SR-FIX-FINAL-REVIEW-v1",
     "SR-FIX-FORCE-COMMON-v1",
     "SR-FIX-FORMAT-ROUNDTRIPS-v1",
     "SR-FIX-GIT-OBJECT-SOURCE-v1",

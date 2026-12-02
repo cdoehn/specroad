@@ -31852,6 +31852,9 @@
     "tests/test_final_measurement_preparation_right.py::test_special_input_is_rejected_without_writing_or_waiting[hardlink]",
     "tests/test_final_measurement_preparation_right.py::test_special_input_is_rejected_without_writing_or_waiting[symlink]",
     "tests/test_final_measurement_preparation_right.py::test_unknown_reference_platform_is_never_an_environment_pass",
-    "tests/test_final_measurement_preparation_right.py::test_zero_baseline_never_invents_a_percentage"
+    "tests/test_final_measurement_preparation_right.py::test_zero_baseline_never_invents_a_percentage",
+    "tests/test_final_review_preparation.py::test_changed_review_artifact_is_not_accepted_under_original_binding",
+    "tests/test_final_review_preparation.py::test_package_retains_actual_distribution_native_sources_and_pending_reviews",
+    "tests/test_final_review_preparation.py::test_passive_contracts_match_actual_built_cli_without_running_writes"
   ]
 }
