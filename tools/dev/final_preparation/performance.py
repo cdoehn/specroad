@@ -6,9 +6,6 @@ final build; an observation or target comparison is never release acceptance.
 import json
 import os
 from pathlib import Path
-import shutil
-import statistics
-import sys
 
 from analyzer_benchmark.records import TRIALS, number, object_bytes, time_values
 from .files import destination, digest, encoded, inventory, regular, require, write
@@ -16,56 +13,8 @@ from .fixtures import PRESETS, identity
 from .measurement import prepare, check_preparation, method_inventory
 from .observation import observe_command
 from .platform import capture, platform_reasons
-
-from .invocation import profile_binding, resource_arguments
-
-MIB = 1024**2
-# This driver loads only the bound portable distribution. Authority is confined
-# to one freshly copied synthetic project, never a user's source project.
-WRITE_DRIVER = '''import sys
-from pathlib import Path
-sys.path.insert(0,sys.argv[1])
-from specroad.changes import PublicationAuthority
-from specroad.cli.invocation_context import InvocationContextBuilder
-from specroad.cli import main
-root=Path(sys.argv[2]).resolve(strict=True)
-assert root.name == 'project' and root.parent.name == 'scratch'
-assert Path.cwd() == root.parent
-builder=InvocationContextBuilder(publication_authority=PublicationAuthority(
-    'owned-synthetic-benchmark','1',lambda request: True))
-raise SystemExit(main(sys.argv[3:],context_builder=builder))
-'''
-
-
-def cases_for(preset):
-    require(preset in PRESETS, 'unknown_benchmark_fixture')
-    target = identity('REQ', 1)
-    operators = [ ('validate', ['validate']), ('show', ['show',target]),
-        ('query', ['query','--type','requirement','--limit',str(PRESETS[preset]['artifacts'])]),
-        ('trace', ['trace',target,'--direction','both','--depth','3']),
-        ('impact', ['impact',target]) ]
-    if PRESETS[preset].get('plans'):
-        operators += [('plan-'+name, ['plan',name,identity('IPLAN',1)])
-                      for name in ('progress','coverage','impact')]
-        operators += [('plan-parse', ['show',identity('IPLAN',1)])]
-        operators += [('plan-write', ['plan','update',identity('IPLAN',1),
-            '--input','{fields}','--actor-type','human','--actor-id','synthetic-benchmark'])]
-    result = []
-    for name, operator in operators:
-        for force in (False, True):
-            wall = 10 if preset == 'standard-large' and name == 'validate' else (
-                2 if preset == 'standard-small' and name == 'validate' or
-                preset == 'standard-large' and name in ('show','query','trace','impact') else None)
-            # The normative numbers apply to the existing normal commands.
-            # Additional plan/Force rows retain all metrics without inventing targets.
-            limits = dict(wall_ns=int(wall*1e9) if wall is not None and not force else None,
-                cpu_seconds=10 if preset == 'standard-large' and name == 'validate' and not force else None,
-                rss_bytes=1024*MIB if preset == 'standard-large' and name == 'validate' and not force else None)
-            result.append(dict(case_id=name+('-force' if force else '-normal'),
-                operator=operator+(['--force','--force-reason','Synthetic benchmark comparison'] if force else [])+['--format','json'],
-                writes=name == 'plan-write', limits=limits, resource_profile=profile_binding(operator, 'standard')))
-    return result
-
+from .performance_cases import MIB, WRITE_DRIVER, cases_for, command_for
+from .performance_results import assess, check_output, complete_result
 
 def prepare_performance(root, output, preset):
     with destination(output) as stage:
@@ -93,78 +42,12 @@ def check_plan(directory):
     return plan,recipe,digest(raw)
 
 
-def command_for(python, workspace, distribution, case, directory):
-    """Prepare private write inputs before the timed child, never warm the Core."""
-    workspace, directory = Path(workspace), Path(directory)
-    target = workspace/'distribution'/('module' if distribution == 'module' else 'specroad.pyz')
-    project = workspace/'fixture/project'
-    operator = case['operator']
-    prefix = [str(python),'-I','-B',str(target)]
-    cwd = directory
-    if case['writes']:
-        cwd = directory/'scratch'; cwd.mkdir()
-        shutil.copytree(project,cwd/'project')
-        require(inventory(cwd/'project') == inventory(project), 'write_copy_changed')
-        project = cwd/'project'
-        write(cwd,'fields.json',encoded(dict(title='Measured synthetic plan write')))
-        operator = [str(cwd/'fields.json') if v == '{fields}' else v for v in operator]
-        prefix = [str(python),'-I','-B','-c',WRITE_DRIVER,str(target),str(project)]
-    return [*prefix,*operator,'--project',str(project),*resource_arguments(operator,'standard')],cwd
 
 
-def complete_result(raw):
-    value = object_bytes(raw)
-    from specroad.cli.result_schemas import validate_result_document
-    validate_result_document('json-envelope-v2', value)
-    require(value['summary']['complete'] is True and value['status'] in ('success','forced')
-        and value['result_ref'] is None, 'incomplete_benchmark_result')
-    return value
 
 
-def check_output(case, raw, project):
-    value = complete_result(raw)
-    name = case['case_id'].rsplit('-',1)[0]
-    command = 'artifact.show' if name in ('show','plan-parse') else 'plan.update' if name == 'plan-write' else name.replace('-','.')
-    require(value['command'] == command and value['summary']['force']['requested'] == case['case_id'].endswith('-force'), 'wrong_benchmark_command')
-    if case['writes']:
-        from specroad.model.paths import artifact_path
-        from specroad.storage.plan_markdown import parse_plan
-        path = artifact_path('implementation_plan',identity('IPLAN',1),'SR')
-        parsed = parse_plan(regular(Path(project)/path),path=path,id_prefix='SR')
-        plan = parsed.projections[0].data
-        require(plan['title'] == 'Measured synthetic plan write' and plan['revision'] == 2
-            and value['result']['outcome']['audit']['write_state'] == 'committed', 'benchmark_write_not_committed')
-    return value
 
 
-def assess(rows, limits):
-    require(type(rows) is list and [r['trial'] for r in rows] == list(TRIALS), 'six_ordered_trials_required')
-    require(set(limits) == {'wall_ns','cpu_seconds','rss_bytes'}, 'unknown_numeric_target')
-    for value in limits.values():
-        if value is not None: require(number(value) > 0, 'positive_numeric_target_required')
-    failures = []
-    for row in rows:
-        for key in ('cpu_seconds','wall_ns','maxrss_bytes'): number(row[key])
-        require(type(row['exit_code']) is int and type(row['complete']) is bool
-            and type(row['invalid_window_reasons']) is list and all(type(r) is str for r in row['invalid_window_reasons'])
-            and type(row['output_bytes']) is int and row['output_bytes'] >= 0, 'invalid_observation_fields')
-        if row['exit_code'] != 0 or row['invalid_window_reasons'] or not row['complete']:
-            failures.append('invalid_or_incomplete_observation')
-    measured = rows[1:]
-    metrics = dict(median_wall_ns=statistics.median(r['wall_ns'] for r in measured),
-        median_cpu_seconds=statistics.median(r['cpu_seconds'] for r in measured),
-        maximum_rss_bytes=max(r['maxrss_bytes'] for r in rows),
-        output_bytes=[r['output_bytes'] for r in rows])
-    for source,median,limit in (('wall_ns','median_wall_ns','wall_ns'),('cpu_seconds','median_cpu_seconds','cpu_seconds')):
-        bound = limits[limit]
-        if bound is not None:
-            if metrics[median] > bound: failures.append('median_'+source)
-            if any(r[source] > 2*bound for r in rows): failures.append('individual_'+source)
-    if limits['rss_bytes'] is not None and metrics['maximum_rss_bytes'] > limits['rss_bytes']:
-        failures.append('peak_rss')
-    return dict(**metrics, failures=sorted(set(failures)),
-        target_status='failed' if failures else 'within_targets' if any(v is not None for v in limits.values()) else 'observed_without_numeric_target',
-        final_acceptance='pending',release_accepted=False)
 
 
 def run_performance(directory, output, *, expected_plan_sha256, python, distribution):
