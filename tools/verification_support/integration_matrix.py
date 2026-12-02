@@ -1,10 +1,6 @@
 """Current technical integration evidence; no inferred human or release approval."""
-from pathlib import Path
-
-from .catalog_contract import validate_preflight_report
-from .commit_tests import validate_plan
 from .common import CatalogError
-from .identity import source_identity
+from .required_inventory import required_inventory_plan
 from .integration_contract import load_integration_matrix
 
 
@@ -53,20 +49,8 @@ def integration_report(loaded, run_status, report=None, *, evidence_binding=None
 
 def required_integration_plan(root, collection, commit_id):
     """Use the native required-test union, including slow and rotated-out tests."""
-    root = Path(root)
-    source = source_identity(root)
-    if not validate_preflight_report(root, collection, source):
-        raise CatalogError('Current complete collection required for integration selection')
-    loaded = load_integration_matrix(root, collection)
-    if loaded is None:
-        raise CatalogError('No integration inventory; no complete integration gate')
-    value, digest = loaded
-    plan = {'format_version': 1, 'commit_id': commit_id,
-        'test_ids': sorted({t for row in value['cases'] for t in row['test_ids']}),
-        'test_files': [],
-        'reason': 'Complete R-01..R-87 and E2E-0047..0054 union, current inventory ' + digest
+    return required_inventory_plan(root, collection, commit_id,
+        loader=load_integration_matrix, rows='cases', label='integration',
+        reason=lambda digest: 'Complete R-01..R-87 and E2E-0047..0054 union, current inventory ' + digest
             + '; all bound variants are mandatory regardless of rotation/runtime filter. '
-              'No historical run, human approval or resource measurement is substituted.'}
-    if source_identity(root) != source:
-        raise CatalogError('Integration inputs changed during selection')
-    return validate_plan(plan, commit_id)
+              'No historical run, human approval or resource measurement is substituted.')
