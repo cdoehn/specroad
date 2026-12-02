@@ -8,7 +8,8 @@ from support.processes import run_python
 MINORS = ('3.10', '3.11', '3.12', '3.13', '3.14')
 
 def runtime_prefix(row, minor):
-    return ('import sys,os,platform\n'
+    return ('import sys,os,platform,hashlib\nfrom pathlib import Path\n'
+        + 'assert hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest() == ' + repr(row['sha256']) + '\n'
         + 'assert sys.implementation.name == "cpython"\n'
         + 'assert platform.python_version() == ' + repr(row['version']) + '\n'
         + 'assert ".".join(map(str,sys.version_info[:2])) == ' + repr(minor) + '\n'
