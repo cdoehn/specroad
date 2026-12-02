@@ -30,6 +30,10 @@ def parser():
     run.add_argument('--python', type=Path, required=True)
     run.add_argument('--distribution', choices=['module','pyz'], required=True)
     run.add_argument('--output', type=Path, required=True)
+    verify = commands.add_parser('performance-verify')
+    verify.add_argument('--directory', type=Path, required=True)
+    verify.add_argument('--results', type=Path, required=True)
+    verify.add_argument('--expected-results-sha256', required=True)
     for name in ('profile-plan','profile-compare'):
         command = commands.add_parser(name)
         command.add_argument('--before-database', type=Path, required=True)
@@ -56,6 +60,9 @@ def main(root, argv=None):
             from .performance import run_performance
             value = run_performance(args.directory,args.output,expected_plan_sha256=args.expected_plan_sha256,
                 python=args.python,distribution=args.distribution)
+        elif args.command == 'performance-verify':
+            from .performance import verify_performance
+            value = verify_performance(args.directory,args.results,expected_results_sha256=args.expected_results_sha256)
         elif args.command == 'measure-prepare':
             from .measurement import prepare
             value = prepare(root, args.output, args.fixture)

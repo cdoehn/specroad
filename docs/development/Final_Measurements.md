@@ -152,6 +152,20 @@ Auch ein erfolgreiches Ergebnis behält `final_acceptance=pending` und
 `release_accepted=false`: vollständige finale Matrix und Originalprüfung
 gehören zur finalen Abnahme in 20.n.
 
+Die R/C-Stände prüfen die gespeicherten Originale zusätzlich ohne neue Prozesse:
+
+```sh
+python3 -I -B tools/prepare_final.py performance-verify --directory /messplatz/standard-gross --results /messplatz/gross-pyz-314 --expected-results-sha256 SHA256_DER_PERFORMANCE_RESULTS_JSON
+```
+
+Die externe SHA-Bindung schützt das erwartete Original. Der Prüfer liest alle
+Dateien erneut, vergleicht GNU-time-CPU/RSS, vollständige Ergebnisdaten und
+beobachtete Swap-/Governor-/Throttling-/Lastfenster. Der Plattformbeleg enthält
+den Governor; Änderungen zwischen Einzelläufen sowie unbekannte oder
+entladende Batteriebedingungen machen Messfenster ungültig. Er berechnet Median,
+Einzelausreißer und RSS-Grenzen unabhängig neu. `invalid` oder unvollständige
+Befunde sind kein Messpass; ein erfolgreicher CLI-Aufruf allein genügt nicht.
+
 
 ## Native Profilfähigkeit und offene Abnahme (Korrektur 877)
 

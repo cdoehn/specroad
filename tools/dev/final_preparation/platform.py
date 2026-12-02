@@ -49,7 +49,30 @@ def capture(project, python, build, fixture):
         ram_clock_mhz=None, ram_clock_reason='not_available_without_platform_specific_privileged_probe',
         kernel=dict(name=platform.system(),version=platform.release()), distribution=read('/etc/os-release'),
         filesystem=fs, block_devices=block, same_filesystem=(project.stat().st_dev == (project/'.specroad').stat().st_dev),
+        governors=governors(), power_supplies=power_supplies(),
         runtime=runtime(python), specroad_build=build, fixture_sha256=fixture)
+
+
+def governors():
+    paths = sorted(Path('/sys/devices/system/cpu').glob('cpu[0-9]*/cpufreq/scaling_governor'))
+    return {str(p):read(p) for p in paths}
+
+
+def power_supplies():
+    directory = Path('/sys/class/power_supply')
+    if not directory.is_dir(): return None
+    return {p.name:dict(type=read(p/'type'), present=read(p/'present'), status=read(p/'status'))
+            for p in sorted(directory.iterdir())}
+
+
+def power_reasons(value):
+    if value is None or any(not row.get('type') for row in value.values()):
+        return ['battery_condition_unknown']
+    batteries = [row for row in value.values() if row['type'] == 'Battery']
+    if any(row['present'] != '0' and (row['present'] != '1' or row['status'] not in ('Charging','Full'))
+           for row in batteries):
+        return ['battery_power_or_unknown']
+    return []
 
 
 def processes():
@@ -65,17 +88,18 @@ def processes():
 
 
 def sample():
-    paths = sorted(Path('/sys/devices/system/cpu').glob('cpu[0-9]*/cpufreq/scaling_governor'))
     thermal = sorted(Path('/sys/devices/system/cpu').glob('cpu[0-9]*/thermal_throttle/*throttle_count'))
     return dict(monotonic_ns=time.monotonic_ns(),swap=read('/proc/swaps'),
-        governors={str(p):read(p) for p in paths}, throttle={str(p):read(p) for p in thermal}, processes=processes())
+        governors=governors(), power_supplies=power_supplies(),
+        throttle={str(p):read(p) for p in thermal}, processes=processes())
 
 
 def window_reasons(before, after, observer, child=None):
     reasons = []
-    if not before['governors'] or any(v is None for v in before['governors'].values()) or before['governors'] != after['governors']:
+    if not before['governors'] or any(not v for v in before['governors'].values()) or before['governors'] != after['governors']:
         reasons.append('unknown_or_changed_governor')
     for value in (before,after):
+        reasons.extend(power_reasons(value.get('power_supplies')))
         if value['swap'] is None or len(value['swap'].splitlines()) != 1:
             reasons.append('swap_active_or_unknown')
     if not before['throttle'] or before['throttle'] != after['throttle'] or any(v is None for v in before['throttle'].values()):
@@ -106,6 +130,8 @@ def window_reasons(before, after, observer, child=None):
 
 def platform_reasons(value):
     reasons = []
+    if not value.get('governors') or any(not v for v in value['governors'].values()): reasons.append('unknown_governor')
+    reasons.extend(power_reasons(value.get('power_supplies')))
     if value['system'] != 'Linux' or value['machine'] != 'x86_64': reasons.append('unsupported_reference_platform')
     if value['logical_cores'] < 4 or not value['ram_bytes'] or value['ram_bytes'] < 8*1024**3: reasons.append('reference_capacity')
     if not value['cpu'] or not value['physical_cores'] or any(any(v is None for v in cpu.values()) for cpu in value['cpu']): reasons.append('unknown_cpu')

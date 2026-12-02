@@ -39,6 +39,6 @@ def observe_command(command, directory, environment, *, cwd=None):
     if monitor_errors: reasons.append('incomplete_environment_observation')
     if metrics['exit_status'] != code: reasons.append('inconsistent_process_exit')
     write(directory,'environment-samples.json',encoded(samples))
-    return dict(exit_code=code, wall_ns=elapsed, invalid_window_reasons=reasons,
+    return dict(observer_pid=os.getpid(), measured_pid=child, exit_code=code, wall_ns=elapsed, invalid_window_reasons=reasons,
         cpu_seconds=metrics['user_seconds']+metrics['system_seconds'],
         maxrss_bytes=metrics['maxrss_bytes'], files=inventory(directory))

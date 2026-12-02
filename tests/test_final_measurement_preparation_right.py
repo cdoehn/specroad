@@ -15,7 +15,7 @@ from support.final_preparation import profile
 
 
 def window():
-    return dict(monotonic_ns=1,swap='Filename Type Size Used Priority',governors={'cpu0':'performance'},
+    return dict(monotonic_ns=1,swap='Filename Type Size Used Priority',governors={'cpu0':'performance'},power_supplies={},
         throttle={'cpu0':'0'},processes={1:dict(parent=0,ticks=1,start=1),
         2:dict(parent=1,ticks=1,start=2),3:dict(parent=2,ticks=1,start=3)})
 
@@ -44,6 +44,11 @@ def test_measured_child_and_ancestors_are_exempt_but_sibling_is_not():
     assert window_reasons(before,after,2,3) == []
     after['processes'][5]=dict(parent=1,ticks=10,start=5)
     assert window_reasons(before,after,2,3) == ['concurrent_cpu_activity']
+    after=copy.deepcopy(before)
+    after['power_supplies']={'BAT0':dict(type='Battery',present='1',status='Discharging')}
+    assert window_reasons(before,after,2,3) == ['battery_power_or_unknown']
+    after['power_supplies']=None
+    assert window_reasons(before,after,2,3) == ['battery_condition_unknown']
 
 
 @pytest.mark.parametrize('change',['selection','source','phase','artifact','unfinished'])
@@ -116,8 +121,14 @@ def test_unknown_reference_platform_is_never_an_environment_pass():
         cpu=[dict(vendor_id='synthetic',model='synthetic',stepping='1',microcode='1')],
         distribution='Synthetic test Linux',filesystem={'fstype':'ext4'},same_filesystem=True,
         block_devices={'blockdevices':[{'path':'/dev/synthetic','type':'disk','rota':False}]},
-        runtime={'observed':dict(implementation='cpython',version='3.14.4')})
+        runtime={'observed':dict(implementation='cpython',version='3.14.4')},governors={'cpu0':'performance'},power_supplies={})
     assert platform_reasons(value)==[]
+    value['governors']={}
+    assert platform_reasons(value)==['unknown_governor']
+    value['governors']={'cpu0':'performance'}
+    value['power_supplies']={'BAT0':dict(type='Battery',present='1',status='Discharging')}
+    assert platform_reasons(value)==['battery_power_or_unknown']
+    value['power_supplies']={}
     value.update(block_devices=None,same_filesystem=False)
     assert set(platform_reasons(value))=={'local_ssd_unproven','unknown_or_split_filesystem'}
 

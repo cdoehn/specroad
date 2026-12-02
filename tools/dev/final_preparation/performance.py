@@ -114,16 +114,40 @@ def command_for(python, workspace, distribution, case, directory):
 
 def complete_result(raw):
     value = object_bytes(raw)
+    from specroad.cli.result_schemas import validate_result_document
+    validate_result_document('json-envelope-v2', value)
     require(value['summary']['complete'] is True and value['status'] in ('success','forced')
         and value['result_ref'] is None, 'incomplete_benchmark_result')
     return value
 
 
+def check_output(case, raw, project):
+    value = complete_result(raw)
+    name = case['case_id'].rsplit('-',1)[0]
+    command = 'artifact.show' if name in ('show','plan-parse') else 'plan.update' if name == 'plan-write' else name.replace('-','.')
+    require(value['command'] == command and value['summary']['force']['requested'] == case['case_id'].endswith('-force'), 'wrong_benchmark_command')
+    if case['writes']:
+        from specroad.model.paths import artifact_path
+        from specroad.storage.plan_markdown import parse_plan
+        path = artifact_path('implementation_plan',identity('IPLAN',1),'SR')
+        parsed = parse_plan(regular(Path(project)/path),path=path,id_prefix='SR')
+        plan = parsed.projections[0].data
+        require(plan['title'] == 'Measured synthetic plan write' and plan['revision'] == 2
+            and value['result']['outcome']['audit']['write_state'] == 'committed', 'benchmark_write_not_committed')
+    return value
+
+
 def assess(rows, limits):
-    require([r['trial'] for r in rows] == list(TRIALS), 'six_ordered_trials_required')
+    require(type(rows) is list and [r['trial'] for r in rows] == list(TRIALS), 'six_ordered_trials_required')
+    require(set(limits) == {'wall_ns','cpu_seconds','rss_bytes'}, 'unknown_numeric_target')
+    for value in limits.values():
+        if value is not None: require(number(value) > 0, 'positive_numeric_target_required')
     failures = []
     for row in rows:
         for key in ('cpu_seconds','wall_ns','maxrss_bytes'): number(row[key])
+        require(type(row['exit_code']) is int and type(row['complete']) is bool
+            and type(row['invalid_window_reasons']) is list and all(type(r) is str for r in row['invalid_window_reasons'])
+            and type(row['output_bytes']) is int and row['output_bytes'] >= 0, 'invalid_observation_fields')
         if row['exit_code'] != 0 or row['invalid_window_reasons'] or not row['complete']:
             failures.append('invalid_or_incomplete_observation')
     measured = rows[1:]
@@ -161,11 +185,15 @@ def run_performance(directory, output, *, expected_plan_sha256, python, distribu
                 current = stage/case['case_id']/trial; current.mkdir(parents=True)
                 command,cwd = command_for(python,workspace,distribution,case,current)
                 observation = observe_command(command,current,environment,cwd=cwd)
+                samples = json.loads(regular(current/'environment-samples.json'))
+                if any(s['governors'] != platform['governors'] for s in samples):
+                    observation['invalid_window_reasons'].append('platform_governor_changed')
                 if not case['resource_profile']['verified']:
                     observation['invalid_window_reasons'].append('runtime_profile_unverified')
                 raw = regular(current/'stdout'); complete = False
                 try:
-                    complete_result(raw); complete = True
+                    check_output(case,raw,cwd/'project' if case['writes'] else workspace/'fixture/project')
+                    complete = True
                     require(check_plan(directory)[2] == binding and digest(regular(python)) == runtime, 'performance_inputs_changed')
                 except (ValueError,KeyError,TypeError,OSError) as error:
                     observation['invalid_window_reasons'].append(str(error))
@@ -182,3 +210,61 @@ def run_performance(directory, output, *, expected_plan_sha256, python, distribu
             files=inventory(stage),final_acceptance='pending',release_accepted=False)
         write(stage,'performance-results.json',encoded(summary))
     return summary
+
+
+def verify_performance(directory, results, *, expected_results_sha256):
+    """Re-read originals and recompute targets; recorded pass labels are not proof."""
+    plan,recipe,binding = check_plan(directory); results = Path(results)
+    raw = regular(results/'performance-results.json')
+    require(digest(raw) == expected_results_sha256, 'performance_results_binding')
+    summary = object_bytes(raw)
+    require(summary['format_version'] == 1 and summary['kind'] == 'specroad-standard-performance-observations'
+        and summary['plan_sha256'] == binding and summary['fixture_sha256'] == recipe['fixture_sha256']
+        and summary['method_sha256'] == digest(encoded(plan['method']))
+        and summary['distribution'] in recipe['distributions'] and summary['profile'] == 'standard', 'observation_binding')
+    require(summary['environment'] == dict(LC_ALL='C',TZ='UTC') and summary['final_acceptance'] == 'pending'
+        and summary['release_accepted'] is False, 'invalid_acceptance_claim')
+    actual = inventory(results); actual.pop('performance-results.json')
+    require(actual == summary['files'], 'changed_raw_observations')
+    raw_platform = regular(results/'benchmark-platform.json'); platform = object_bytes(raw_platform)
+    require(digest(raw_platform) == summary['platform_sha256'] and platform['specroad_build'] == recipe['build']
+        and platform['fixture_sha256'] == recipe['fixture_sha256']
+        and platform['runtime']['executable_sha256'] == summary['runtime_sha256'], 'platform_binding')
+    require(platform_reasons(platform) == summary['invalid_platform_reasons'], 'platform_assessment_changed')
+    require([r['case_id'] for r in summary['reports']] == [c['case_id'] for c in plan['cases']], 'complete_case_inventory_required')
+    failures = list(summary['invalid_platform_reasons'])
+    for case,report in zip(plan['cases'],summary['reports']):
+        require(report['resource_profile'] == case['resource_profile'], 'runtime_profile_binding')
+        rows = report['rows']
+        require(rows and [r['trial'] for r in rows] == list(TRIALS[:len(rows)]) and len(rows) <= 6, 'invalid_trial_sequence')
+        for row in rows:
+            prefix = case['case_id']+'/'+row['trial']+'/'
+            require(object_bytes(regular(results/(prefix+'observation.json'))) == row, 'trial_binding')
+            row_files = {p[len(prefix):]:v for p,v in actual.items() if p.startswith(prefix) and p != prefix+'observation.json'}
+            require(row['files'] == row_files, 'trial_file_binding')
+            metrics = time_values(regular(results/(prefix+'time.txt')))
+            require(metrics['exit_status'] == row['exit_code'] and metrics['user_seconds']+metrics['system_seconds'] == row['cpu_seconds']
+                and metrics['maxrss_bytes'] == row['maxrss_bytes'], 'raw_metric_mismatch')
+            out = regular(results/(prefix+'stdout'))
+            require(len(out) == row['output_bytes'] and digest(out) == row['output_sha256'], 'output_binding')
+            if row['complete']: check_output(case,out,results/(prefix+'scratch/project') if case['writes'] else Path(directory)/'workspace/fixture/project')
+            from .platform import window_reasons
+            samples = json.loads(regular(results/(prefix+'environment-samples.json')))
+            require(len(samples) >= 2, 'missing_environment_samples')
+            for sample in samples:
+                sample['processes'] = {int(k):v for k,v in sample['processes'].items()}
+            reasons = set()
+            if not case['resource_profile']['verified']: reasons.add('runtime_profile_unverified')
+            if any(s['governors'] != platform['governors'] for s in samples):
+                reasons.add('platform_governor_changed')
+            for left,right in zip(samples,samples[1:]):
+                require(number(left['monotonic_ns']) <= number(right['monotonic_ns']), 'unordered_environment_samples')
+                reasons.update(window_reasons(left,right,row['observer_pid'],row['measured_pid']))
+            require(reasons <= set(row['invalid_window_reasons']), 'hidden_environment_failure')
+            if row['exit_code'] != 0 or not row['complete'] or row['invalid_window_reasons']: failures.append(case['case_id']+':invalid_observation')
+        assessed = assess(rows,case['limits']) if len(rows) == 6 else dict(target_status='incomplete',final_acceptance='pending',release_accepted=False)
+        require(assessed == report['assessment'], 'target_assessment_changed')
+        if assessed['target_status'] in ('failed','incomplete'): failures.append(case['case_id']+':'+assessed['target_status'])
+    return dict(format_version=1,kind='specroad-standard-performance-check',results_sha256=digest(raw),
+        failures=sorted(set(failures)),measurement_status='invalid' if failures else 'verified_observations',
+        final_acceptance='pending',release_accepted=False)

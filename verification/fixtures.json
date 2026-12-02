@@ -1038,7 +1038,7 @@
     },
     "SR-FIX-STANDARD-PERFORMANCE-v1": {
       "kind": "Four native records, one relation and at most two short plans; immutable portable build per worker/module, complete normal/Force operators and private actual writes. R adds real short PYZ query/validate/write observations; unknown profiles remain invalid. Synthetic boundary vectors prove only evaluator behavior; all large reference dimensions retained.",
-      "provider": "tests/test_standard_performance.py"
+      "provider": "tests/test_standard_performance.py; tests/test_standard_performance_right.py"
     },
     "SR-FIX-STRONG-CLOSURE-v1": {
       "kind": "Synthetic explicit resource-use, attachment and current-review observations bound to source bytes; not authentic freshness decisions, live inventory or writes.",

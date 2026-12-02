@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 650 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 651 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -650,20 +650,20 @@ korrigiert. Der folgende Zielstand 969/999 nach 21.z.C gilt erst
 nach dem eigenen erfolgreichen Apply-Gate und Commit; danach 20.i.W.
 
 [Bundle 876](history/bundle-876-standard-performance.md) bestätigt den sauberen Stand 969/999.
-Der Zielstand 970/999 nach 20.i.W gilt erst nach dessen erfolgreichem
-eigenem Apply-Gate und Commit; danach 20.i.R. Finale Ressourcenbelege bleiben offen.
+Der Zielstand 971/999 nach 20.i.R gilt erst nach dessen erfolgreichem
+eigenem Apply-Gate und Commit; danach 20.i.C. Finale Ressourcenbelege bleiben offen.
 
 [Korrektur 877](history/bundle-877-native-measurement-invocation.md) erhält alle drei offenen IDs 20.i.W/R/C
 nach vier Aufruffehlern ohne Commit. **969/999** bleiben bestätigt; die unten
-vorbereitete Position 970/999 benötigt das eigene Gate von 20.i.W.
-Fehlende native Profilfähigkeit bleibt offen; danach 20.i.R.
+vorbereitete Position 971/999 benötigt das eigene Gate von 20.i.R.
+Fehlende native Profilfähigkeit bleibt offen; danach 20.i.C.
 
 ```yaml
-plan_revision: 650
+plan_revision: 651
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 970
-last_completed_plan_commit: 20.i.W
-next_plan_commit: 20.i.R
+implementation_plan_commits_completed: 971
+last_completed_plan_commit: 20.i.R
+next_plan_commit: 20.i.C
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 875
