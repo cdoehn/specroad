@@ -31855,6 +31855,21 @@
     "tests/test_final_measurement_preparation_right.py::test_zero_baseline_never_invents_a_percentage",
     "tests/test_final_review_preparation.py::test_changed_review_artifact_is_not_accepted_under_original_binding",
     "tests/test_final_review_preparation.py::test_package_retains_actual_distribution_native_sources_and_pending_reviews",
-    "tests/test_final_review_preparation.py::test_passive_contracts_match_actual_built_cli_without_running_writes"
+    "tests/test_final_review_preparation.py::test_passive_contracts_match_actual_built_cli_without_running_writes",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[claim]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[extra]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[item_hash]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[missing_original]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[new_coverage]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[original_count]",
+    "tests/test_final_review_preparation_right.py::test_changed_manifest_cannot_invent_acceptance_even_with_new_outer_hash[sequence]",
+    "tests/test_final_review_preparation_right.py::test_missing_original_never_becomes_a_verified_package[artifacts.json]",
+    "tests/test_final_review_preparation_right.py::test_missing_original_never_becomes_a_verified_package[cli-contracts.json]",
+    "tests/test_final_review_preparation_right.py::test_missing_original_never_becomes_a_verified_package[distribution/specroad.pyz]",
+    "tests/test_final_review_preparation_right.py::test_missing_original_never_becomes_a_verified_package[examples/merge/theirs.md]",
+    "tests/test_final_review_preparation_right.py::test_missing_original_never_becomes_a_verified_package[reviews/modules/technical-acceptance.json]",
+    "tests/test_final_review_preparation_right.py::test_original_open_and_stale_reviews_are_preserved_without_personal_record_copy",
+    "tests/test_final_review_preparation_right.py::test_preparer_rejects_foreign_source_before_creating_output",
+    "tests/test_final_review_preparation_right.py::test_wrong_binding_and_symlink_are_rejected"
   ]
 }

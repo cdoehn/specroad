@@ -95,3 +95,12 @@ Reviewcoverage allein schließt weder technische Gates noch die finale
 Entscheidung des zuständigen Nutzers. Nach Änderungen nur tatsächlich noch
 aktuelle Originalbelege verwenden; synthetische Testakteure und alte
 Benchmarks sind keine neue Freigabe.
+
+Die Vorbereitung bindet den ursprünglichen Reviewbestand nur durch seine
+Originalhashes und aggregierte aktuelle Coverage. Namen, E-Mail-Adressen und
+persönliche Belegdateien werden nicht in dieses neue Paket kopiert. Offene und
+stale Originalpunkte bleiben getrennt sichtbar; Coverage ist keine Freigabe.
+Die Prüfung verlangt alle ursprünglichen Module, alle Itembindungen, die
+vollständigen Artefakte und unverändert offene neue Aufgaben. Ein veränderter
+Katalog, Kernstand, Bedienvertrag oder Personenbeleg benötigt eine neue
+Vorbereitung. Keine menschliche Entscheidung wird automatisch umgeschrieben.
