@@ -65,7 +65,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
+  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
     "Run actual model validation with a selected subject whose incoming graph dependencies require additional model subjects; retain the native source report and exact checked IDs.",
     "Compare completed durable results and complete policy failures with direct native evaluation, including every diagnostic and retained native detail.",

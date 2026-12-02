@@ -77,7 +77,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
+  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
     "Implement the complete new contract in 18.v and bind real behavioral tests and evidence before declaring acceptance.",
     "Execute native migration and merge against complete qualified source, target and external backup bytes; preserve every passive original/archive and verify full model/evidence gates and explicit fresh host authority.",

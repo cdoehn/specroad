@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.117
+## Version 0.2.118
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.117` |
+| Dokumentversion | `0.2.118` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 29. November 2026 |
+| Stand | 2. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.117 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.118 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.118 | 2026-12-02 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | LEGACY-CLI-868: explizite rohe CLI-Eingaben, Verification-Rollen, Anhang-/Registryoperationen und vollständige aktuelle Importbindung; keine Freigabe oder neue Produktposition. |
 | 0.2.117 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BUNDLE-CONTEXT-855: originale Markdownträger als getrennter Außenkanten-Prüfkontext. |
 | 0.2.116 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-EXCHANGE-852: versionierte vollständige Planträgerprofile und gebundener Markdownimport. |
 | 0.2.115 | 2026-11-29 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BASELINES-850: unveränderte Planträger in Baselines und explizite zusätzliche Release-Planprüfung. |
@@ -14626,3 +14627,173 @@ Abnahmeblock. Synthetische Reviewakteure in Verhaltenstests sind kein Ersatz.
 Sprachkorpusabhängige reale Adapterabnahme folgt notwendigerweise dem echten
 Korpusreview. Fortschritt, alte Testnachweise und neu geplante Abnahmen
 werden niemals allein durch dieses Spezifikationsbundle als bestanden erklärt.
+
+
+## X.14 Explizite CLI-Eingaben der bestehenden Abnahmeverträge
+
+**LEGACY-CLI-868, delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1.** Diese
+additiven Detailregeln schließen Eingabelücken der bereits geforderten Befehle
+in 11.2/11.10, 10.12 und 21.v.R. Alte zulässige Daten, Originalhashes,
+Scopegrenzen, fachliche Prüfungen und menschliche Entscheidungen bleiben
+verbindlich. Unbekannte oder widersprüchliche Eingaben werden abgewiesen.
+Ein Dateipfad, Akteurslabel, Descriptor oder gespeicherter Plan ist keine
+Publikationsautorität. Die vorhandenen nativen Host-Schnittstellen liefern
+aktuelle Originalkontexte und Autorisierung; CLI-Daten ersetzen sie nicht.
+
+### X.14.1 Proposal- und Verification-Eingaben
+
+`proposal change add|update --operation <FILE|->` liest genau ein geschlossenes
+JSON-Objekt `proposal-operation-v1` mit den Feldern `format_version`,
+`operation` und `explanation`. `operation` ist genau eine native Change-Plan-
+Operation. `explanation` enthält genau `rationale`, `requirement_or_issue_ids`,
+`sources`, `assumptions` und `confidence` nach dem vorhandenen Proposalvertrag.
+Ziele werden aus der Operation abgeleitet, nicht als zweite Zielquelle
+angenommen. Positionen sind nullbasiert. Inhaltsänderungen berechnen die
+vollständige geordnete innere Operationenfolge und ihre Zielwurzel neu;
+Originalreviews und Kontrollhistorie werden erhalten. Ungültige Basis-Scope-
+Auswahl bleibt Code 2 nach 10.8.1. Fehlende AI-Modellprovenienz verwendet die
+bereits vorgeschriebenen expliziten `unknown`-Werte samt Grund, keine erfundenen
+Modellangaben. Identische Request-Wiederholung prüft originale Receipts und
+Intentdaten vor neuer Identitätsvergabe. Geänderte Inhalte unter derselben
+Request-ID sind Code 6, keine stillschweigende Wiederholung.
+
+`coverage` und `release readiness` dürfen ergänzend zum bestehenden
+`--evaluation <FILE>` einen ausdrücklich benannten Eingabensatz durch
+`--evaluation-inputs <FILE>` erhalten. Sein geschlossenes JSON-Objekt hat
+`format_version=verification-files-v1`, `root` und `roles`. `root` bezeichnet
+den lokalen Wurzelpfad relativ zum Aufrufverzeichnis oder absolut; `roles`
+ordnet jedem sicheren relativen Eingabepfad genau eine vorhandene native Rolle
+`input`, `evidence`, `result`, `evaluation` oder `selection_metadata` zu.
+Alle bezeichneten Bytes werden vollständig gelesen und vor Rückgabe erneut
+geprüft. Evaluation, Rollen und tatsächliche Bytes müssen den bestehenden
+Run-/Input-/Subjectbindungen entsprechen. Namen allein ergeben weder Build
+noch Ergebnis. Ohne notwendige Eingaben bleiben die nativen Zustände
+unbewertet, unvollständig oder fehlgeschlagen. Dieser Eingabensatz speichert
+keine Reviewentscheidung und keinen neuen Human-/Proposal-Originalkontext.
+Release Readiness verwendet weiterhin sämtliche acht Gates; die Anzeige
+verleiht keine Release- oder Schreibfreigabe.
+
+Der Core-Platzhaltercheck von `lint` betrachtet die expliziten normativen
+Prosefelder `title`, `statement`, `description`, `rationale`, `definition`,
+`success_criterion`, `outcome`, `preconditions`, `postconditions`, `exceptions`,
+`main_flow`, `trigger`, `context`, `decision`, `alternatives`, `consequences`,
+`validation_method`, `reevaluation_condition`, `done_criteria`, `response`,
+`scope`, `object`, `timing`, `thresholds`, `deviation_conditions`, `text`,
+`purpose`, `contract`, `expected_result`, `procedure` und `steps`, einschließlich
+ihrer strukturierten Textwerte. IDs, Akteursdaten, Kontrollmetadaten und
+beliebige `extensions` werden dadurch nicht zu Prose. Bereits definierte
+profil-/sprachpaketgebundene Literalprojektionen und SRX-Regeln bleiben
+zusätzlich wirksam. Lint startet keinen optionalen Analyzer. Die Auswahl
+`--changed-only --against` bindet tatsächliche Git-/aktuelle Bytes samt allen
+Regelabhängigkeiten; eine leere Änderung ist kein vorgetäuschter Vollcheck.
+
+### X.14.2 Rohimport und explizite Zielbindungen
+
+`import plan|apply <FORMAT> <INPUT>` liest die tatsächliche, erneut prüfbare
+Eingabedatei. `--metadata <FILE>` enthält genau ein versioniertes
+`raw-import-request-v1`-Objekt. Pflichtfelder sind `format_version`,
+`source_context`, `mapping`, `strategy`, `new_artifacts`, `csv_profile`,
+`reqifz_documents`, `change_plan_id`, `request_id`, `actor` und `planned_at`.
+Optionale Felder sind `xml_limits`, `max_archive_bytes`, `documents`,
+`occurrences`, `relations`, `attachments`, `registry`, `preservation_owner`
+und `expected_plan_sources`. Die bereits definierten vier Importstrategien
+bleiben unverändert. Mapping und gegebenenfalls CSV-Profil werden jeweils
+mit genau `key` und `sha256` gewählt; das CSV-Profil ist sonst `null`.
+`source_context` ist der vorhandene ReqIF-/Importquellkontext.
+`new_artifacts` ordnet externen Objekt-IDs explizite vollständige native
+Erzeugungshüllen zu. Feldwerte stammen aus dem tatsächlichen Codec und dem
+gewählten Mapping. Bekannte Identitäten werden nicht neu erfunden; unbenutzte
+Hüllen, mehrdeutige Zuordnungen oder widersprüchliche Daten sind Fehler.
+
+Bei XML enthält `xml_limits` sämtliche Felder des vorhandenen nativen
+ReqIFLimits-Vertrags; ReqIFZ bindet zusätzlich die vorhandene Archivgrenze
+und eine explizite Liste `reqifz_documents`. Die Grenzen bleiben reale
+Codec-/Containergrenzen und ersetzen keine fachlichen Prüfungen. Mehrere
+Dokumente benötigen `documents`, dessen Schlüssel genau die ausgewählten
+Dokumentpfade sind. Jeder Wert enthält genau `source_context`,
+`new_artifacts`, `occurrences`, `relations`, `attachments` und
+`preservation_owner`. Bei einem Dokument darf der äußere Kontext verwendet
+werden. ReqIFZ verwendet ein `reqif`-Mapping. Nicht ausgewählte Bytes werden
+nicht als importiert ausgegeben; nicht transportierte Mitglieder bleiben
+individuell ausgewiesene Verluste. Fachfremde Profil-/Strukturoptionen dürfen
+nicht stillschweigend ignoriert werden.
+
+`occurrences` bindet jede tatsächliche Hierarchie-ID an genau `artifact_id`
+und `new_artifact` (native Section-/Blockhülle oder `null`). `relations`
+bindet jede tatsächliche Hierarchie-/Relations-ID an eine vollständige native
+Relation mit expliziter neuer ID. Quellobjekt, Eltern, Kind, Typ und Position
+werden aus dem realen XML und Mapping geprüft. Wiederholte Objektvorkommen
+bleiben eigene Vorkommen. `registry` enthält genau `path`,
+`expected_byte_sha256` und `record`: die aktuelle native ExternalIdentityRegistry
+oder eine explizite leere neue Registry. Typ-/Relations-/Hierarchieeinträge
+werden aus den tatsächlichen Quellen abgeleitet. `preservation_owner` benennt
+explizit den nativen Träger des vorhandenen vollständigen ReqIF-Originals;
+fehlender oder unbewiesener Erhalt bleibt einzeln als Verlust ausgewiesen.
+
+NDJSON liest den vorhandenen versionierten Originaltransport. Gemappte
+Artefakte erhalten bei Übernahme zusätzlich den vollständigen nativen
+Originalrecord unter `extensions["specroad.ndjson.original"]`, mit
+`format_version=native-ndjson-original-v1`, `object_kind=artifact`, `object`
+und SHA-256 der vollständigen Quelldatei in `source_sha256`. Dieser passive
+Träger ersetzt weder Mapping noch native Zielschema-/Graphprüfung. Ein
+fremder widersprüchlicher Namespace wird nicht überschrieben. Ein einzelner
+nativer Change Plan darf stattdessen als vollständiger NDJSON-Planauftrag
+importiert werden: alle Originaloperationen, Preconditions, Actor/Request,
+Basis und Zielwurzel bleiben geprüft. Mehrere Pläne werden nicht implizit
+verkettet. Plan-Markdown bleibt im vorhandenen eigenen Importprofil mit
+exakter `expected_plan_sources`-Bindung.
+
+Der erzeugte Importreport enthält die native ausführbare Operationenfolge,
+alle Konflikte, Verluste, Anhänge, Diagnosen, Basis-/Zielwurzel und tatsächliche
+Eingangsbindungen. Der gespeicherte Report wird bei `import apply --plan <FILE>
+--expected-plan-sha256 <SHA256>` anhand des vollständigen Datei-Hashes geprüft.
+Der innere Planname besteht aus der expliziten `change_plan_id`, `.import-`
+und dem SHA-256 der kanonischen Projektion aus `input_format`,
+`source_sha256` und `request_sha256` (Hash der exakten Metadatendateibytes).
+Dies bindet auch eine historische Request-Wiederholung an die Originaleingabe.
+Der Report wird vor neuer Veröffentlichung vollständig mit aktuellen nativen
+Gates neu berechnet. Geänderte Quell-, Metadaten-, Report- oder Projektbytes
+liefern Konflikt; auch Änderungen während des Host-Autorisierungscallbacks
+werden vor Publikation erneut geprüft. `--as-proposal` verwendet ausschließlich
+den vorhandenen Draft-Redirect samt expliziten Erläuterungen. Nur eine
+wirklich abgeschlossene direkte native Transaktion liefert Importabschluss;
+Dry-Run, Planung, Draft, reine Parseprüfung und historische Receipt-Wiederholung
+werden getrennt ausgewiesen. Nicht akzeptierte Verluste verhindern normale
+Anwendung; keine neue pauschale Verlustannahme oder Humanfreigabe entsteht.
+
+### X.14.3 Native Anhang- und Registryoperationen
+
+Gewöhnliche veränderbare JSON-Artefakte dürfen ein optionales Feld
+`attachments` mit einer Liste vorhandener nativer Deskriptoren (`path`,
+`media_type`, `size`, `sha256`) tragen. Pfade liegen ausschließlich unter
+`attachments/`; doppelte oder widersprüchliche Deklarationen sind ungültig.
+Fehlen des Feldes verändert keine bestehenden Bytes oder Hashes. Native
+Inventur, Closure, TargetModel und Byteprüfungen binden diese Deklaration;
+beliebige Extensionstrings werden nicht als Dateireferenzen interpretiert.
+Recorded Evidence behält seinen bestehenden Spezialvertrag; Baselines,
+Relationsreviews, Proposals und Markdownpläne werden nicht durch generische
+Anhangoperationen verändert. Revision und Freigabeentwertung normaler
+Artefakte folgen weiterhin den gemeinsamen Metadaten-/Lifecycle-Regeln.
+
+`attachment_add` erhält optional `content_base64` als kanonisches Base64 der
+tatsächlich eingehenden Bytes. Dekodierte Länge und SHA-256 müssen vollständig
+zum Deskriptor passen. Ohne Payload müssen die Bytes bereits aktuell gebunden
+sein. Ein vorhandener Pfad mit anderen Bytes wird niemals überschrieben.
+ReqIFZ-Anhänge binden explizit `reference`, `source_path`, `descriptor` und
+`owner_id`; normaler XML-Import darf nur ausdrücklich vorhandene Projektbytes
+referenzieren. `attachment_remove` entfernt allein die erwartete Referenz;
+Originaldateien werden nicht gelöscht. Ohne verbleibende Referenz gehören sie
+nicht mehr zum normativen Modellinventar. Die ursprüngliche Schreib-/Receipt-
+Evidence und die tatsächlich noch vorhandenen Bytes bleiben erhalten.
+
+Die additive native Operation `external_registry_update` enthält genau `op`,
+`path`, `expected_byte_sha256` (oder `null` bei tatsächlich neuem Pfad) und
+`record`. Sie ist auf eine native Registry unter `mappings/*.json` beschränkt.
+Bestehende Registry-/Mappingidentität und oberste Extensions bleiben gleich;
+keine alten externen Identitäten werden gelöscht. Die gesamte Registrymenge
+wird nach dem Zielupdate erneut auf echte Mappingbindung und Kollisionen
+geprüft. Beide Ressourcenoperationen laufen durch den gemeinsamen vollständigen
+Target-/Writer-/Receiptvertrag. Sie sind keine allgemeine Dateischreib-API.
+Alte Change Plans bleiben gültig; unbekannte Operationen bleiben abgewiesen.
+Force verwendet weiterhin X.12 mit tatsächlichen Befunden und bestimmten
+Dateieffekten, nie eine erfundene normale Freigabe.

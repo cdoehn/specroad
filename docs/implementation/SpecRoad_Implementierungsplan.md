@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 622 · **Stand:** 1. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.117
+**Planrevision:** 623 · **Stand:** 2. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -214,6 +214,9 @@ erst nach dem jeweiligen Commit. 21.v benötigt deren Originalresults.
 
 [Bundle 867](history/bundle-867-legacy-acceptance-work.md) erhält 954/999 und bilanziert alle 742 Altfälle in 21.v.W.
 Der Zielzähler 955 gilt erst nach dessen eigenem Gate; danach folgt 21.v.R.
+
+[LEGACY-CLI-868](decisions/legacy-cli-868.md) bindet die fehlenden CLI-Eingabeformen für 21.v.R.
+21.v.W ist sauber bestätigt (955/999); der Klärungspräfix zählt keine Produktposition weiter.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -614,7 +617,7 @@ Korrektur der nativen Validierungsfälle und vollständiger Matrixrest: [Bundle 
 Prozess-/Journalreparatur des offenen C-Rests: [Bundle 790](history/bundle-790-process-journal.md). W/R sind bestätigt; C benötigt sein eigenes Apply-Gate.
 
 ```yaml
-plan_revision: 622
+plan_revision: 623
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 955
 last_completed_plan_commit: 21.v.W

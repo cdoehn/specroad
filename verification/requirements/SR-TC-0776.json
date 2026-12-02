@@ -33,7 +33,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "085cf50f820d386bf6f59bd1eff553222bd1545b3642d661b3d13d0457cc2286",
+  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
     "Original Markdown carriers, exact partial membership with separate boundary proof, actual portable native PatchHarbor roundtrip, local review and atomic domain apply. Transport never grants semantic approval.",
     "Require exact BundleError partial_sources_mismatch for missing and semantically changed Plan sources; preserve those inputs. Independently vary JSON whitespace, prove equal projections and unequal original bytes, require ModelError partial_plan_sources_mismatch, and preserve the complete extracted inventory."
