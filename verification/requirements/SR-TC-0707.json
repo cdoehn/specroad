@@ -97,8 +97,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Die Erkennung MUSS den vollständigen Kandidatenraum des gebundenen Modells statt einer auf erlaubte Projektsprachen beschränkten Kandidatenliste verwenden.",
-    "scope": "Complete real normalized rankings and failure boundaries on every explicitly bound supported runtime; no final serialized detection or release approval. 19.u real process/adapter error and boundary acceptance; no language-corpus, human-review or resource pass is implied."
+    "requirement_contract": "Der erste Sprachadapter MUSS ausschließlich de, en, es, hi, id, ja, pt, ru oder zh erkennen und für eine sprachliche Nichtentscheidung undetermined ohne Sprachcode ausgeben. Die Entscheidung nach T.7 ist unabhängig von der Erlaubnisliste des Projekts.",
+    "scope": "Complete real normalized rankings and failure boundaries on every explicitly bound supported runtime; no final serialized detection or release approval. 19.u real process/adapter error and boundary acceptance; no language-corpus, human-review or resource pass is implied. Nine possible detected codes and explicit abstention, based on the complete validated model ranking. Outside evidence and supported scores use the decision order in T.7."
   },
   "preconditions": [
     "Exact immutable request, original py3langid 0.4.0 model and complete ordered candidate catalog.",
@@ -118,12 +118,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
+  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
     "Preserve complete independent strings, model ownership and all request, subject, model, candidate and version bindings.",
     "Actually rank representative full texts on each of five selected runtimes; compare every score against the original library.",
     "Reject missing NumPy/py3langid, changed model hash, candidate filters, malformed rankings and incomplete backend bindings without successful replacement detection.",
-    "Run selected original strings and hostile responses through actual isolated worker pipes and native validation; preserve request bindings and original project bytes."
+    "Run selected original strings and hostile responses through actual isolated worker pipes and native validation; preserve request bindings and original project bytes.",
+    "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0707",
@@ -142,6 +143,8 @@
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.12]",
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.13]",
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.14]",
+    "tests/test_analyzer_acceptance.py::test_project_allowlist_preserves_outside_abstention_and_supported_mismatch",
+    "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-es-mismatch-primary_language]",
     "tests/test_analyzer_reference.py::test_changed_input_changes_snapshot_and_original_value_binding",
     "tests/test_analyzer_reference.py::test_external_descriptor_never_enters_reference_backend",
     "tests/test_analyzer_reference.py::test_full_independent_strings_and_request_bindings_survive_ranking",
@@ -201,6 +204,8 @@
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.12]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.13]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]",
+    "tests/test_analyzer_scores_right.py::test_nine_language_scope_is_bound_and_distinct_from_the_full_model",
+    "tests/test_analyzer_scores_right.py::test_supported_projection_and_outside_abstention_use_distinct_evidence",
     "tests/test_language_runtime_matrix.py::test_complete_prerequisites_load_without_execution_or_claiming_verification",
     "tests/test_language_runtime_matrix.py::test_duplicate_json_fields_cannot_rebind_an_interpreter",
     "tests/test_language_runtime_matrix.py::test_missing_manifest_never_skips_or_discovers_another_interpreter",

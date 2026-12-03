@@ -5,7 +5,7 @@ calibrated confidence, Evidence or a release-quality claim.
 """
 from dataclasses import dataclass
 
-from ._reference_candidates import CANDIDATES
+from ._reference_candidates import CANDIDATES, DETECTION_LANGUAGES
 from ._values import AnalyzerError, require
 from ._score_values import (normalized_total_is_valid, SCALE, QUANTUM as QUANTUM,
     format_units as format_units, score_units as score_units, parse_threshold as parse_threshold)
@@ -33,8 +33,28 @@ class ScoreDecision:
             scores=[dict(language=code, score=score) for code, score in self.scores])
 
 
+def outside_reason(best, second, minimum, margin):
+    code, score = best
+    if code in ('und', 'zxx'):
+        return 'backend_abstention' if code == 'und' else 'non_linguistic'
+    if code not in DETECTION_LANGUAGES:
+        rival, runner_up = second
+        if rival not in DETECTION_LANGUAGES or runner_up == 0:
+            return 'outside_supported_languages'
+        if score >= minimum and score - runner_up >= margin:
+            return 'outside_supported_languages'
+    return None
+
+
+def _conditional_units(score, total):
+    quotient, remainder = divmod(score * SCALE, total)
+    if 2 * remainder > total or (2 * remainder == total and quotient % 2):
+        quotient += 1
+    return quotient
+
+
 def decide_scores(rows, *, min_score='0.900000000000', min_margin='0.100000000000'):
-    """Publish top two half-even values, then use only those values to decide."""
+    """Validate the full ranking, reject outside evidence and score the fixed scope."""
     minimum, margin = parse_threshold(min_score, 'min_score'), parse_threshold(min_margin, 'min_margin')
     try:
         require(type(rows) in (list, tuple) and len(rows) >= 2, 'invalid_backend_output', exit_code=5)
@@ -51,10 +71,19 @@ def decide_scores(rows, *, min_score='0.900000000000', min_margin='0.10000000000
         return ScoreDecision('failed', 'invalid_backend_output', None, ())
     ranked.sort(key=lambda row: (-row[1], row[0]))
     best, second = ranked[:2]
-    published = tuple((code, format_units(score)) for code, score in (best, second))
-    if best[0] in ('und', 'zxx'):
-        reason = 'backend_abstention' if best[0] == 'und' else 'non_linguistic'
+    reason = outside_reason(best, second, minimum, margin)
+    if reason:
+        published = tuple((code, format_units(score)) for code, score in (best, second))
         return ScoreDecision('undetermined', reason, None, published)
+
+    raw = dict(ranked)
+    supported = [(code, raw.get(code, 0)) for code in DETECTION_LANGUAGES]
+    if any(score for code, score in ranked if code not in DETECTION_LANGUAGES):
+        total = sum(score for _, score in supported)
+        supported = [(code, _conditional_units(score, total)) for code, score in supported]
+    supported.sort(key=lambda row: (-row[1], row[0]))
+    best, second = supported[:2]
+    published = tuple((code, format_units(score)) for code, score in (best, second))
     if best[1] < minimum or best[1] - second[1] < margin:
         return ScoreDecision('undetermined', 'low_score_or_margin', None, published)
     return ScoreDecision('detected', None, best[0], published)

@@ -1,4 +1,5 @@
 """Distribution-owned descriptor registry; external data cannot register execution."""
+from ._reference_candidates import DETECTION_LANGUAGES
 from .descriptors import AnalyzerDescriptor
 from ._values import encoded, require
 
@@ -10,7 +11,8 @@ def builtin_descriptor():
         'result_schema_version': '1.0.0', 'execution_mode': 'builtin_worker', 'determinism': 'pinned_engine',
         'dependency_requirements': [{'name': 'numpy', 'requirement': '*'},
             {'name': 'py3langid', 'requirement': '==0.4.0'}, {'name': 'python', 'requirement': '>=3.10'}],
-        'extensions': {}}))
+        'extensions': {'specroad.language_scope': {
+            'policy': 'nine-or-undetermined-v1', 'languages': list(DETECTION_LANGUAGES)}}}))
 
 
 def classify_descriptor(descriptor):

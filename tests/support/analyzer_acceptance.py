@@ -22,12 +22,12 @@ from support.security_boundary import READ_GUARD
 runtime_factory = analyzer_runtimes.runtime_factory
 
 
-def native_request(root, cases):
+def native_request(root, cases, **project_config):
     root.mkdir()
     values = [domain_value('requirement', id=aid(number=i + 1),
                            statement=text, language=language)
               for i, (language, text) in enumerate(cases)]
-    make_project(root, *values)
+    make_project(root, *values, **project_config)
     (root / 'unselected.txt').write_text('PRIVATE: not selected as an analyzer subject')
     return request_from_project(root, **default_inputs({}), analysis_id='acceptance:original')
 

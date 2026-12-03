@@ -93,6 +93,17 @@ covered by the owner's decision. Keep this notice with copies of those texts.
 The desktop form continues to create personal contributions. Model decisions
 are recorded from an actual reading and validated with `manage.py validate`.
 
+## Evaluating the frozen edition
+
+The committed edition and its pre-evaluation SHA-256 live under
+`verification/fixtures/language_corpus_t10.*`. In an authorized Apply gate,
+`tools/t10_corpus.py --python <offline-python> --distribution <verified-site> --output <new-directory>`
+uses the shipped language worker and its default settings. The evidence directory
+contains one original request and worker response per language and an
+`outcome.json` with the long and short partitions reported separately.
+A later invocation uses a fresh directory. An error or missed target remains a
+recorded result on the same corpus. Product release has additional gates.
+
 ## Adding another module
 
 Add one compact UTF-8 JSON file to `reviews/modules/<id>.json`. Modules are

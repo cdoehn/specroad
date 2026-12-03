@@ -167,7 +167,22 @@ else:
                          for code, score in raw_subject.scores]
             quantized.sort(key=lambda pair: (-pair[1], pair[0]))
             top = quantized[:2]
-            detected = top[0][1] >= Decimal('0.9') and top[0][1] - top[1][1] >= Decimal('0.1')
+            allowed = {'de','en','es','hi','id','ja','pt','ru','zh'}
+            # The existing independent original-library observations include a
+            # clear French text and three supported languages on every ABI.
+            outside = labels[chosen.subject_key] == 'fr'
+            if outside:
+                assert top[0][0] == 'fr' and top[0][1] >= Decimal('0.9')
+                assert top[0][1] - top[1][1] >= Decimal('0.1')
+                assert chosen.decision.reason == 'outside_supported_languages'
+            else:
+                selected = [(code, score) for code, score in quantized if code in allowed]
+                if any(score for code, score in quantized if code not in allowed):
+                    total = sum(score for _, score in selected)
+                    selected = [(code, (score / total).quantize(Decimal('0.000000000001'),
+                                 rounding=ROUND_HALF_EVEN)) for code, score in selected]
+                top = sorted(selected, key=lambda pair: (-pair[1], pair[0]))[:2]
+            detected = not outside and top[0][1] >= Decimal('0.9') and top[0][1] - top[1][1] >= Decimal('0.1')
         assert chosen.decision.scores == tuple((code, format(score, '.12f')) for code, score in top)
         assert chosen.decision.status == ('detected' if detected else 'undetermined')
         assert chosen.decision.language == (top[0][0] if detected else None)
@@ -226,6 +241,25 @@ else:
     for component in ('runtime', 'numpy'):
         inventory_bytes = json.dumps(fingerprint.inventory[component], sort_keys=True, separators=(',', ':')).encode()
         assert fingerprint.data[component + '_fingerprint']['value'] == hashlib.sha256(inventory_bytes).hexdigest()
+    from specroad.analyzers._text_policy import request_policy
+    from specroad.analyzers._work_observations import check_language_unit
+    from specroad.analyzers.language_policy import observe_subject
+    _, entry, policy = request_policy(language_request)
+    for chosen in decision_result.subjects:
+        original = originals[chosen.subject_key]
+        subject, findings = observe_subject(original, chosen.decision, policy, registry)
+        unit = dict(subject=subject, findings=findings)
+        work_engine = dict(engine=report['engine'], reason=None)
+        check_language_unit(language_request, entry, work_engine, original, unit)
+        if labels[chosen.subject_key] == 'fr':
+            subject['payload']['specroad.language_detection']['decision'].update(
+                status='detected', language='fr', reason=None)
+            try:
+                check_language_unit(language_request, entry, work_engine, original, unit)
+            except AnalyzerError as error:
+                assert error.exit_code == 5
+            else:
+                raise AssertionError('Work accepted an out-of-scope detected language')
     assert report['engine'] == fingerprint.data
     assert report['extensions']['specroad.engine_inventory'] == fingerprint.inventory
     duplicate = assess_language(language_request, decision_result, registry=registry).report

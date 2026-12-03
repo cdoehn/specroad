@@ -78,7 +78,7 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Publizierte Detektorscores MÜSSEN die normalisierte, quantisierte und ausdrücklich nicht kalibrierte Scoresemantik aus Anhang T.7 ausweisen.",
-    "scope": "Full original text and exact ASCII-edge minimum with materialized request and value bindings. Explicit independent subject and unavailable/failed boundaries; Unicode and original hashes preserved. Published half-even top-two uncalibrated normalized scores; inclusive thresholds and exact margin. Ordered invalid-output and und/zxx abstention; immutable Decimal context behavior. Real original backend cases remain mandatory. No Dev behavior pass or final language/report/release claim. 19.u real process/adapter error and boundary acceptance; no language-corpus, human-review or resource pass is implied."
+    "scope": "Full original text and exact ASCII-edge minimum with materialized request and value bindings. Explicit independent subject and unavailable/failed boundaries; Unicode and original hashes preserved. Published half-even top-two uncalibrated normalized scores; inclusive thresholds and exact margin. Ordered invalid-output and und/zxx abstention; immutable Decimal context behavior. Real original backend cases remain mandatory. No Dev behavior pass or final language/report/release claim. 19.u real process/adapter error and boundary acceptance; no language-corpus, human-review or resource pass is implied. Nine possible detected codes and explicit abstention, based on the complete validated model ranking. Outside evidence and supported scores use the decision order in T.7."
   },
   "preconditions": [
     "Owned immutable native request with materialized language policy and original subject/value hashes.",
@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
+  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
     "Preserve complete independent original strings, declared tags and hashes; use ASCII edge stripping only to count codepoints.",
     "Check minimum bounds and insufficient_text before optional loading, plus complete real-backend rankings on all five supported runtimes.",
@@ -107,7 +107,8 @@
     "Retain original-model integration and request bindings; no final worker or release approval.",
     "Check all rows and binary32 normalization plus decimal rounding bounds, backend abstention before thresholds, low margins and hostile global Decimal state.",
     "Reject impossible totals while preserving exact original scores with binary32 residuals; independently order all zero-score ties by code.",
-    "Run selected original strings and hostile responses through actual isolated worker pipes and native validation; preserve request bindings and original project bytes."
+    "Run selected original strings and hostile responses through actual isolated worker pipes and native validation; preserve request bindings and original project bytes.",
+    "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0708",
@@ -123,6 +124,7 @@
     "tests/test_analyzer_acceptance.py::test_bad_backend_score_retains_failed_subject_and_other_complete_results[sum]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[cmn-zh-compatible_coarse-macrolanguage_only]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-GB-en-compatible-primary_language]",
+    "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-es-mismatch-primary_language]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-fr-mismatch-primary_language]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-tie-None-None]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[x-review-en-unverifiable-None]",
@@ -217,6 +219,8 @@
     "tests/test_analyzer_scores_right.py::test_invalid_thresholds_are_input_errors_even_with_invalid_backend_rows[min_margin]",
     "tests/test_analyzer_scores_right.py::test_invalid_thresholds_are_input_errors_even_with_invalid_backend_rows[min_score]",
     "tests/test_analyzer_scores_right.py::test_malformed_real_backend_shape_stays_failed_at_the_request_boundary",
+    "tests/test_analyzer_scores_right.py::test_nine_language_scope_is_bound_and_distinct_from_the_full_model",
+    "tests/test_analyzer_scores_right.py::test_supported_projection_and_outside_abstention_use_distinct_evidence",
     "tests/test_analyzer_scores_right.py::test_total_error_larger_than_binary32_roundoff_still_fails[0.89998]",
     "tests/test_analyzer_scores_right.py::test_total_error_larger_than_binary32_roundoff_still_fails[0.90002]",
     "tests/test_analyzer_scores_right.py::test_total_validation_allows_the_error_implied_by_half_even_rounding",

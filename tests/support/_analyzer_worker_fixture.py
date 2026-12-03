@@ -134,7 +134,7 @@ def observed_load():
             return rows
         if MODE.startswith('boundary:'):
             label = MODE.split(':', 1)[1]
-            return [(code, (0.5 if code in ('en', 'fr') else 0.0) if label == 'tie'
+            return [(code, (0.5 if code in ('en', 'es') else 0.0) if label == 'tie'
                      else (1.0 if code == label else 0.0)) for code in reversed(CANDIDATES)]
         return rank(text)
     class ObservedModel:

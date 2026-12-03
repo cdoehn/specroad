@@ -6,8 +6,8 @@ from ._report_values import ENGINE_FACTS
 def check_language_unit(request, entry, engine, original, value):
     """Validate known-adapter semantics, not merely generic report geometry."""
     from .registry import builtin_descriptor
-    from .language_scores import ScoreDecision, SCORE_SEMANTICS
-    from ._reference_candidates import CANDIDATES
+    from .language_scores import ScoreDecision, SCORE_SEMANTICS, outside_reason
+    from ._reference_candidates import CANDIDATES, DETECTION_LANGUAGES
     from ._score_values import format_units, parse_threshold
     from ._text_policy import request_policy, text_length
     from .language_policy import observe_subject
@@ -51,10 +51,14 @@ def check_language_unit(request, entry, engine, original, value):
             and all(engine['engine'][k]['value'] is not None for k in ENGINE_FACTS),
             'analyzer_work_engine_unavailable', exit_code=5)
         (best, score), (_, second) = ranks
-        expected_reason = ('backend_abstention' if best == 'und' else 'non_linguistic'
-            if best == 'zxx' else 'low_score_or_margin'
-            if score < parse_threshold(policy['min_score'],'min_score')
-            or score-second < parse_threshold(policy['min_margin'],'min_margin') else None)
+        minimum = parse_threshold(policy['min_score'], 'min_score')
+        margin = parse_threshold(policy['min_margin'], 'min_margin')
+        expected_reason = outside_reason(ranks[0], ranks[1], minimum, margin)
+        if expected_reason is None:
+            require(all(code in DETECTION_LANGUAGES for code, _ in ranks),
+                    'analyzer_work_decision', exit_code=5)
+            if score < minimum or score - second < margin:
+                expected_reason = 'low_score_or_margin'
         require((status, reason, language) ==
             (('detected', None, best) if expected_reason is None
              else ('undetermined', expected_reason, None)), 'analyzer_work_decision', exit_code=5)

@@ -94,7 +94,8 @@ def test_original_codepoints_and_long_tail_are_never_truncated(
     ('zh-Hant-TW', 'zh', 'compatible', 'primary_language'),
     ('en-GB', 'en', 'compatible', 'primary_language'),
     ('x-review', 'en', 'unverifiable', None),
-    ('en', 'fr', 'mismatch', 'primary_language'),
+    pytest.param('en', 'fr', None, None, id='en-fr-mismatch-primary_language'),
+    ('en', 'es', 'mismatch', 'primary_language'),
 ])
 def test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof(
         tmp_path, monkeypatch, runtime_factory, declared, label, status, resolution):
@@ -106,17 +107,21 @@ def test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof(
     payload = subject['payload']['specroad.language_detection']
     decision, comparison = payload['decision'], payload['comparison']
     assert decision['score_semantics'] == 'normalized_uncalibrated_model_scores'
-    if label == 'tie':
+    if label == 'fr':
+        assert (decision['status'], decision['language'], decision['reason'], comparison) == (
+            'undetermined', None, 'outside_supported_languages', None)
+        assert decision['scores'][0] == dict(language='fr', score='1.000000000000')
+    elif label == 'tie':
         assert decision['status'] == 'undetermined' and decision['language'] is None
         assert decision['reason'] == 'low_score_or_margin' and comparison is None
-        assert decision['scores'] == [dict(language=code, score='0.500000000000') for code in ('en', 'fr')]
+        assert decision['scores'] == [dict(language=code, score='0.500000000000') for code in ('en', 'es')]
     else:
         assert decision['status'] == 'detected' and decision['language'] == label
         assert comparison['status'] == status and comparison['language_resolution'] == resolution
         assert comparison['region_checked'] is False and comparison['script_checked'] is False
         assert comparison['declared_language'] == declared
-    assert report['coverage']['counts'] == dict(expected=1, done=int(label != 'tie'),
-        undetermined=int(label == 'tie'), failed=0, open=0)
+    assert report['coverage']['counts'] == dict(expected=1, done=int(label not in ('tie', 'fr')),
+        undetermined=int(label in ('tie', 'fr')), failed=0, open=0)
     assert report['operational']['test_probe'] == dict(model_loads=1, model_load_attempts=1,
         ranked_value_hashes=[request.data['subjects'][0]['value_sha256']])
     outcome = execution_outcome(package.reports)

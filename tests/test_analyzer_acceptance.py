@@ -113,3 +113,23 @@ def test_bad_backend_score_retains_failed_subject_and_other_complete_results(
     assert len(report['operational']['test_probe']['ranked_value_hashes']) == 2
     assert sha256(package.request.canonical_bytes).digest() == sha256(request.canonical_bytes).digest()
     assert inventory(tmp_path) == before
+
+
+def test_project_allowlist_preserves_outside_abstention_and_supported_mismatch(
+        tmp_path, monkeypatch, runtime_factory):
+    from test_analyzer_reference_matrix import TEXTS
+    french, japanese = TEXTS[2:]
+    request = native_request(tmp_path / 'project', [('en', french), ('en', japanese)],
+                             language_policy={'allowed_ranges': ['de', 'en']})
+    report = invoke_case(monkeypatch, runtime_factory(), request).reports[0].data
+    assert report['run_status'] == 'complete'
+    subjects = {s['value_sha256']: s['payload']['specroad.language_detection']
+                for s in report['subjects']}
+    observations = {s['value']: subjects[s['value_sha256']] for s in request.data['subjects']}
+    outside = observations[french]
+    assert (outside['decision']['status'], outside['decision']['language'],
+            outside['decision']['reason'], outside['comparison']) == (
+                'undetermined', None, 'outside_supported_languages', None)
+    supported = observations[japanese]
+    assert (supported['decision']['status'], supported['decision']['language'],
+            supported['comparison']['status']) == ('detected', 'ja', 'mismatch')

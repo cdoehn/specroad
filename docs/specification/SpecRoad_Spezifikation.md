@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.121
+## Version 0.2.122
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.121` |
+| Dokumentversion | `0.2.122` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 3. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.121 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.122 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -7277,7 +7277,7 @@ Diese Anforderungen ergänzen die bestehenden Runtime-, Sicherheits- und Änderu
 | SR-REQ-0704 | Der py3langid-Adapter DARF NICHT Netzwerk-, Trainings-, Webservice- oder automatische Installationsfunktionen bereitstellen. | SR-NEED-0011, SR-NEED-0021 | SR-VER-0048 | SR-TC-0704 |
 | SR-REQ-0705 | Ein normaler Core-Aufruf und analyzer list MÜSSEN ohne Initialisierung von NumPy oder Sprachmodell auskommen. | SR-NEED-0008, SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0705 |
 | SR-REQ-0706 | Der erste Sprachadapter MUSS jeden ausgewählten vollständigen String nach dem Vorverarbeitungs- und Abstentionsvertrag aus Anhang T.7 verarbeiten. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0706 |
-| SR-REQ-0707 | Die Erkennung MUSS den vollständigen Kandidatenraum des gebundenen Modells statt einer auf erlaubte Projektsprachen beschränkten Kandidatenliste verwenden. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0707 |
+| SR-REQ-0707 | Der erste Sprachadapter MUSS ausschließlich de, en, es, hi, id, ja, pt, ru oder zh erkennen und für eine sprachliche Nichtentscheidung undetermined ohne Sprachcode ausgeben. Die Entscheidung nach T.7 ist unabhängig von der Erlaubnisliste des Projekts. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0707 |
 | SR-REQ-0708 | Publizierte Detektorscores MÜSSEN die normalisierte, quantisierte und ausdrücklich nicht kalibrierte Scoresemantik aus Anhang T.7 ausweisen. | SR-NEED-0003, SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0708 |
 | SR-REQ-0709 | Die Entscheidung detected oder undetermined MUSS der geordneten Score-/Längen-/Abstentionstabelle aus Anhang T.7 entsprechen. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0709 |
 | SR-REQ-0710 | Der Sprachvergleich MUSS die Vergleichs- und Grobkompatibilitätsregeln aus Anhang T.7 verwenden. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0710 |
@@ -7290,7 +7290,7 @@ Diese Anforderungen ergänzen die bestehenden Runtime-, Sicherheits- und Änderu
 | SR-REQ-0717 | Nach Abschluss oder Abbruch eines Analyzeraufrufs DARF NICHT ein von ihm gestarteter Worker als Hintergrundprozess weiterlaufen. | SR-NEED-0011, SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0717 |
 | SR-REQ-0718 | Der Standardlauf MUSS Analyzer seriell mit höchstens einem gleichzeitig geladenen Modell ausführen. | SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0718 |
 | SR-REQ-0719 | Ein tatsächlicher Hostblocker MUSS gemäß Anhang T.9 ohne stille Textkürzung und ohne endlosen fortschrittslosen Retry berichtet werden. | SR-NEED-0018, SR-NEED-0019, SR-NEED-0021 | SR-VER-0048 | SR-TC-0719 |
-| SR-REQ-0720 | Die reale Adapterabnahme MUSS die eingefrorenen mehrsprachigen Korpus- und Fehlfallziele aus Anhang T.10 nachweisen. | SR-NEED-0005, SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0720 |
+| SR-REQ-0720 | Die reale Adapterabnahme MUSS die neun Sprachlabels und die Nichtentscheidung nach T.7 am unveränderten eingefrorenen Bestand sowie die gesonderten Fehlfälle nach T.10 prüfen. | SR-NEED-0005, SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0720 |
 | SR-REQ-0721 | Die Analyzer-Performanceabnahme MUSS den getrennten Gesamtprozess-CPU-/RSS-Vertrag aus Anhang T.10 messen. | SR-NEED-0005, SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0721 |
 | SR-REQ-0722 | Die Reproduzierbarkeitsprüfung MUSS Core-Determinismus, identische Engineprojektionen und sprachliche Cross-Runtime-Entscheidungstests nach Anhang T.9 unterscheiden. | SR-NEED-0007, SR-NEED-0012, SR-NEED-0021 | SR-VER-0048 | SR-TC-0722 |
 
@@ -8533,6 +8533,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.122 | 2026-12-03 | Nutzerentscheidung 19.t | Neun erkennbare Grundsprachen und „Sprache nicht erkannt“ nach T.7. Wiederholung auf denselben 225 geprüften Beispielen nach T.10. |
 | 0.2.121 | 2026-12-03 | Nutzerentscheidung 19.t | Dokumentierte KI-Einzelprüfung der Korpustexte und bestandsgebundene Lizenzentscheidung des Projektinhabers nach 2.5.7 und T.10. |
 | 0.2.120 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Vollständige, farbige und direkt aufrufbare CLI-Hilfe als Bedienreferenz auf jeder Befehlsebene nach 11.1.1. |
 | 0.2.119 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Installierbares Wheel für uv und pipx in zwei Geltungsbereichen sowie die externe PatchHarbor-PYZ 2.0.1. |
@@ -11628,10 +11629,10 @@ Plattformgebundene, auf diesem Host unmögliche Releasebelege bleiben offen.
 | R-49 Verbot | Positiver Telemetriesachverhalt plus must_not; alternativ negativer Sachverhalt plus must. | Getrennte Labeldarstellung; Core erfindet keine doppelte Negation oder semantische Gleichheitszusage. |
 | R-50 Tag-Policy | en-IN bei erlaubtem en; cmn-Hans-CN bei ausschließlich erlaubtem zh. | Erster Fall erlaubt, zweiter nicht automatisch per Makroalias erlaubt. |
 | R-51 Mischung | en-US/en-IN und de-DE in unterschiedlichen Containeransichten. | Primary-/Exact-Modus und Containeroverride liefern genau die in S.5 definierte Menge. |
-| R-52 Echte Erkennung | Gelieferten py3langid-Worker mit langen Referenzstatements je Mindestlabel starten. | Reale Detektion nach T.10, keine fingierte Modellleistung. |
+| R-52 Echte Erkennung | Gelieferten py3langid-Worker mit langen Referenzstatements je Mindestlabel starten. | Je Sprache mindestens 18 von 20 langen Texten korrekt, übrige ohne Entscheidung. Alle 45 kurzen Technikfälle werden getrennt ausgewiesen. |
 | R-53 Unsicherheit | Leerer, sehr kurzer und codeartiger Text; Score exakt an der Grenze und direkt darunter. | Nichtentscheidung beziehungsweise definierte inklusive Schwelle; keine falsche Bestätigung. |
 | R-54 Grobe Sprache | en-IN mit detected=en; cmn-Hans-CN mit detected=zh. | Keine Region erkannt; Mandarinfall nur compatible_coarse. |
-| R-55 Verbotene Sprache | Französischen Text in einem Projekt mit ausschließlich erlaubtem de/en analysieren. | Kandidatenraum bleibt vollständig; keine erzwungene Zuordnung zu de oder en. |
+| R-55 Verbotene Sprache | Eindeutigen französischen Text und unterstützten fremdsprachigen Text in einem de/en-Projekt analysieren. | Französisch liefert „Sprache nicht erkannt“. Eine erkannte unterstützte Sprache bleibt auch außerhalb der Projekterlaubnis als eigener Sprachcode sichtbar. |
 | R-56 Fremdanalyzer | Datenrequest an zwei externe Testanalyzer geben, unterschiedliche Findings importieren. | Provenienz/Coverage erhalten; keine Ausführung eines importierten Descriptors und keine normative Mutation. |
 | R-57 Alter Bericht | Subjectrevision oder ein gebundenes Setting nach Analyse ändern. | Bericht stale; Originalbytes unverändert; kein aktueller Pass. |
 | R-58 Fehlende Library | Core ohne Analyzerpakete; validate und dann ausdrückliches analyzer run. | Core funktioniert; Detektion unavailable/Code 5, kein skipped-Erfolg. |
@@ -12190,9 +12191,11 @@ Der Adapter übergibt jeden vollständigen ausgewählten String separat. Eine An
 
 Die py3langid-interne NFC-/Großschreibungsnormalisierung bleibt auf dessen Arbeitskopie begrenzt und wird über Library- und Unicode-Datenversion im Enginefingerprint gebunden [EXT-001]. Originalwert, Originalhash und deklarierter Sprach-Tag bleiben unverändert. Unterschiedliche Requirements oder Pointer werden nicht zusammengefügt. Interne Code-, Zitat- und Sprachwechsel werden nicht semantisch segmentiert; ein kompletter gemischter Text darf `undetermined` ergeben.
 
-Der Kandidatenraum ist standardmäßig **das vollständige mitgelieferte Modell**, nicht nur die laut Projekt erlaubten Sprachen. Dadurch wird ein verbotener französischer Text nicht zwangsweise einer erlaubten Sprache zugeschlagen. Die erste Adapterversion exponiert keinen Kandidatenfilter, der diese Eigenschaft verändert. Das geordnete Kandidatenverzeichnis und sein Hash stehen im Request/Enginefingerprint.
+Der erste Sprachadapter erkennt genau neun Grundsprachen: Deutsch (`de`), Englisch (`en`), Spanisch (`es`), Hindi (`hi`), Indonesisch (`id`), Japanisch (`ja`), Portugiesisch (`pt`), Russisch (`ru`) und Chinesisch (`zh`). Das zehnte sprachliche Ergebnis ist „Sprache nicht erkannt“ (`status=undetermined`, `language=null`). Es gibt kein zehntes Sprachlabel. Projekt-Erlaubnislisten und deklarierte Tags steuern den Vergleich nach der Detektion. Der Descriptor bindet unter `specroad.language_scope` die Policy `nine-or-undetermined-v1` und die neun lexikografisch geordneten Codes an jeden neuen Request. Frühere Reports behalten ihren ursprünglichen Descriptor.
 
-Der Adapter nutzt die normalisierte Rangliste (`norm_probs=True`) und serialisiert die beiden besten Scores als Dezimalstrings mit 12 Nachkommastellen, Rundung half-even. Ranggleichstand wird nach Sprachcode aufgelöst. Die Entscheidung arbeitet ausschließlich mit diesen publizierten quantisierten Werten. `min_score` ist der Dezimalstring `"0.900000000000"`, `min_margin` ist `"0.100000000000"`; beide sind in `[0,1]` konfigurierbar, maximal 12 Dezimalstellen, in der Requestpolicy materialisiert. Rohscores wie negative Log-Likelihoods sind keine Wahrscheinlichkeiten. Auch normalisierte Scores werden ausdrücklich als **nicht kalibrierte Modellscores** bezeichnet, nicht als „90 Prozent sicher korrekt“.
+Das gebundene Modell berechnet weiterhin die vollständige normalisierte Rangliste (`norm_probs=True`). Alle Einträge einschließlich der nicht unterstützten Sprachen werden geprüft. Die Modellscores werden half-even auf zwölf Nachkommastellen quantisiert und absteigend, bei Gleichstand nach Sprachcode geordnet. Das geordnete Modellinventar und sein Hash bleiben als Enginebeleg erhalten. Die beiden führenden Modellwerte liefern die Außensprachenprüfung. Führt eine nicht unterstützte Sprache, enthält Rang zwei einen positiven unterstützten Rivalen und verfehlt das führende Außenlabel mindestens eine der beiden Entscheidungsschwellen, wird unter den neun Sprachen weiter entschieden. In den übrigen Fällen mit führendem Außenlabel lautet das Ergebnis `outside_supported_languages`. Bei einer Abstention aufgrund der Modellspitze enthält `scores` die beiden ursprünglichen Modellwerte. Ein dort vorkommender Code ist kein erkanntes Sprachlabel.
+
+Bei zugelassener Auswahl werden die Scores der neun Sprachen durch ihre gemeinsame Masse geteilt, falls positive quantisierte Masse außerhalb der neun liegt. Division und half-even-Rundung auf zwölf Stellen erfolgen ohne Zwischenrundung. Bei Außenmasse null bleiben die geprüften quantisierten Werte erhalten. Die beiden besten Werte dieser Sprachmenge werden nach derselben Rangordnung als Dezimalstrings publiziert. Sie entscheiden über `min_score` (Default `"0.900000000000"`) und `min_margin` (Default `"0.100000000000"`). Beide Schwellen liegen in `[0,1]` und sind als Dezimalstrings mit höchstens zwölf Stellen in der Requestpolicy materialisiert. Es sind **nicht kalibrierte Modellscores**.
 
 | Voraussetzung, in dieser Reihenfolge geprüft | Beobachtung |
 |---|---|
@@ -12201,7 +12204,8 @@ Der Adapter nutzt die normalisierte Rangliste (`norm_probs=True`) und serialisie
 | Worker/Dependency/Modell nicht verfügbar | `unavailable`, niemals sprachlich passend |
 | Score ist nicht endlich, außerhalb `[0,1]` oder Rangliste widersprüchlich | `failed`, Grund `invalid_backend_output` |
 | Top-Label ist `und` oder `zxx` | `undetermined`, Grund `backend_abstention` beziehungsweise `non_linguistic` |
-| Topscore kleiner als `min_score` oder Abstand zum zweitbesten Score kleiner als `min_margin` | `undetermined`, Grund `low_score_or_margin` |
+| Führendes Außenlabel und kein positiver unterstützter Zweitplatzierter oder führendes Außenlabel mit erfüllter Score- und Abstandsschwelle | `undetermined`, Grund `outside_supported_languages` |
+| Unterstützter Topscore kleiner als `min_score` oder Abstand zum zweitbesten Score kleiner als `min_margin` | `undetermined`, Grund `low_score_or_margin` |
 | übriger Fall | `detected`; publizierter Top-Sprachcode, Scores und vollständige Bindung |
 
 Die Grenzen sind inklusiv: Score und Abstand genau auf ihrer jeweiligen Grenze genügen. `undetermined` ist weder Treffer noch Fehlkennzeichnung. Ein gleich hoher Topscore ist mit dem Defaultabstand keine Entscheidung.
@@ -12347,6 +12351,8 @@ Reviewverfahren stehen in 2.5.7 und 2.5.8. Sie stellen 19.t zeitweilig zurück, 
 keines der folgenden echten Abnahmeziele und erklären keinen Erfolg.
 
 Abnahme besteht aus getrennten Nachweisen: Protokoll-/Sicherheitstests ohne Detektor, echte Bibliotheksintegration, festes mehrsprachiges Korpus, Fehlkennzeichnungen, Unsicherheit, Core-ohne-Abhängigkeiten und Wiederaufnahme. Mocks allein erfüllen die Adapterabnahme nicht. Das Korpus wird vor dem Release versioniert, durch sprachkundige Personen oder durch die dokumentierte KI-Einzelprüfung nach 2.5.7 geprüft und nach Datenherkunft/Lizenz dokumentiert. Je Hauptsprachlabel `de,en,hi,id,pt,es,ru,ja,zh` enthält es mindestens 20 eigenständig formulierte Requirement-Sachverhalte mit 80 bis 500 Codepoints; mindestens fünf zusätzliche kurze/technische Fälle je Label werden separat bewertet. Die englischen Regionalfälle und beiden chinesischen Deklarationsarten erhalten eigene Metadatentests.
+
+Für 19.t ist die in 19.t.W eingefrorene Ausgabe mit 225 Beispielen verbindlich (SHA-256 der Datei `verification/fixtures/language_corpus_t10.json`: `663ece2b09ae0860caeaa78cb623dc7e8306ad6349f8bf64f9a90257f0e76aba`). Alle Texte, Sollsprachen, Partitionen und Reviewbindungen werden wiederverwendet. Pro Sprache zählen dieselben 20 langen und fünf kurzen/technischen Texte. Der separate Außenlabeltest nach R-55 zählt in keine Korpusquote.
 
 Für das feste lange Korpus müssen mit der Defaultpolicy je Label mindestens 18 von 20 erwartete Grundsprachen entschieden korrekt erkannt werden; die übrigen Fälle dürfen nur als Nichtentscheidung, nicht als entschiedene andere Sprache enden. Dies ist ein **Abnahmeziel auf dem veröffentlichten Testkorpus**, keine generelle Genauigkeitszusage. Ein verfehltes Ziel verlangt Modell-/Policy-Review und neu gebundene Tests; es darf nicht nachträglich durch heimlichen Korpuswechsel bestanden werden. Kurze, mehrsprachige, Code-, Zitat-, Leer- und reine Zifferntexte werden mit ausgewiesener Fehl-/Nichtentscheidungsquote geprüft; sie müssen insbesondere ohne Absturz und ohne gefälschte Sicherheit verarbeitet werden.
 

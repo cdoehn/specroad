@@ -3,6 +3,10 @@
 Upstream aliases share one label; their numeric columns stay in the model.
 """
 
+# Public detection outcomes. The full model below supplies independent evidence
+# for abstaining on text that falls outside this scope.
+DETECTION_LANGUAGES = ('de', 'en', 'es', 'hi', 'id', 'ja', 'pt', 'ru', 'zh')
+
 CANDIDATES = (
     'af', 'am', 'ar', 'as', 'az', 'be', 'bg', 'bn', 'br', 'bs',
     'ca', 'cs', 'cy', 'da', 'de', 'el', 'en', 'eo', 'es', 'et',

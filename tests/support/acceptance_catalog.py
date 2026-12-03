@@ -66,7 +66,10 @@ def seed(root, *, outcome='passed', regressions=False, integration=False):
     code, collection = check(root)
     assert code == 0 and collection['tests_run'] == 0
     target = root / 'build/evidence.json'
-    run = execute(root, 'run_tests.py', ['--workers', '2', '--evidence', str(target)])
+    # The matrix checks four actual outcomes. One nested xdist worker records
+    # their phases in the fixture's SQLite history without competing writers.
+    workers = '1' if integration else '2'
+    run = execute(root, 'run_tests.py', ['--workers', workers, '--evidence', str(target)])
     assert run.returncode == (0 if outcome == 'passed' else 1), {
         'returncode': run.returncode,
         'stdout': run.stdout.decode(errors='replace'),

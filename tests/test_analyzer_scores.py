@@ -19,7 +19,7 @@ from test_analyzer_text import language_request
     (0.9000000000015, '0.900000000002', 'detected'),
 ])
 def test_minimum_uses_the_published_half_even_score_inclusively(score, published, status):
-    result = decide_scores([('fr', 1 - score), ('en', score)])
+    result = decide_scores([('es', 1 - score), ('en', score)])
     assert result.status == status and result.scores[0] == ('en', published)
     assert result.language == ('en' if status == 'detected' else None)
     assert result.reason == (None if status == 'detected' else 'low_score_or_margin')
@@ -32,27 +32,27 @@ def test_minimum_uses_the_published_half_even_score_inclusively(score, published
     (0.5499999999994, '0.100000000000', 'undetermined'),
 ])
 def test_margin_is_subtracted_exactly_after_quantization(score, margin, status):
-    result = decide_scores([('en', score), ('fr', 1 - score)], min_score='0.5', min_margin=margin)
+    result = decide_scores([('en', score), ('es', 1 - score)], min_score='0.5', min_margin=margin)
     assert result.status == status
     if status == 'detected':
-        assert result.scores == (('en', '0.550000000000'), ('fr', '0.450000000000'))
+        assert result.scores == (('en', '0.550000000000'), ('es', '0.450000000000'))
 
 
 def test_top_two_ties_are_broken_by_code_using_the_published_values():
-    result = decide_scores([('fr', 0.5), ('en', 0.5), ('de', 0.0)])
-    assert result.scores == (('en', '0.500000000000'), ('fr', '0.500000000000'))
+    result = decide_scores([('es', 0.5), ('en', 0.5), ('de', 0.0)])
+    assert result.scores == (('en', '0.500000000000'), ('es', '0.500000000000'))
     assert result.status == 'undetermined' and result.language is None
-    inclusive = decide_scores([('fr', 0.5000000000001), ('en', 0.4999999999999)],
+    inclusive = decide_scores([('es', 0.5000000000001), ('en', 0.4999999999999)],
                               min_score='0.5', min_margin='0')
     assert inclusive.language == 'en' and inclusive.scores == result.scores
 
 
 def test_only_normalized_uncalibrated_model_score_strings_are_serialized():
-    result = decide_scores([('en', 0.9), ('fr', 0.1)])
+    result = decide_scores([('en', 0.9), ('es', 0.1)])
     data = json.loads(json.dumps(result.data, allow_nan=False))
     assert data == dict(status='detected', reason=None, language='en',
         score_semantics='normalized_uncalibrated_model_scores', scores=[
-            dict(language='en', score='0.900000000000'), dict(language='fr', score='0.100000000000')])
+            dict(language='en', score='0.900000000000'), dict(language='es', score='0.100000000000')])
     data['scores'][0]['score'] = '0'
     assert result.scores[0][1] == '0.900000000000'
     with pytest.raises(FrozenInstanceError):
@@ -71,12 +71,12 @@ def test_invalid_thresholds_fail_before_the_backend_even_for_short_text(monkeypa
 
 @pytest.mark.parametrize('threshold', ['0', '0.000000000000', '1', '1.000000000000'])
 def test_threshold_range_endpoints_are_valid(threshold):
-    result = decide_scores([('en', 1.0), ('fr', 0.0)], min_score=threshold, min_margin=threshold)
+    result = decide_scores([('en', 1.0), ('es', 0.0)], min_score=threshold, min_margin=threshold)
     assert result.status == 'detected'
 
 
 def test_request_decision_retains_every_subject_and_original_binding(monkeypatch):
-    rows = [(code, 0.9 if code == 'en' else 0.1 if code == 'fr' else 0.0) for code in CANDIDATES]
+    rows = [(code, 0.9 if code == 'en' else 0.1 if code == 'es' else 0.0) for code in CANDIDATES]
     calls, owners = controlled(monkeypatch, rows=rows)
     request = language_request(['Original e\u0301 and mixed code (); ' * 3, 'short'])
     before = request.canonical_bytes
@@ -97,7 +97,7 @@ def test_request_decision_retains_every_subject_and_original_binding(monkeypatch
 
 
 def test_score_threshold_changes_are_bound_to_distinct_requests(monkeypatch):
-    rows = [(code, 0.8 if code == 'en' else 0.2 if code == 'fr' else 0.0) for code in CANDIDATES]
+    rows = [(code, 0.8 if code == 'en' else 0.2 if code == 'es' else 0.0) for code in CANDIDATES]
     controlled(monkeypatch, rows=rows)
     left = language_request(['original statement text ' * 3])
     right = language_request(['original statement text ' * 3], min_score='0.8')

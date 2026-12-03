@@ -75,8 +75,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Die reale Adapterabnahme MUSS die eingefrorenen mehrsprachigen Korpus- und Fehlfallziele aus Anhang T.10 nachweisen.",
-    "scope": "Actual frozen corpus/reference-adapter behavior and original runtime outcomes. T.10 language reviews may be personal or documented AI readings. Current corpus and technical outcome require separate bound evidence."
+    "requirement_contract": "Die reale Adapterabnahme MUSS die neun Sprachlabels und die Nichtentscheidung nach T.7 am unveränderten eingefrorenen Bestand sowie die gesonderten Fehlfälle nach T.10 prüfen.",
+    "scope": "Actual frozen corpus/reference-adapter behavior and original runtime outcomes. T.10 language reviews may be personal or documented AI readings. Current corpus and technical outcome require separate bound evidence. Nine possible detected codes and explicit abstention, based on the complete validated model ranking. Outside evidence and supported scores use the decision order in T.7."
   },
   "preconditions": [
     "Native owned fixtures and actual runtime prerequisites of the bound tests; no fabricated external evidence."
@@ -93,9 +93,10 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
+  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
-    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
+    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
+    "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0720",
@@ -127,10 +128,12 @@
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.12]",
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.13]",
     "tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation[3.14]",
+    "tests/test_analyzer_acceptance.py::test_project_allowlist_preserves_outside_abstention_and_supported_mismatch",
     "tests/test_analyzer_acceptance_right.py::test_empty_transport_strings_need_no_optional_backend",
     "tests/test_analyzer_acceptance_right.py::test_original_codepoints_and_long_tail_are_never_truncated",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[cmn-zh-compatible_coarse-macrolanguage_only]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-GB-en-compatible-primary_language]",
+    "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-es-mismatch-primary_language]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-fr-mismatch-primary_language]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-tie-None-None]",
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[x-review-en-unverifiable-None]",
@@ -143,6 +146,8 @@
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.12]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.13]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]",
+    "tests/test_analyzer_scores_right.py::test_nine_language_scope_is_bound_and_distinct_from_the_full_model",
+    "tests/test_analyzer_scores_right.py::test_supported_projection_and_outside_abstention_use_distinct_evidence",
     "tests/test_corpus_review_kinds.py::test_changed_text_invalidates_model_and_owner_even_with_old_permission_metadata",
     "tests/test_corpus_review_kinds.py::test_foreign_observed_language_can_explain_a_rejection",
     "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[foreign-module]",
@@ -153,6 +158,13 @@
     "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-text]",
     "tests/test_corpus_review_kinds.py::test_one_model_cannot_fill_quorum_or_supersede_a_person",
     "tests/test_corpus_review_kinds.py::test_typed_contributions_round_trip_with_separate_identity_and_scope",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[eighteen]",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[failed-short]",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[missing-short]",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[seventeen]",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[wrong-long]",
+    "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[wrong-short]",
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition",
     "tests/test_t10_corpus_freeze.py::test_complete_reviews_of_an_undersized_corpus_cannot_freeze",
     "tests/test_t10_corpus_freeze.py::test_frozen_originals_match_the_reviewed_evidence_and_full_language_inventory",
     "tests/test_t10_corpus_freeze.py::test_linguistic_review_without_permission_cannot_freeze"
