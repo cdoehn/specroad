@@ -5,3 +5,5 @@ Das saubere Result von Bundle 888 (SHA-256 `54f73d4eb640176022b27e3ef838bbea6728
 19.y.W führt denselben eingefrorenen Satz von 225 Texten mit dem realen Adapter jeder der fünf unterstützten CPython-Minorversionen aus. Der separat gebaute Core und das passende Zusatzpaket müssen denselben Build haben. Das Gate umfasst die Core-, Plan-/JSON-/Force-, Sprach-, Ressourcenverhaltens- und Fortsetzungsfälle.
 
 19.y.R prüft das Verhalten des eigenständigen Core mit fehlender Engine auf jeder ABI. Alle zu R-48 bis R-75 und SR-VER-0047 bis 0050 gehörenden nativen Testidentitäten sind Pflicht. Fehlende Wheels, Modellfehler und unvollständige Fortsetzungen sind beobachtbare Fehlerfälle.
+
+19.y.C bündelt den Aufbau der geprüften Offlineinstallationen pro ABI. Der Test mit verändertem Modell verwendet ein eigenes Verzeichnis. Eingaben, separate Prozesse, Paketprüfungen, Fehleroracles und das Pflichtgate aus R bleiben erhalten.

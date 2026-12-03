@@ -9,11 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from language_packaging.build import build_language, wheel_files
-from language_packaging.inventory import LANGID, NUMPY
+from language_packaging.inventory import NUMPY
+from support.analyzer_runtimes import install_runtime
 from language_packaging.runtime_matrix import load_runtime_matrix
-from language_packaging.verify import verify_package
-from support.portable import ROOT
 from support.processes import run_python
 from test_analyzer_reference import reference_request
 
@@ -284,19 +282,10 @@ else:
 @pytest.mark.parametrize('minor', ['3.10', '3.11', '3.12', '3.13', '3.14'])
 def test_original_backend_and_failures_on_each_supported_runtime(tmp_path, minor):
     matrix = load_runtime_matrix()
-    row = matrix['interpreters'][minor]
-    archive = tmp_path / ('cp' + minor.replace('.', '') + '.zip')
-    build_language(ROOT / 'src', matrix['wheelhouse'], minor, archive)
-    manifest, files, _ = verify_package(archive)
+    # This case corrupts its own model; it needs a private writable installation.
+    site, row, manifest = install_runtime(tmp_path, matrix, minor)
     assert manifest['python_minor'] == minor and manifest['abi'] == NUMPY[minor]['abi']
     assert manifest['runtime_verification'] == 'not_run' and manifest['release_approved'] is False
-    site = tmp_path / 'site'; site.mkdir()
-    payload = {n[len('adapter/'):]: raw for n, raw in files.items() if n.startswith('adapter/')}
-    for name, wheel in {'numpy': NUMPY[minor], 'py3langid': LANGID}.items():
-        payload.update(wheel_files(files['wheels/' + wheel['filename']], name, wheel))
-    for name, raw in payload.items():
-        path = site / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(raw)
-    del payload, files
     request = reference_request(TEXTS)
     path = tmp_path / 'request.json'; path.write_bytes(request.canonical_bytes)
     for name, value in (('languages', ['de']), ('candidates', ['en']), ('model', '/foreign/model')):
