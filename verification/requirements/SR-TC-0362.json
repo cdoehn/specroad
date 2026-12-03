@@ -91,7 +91,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
+  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
   "steps": [
     "Read only the explicit ZIP, verify its full container, closure and native model root without extraction, then project current JSON resources into the common source registry and existing semantic comparator; bind full verification evidence separately.",
     "Compare unchanged and changed bundle sources against independent local/Git/bundle captures, exercise public diff --against-kind bundle including relative structured requests, and reject invalid native bytes, partial full-source promotion, foreign identity, symlinks and observed input replacement.",

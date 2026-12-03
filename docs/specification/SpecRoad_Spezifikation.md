@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.119
+## Version 0.2.120
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.119` |
+| Dokumentversion | `0.2.120` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 3. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.119 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.120 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -5182,6 +5182,16 @@ python3 specroad.pyz <command> ...
 
 Die drei Aufrufformen sind für die jeweilige Distribution semantisch gleichwertig. In einer nicht installierten Sandbox sind die beiden Python-Aufrufe verbindlich.
 
+#### 11.1.1 Die CLI-Hilfe als vollständige Befehlsreferenz
+
+Die öffentliche SpecRoad-CLI dokumentiert ihre Bedienung vollständig in ihren Help-Screens (`SR-REQ-0181`). Alle drei Aufrufformen aus 11.1 bieten dieselbe Hilfe. `specroad --help` zeigt die Befehlsgruppen und ihren Zweck. Die Hilfe einer Gruppe führt alle unmittelbaren Unterbefehle mit Kurzbeschreibung auf. Jede weitere Ebene und jeder ausführbare Befehl unterstützen `--help` und `-h` direkt am jeweiligen Befehlspfad. Öffentlich unterstützte Aliasse führen zur selben Hilfe und nennen den kanonischen Aufruf. So lässt sich zum Beispiel von `specroad plan --help` über `specroad plan entry --help` bis zu `specroad plan entry add --help` navigieren.
+
+Jeder Help-Screen erläutert den Zweck und die gültige Aufrufsyntax und enthält mindestens ein kopierbares Beispiel. Die Hilfe eines ausführbaren Befehls erklärt alle Positionsargumente und zulässigen Optionen, kennzeichnet Pflichtangaben und Wahlmöglichkeiten und gibt für relevante Parameter Standardwerte, Wertebereiche oder Formate an. Sie erklärt die Wirkung des Befehls, erforderliche Voraussetzungen, das Ausgabeziel und die anwendbaren Exitcodes. Beispiele verwenden die registrierte Syntax und erläutern benötigte Eingaben so weit, dass der Aufruf ohne weiteres Befehlsmanual verständlich ist. Der Hilfeaufruf selbst funktioniert vor der Projektprüfung, auch bei Schreibbefehlen, ohne Pflichtargumente des Fachbefehls und ohne dessen Ausführung (Anhang N).
+
+Im interaktiven Terminal hat die Menschenansicht eine farbige, klar gegliederte Gestaltung. Eine erkennbare Überschriftenhierarchie, Abstände und konsistente farbliche Hervorhebungen machen Aufruf, Unterbefehle, Optionen und Beispiele schnell auffindbar. Bei schmalen Terminals bleiben lange Beschreibungen lesbar und die Befehle kopierbar. Überschriften und Text vermitteln jede Bedeutung auch ohne Farbe. Bei umgeleiteter Ausgabe, `NO_COLOR` oder `--no-color` erscheint die vollständig lesbare Klartextfassung gemäß `SR-REQ-0186` und `SR-REQ-0187`. `--format json` liefert zu demselben Befehlspfad die strukturierten Hilfedaten nach X.11 ohne Terminalformatierung. Die ausführbare Befehlsschnittstelle, `command describe` und die Hilfe verwenden denselben Befehlskatalog.
+
+Die Hilfe ist die einzige redaktionell gepflegte Bedienreferenz für öffentliche SpecRoad-Befehle. Bei der Übernahme bestehender Befehlsdokumentation werden auch Beispiele, Voraussetzungen und Fehlerhinweise in die passende Hilfe überführt. Anschließend entfallen eigenständige Befehlsreferenzen und doppelte Befehlsabschnitte im Repository. Einstiegstexte dürfen auf `specroad --help` oder eine passende Unterhilfe verweisen. Die Produktspezifikation beschreibt die Verträge. Betriebs- und Entwicklungsanleitungen können eigenständige Abläufe wie Messplatzaufbau und Releaseabnahme dokumentieren. Für den separat ausgelieferten SpecRoad-Installer erklärt dessen eigene Hilfe Installation, Upgrade und Deinstallation mit uv und pipx in beiden Geltungsbereichen und ist bereits vor der Installation von SpecRoad aufrufbar.
+
 ### 11.2 Mindestbefehle
 
 Die Planbefehle aus X.11 ergänzen die folgende bestehende Liste. Allgemeine pretty/json-Ergebnisfähigkeit und explizites Force gelten für jeden öffentlichen Befehl; capabilities und command describe müssen beides widerspiegeln.
@@ -6016,7 +6026,7 @@ Die CLI ist die verbindliche Mensch-, Agenten- und Automatisierungsschnittstelle
 |---|---|---|---|---|
 | SR-REQ-0179 | Version 0.2 MUSS mindestens die Befehlsgruppen `init`, `config`, `format`, `change`, `artifact`, `relation`, `lifecycle`, `document`, `view`, `diagram`, `show`, `validate`, `lint`, `render`, `query`, `trace`, `why`, `impact`, `diff`, `coverage`, `roadmap`, `release`, `evidence`, `baseline`, `proposal`, `import`, `export`, `migrate`, `merge`, `bundle`, `lock`, `capabilities`, `schema`, `command`, `project` und `version` bereitstellen. | SR-NEED-0001, SR-NEED-0007, SR-NEED-0008, SR-NEED-0013 | SR-VER-0013 | SR-TC-0179 |
 | SR-REQ-0180 | Jeder Befehl MUSS ausschließlich die für seine Befehlsklasse in Kapitel 11.7 und seinem Command Contract zugelassenen globalen Optionen unterstützen. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0013 | SR-VER-0013 | SR-TC-0180 |
-| SR-REQ-0181 | Jeder Befehl und Unterbefehl MUSS mit `--help` eine vollständige Nutzung, Optionen, Exit Codes und mindestens ein Beispiel ausgeben. | SR-NEED-0001, SR-NEED-0007 | SR-VER-0013 | SR-TC-0181 |
+| SR-REQ-0181 | Die Haupthilfe sowie jede öffentliche Befehlsgruppe, jeder Befehl und jeder Unterbefehl MÜSSEN über `--help` und `-h` ihre vollständige Bedienung nach 11.1.1 dokumentieren. Die Menschenansicht MUSS im Farbterminal übersichtlich und farbig gestaltet sein. Klartext und JSON MÜSSEN dieselben fachlichen Hilfedaten vermitteln. | SR-NEED-0001, SR-NEED-0007 | SR-VER-0013 | SR-TC-0181 |
 | SR-REQ-0182 | Ergebnisdaten MÜSSEN auf stdout und betriebliche Fehlermeldungen, die nicht Teil eines strukturierten Ergebnisdokuments sind, auf stderr ausgegeben werden. | SR-NEED-0007, SR-NEED-0008 | SR-VER-0013 | SR-TC-0182 |
 | SR-REQ-0183 | Das Ausgabeformat `json` MUSS ein versioniertes, einzelnes JSON-Ergebnisobjekt auf stdout erzeugen. | SR-NEED-0007, SR-NEED-0008 | SR-VER-0013 | SR-TC-0183 |
 | SR-REQ-0184 | Validierungs- und Lint-Befehle MÜSSEN das Ausgabeformat `sarif` gemäß SARIF 2.1.0 unterstützen. | SR-NEED-0007, SR-NEED-0009 | SR-VER-0013 | SR-TC-0184 |
@@ -8504,6 +8514,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.120 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Vollständige, farbige und direkt aufrufbare CLI-Hilfe als Bedienreferenz auf jeder Befehlsebene nach 11.1.1. |
 | 0.2.119 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Installierbares Wheel für uv und pipx in zwei Geltungsbereichen sowie die externe PatchHarbor-PYZ 2.0.1. |
 | 0.2.118 | 2026-12-02 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | LEGACY-CLI-868: explizite rohe CLI-Eingaben, Verification-Rollen, Anhang-/Registryoperationen und vollständige aktuelle Importbindung; keine Freigabe oder neue Produktposition. |
 | 0.2.117 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BUNDLE-CONTEXT-855: originale Markdownträger als getrennter Außenkanten-Prüfkontext. |

@@ -66,12 +66,12 @@
   "method": "manual_presentation",
   "not_automated_by_user_policy": "TD-001",
   "open_items": [
-    "Final obligation remains open: human_review; owner 20.l/20.m/20.n. Jeder Befehl und Unterbefehl MUSS mit `--help` eine vollständige Nutzung, Optionen, Exit Codes und mindestens ein Beispiel ausgeben. No synthetic, transferred or selected-test success substitutes for this original evidence."
+    "Final obligation remains open: human_review; owner 20.l/20.m/20.n. Die Haupthilfe sowie jede öffentliche Befehlsgruppe, jeder Befehl und jeder Unterbefehl MÜSSEN über `--help` und `-h` ihre vollständige Bedienung nach 11.1.1 dokumentieren. Die Menschenansicht MUSS im Farbterminal übersichtlich und farbig gestaltet sein. Klartext und JSON MÜSSEN dieselben fachlichen Hilfedaten vermitteln. No synthetic, transferred or selected-test success substitutes for this original evidence."
   ],
   "oracle": {
     "kind": "manual_presentation",
-    "requirement_contract": "Jeder Befehl und Unterbefehl MUSS mit `--help` eine vollständige Nutzung, Optionen, Exit Codes und mindestens ein Beispiel ausgeben.",
-    "scope": "Actual human review of the specified presentation/documentation on the final build; no automated pass is claimed."
+    "requirement_contract": "Die Haupthilfe sowie jede öffentliche Befehlsgruppe, jeder Befehl und jeder Unterbefehl MÜSSEN über `--help` und `-h` ihre vollständige Bedienung nach 11.1.1 dokumentieren. Die Menschenansicht MUSS im Farbterminal übersichtlich und farbig gestaltet sein. Klartext und JSON MÜSSEN dieselben fachlichen Hilfedaten vermitteln.",
+    "scope": "Human review on the final build under 20.l checks navigation from the root to leaf help, explanations and examples, color hierarchy, narrow terminals and legibility in plain text. The original review remains open."
   },
   "policy_excluded_scope": [
     "Human presentation/documentation acceptance; no automated wording, layout or Markdown oracle."
@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
+  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
   "steps": [],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0181",

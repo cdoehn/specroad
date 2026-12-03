@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
+  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
   "steps": [
     "Parse exact builtin and independent valid external descriptor data; compare canonical bytes and complete hashes, preserve extensions and return independent copies.",
     "Reject missing/unknown fields and invalid versions, dependency or capability shapes; check each identity/version/hash coordinate independently.",

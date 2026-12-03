@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 663 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.119
+**Planrevision:** 664 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.120
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -226,6 +226,11 @@ Der Zielzähler 955 gilt erst nach dessen eigenem Gate; danach folgt 21.v.R.
 Der gesonderte [Implementierungs- und Abnahmeauftrag](decisions/install-wheel-ph201.md)
 führt drei eigene W/R/C-Gates. Produktzähler und nächste Produktposition richten
 sich weiterhin nach dem regulären Plan.
+
+Der anschließende OFF-PLAN-Spezifikationscommit bindet `SR-REQ-0181` an Kapitel
+11.1.1. [20.l](milestones/M20.md#step-20-l) übernimmt die vollständige
+Befehlshilfe, die Überführung der vorhandenen Bedienreferenzen und die
+menschliche Durchsicht am Schluss. Die Produktabnahme für die Hilfe ist offen.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -690,14 +695,14 @@ die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.
 mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
 
 ```yaml
-plan_revision: 663
+plan_revision: 664
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 978
 last_completed_plan_commit: 20.m.C
 next_plan_commit: 19.t.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 883
+last_completed_numbered_bundle: 885
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

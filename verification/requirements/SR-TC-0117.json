@@ -122,7 +122,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
+  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
   "steps": [
     "Invoke the same trace scope through Python, CLI, structured request and portable distribution.",
     "Compare independently expected node distances, edge directions, depth boundaries, original relation values and complete inventory bindings.",
