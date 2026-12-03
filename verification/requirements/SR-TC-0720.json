@@ -3,6 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
     "SR-FIX-OWNED-TEMP-v1",
     "SR-FIX-T10-CORPUS-v1"
   ],
@@ -96,7 +98,8 @@
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
-    "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention."
+    "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention.",
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0720",
@@ -164,6 +167,10 @@
     "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[seventeen]",
     "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[wrong-long]",
     "tests/test_t10_corpus_adapter.py::test_exact_reference_threshold_and_separate_short_statistics[wrong-short]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
     "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition",
     "tests/test_t10_corpus_freeze.py::test_complete_reviews_of_an_undersized_corpus_cannot_freeze",
     "tests/test_t10_corpus_freeze.py::test_frozen_originals_match_the_reviewed_evidence_and_full_language_inventory",

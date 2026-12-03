@@ -7,8 +7,10 @@
     5
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-REFERENCE-RANKING-v1",
-    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1"
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
+    "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -119,7 +121,8 @@
   "steps": [
     "Preserve complete independent strings, model ownership and all request, subject, model, candidate and version bindings.",
     "Actually rank representative full texts on each of five selected runtimes; compare every score against the original library.",
-    "Reject missing NumPy/py3langid, changed model hash, candidate filters, malformed rankings and incomplete backend bindings without successful replacement detection."
+    "Reject missing NumPy/py3langid, changed model hash, candidate filters, malformed rankings and incomplete backend bindings without successful replacement detection.",
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0698",
@@ -212,6 +215,11 @@
     "tests/test_prepare_language_tests.py::test_failed_preparation_publishes_no_runtime_manifest[free_threaded]",
     "tests/test_prepare_language_tests.py::test_failed_preparation_publishes_no_runtime_manifest[platform]",
     "tests/test_prepare_language_tests.py::test_failed_preparation_publishes_no_runtime_manifest[version]",
-    "tests/test_prepare_language_tests.py::test_failed_preparation_publishes_no_runtime_manifest[wheel]"
+    "tests/test_prepare_language_tests.py::test_failed_preparation_publishes_no_runtime_manifest[wheel]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
   ]
 }

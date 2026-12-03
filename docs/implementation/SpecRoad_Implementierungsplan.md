@@ -696,23 +696,28 @@ Die vollständige technische Kandidatengruppe 20.m erhält eigene W/R/C-Gates;
 die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.W
 mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
 
+[Bundle 889](history/bundle-889-analyzer-scenarios.md) baut auf dem abgeschlossenen
+19.t.C und den überprüften Originalen der eingefrorenen Ausgabe auf. Die folgenden
+Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit.
+
 ```yaml
-plan_revision: 668
+plan_revision: 669
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 981
-last_completed_plan_commit: 19.t.C
-next_plan_commit: 19.y.W
+implementation_plan_commits_completed: 982
+last_completed_plan_commit: 19.y.W
+next_plan_commit: 19.y.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 888
+last_completed_numbered_bundle: 889
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
 prioritized_group_order: [21.a, 21.b, 21.c, 21.d, 21.e1, 21.e2, 21.f, 21.g, 21.h, 21.i, 21.j, 21.k, 21.l, 21.m, 21.n, 21.o, 21.p, 21.q, 21.r, 21.s, 21.t, 21.u, 21.v, 21.w, 21.x, 21.y, 21.z, 20.i, 20.j, 20.m, 19.t, 19.y, 20.b, 20.d, 20.k, 20.l, 20.n]
 deferred_return_after: 20.m.C
-deferred_plan_commits: [19.y.W, 19.y.R, 19.y.C, 20.b.W, 20.b.R, 20.b.C, 20.d.W, 20.d.R, 20.d.C, 20.k.W, 20.k.R, 20.k.C, 20.l.W, 20.l.R, 20.l.C, 20.n.W, 20.n.R, 20.n.C]
+deferred_plan_commits: [19.y.R, 19.y.C, 20.b.W, 20.b.R, 20.b.C, 20.d.W, 20.d.R, 20.d.C, 20.k.W, 20.k.R, 20.k.C, 20.l.W, 20.l.R, 20.l.C, 20.n.W, 20.n.R, 20.n.C]
 deferred_review_module: language-corpus
 deferred_acceptance_required_before: 19.y.W
+deferred_acceptance_satisfied_by: 19.t.C
 audit_followup_status: closed
 next_audit_step: null
 plan_setup_kind: OFF-PLAN

@@ -7,8 +7,11 @@
     5
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
     "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
-    "SR-FIX-RELEASE-CANDIDATE-v1"
+    "SR-FIX-RELEASE-CANDIDATE-v1",
+    "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -98,7 +101,8 @@
   "steps": [
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
-    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."
+    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence.",
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0701",
@@ -144,6 +148,11 @@
     "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[symlink]",
     "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[traversal]",
     "tests/test_release_candidates_right.py::test_self_rehashed_candidate_cannot_claim_approval_or_substitute_license",
-    "tests/test_release_candidates_right.py::test_untrusted_runtime_input_never_yields_a_candidate"
+    "tests/test_release_candidates_right.py::test_untrusted_runtime_input_never_yields_a_candidate",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
   ]
 }

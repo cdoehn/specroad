@@ -32117,6 +32117,10 @@
     "tests/test_analyzer_acceptance_right.py::test_ties_and_primary_labels_do_not_invent_language_region_or_script_proof[en-es-mismatch-primary_language]",
     "tests/test_analyzer_scores_right.py::test_nine_language_scope_is_bound_and_distinct_from_the_full_model",
     "tests/test_analyzer_scores_right.py::test_supported_projection_and_outside_abstention_use_distinct_evidence",
-    "tests/test_analyzer_acceptance.py::test_project_allowlist_preserves_outside_abstention_and_supported_mismatch"
+    "tests/test_analyzer_acceptance.py::test_project_allowlist_preserves_outside_abstention_and_supported_mismatch",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]"
   ]
 }

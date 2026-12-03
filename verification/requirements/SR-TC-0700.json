@@ -7,7 +7,10 @@
     5
   ],
   "fixture_ids": [
-    "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1"
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
+    "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
+    "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -96,7 +99,8 @@
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
-    "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result."
+    "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0700",
@@ -128,6 +132,11 @@
     "tests/test_language_packaging_right.py::test_manifest_rehash_does_not_authorize_different_content[wheel]",
     "tests/test_language_packaging_right.py::test_original_package_runs_only_on_its_actual_abi",
     "tests/test_language_packaging_right.py::test_reusing_cp314_as_cp310_is_not_a_matrix",
-    "tests/test_language_packaging_right.py::test_special_package_input_is_rejected_without_waiting_for_a_writer"
+    "tests/test_language_packaging_right.py::test_special_package_input_is_rejected_without_waiting_for_a_writer",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
   ]
 }

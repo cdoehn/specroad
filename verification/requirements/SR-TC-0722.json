@@ -10,10 +10,12 @@
     6
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-ENGINE-IDENTITY-v1",
     "SR-FIX-ANALYZER-LANGUAGE-POLICY-v1",
     "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
-    "SR-FIX-PLAN-WORK-v1"
+    "SR-FIX-PLAN-WORK-v1",
+    "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -103,7 +105,8 @@
   "steps": [
     "Assess materialized language actions without altering original observations or coverage; separate execution, language confirmation, findings and exit code.",
     "Bind measured numeric inventory and every model/runtime fact; compare deterministic reports only for equal input and engine bindings.",
-    "Reject changed request or relevant engine component for continuation; unknown numeric facts cannot support reproducibility."
+    "Reject changed request or relevant engine component for continuation; unknown numeric facts cannot support reproducibility.",
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0722",
@@ -228,6 +231,11 @@
     "tests/test_analyzer_resume_right.py::test_retained_unit_never_changes_request_policy_engine_or_original[status]",
     "tests/test_analyzer_resume_right.py::test_short_subjects_abstain_without_dependency_and_keep_complete_coverage",
     "tests/test_analyzer_resume_right.py::test_v1_work_retains_its_original_unavailable_contract",
-    "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work"
+    "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
+    "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
   ]
 }
