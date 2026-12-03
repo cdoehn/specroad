@@ -11,7 +11,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.o",
     "current_stage": {
-      "commit_id": "20.m.W",
+      "commit_id": "20.m.R",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -64,7 +64,7 @@
   },
   "method": "automated_behavior",
   "open_items": [
-    "20.m needs its own native W gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
+    "20.m needs its own native R gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
     "All five final interpreter/add-on combinations, human corpus/provenance and final build resource/usage acceptance remain required before release. Candidate metadata does not assert these results."
   ],
   "oracle": {
@@ -103,6 +103,16 @@
     "tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline",
     "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
     "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",
-    "tests/test_release_candidates.py::test_missing_abi_prevents_any_candidate_publication"
+    "tests/test_release_candidates.py::test_missing_abi_prevents_any_candidate_publication",
+    "tests/test_release_candidates_right.py::test_candidate_links_and_special_files_are_rejected_without_blocking",
+    "tests/test_release_candidates_right.py::test_independent_verification_and_rebuild_keep_exact_candidate_bytes",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[directory]",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[duplicate]",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[encrypted]",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[fifo]",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[symlink]",
+    "tests/test_release_candidates_right.py::test_non_regular_or_ambiguous_archive_member_is_rejected_without_extraction[traversal]",
+    "tests/test_release_candidates_right.py::test_self_rehashed_candidate_cannot_claim_approval_or_substitute_license",
+    "tests/test_release_candidates_right.py::test_untrusted_runtime_input_never_yields_a_candidate"
   ]
 }

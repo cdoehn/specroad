@@ -99,4 +99,6 @@ def build_candidate(source_root, wheelhouse, runtime_directory, output):
     if Path(output).exists() or Path(output).is_symlink():
         raise FileExistsError(output)
     payload = candidate_contents(source_root, wheelhouse, runtime_directory)
+    from .verify import _verify
+    _verify(dict(payload))
     return publish(archive_bytes(payload), output)

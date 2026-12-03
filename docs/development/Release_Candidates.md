@@ -30,3 +30,14 @@ Kandidaten starten mit leeren getesteten/verifizierten Versionslisten und ohne
 Releasefreigabe. Technische Testergebnisse ersetzen weder menschliche Reviews
 noch die finalen buildgebundenen Ressourcen- und Plattformnachweise nach 20.n.
 Der separate sprachkundig zu prüfende Korpus gehört nicht zum Kandidatenfreeze.
+
+Die unabhängige passive Inhaltsprüfung führt keine Kandidatenmodule aus:
+
+```sh
+python3 -I -B tools/verify_release.py /absolute/candidate.zip --expected-sha256 FULL_SHA256
+```
+
+Sie prüft die exakten Payloads und eingebetteten Originalpakete. Integrität ist
+kein Nachweis der Herkunft eines selbst ausgedachten Erwartungshashes und keine
+Produktfreigabe. Das Build-Rezept führt dieselbe Inhaltsprüfung vor Publikation
+seines neuen Kandidaten aus. Temporäre Prüfdateien gehören nur dieser Prüfung.
