@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Prepare and save a working-Baseline plan, then execute its exact bytes through the actual native transaction protocol; reject invalid model, changed sources, missing/changed objects, absent gates and denied authority.",
     "Inject late source/staging/archive corruption, native link/sync/unlink failures, lost publication acknowledgement and receipt/cleanup failures; inspect actual retained bytes and journal/completion state.",

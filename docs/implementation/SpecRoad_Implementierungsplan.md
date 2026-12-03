@@ -1,11 +1,13 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 664 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.120
+**Planrevision:** 665 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.121
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
 Die Aufteilung vom 6. November 2026 ist ein reiner OFF-PLAN-Dokumentationsschritt. Die fachliche Planrevision, Produktpositionen und ihre Abnahmen werden dadurch nicht geändert. Zähler werden nur anhand erfolgreicher Apply-Commits fortgeschrieben.
+
+[Sprachprüfung für 19.t](decisions/19t-ki-sprachreview.md) dokumentiert die zugelassenen Einzelprüfungen und die gesonderte MIT-Freigabe des Projektinhabers. Die technischen Gates folgen dem eingefrorenen Bestand.
 
 Vor der Arbeit: [Projektregeln](../../DEVELOPMENT.md), [Grundlagen](rules/Grundlagen.md), [gemeinsame Arbeitsregeln](../development/Plan_Arbeitsregeln.md) und [Planpflege](AGENTS.md) lesen. Danach nur den betroffenen Meilenstein, seine verlinkten Ergänzungen und benötigten Matrizen lesen. Die Dateien bilden gemeinsam den vollständigen Plan.
 
@@ -695,7 +697,7 @@ die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.
 mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
 
 ```yaml
-plan_revision: 664
+plan_revision: 665
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 978
 last_completed_plan_commit: 20.m.C

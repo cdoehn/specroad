@@ -32,7 +32,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Read the complete bound planning context and compare independent membership/original-byte oracles before and after pagination, retained snapshot work and actual native file delivery.",
     "Check the independent command-description oracle: plan.context uses runtime-budget-v2 while durable continuation, code 8, checkpoint algorithms, writer lock and external Work effects remain unavailable (X.8.2)."

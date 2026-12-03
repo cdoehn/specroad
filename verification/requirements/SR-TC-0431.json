@@ -116,7 +116,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Prepare the four ordered authoring actions and reset changed open Proposals to draft with one physical/content revision.",

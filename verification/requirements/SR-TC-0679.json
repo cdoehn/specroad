@@ -95,7 +95,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Construct a complete request and independently hash exactly contract_version, analyzers, subjects, context, settings and extensions; compare all output values and source-format independent reads.",
     "Compare allocated random128 identities, preserve previously assigned and explicit IDs through repeated reads; mutate each snapshot component and compare bindings.",

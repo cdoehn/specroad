@@ -64,12 +64,34 @@ provenance; current item bindings decide validity. Stale decisions stay in
 history and are listed, but never counted. Correct the module through a
 separate reviewed change and obtain fresh reviews of the changed binding.
 
-Review coverage alone never sets a release or adapter success flag. No real
-human review is shipped initially. The language module contains 225 AI-authored
-candidates, plus one provenance/permission item. Its long/short partitions and
-original hashes are preserved. It has not been selected against detector
-results, licensed by an invented decision or frozen as an accepted corpus.
+Review coverage alone never sets a release or adapter success flag. The language module contains 225 AI-authored texts and a separate provenance/permission item.
+The German personal originals, subsequent linguistic contributions and their text bindings are retained.
 T.10's actual language, negative-case, runtime and resource gates remain due.
+
+## Language decisions for T.10
+
+Personal contributions continue to use format 1. Two narrowly scoped format-2
+records are accepted under `results/language-corpus/`. Both carry their own
+UUID, UTC recording time, whole-module hash and bound individual decisions.
+Neither uses a personal e-mail address or a personal declaration.
+
+- An `ai_language` record names the model and the `original_text_without_detector`
+  method. Each decision names the observed language, quotes the exact reviewed
+  text and explains a concrete finding. Revised text is reviewed again under
+  its new item hash. A result from the detector under test cannot serve as the
+  linguistic assessment. One model contributes one approval per item.
+- An `owner_authorization` record documents the actual project owner's statement,
+  role and license. Its only decision concerns `provenance-approval`. Its corpus
+  digest covers the sorted IDs, language labels, partitions and UTF-8 text
+  hashes. A change to this inventory invalidates its rights coverage.
+- Active objections affect coverage across both linguistic reviewer kinds.
+  Supersession stays within the same reviewer identity and exact item binding.
+  Historical reports and unchanged personal reviews retain their bindings.
+
+The [MIT notice](licenses/language-corpus-MIT.txt) applies to the corpus texts
+covered by the owner's decision. Keep this notice with copies of those texts.
+The desktop form continues to create personal contributions. Model decisions
+are recorded from an actual reading and validated with `manage.py validate`.
 
 ## Adding another module
 

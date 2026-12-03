@@ -96,7 +96,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Observe and bind the actual stored Release revision, record and optional evaluation hash without claiming descriptor validity or readiness.",
     "Prepare and publish ordinary and configuration-bound working Baselines through the unchanged native saved-plan path.",

@@ -1,0 +1,1812 @@
+{
+  "created_at": "2026-12-03T13:58:00Z",
+  "decisions": [
+    {
+      "item_id": "ru-L08",
+      "item_sha256": "942636d821ef9cd54bf8a183cfbae6caaaee5fc4a16dcd587f45539925f8d3f0",
+      "note": "Integrität und Projektzugehörigkeit der Sicherung sind vor dem Ersetzen zu prüfen. Das Verhalten bei einem Fehler ist eindeutig.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Перед восстановлением резервной копии служба должна проверять её целостность и принадлежность выбранному проекту, а при неудачной проверке оставлять текущие данные без изменений.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L07",
+      "item_sha256": "f719366329bcc88d9a5fb723ef9425f5b17b56f35d0ea353f71fb1cefc174388",
+      "note": "„zona waktu“ und die gespeicherte Ereigniszeit unterscheiden Anzeige und tatsächlichen Termin.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Tampilan jadwal harus menggunakan zona waktu yang dipilih pengguna tanpa mengubah waktu kejadian yang tersimpan, sehingga pergantian tampilan tidak menggeser jadwal sebenarnya.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L07",
+      "item_sha256": "336d297df15248c34f7f542649c5d10af51266137a180ca321f62ece056a78bc",
+      "note": "The same rejected transfer leaves both location balances intact. The quantity condition is clear.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The inventory service must reject an item transfer when the requested quantity exceeds the available quantity and must preserve both location balances when the transfer is rejected.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-S04",
+      "item_sha256": "de832face9a164c816a4bd8cbccbe9994773a8386b0f37a3544ec3408b2f05a0",
+      "note": "„Más de tres“ setzt die kurze Obergrenze für Wiederholungsversuche eindeutig.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "No se permiten más de tres reintentos.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L06",
+      "item_sha256": "bf06538143c283954ce33d1d557d39143ed3c409c50f5b1c59e0d337072d4e50",
+      "note": "版本比较、拒绝直接覆盖以及保留双方修改供检查，三个动作衔接清楚。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "在保存共同编辑的文档之前，系统必须比较当前版本与编辑者开始编辑时使用的版本。如果另一名用户已经保存了新的版本，系统应当拒绝直接覆盖，并保留双方的内容供用户检查，不得在没有提示的情况下丢弃其中一方的修改。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L04",
+      "item_sha256": "686a38f11c7328233422558a5e1d51ef2addb9a24e7b82977ad37d66e52d1295",
+      "note": "选中记录的标识与排列顺序分别说明，重新编号也被明确排除。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "导出功能必须保留每条选中记录的原始标识符以及用户指定的排列顺序，使导出的记录能够与来源中的对应记录逐一核对。系统不得仅仅为了生成导出文件而重新编号，也不得在没有说明的情况下改变已经确认的记录顺序。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-S05",
+      "item_sha256": "f29c03b456c4d8773beb769206111c425b6cee689330527dcde639b201f6119e",
+      "note": "„Timeout“ ist hier als technischer Lehnbegriff verständlich. Der Satz schließt eine Erfolgsmeldung aus.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Un timeout no debe indicar éxito.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L01",
+      "item_sha256": "0a308cd0cc816e7f12afe6df0ee8e0e0d0e79f9ccfb59b1364e76d85fe862bb4",
+      "note": "保存筛选条件、重查当前数据与排除缓存旧结果之间的关系明确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "当用户保存一组查询条件时，应用程序必须保留已经选择的全部筛选条件。用户再次打开并执行该查询时，系统应当使用同一组条件检查当前的数据，不得自行恢复默认条件，也不得把以前缓存的结果当作本次查询得到的新结果。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-S04",
+      "item_sha256": "e74c6639f9355da36b633ac22d9af8adee8cf9e5da683a26459b0f3b428c6ac7",
+      "note": "「三回まで」setzt eine klare inklusive Grenze für Wiederholungen.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "再試行は三回までとすること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L07",
+      "item_sha256": "06003046dadf0728bfe03e28732baed292289a6608bad3cbcb3d90470e4b5161",
+      "note": "同一事件的本地显示时间与实际时间点区分准确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "日历视图必须根据用户选择的时区显示事件时间，但不得因为显示时区发生变化而改变已经保存的实际时间点。同一事件在不同的时区中可以显示不同的本地时间，系统仍应当把这些显示结果关联到同一个事件和同一个实际时间点。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-S05",
+      "item_sha256": "2e0a26af042220885f7bfd72406bf81257dbd4f701da18fa3c036e327a0769b7",
+      "note": "Die höfliche Negativform „न दिखाएँ“ macht die Anzeige nach Ablauf der Frist verständlich.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "समय सीमा पूरी होने पर सफलता न दिखाएँ।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L06",
+      "item_sha256": "066c67dacf09e0d74b4b23f16e42fe2c0d72cc005cd1864177248699a6a53d62",
+      "note": "Der Text erklärt, warum eine leere Liste und ein Abruffehler verschiedene Ergebnisse brauchen.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "प्रणाली को खाली सूची और सूची प्राप्त करने में हुई त्रुटि के लिए अलग परिणाम देने होंगे, ताकि उपयोगकर्ता अनुपलब्ध जानकारी को वास्तव में खाली सूची न समझे।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L03",
+      "item_sha256": "1a53e1fff07b146c04485bb3264e6f3c050a8371f211c6803ea08633f2247732",
+      "note": "Der Folgezugriff ist an die entzogene Berechtigung gebunden. Der bereits geöffnete Dokumentindex ist verständlicher Kontext.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "После отзыва разрешения на чтение система должна отклонять следующий запрос, который требует этого разрешения, даже если пользователь открыл список документов до отзыва доступа.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-S03",
+      "item_sha256": "119153951f3603f5350117b3a3e6198c0535e2959cad732a7dff7dcf1d56faaa",
+      "note": "交换数据的编码明确；UTF-8 是技术名称，句子的语言也清楚。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "交换数据必须使用UTF-8。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-S04",
+      "item_sha256": "e93fc795251e52bfae90807a46e645ffc436bf8ab8f4f950a11965b4aa552815",
+      "note": "„Не более трёх“ begrenzt die erneuten Versuche unmissverständlich.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Допускается не более трёх повторных попыток.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-S01",
+      "item_sha256": "9025fd5777fd13e57a01ae17338e70ffcbcf725ae2faa9d13b3cf42f34d8ae9e",
+      "note": "空标识符是明确的拒绝条件。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "系统必须拒绝空的标识符。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-S03",
+      "item_sha256": "66886c32f3cdcb931540897e31c4ffbba817d02b7a1d14912dc26cc379ed4e76",
+      "note": "„Gunakan … untuk pertukaran data“ ist ein natürlicher kurzer Arbeitsauftrag zur Kodierung.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Gunakan UTF-8 untuk pertukaran data.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L10",
+      "item_sha256": "ff036a5465ea9664fc3807ba635efab96cd454b6933de7f3fbb9c94f40a663eb",
+      "note": "取り消し済みの印刷要求を一覧に残すことと、再起動時の自動実行禁止が明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "取り消された印刷要求は、取り消し済みの状態で要求一覧に残さなければならない。印刷サービスが再起動した場合でも、利用者による新しい要求なしに、その取り消された印刷を自動的に実行してはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L05",
+      "item_sha256": "b4b794e2a4b89b53fb0cce70abac988835facee4d4d3f07b605fcbf5b5670ddc",
+      "note": "Bestätigte Datenteile und die letzte bestätigte Position geben der Wiederaufnahme einen klaren Bezug.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Если соединение прерывается во время передачи, приложение должно сохранять подтверждённые части данных и определять последнюю подтверждённую позицию перед продолжением передачи.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L17",
+      "item_sha256": "5bcb68ba22c99695fc72c86648e951959c3a9f9a51688dcbdf69ceba75ed4981",
+      "note": "Neue Kennung, ursprünglicher Entwurf und dessen bisherige Historie sind sauber unterscheidbar.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El usuario deberá poder copiar un borrador con un identificador nuevo sin alterar el contenido del borrador original ni el historial de cambios que ya estaba asociado a ese borrador.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-S05",
+      "item_sha256": "9093ab608e5e4cd65c554da34d3b46e804ffab1489218617ce2f9e1b349165cf",
+      "note": "“记录为成功”指定了超时不得产生的记录。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "超时不得被记录为成功。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L19",
+      "item_sha256": "bd97a7ba4b415591fa38f6a04c49487af2c5994848830566b04d7d3b837770b8",
+      "note": "Origem und Übersetzungsstatus hängen verständlich an der Änderung des Ausgangstexts.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O espaço de tradução deverá indicar a revisão de origem associada a cada tradução e marcar a tradução como pendente de revisão quando o texto de origem sofrer uma alteração.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-S03",
+      "item_sha256": "f3c176c77749e632407d73be0b422dc51e37b4acea92766e1b5e4f98569beeb6",
+      "note": "“Must not exceed three” is an unambiguous upper bound.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The retry count must not exceed three.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L10",
+      "item_sha256": "3907cdf4a654b5092bf039763e70237fe6031216cab90700d44ee3c4da17c74c",
+      "note": "Der Abbruchstatus bleibt sichtbar. Ein neuer ausdrücklicher Auftrag ist die verständliche Voraussetzung für erneutes Drucken.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Отменённое задание печати должно оставаться в списке со статусом отмены и не должно автоматически выполняться после перезапуска службы без нового явного запроса пользователя.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L12",
+      "item_sha256": "0e38ba43a106d36f523231b4aed5003309d172d0ddc52e1ab352cbcf1592f3c2",
+      "note": "Keeping the filters with the empty result clearly rules out old report rows.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "When a report contains no matching records, the report generator must produce an explicit empty result with the applied filters, rather than reuse rows from the previous report.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L16",
+      "item_sha256": "deb8597b2d3b922362e2020499ab5ed935c1668810aa6fb1e43c9b048316a08e",
+      "note": "The file hash must pass before replacement. The failure case preserves the local file.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The synchronisation service must verify the complete content hash of a received file before replacing the local version, and a failed verification must leave the local version intact.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-S04",
+      "item_sha256": "0ac3503f60b80ad8880ff05a35f7b3994107314c635bc1c2d38c423642aff5f2",
+      "note": "“不得超过三次”清楚地规定重试上限。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "重试次数不得超过三次。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L07",
+      "item_sha256": "d07852cd017ca653b116adea176eb5e4c51ccfd871c359c184b35cbd694d48ad",
+      "note": "Die Ablehnung bei unzureichendem Bestand und beide Standortsalden sind ausdrücklich benannt.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O serviço de estoque deverá rejeitar uma transferência cuja quantidade solicitada seja maior que a quantidade disponível e preservar os saldos dos dois locais quando a operação for rejeitada.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L05",
+      "item_sha256": "c14f761b5b4b583485dd9d76977269afcdb7e28efa37a9d7e023fd59ddf3c7b1",
+      "note": "確認済みの位置を確定してから転送を再開する順序が明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "データ転送中に接続が切れた場合、アプリケーションは受信が確認された部分を保持しなければならない。転送を再開する前に最後に確認された位置を確定し、未確認の部分を転送済みとして数えてはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L14",
+      "item_sha256": "df0c77760912ab828de8f90dc1d71d02201a82cb63786010e0f81475c9b07439",
+      "note": "The copy/paste path names a multiline cell, the expected line breaks and a compatible target.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The application must allow a user to copy a table cell containing line breaks and must preserve those line breaks when the copied value is pasted into a compatible plain text editor.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L14",
+      "item_sha256": "640f5db267e873ff57e61f5be9c14022d93b84b85b2373eaff083fcc137f55b0",
+      "note": "Die unterschiedlichen Werte im maschinenlesbaren Vergleich trennen leere und fehlende Datei.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Служба сравнения файлов должна различать пустой файл и отсутствующий файл и представлять эти состояния разными значениями в результате, предназначенном для машинной обработки.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L05",
+      "item_sha256": "9056e7c1f73d1f911a966f14aeb4059f6f67396bf95baf3eb039338f8ed87547",
+      "note": "已确认与未确认的数据范围明确，恢复位置对应之前的确认。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "当数据传输因连接中断而停止时，应用程序必须保留已经确认收到的数据部分。恢复传输之前，系统应当确定最后一个得到确认的位置，并从尚未确认的部分继续处理，不得把未经确认的数据计入已经完成的传输范围。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-S01",
+      "item_sha256": "72e3265ca857ad866b71c70c1eef9f36711e5176d29fb56585140a02227790a8",
+      "note": "„पहचान“ bezeichnet Identität oder Erkennung. Als leerer technischer Wert ist das Objekt zu unbestimmt. „पहचानकर्ता“ bezeichnet den Bezeichner.",
+      "observed_language": "hi",
+      "proposed_text": "सिस्टम को खाली पहचानकर्ता अस्वीकार करना होगा।",
+      "reviewed_text": "खाली पहचान स्वीकार नहीं की जानी चाहिए।",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "zh-L02",
+      "item_sha256": "f3a88f8257614512daf61be5b3f2b9ac0c32f25b3ca41ba0998f0a320b57ad6d",
+      "note": "先完整接收、检查再标记可用；中断后部分内容和旧文件的处理都清楚。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "文件上传服务必须在接收并检查完整内容之后，才能把文件标记为可用。如果传输过程中发生中断，服务应当明确说明文件尚未接收完成，不得让后续处理把已经收到的部分内容当作完整文件使用，也不得覆盖原有的有效文件。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L11",
+      "item_sha256": "d24488faaa9cc5190cf1f1ce2577c5052d055c0c63ba4e9e839dfab849df8893",
+      "note": "配送先への引き渡しと受信者による既読確認を自然に区別している。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "通知サービスは、配送先のサービスにメッセージを渡したことと、受信者がその内容を読んだことを区別しなければならない。配送処理が成功しただけで、受信者による既読の確認を作成してはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L10",
+      "item_sha256": "70a30c7f36a1ec811f1ef2de669d03ad76b6e748c73bc49fe294af9459880949",
+      "note": "取消状态、重启和用户的新打印请求之间的区别明确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "已经取消的打印任务必须以取消状态保留在任务列表中，供用户了解此前发生的操作。打印服务重新启动后，不得自动执行这些任务，也不得把服务重启当作用户重新提交打印请求；只有新的明确请求才能建立新的打印任务。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L04",
+      "item_sha256": "9457826f3875b48686fbdbe0c9343322ced9229d0f497c8c2dd0bce9c188980a",
+      "note": "Durable storage explicitly precedes acknowledgement. The caller can distinguish accepted work.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The queue processor must acknowledge a submitted job only after its input has been stored durably, allowing the caller to distinguish accepted work from a request that was never accepted.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-S05",
+      "item_sha256": "aa27a66a4b0061b061bdcadb45a9febdb6835fa26048c8f01c42fc17dcb0f395",
+      "note": "「時間切れ」und「成功として扱わない」sind als knappe technische Vorgabe verständlich.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "時間切れを成功として扱わないこと。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-S02",
+      "item_sha256": "9cdf75de0840a756bf32b8046453204930c48f1e4a823ed40434d2031ab1c1e7",
+      "note": "„Исходное имя файла“ benennt die zu erhaltende Eigenschaft direkt.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Исходное имя файла должно сохраняться.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L01",
+      "item_sha256": "709e5f52e170d24caed21365aed707344a5dedb781c3513e9a88e7ae5883f06a",
+      "note": "Wiederholung mit denselben Filtern auf dann verfügbaren Daten ist klar beschrieben.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Al guardar una búsqueda, la aplicación deberá conservar todos los filtros seleccionados para que el usuario pueda repetirla con las mismas condiciones sobre los datos disponibles en ese momento.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L03",
+      "item_sha256": "baea56b9cf8bf7e801d56b0ec46a53c17fb0bd5808babb1cde3ca3eb8cffae7c",
+      "note": "要求用当前权限检查下一次请求，已打开的旧列表只作为例外情形说明。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "当某个用户的文档阅读权限被撤销后，系统必须拒绝该用户下一次依赖这项权限的访问请求。即使用户在权限被撤销之前已经打开文档列表，系统也不得依据旧页面中显示的信息继续允许访问，而应当重新检查当前有效的权限。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L07",
+      "item_sha256": "d95b1a67ddcba133537b78bbd9b7b6fca1a5a4ea767daf205fe6192a84077502",
+      "note": "Der Wechsel der Anzeigezeitzone ist ausdrücklich vom gespeicherten Zeitpunkt getrennt.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Календарь должен отображать события в выбранном пользователем часовом поясе, не изменяя сохранённый момент события при изменении настройки часового пояса в интерфейсе.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L18",
+      "item_sha256": "fa8f09f2bd508cd2ef874b52deb4289aee4dd1400067c456cf215a3c31cee132",
+      "note": "Alle kollidierenden Einträge müssen gemeldet werden. „secara diam-diam“ schließt eine stille Auswahl klar aus.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Apabila berkas impor memuat pengenal yang sama lebih dari sekali, layanan harus melaporkan semua catatan yang bertentangan dan tidak memilih salah satunya secara diam-diam.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L09",
+      "item_sha256": "6b3f1aa2fa711327d541377785d52299ad93f5e8cb207da4171ff8aeb5927f05",
+      "note": "記号を含む名前の検索と、保存された表記の表示が区別できる。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "検索機能は、アクセント記号などを含む名前も検索対象として扱わなければならない。検索結果では保存された元の表記を表示し、記号や空白を削除した名前によって元の名前を置き換えてはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-S05",
+      "item_sha256": "024aa7bf73434719a928face5d232f66d57a829fde335e6e660ef86049f5b916",
+      "note": "Der Fachbegriff „Тайм-аут“ passt zum kurzen Ausschluss eines Erfolgs.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Тайм-аут не должен означать успех.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L05",
+      "item_sha256": "42f00ca9161b6e9b800c87269af0105c23c6a24c53bc097ab694ca9065528947",
+      "note": "Die bestätigten Teile und der letzte gültige Punkt beschreiben die Fortsetzung der Übertragung verständlich.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Si la conexión se interrumpe durante una transferencia, la aplicación deberá conservar las partes confirmadas y determinar el último punto válido antes de reanudar el envío de datos.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-S01",
+      "item_sha256": "727652785134117dc267290b7eb99ece3fa93ed7b22079158ac1535374fa2bce",
+      "note": "「空の識別子」ist eine klare Bezeichnung des abzulehnenden Eingabewerts.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "空の識別子は受け付けないこと。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-S01",
+      "item_sha256": "ffcdd15f778c2246b58bdcbebf424b352175ab5fec7fdefa4db64483c0992760",
+      "note": "A short, complete rejection rule for an empty identifier.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The service must reject an empty identifier.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L13",
+      "item_sha256": "2605680d78df10a7b3baaacafbb7a980e0ccab4d93ba14b599fd9889dafd5caa",
+      "note": "Das Datum des Standortwechsels und die Abfrage eines historischen Standorts sind klar verbunden.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O cadastro de equipamentos deverá registrar a data efetiva de cada mudança de local e permitir consultar o local registrado em uma data escolhida sem modificar o histórico existente.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-S02",
+      "item_sha256": "6c592fa524b68c3ec1115651a9429d5497c2d15e74e1853a15780cb45fc862f2",
+      "note": "„मूल नाम“ bezeichnet den beizubehaltenden ursprünglichen Dateinamen.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "फ़ाइल का मूल नाम बनाए रखना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-S03",
+      "item_sha256": "50ce852d582e27cf72586a8ca1886e021ace6a0e332a5c345536d8b4a352b525",
+      "note": "Der kurze Satz nennt UTF-8 klar als Zeichencodierung für den Austausch.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Для обмена следует использовать UTF-8.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L13",
+      "item_sha256": "850e193456970c0a4e48b949788bb7b804b0314c388fd92dd97b4b7f35095157",
+      "note": "„hanya … yang berasal dari kelompok itu“ grenzt Gruppenrechte von separat erteilten Rechten ab.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Ketika seorang anggota dikeluarkan dari kelompok, sistem hanya boleh mencabut hak yang berasal dari kelompok itu dan harus mempertahankan hak yang diberikan secara terpisah.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L16",
+      "item_sha256": "e59d5f8ad27e982ee467f16377fa533f78d04fcfe2cb955928888fbfac767cc3",
+      "note": "以对象标识及前后版本说明如何重建历史，禁止覆盖既有记录也清楚。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "对于每一次已经确认的修改，变更历史必须记录目标对象的标识符、修改前的版本以及修改后的版本，使后续检查能够确定修改的先后关系。新增历史记录不得覆盖此前已经保存的记录，也不得把不同对象的版本关系混在一起。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L19",
+      "item_sha256": "ef74cf5c6d09e256ab335c276be89038016e75aa02074c5a97e6b8087580f2bd",
+      "note": "対象一覧を確定してから一括変更するため、確認後に対象を増やせないことが分かる。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "一括変更を実行する前に、アプリケーションは対象となるすべてのオブジェクトを確定しなければならない。利用者が確認した後の実行では、その確定した一覧に含まれない別のオブジェクトを追加で変更してはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L01",
+      "item_sha256": "bb7b4a71370d331ff879eaa038e3a70fb53fdd833b01fe593ce3a693d9444197",
+      "note": "The requirement clearly orders storage of the cancellation before equipment is released for another booking.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "When a reservation is cancelled, the booking service must release the reserved equipment only after the cancellation has been stored successfully, so that a failed update cannot create overlapping reservations.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L11",
+      "item_sha256": "32812e37e03a3ff03ebc89a49ec55b1fe9ac819b462c4ee6ac61ec53096b4d44",
+      "note": "La entrega al proveedor y la lectura por el destinatario son sucesos distintos y reconocibles.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El servicio de notificaciones deberá diferenciar la entrega de un mensaje al proveedor de transporte de la confirmación de lectura del destinatario, sin considerar ambos sucesos equivalentes.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L12",
+      "item_sha256": "7161277b387587cd9d2c3636020aa7de7bbe125db9f3da0405a17ec32bff7745",
+      "note": "Das unmögliche Datum wird vor dem Speichern abgewiesen. Die übrigen Formularfelder bleiben erhalten.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Приложение должно отклонять несуществующую дату до сохранения формы и сохранять содержимое остальных полей, чтобы пользователь мог исправить только ошибочное значение даты.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L13",
+      "item_sha256": "59c3f16536c0ab92db092c3cd3075fb258b6e8b6cc79eb8408f61dd4895cdc51",
+      "note": "仅撤销来自该组的权限，独立授予的权限及其说明都表述清楚。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "将一名成员从工作组移除时，系统必须撤销仅由该工作组授予的权限，同时保留通过其他独立方式授予的权限。系统不得把退出工作组等同于删除该成员的全部访问资格，并应当能够说明哪些权限因这次操作而发生了变化。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-S04",
+      "item_sha256": "19f124b77b66b38fb449bb381b45ef124deb94fab2c7a11e805602061b0a0f1e",
+      "note": "„JSON válido“ benennt die kurze Anforderung an die Antwort präzise.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "A resposta deve usar JSON válido.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-S03",
+      "item_sha256": "75ddaf7619b69c760b8b04cfed3a64b68cbea8d45dc13924de4fe76488235bdb",
+      "note": "„ही“ macht den ausschließlichen Gebrauch von UTF-8 bei der Übertragung verständlich.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "UTF-8 में ही डेटा भेजना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L08",
+      "item_sha256": "f521961a48d6ea09089d1579fa687b41704067016162a1c82a76a2ec169e638f",
+      "note": "Der Kommentar ist an die beim Erstellen angezeigte Dokumentversion gebunden. Der spätere Wechsel wird klar ausgeschlossen.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O editor de anotações deverá vincular cada comentário à versão do documento exibida no momento de sua criação, sem transferir silenciosamente o comentário para uma versão posterior.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L18",
+      "item_sha256": "f339cc87696019e507799870e3806961c8722e97378fd10de1185126d1fb78ab",
+      "note": "Die neue Reihenfolge der Startseitenbereiche gilt eindeutig nur für den betreffenden Benutzer.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Quando um usuário reorganizar os painéis da sua página inicial, a aplicação deverá salvar a nova ordem apenas para esse usuário e preservar a ordem registrada para os demais usuários.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L19",
+      "item_sha256": "1862d998259871b6db461afd1f6626e2bd2caa2d26f99b302a5c7c05865ac944",
+      "note": "Die vor der Massenänderung bestätigte Objektliste begrenzt die Ausführung nachvollziehbar.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Sebelum menjalankan perubahan massal, aplikasi harus menetapkan daftar objek yang akan diubah dan memastikan pelaksanaan hanya menyentuh objek yang ada dalam daftar yang telah disetujui.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L17",
+      "item_sha256": "2efb035a6f666090abe46bd7cc32872473fc6b81ba97318879b0fad7dacd7235",
+      "note": "新标识、互相独立的后续编辑和保留原稿历史三项均清晰。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "用户复制一份草稿时，应用程序必须为副本分配新的标识符，同时保留原草稿的内容和已有变更历史。复制操作不得改变原草稿的版本，也不得把副本之后发生的编辑自动加入原草稿的历史；两份草稿应当能够分别继续编辑。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L14",
+      "item_sha256": "a93e8096dfa9ad4d27b38cf9d7397b94110c5c02eab0e5b66afc5bda0fd6cfcb",
+      "note": "Die Beispiele für Vokalzeichen, Satzzeichen und Leerzeichen erklären, was am eingegebenen Namen zu erhalten ist.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "अनुप्रयोग को उपयोगकर्ता द्वारा दर्ज किए गए नामों में मात्रा, विराम चिह्न और रिक्त स्थान बनाए रखने होंगे, ताकि सुरक्षित किया गया नाम मूल प्रविष्टि से अलग न हो।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-S02",
+      "item_sha256": "7dcb517d958ef3d872e05f95e978e4c32f3389259af13e789183c7deb0ce5678",
+      "note": "“原始文件名”明确指出必须保留的属性。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "必须保留原始文件名。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L05",
+      "item_sha256": "1d7affcf969af936e3b21ce815e65bf5bfadb391c946e09361bd31531da506ed",
+      "note": "Die Schreibung der Namen ist für beide Datenrichtungen einschließlich Interpunktion und Akzenten klar festgelegt.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O catálogo de mídia deverá preservar a grafia original do nome de cada colaborador durante a exportação e a importação, incluindo espaços, sinais de pontuação e caracteres acentuados.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L17",
+      "item_sha256": "38377dd84ff9c2fa31f8e2727a9d3b2639ad81ce8fa832a9046832d37731d68a",
+      "note": "Die neue Kennung gehört zur Kopie. Inhalt und bestehende Historie des Ausgangsentwurfs bleiben verständlich geschützt.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Pengguna harus dapat menyalin rancangan dengan pengenal baru tanpa mengubah isi rancangan asal atau riwayat perubahan yang sudah melekat pada rancangan asal tersebut.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L15",
+      "item_sha256": "adc9c03ffeefdc2b424068ace9eecdc3cbd5eaab0985c8002401861852752a0e",
+      "note": "メモリ上限時の未処理分を成功件数に含めないことが明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "バックグラウンド処理がメモリの上限に達した場合、サービスは完了した作業と残っている作業を分けて報告しなければならない。まだ処理していないレコードを、正常に処理済みの件数へ含めてはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L18",
+      "item_sha256": "e69db8f0f7e5d463b63d5ace40e0808b9ee05a5ac7c1cfe3b41f3c310cec793e",
+      "note": "重複識別子を持つ全レコードの報告と、一件だけを黙って取り込むことの禁止が自然。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "取り込み用ファイルに同じ識別子を持つ複数のレコードがある場合、サービスは該当するすべてのレコードを報告しなければならない。競合を利用者に知らせずに、その中の一件だけを選択して取り込んではならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-S01",
+      "item_sha256": "2566fad400b677253e32fb81103bc971ef66306af07d1762c16e9b40ff8de7db",
+      "note": "„Identificador vazio“ ist ein eindeutiges Objekt für die Zurückweisung.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O sistema deve rejeitar um identificador vazio.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L08",
+      "item_sha256": "50da95c4ff5ba55f38a636237f477c577941cc71c9c223a6c999b358af5ce55e",
+      "note": "先检查备份完整性和项目归属，再替换数据；任一检查失败后的行为明确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "备份恢复服务必须在替换现有数据之前，检查备份内容是否完整以及备份是否属于选定的项目。如果任何一项检查失败，服务应当保留当前数据并报告失败原因，不得先删除现有记录，再尝试从未经确认的备份中恢复这些记录。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L07",
+      "item_sha256": "bbd8bd50707e894aa4caaec0b4c4eef82fb15f04a0be3e81dfc391c6828295ee",
+      "note": "Zeit des letzten Messwerts und aktuelle Zeit erklären verständlich, wie ein veralteter Messwert zu kennzeichnen ist.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "जब उपकरण से कोई नया माप प्राप्त नहीं होता, तब निगरानी पृष्ठ को अंतिम माप का समय दिखाना होगा और पुराने माप को वर्तमान समय का माप बताकर प्रस्तुत नहीं करना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L01",
+      "item_sha256": "2cb1598c326027952f6348c75bf6d4632c67dee096e610047f9b3c8378d894fc",
+      "note": "Kennung und geplanter Zeitpunkt eines neuen Eintrags sowie die duplikatfreie Wiederanzeige ergeben einen verständlichen Ablauf.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "जब उपयोगकर्ता किसी सूची में नया कार्य जोड़ता है, तब अनुप्रयोग को उस कार्य की पहचान और निर्धारित समय सुरक्षित करना होगा, ताकि पृष्ठ दोबारा खोलने पर वही कार्य बिना किसी दोहराव के दिखाई दे।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L04",
+      "item_sha256": "6e772b625ebeadaabb4001bec99fcb78876015dd2fbc2547a87dbf9f2fceb29c",
+      "note": "Die beim Öffnen gesehene Version ist klarer Vergleichsmaßstab für das Speichern der gemeinsamen Datei.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "किसी साझा फ़ाइल में परिवर्तन सुरक्षित करने से पहले अनुप्रयोग को जाँचना होगा कि फ़ाइल का वर्तमान संस्करण वही है जिसे संपादक ने खोला था; अंतर होने पर परिवर्तन रोका जाना चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L15",
+      "item_sha256": "a24cb4fd7f7b6c54218aacb82a53e727bf4f78ef75688b7634c97571268e36c3",
+      "note": "Die unbekannte Pflichtoption ist vor Annahme weiterer Arbeit zu melden, und zwar im strukturierten Prüfergebnis.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Se um arquivo de configuração contiver uma opção obrigatória desconhecida, o serviço deverá rejeitar a configuração antes de aceitar tarefas e identificar a opção no resultado estruturado da verificação.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L17",
+      "item_sha256": "66778755bb142c532b4a3ac8392f31fe0d79fd5b7a1c01669f9f23f6e9241639",
+      "note": "„Cada tentativa“ und die eigene Kennung sichern die Unterscheidbarkeit alter und neuer Versuche.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O agendador de testes deverá conservar o resultado de cada tentativa sob um identificador próprio, de modo que uma nova tentativa não sobrescreva o resultado de uma tentativa anterior.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L18",
+      "item_sha256": "b14dc7ec06685d61be900f13bfca6f0f6cafe765643fbe9e9425e45d09b70749",
+      "note": "Neue Listenreihenfolge und unveränderte Identität der Listenelemente sind klar unterschieden.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "प्रणाली को किसी सूची का क्रम बदलने के बाद नया क्रम सुरक्षित रखना होगा और सूची दोबारा खोलने पर वही क्रम दिखाना होगा, जबकि सूची में दर्ज वस्तुओं की पहचान अपरिवर्तित रहे।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L14",
+      "item_sha256": "a72abfd876faaec02c3f8e02f0bc5d111d9e16c06519ed0e12e644d36a2c9a0a",
+      "note": "El resultado para procesamiento automático usa estados distintos para un archivo vacío y uno inexistente.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El comparador deberá distinguir un archivo vacío de un archivo inexistente y representar cada situación mediante un valor de estado diferente en el resultado destinado al procesamiento automático.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L05",
+      "item_sha256": "d2e8f8c251d0e4c1f48f72d726202919a8aad80d9884a359119c36a085e48ffa",
+      "note": "Bestätigte Teile und die letzte gültige Position beschreiben eine nachvollziehbare Wiederaufnahme.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Saat sambungan terputus di tengah pengiriman, aplikasi harus mempertahankan bagian yang telah dikonfirmasi dan menentukan posisi terakhir yang sah sebelum melanjutkan pengiriman.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L11",
+      "item_sha256": "629e26b3b8707e0730ec7eaf421457c05d460cdcbbfa928af032a5f45227fcd2",
+      "note": "The failed processing step preserves the input and keeps partial output out of subsequent steps.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The image processing service must preserve the original input file when processing fails and must identify any incomplete output as unavailable for subsequent processing steps.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L16",
+      "item_sha256": "168653b0b8cfeca437450e24bff74c53687459e3da3b18ca9df5c5ab53ecd0a1",
+      "note": "Objekt, Vorgänger und Ergebnisversion sind als Grundlage für die zeitliche Folge klar aufgeführt.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "История изменений должна содержать идентификатор объекта, предыдущую версию и полученную версию для каждой подтверждённой операции, чтобы сохранялась возможность определить порядок изменений.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L02",
+      "item_sha256": "67bb8c8a01861b2c91c46612b1300fb9c563f3e9556da1121d1d6a485f5182e6",
+      "note": "The zoom change must preserve both layer selection and visibility. The default layer gives a clear counterexample.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The map viewer must retain the selected layer and its visibility setting when the user changes the zoom level, without replacing the selected layer with the default layer.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-S03",
+      "item_sha256": "8a0a853e5ea70b7cc4ce843b32696ed49d14aae96addd2f02da9bf0d36ca4efc",
+      "note": "「交換データ」beschreibt klar den Geltungsbereich der UTF-8-Vorgabe.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "交換データにはUTF-8を使用すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L20",
+      "item_sha256": "5d919b73dbd01df758f09989d97e80c9390a24a6f21cbd70be4cb2177efd760c",
+      "note": "The conflicting identifier is returned and neither of the two files may be stored.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The attachment service must reject a request containing two different files with the same attachment identifier and return the conflicting identifier without storing either file.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L13",
+      "item_sha256": "a149a6436215c3011727cc28cc42165cb4ea33f1fe3b2a046f0ed83ee6725f17",
+      "note": "Los permisos derivados del grupo y los concedidos por separado se distinguen con precisión.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Cuando se retire a una persona de un grupo, el sistema deberá eliminar únicamente los permisos derivados de ese grupo y mantener los permisos que se hayan concedido por separado.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L02",
+      "item_sha256": "a54d1f4a9091bba102a7459b043ffadadc72cb62ee22ecca84e676fa8df12604",
+      "note": "Die Zoomänderung lässt Auswahl und Sichtbarkeit der Kartenebene unberührt. Die Standardebene ist ein klarer Gegenfall.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O visualizador de mapas deverá manter a camada selecionada e sua configuração de visibilidade quando o usuário alterar o nível de ampliação, sem substituir a camada pela opção padrão.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L20",
+      "item_sha256": "eb88c74e0d0d5837c2b2f66cc0fdef8cda8b977323e8ec7f9eeac597cbba63a0",
+      "note": "注销不确认未保存内容，旧会话也不能再提交修改，例子解释了前句。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "用户退出登录之后，服务必须拒绝继续使用已经结束的会话发送的新请求，并明确区分已保存的修改与尚未确认的修改。系统不得把退出操作当作对所有未保存内容的确认，也不得让旧会话在退出后继续提交新的数据变更。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L18",
+      "item_sha256": "4b6dcc89e93a43fc4cc559a6f4f99203230eb90d0e4b9484c1bfe91982c02ecb",
+      "note": "“Todos los registros afectados” deja claro qué debe informar el servicio ante identificadores repetidos.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Si un archivo de importación contiene identificadores repetidos, el servicio deberá indicar todos los registros afectados y no podrá elegir uno de ellos sin informar del conflicto.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L04",
+      "item_sha256": "9563cc1e35ad727b3514c2ca48bf2d7d698a7520c6ecb98eacd472a97c8f77b4",
+      "note": "照合のために出力順と識別子を維持する理由が具体的。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "書き出し機能は、選択した各レコードの識別子と指定された順序を維持しなければならない。出力されたレコードを元のデータと照合できるようにし、書き出しのために新しい識別子へ置き換えてはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L12",
+      "item_sha256": "28501c75d429e743fa23c81d68ffb7b3c09e13306d588d7e551eff5b93b6055e",
+      "note": "„चुने हुए रिकॉर्ड के रूप में नहीं रखना“ wiederholt das Auswählen und verdeckt, welche Importentscheidung untersagt ist. Kennung, Konflikt und beide betroffenen Datensätze lassen sich direkt benennen.",
+      "observed_language": "hi",
+      "proposed_text": "फ़ाइल आयात करते समय यदि दो रिकॉर्ड का पहचानकर्ता एक ही हो, तो सेवा को दोनों रिकॉर्ड के बारे में बताना होगा। उपयोगकर्ता को इस टकराव की सूचना दिए बिना सेवा किसी एक रिकॉर्ड को नहीं चुन सकती।",
+      "reviewed_text": "फ़ाइल आयात करते समय एक ही पहचान वाले दो रिकॉर्ड मिलने पर सेवा को दोनों रिकॉर्ड की स्थिति बतानी होगी और किसी एक रिकॉर्ड को बिना सूचना चुने हुए रिकॉर्ड के रूप में नहीं रखना होगा।",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "en-L19",
+      "item_sha256": "cbe0b2924727232d87ab3ccdc77e7d09d9b56092865b0a680646538d2ac1b8b9",
+      "note": "Each translation refers to a particular source revision. A change to that revision triggers a review flag.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The translation workspace must show which source revision each translated entry refers to and must mark the entry as requiring review when the source revision changes.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L13",
+      "item_sha256": "b084e9d6c9b806b1a4f8f30085d34dd9070a7d8560d62b646797e5c4611eee13",
+      "note": "Alter und neuer Zeitpunkt stehen im Änderungsverlauf in einem nachvollziehbaren Zusammenhang.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "कार्य का समय बदलने पर अनुप्रयोग को पुराने और नए समय का संबंध सुरक्षित रखना होगा, ताकि परिवर्तन का इतिहास पढ़कर यह पता चल सके कि नियोजन कब और कैसे बदला था।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L18",
+      "item_sha256": "324bb741ad34c357adf0c0eacc50f9446479806afcec1e24c13de440454ec896",
+      "note": "The panel order is scoped to the current user, with the other users’ stored orders explicitly preserved.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "When a user changes the order of dashboard panels, the application must save the new order for that user while preserving the panel order stored for all other users.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L10",
+      "item_sha256": "ece74d63ef28409668ab12f59e2d8304cdc376bdb55241642690dfe8895a9a49",
+      "note": "Erfolgreiche und vor dem Start abgebrochene Aufgabe bleiben auch bei fehlenden Diagnosemeldungen gut unterscheidbar.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O painel de processamento deverá distinguir uma tarefa concluída com sucesso de uma tarefa cancelada antes de começar, mesmo quando nenhuma das duas tiver produzido mensagens de diagnóstico.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L15",
+      "item_sha256": "9f7bd84c06f4c5cf656135db8d267b6fd3f5c25a75ab2ccb7d0757a833c3d54a",
+      "note": "Noch offene Arbeit beim Erreichen der Speichergrenze darf eindeutig nicht als erfolgreich verarbeitet zählen.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Jika tugas latar belakang mencapai batas memori, layanan harus melaporkan pekerjaan yang masih tersisa dan tidak boleh menghitung catatan yang belum diproses sebagai hasil yang berhasil.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-S05",
+      "item_sha256": "3b594c6cebc82870e49d6332fd053cbef71b105b04db5c0ade67ee7bad497149",
+      "note": "„Confirmar a tarefa“ ist hier als knappe technische Vorgabe gegen eine Bestätigung bei Timeout verständlich.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Um timeout não deve confirmar a tarefa.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L14",
+      "item_sha256": "1c9ab79746c12476a3d9686954c7518584edb13c17f915408d49b57cad91d3eb",
+      "note": "空の内容とファイルの不存在を別の状態値にする指示が明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "ファイル比較サービスは、内容が空のファイルと、ファイル自体が存在しない状態を区別しなければならない。後続の処理が違いを判断できるよう、機械処理用の結果には異なる状態値を記録すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L08",
+      "item_sha256": "c94199620e32c059f0771dd21cba154ddf16474d2dde0aee292f8e025737829a",
+      "note": "復元前の完全性・プロジェクト確認と失敗時の現行データ保持が一続きで読める。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "バックアップから復元するサービスは、現在のデータを置き換える前に、バックアップの完全性と対象プロジェクトの識別子を確認しなければならない。確認に失敗した場合は、現在のデータをそのまま保持すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L16",
+      "item_sha256": "92ce057b260cbadf85e9e18521262dcad1f81312f242fbf8123662fa355eccaa",
+      "note": "Der kryptografische Prüfwert umfasst die ganze empfangene Datei. Bei Fehlschlag ist der lokale Stand eindeutig geschützt.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O serviço de sincronização deverá verificar o resumo criptográfico de todo o arquivo recebido antes de substituir a versão local e deverá preservar a versão local se a verificação falhar.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L06",
+      "item_sha256": "fd05d765ba695df6e063e0077a711dff7eedcf77b178c63d1c52cad229456fc0",
+      "note": "編集開始時と現在の版を比較し、上書き拒否後も双方の内容を確認できると読める。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "共同編集する文書への変更を保存する前に、システムは編集開始時の版と現在の版を比較しなければならない。別の利用者が新しい版を保存していた場合は上書きを拒否し、両方の内容を確認できるようにすること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L04",
+      "item_sha256": "711bb21ecbd55878c15152c0405d57856d3a069c11146a18f87060d6489d100c",
+      "note": "„dicocokkan dengan sumbernya“ erklärt, warum ursprüngliche Kennungen und Reihenfolge beim Export erhalten bleiben.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Fungsi ekspor harus mempertahankan pengenal asli setiap catatan yang dipilih dan urutan catatannya agar hasil ekspor dapat dicocokkan dengan sumbernya tanpa menebak hubungan antarcatatan.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L19",
+      "item_sha256": "9455f00cc7b01cf56dbb02d062392ff09cfe4dceb96664f1a8394445883cdc06",
+      "note": "Die angezeigte vollständige Liste grenzt die später bestätigte Mehrfachbearbeitung verständlich ein.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "एक साथ कई रिकॉर्ड बदलने से पहले अनुप्रयोग को चुने गए रिकॉर्डों की पूरी सूची दिखानी होगी और पुष्टि के बाद केवल उसी सूची के रिकॉर्डों में परिवर्तन करना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L09",
+      "item_sha256": "1a27c60380de4154b95c98a46d378a4e6d1dcb9c6b1d1084eb8358694519cfad",
+      "note": "Die Suche nach Namen mit Akzenten und die unveränderte Wiedergabe ihrer Schreibweise sind klar beschrieben.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Pencarian nama harus mendukung huruf beraksen dan menampilkan kembali ejaan asli nama dalam hasil pencarian tanpa menghapus tanda baca atau mengganti karakter yang tersimpan.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L17",
+      "item_sha256": "886cbd47d2c5969245d97224338e9dd8414c472d51c355f826438925ae598b83",
+      "note": "An attempt-specific identifier protects the stored outcome of an earlier test attempt during a retry.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The test scheduler must retain the outcome of each completed attempt under its own attempt identifier, so that a later retry cannot overwrite the recorded outcome of an earlier attempt.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L16",
+      "item_sha256": "174fad35a80308a716f17e5b3193f4768764b874440d93e3e53362df352e4fcb",
+      "note": "„versi sebelumnya“ und die Version nach der Änderung machen die nachvollziehbare Änderungsreihenfolge verständlich.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Riwayat perubahan harus menyimpan pengenal objek, versi sebelumnya, dan versi sesudah perubahan untuk setiap penyimpanan yang dikonfirmasi agar urutan perubahan dapat ditelusuri.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L03",
+      "item_sha256": "5ec7c903ae9712f6c046e9f8b1c58226220c95f93b3503d7a23a1824f5794109",
+      "note": "The timestamp of the last sample and the distinction between zero and missing make the display rule concrete.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "If a sensor stops reporting measurements, the dashboard must show the time of the last received sample and distinguish missing measurements from measurements whose recorded value is zero.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L17",
+      "item_sha256": "561ee87f41236a639720c3eec658dd5995d5f777b9ff54c05d9daebe6353148f",
+      "note": "Neue Kennung, geschützter Inhalt und bereits vorhandene Historie des Entwurfs sind sprachlich klar.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Пользователь должен иметь возможность скопировать черновик с новым идентификатором, не изменяя содержимое исходного черновика и уже накопленную историю его изменений.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L12",
+      "item_sha256": "15d4b5ccee8ac771f98ec89fb1f322977fe344dca47bad49f2431a4c09c43f6f",
+      "note": "La fecha inexistente se corrige sin tener que volver a introducir el resto del formulario.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "La aplicación deberá rechazar una fecha inexistente antes de guardar el formulario y conservar los demás campos introducidos para que el usuario solo tenga que corregir la fecha incorrecta.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L17",
+      "item_sha256": "f9a2ed790ad6850f28cff4ca51080552426f3fe75dc9fda38b5054bf4732d77e",
+      "note": "複製先の新しい識別子と、元の下書きの履歴を維持する要件が明瞭。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "利用者が下書きを複製するとき、アプリケーションは複製先に新しい識別子を割り当てなければならない。元の下書きの内容と、その下書きに既に関連付けられている変更履歴は、複製によって変更しないこと。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L19",
+      "item_sha256": "b1df17647d11319050df18940a82c58340b791aa40bd76f7b693159c6a989b3e",
+      "note": "Die festgehaltene, bestätigte Objektliste ist die eindeutige Grenze für die Massenänderung.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Перед массовым изменением приложение должно зафиксировать полный список выбранных объектов и при выполнении операции изменять только объекты из подтверждённого списка.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L15",
+      "item_sha256": "6650a57118fb30499a07efff498da696db2889139801bfb1d88548cde1079cf9",
+      "note": "Die Vollständigkeit der Sicherung und die Identität des Projekts werden vor dem Rückspielen geprüft.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "सुरक्षित प्रतिलिपि से डेटा वापस लाने से पहले सेवा को प्रतिलिपि की पूर्णता और परियोजना की पहचान जाँचनी होगी; जाँच असफल होने पर वर्तमान डेटा को बदलना नहीं चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L03",
+      "item_sha256": "9b148019dd0b9bb5e995df041955cff52b38585b76f1ea994eec5c6179b25b5f",
+      "note": "Die Rückgabe aller gewählten Filter zusammen mit dem Ergebnis erklärt die spätere Nachvollziehbarkeit der Suchbedingungen.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "खोज सेवा को उपयोगकर्ता द्वारा चुने गए सभी फ़िल्टर परिणाम के साथ लौटाने होंगे, ताकि बाद में यह स्पष्ट रहे कि सूची तैयार करते समय किन शर्तों का उपयोग किया गया था।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-S05",
+      "item_sha256": "017a1968fc767f67a23a52e35fe801ee4202915202fd087089b590483560a04f",
+      "note": "The pending job state after an HTTP timeout is explicit even in this short case.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "An HTTP timeout must leave the job pending.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-S02",
+      "item_sha256": "275a036889d7bb9c6097b65b093387e2832ee73ce12435bbe581d5c83ba8fb83",
+      "note": "The imperative clearly identifies the original SHA-256 value as the value to retain.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "Retain the original SHA-256 value.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L03",
+      "item_sha256": "cf2a1ff9061aeefc878264cf9cfecd0f3409f93ed18cc1d5523cd74c869b1e56",
+      "note": "閲覧権限の取り消し後、開いたままの一覧が次の要求を許可する理由にならないことが明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "文書の閲覧権限が取り消された場合、サービスはその権限を必要とする次の要求を拒否しなければならない。利用者が取り消し前から文書一覧を開いていても、古い表示を理由に閲覧を許可してはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-S02",
+      "item_sha256": "4cefca3366db8e62af66ef5ffdaf676ba2d6a9d6f31332fdd3191488beae6eb7",
+      "note": "„Nama berkas asli“ benennt kurz und unmissverständlich den zu erhaltenden Dateinamen.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Nama berkas asli harus dipertahankan.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L02",
+      "item_sha256": "bf4376c0920862dd21ad361e144ecd6ffa2953268c4afd80ed28126232b6c6a2",
+      "note": "Der Verfügbarkeitsstatus soll erst nach Prüfung des gesamten Dateiinhalts gesetzt werden. Das Teildateibeispiel erläutert den Zweck.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Служба загрузки должна проверять полное содержимое файла до присвоения ему состояния готовности, чтобы частично полученный файл не отображался как доступный для дальнейшей обработки.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L03",
+      "item_sha256": "623794a9f868eecd21e1036bd9527d968d8034458067089da03a27ec9f25155c",
+      "note": "Der Widerruf gilt für die folgende Anfrage, auch bei einer bereits geöffneten Seite. Der Zusammenhang ist klar.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Jika hak akses seorang anggota dicabut, sistem harus menolak permintaan berikutnya yang memerlukan hak tersebut, meskipun anggota sudah membuka halaman sebelum pencabutan dilakukan.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-S05",
+      "item_sha256": "2ba3082cb64b2a8782fffcfce535aa54b4740f6e5cd919635e75703436a3e1ae",
+      "note": "Der technische Lehnbegriff „Timeout“ ist im indonesischen Satz verständlich und darf nicht als Erfolg gelten.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Timeout tidak boleh dianggap berhasil.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L10",
+      "item_sha256": "358571acb1e63abff4c79b60763a68863c8a76220a48bc410949b7a5a39d1261",
+      "note": "Successful completion and cancellation before execution remain distinct even without diagnostic messages.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The build dashboard must distinguish a job that completed successfully from a job that was cancelled before execution, even when neither job produced diagnostic messages.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L05",
+      "item_sha256": "590bcc12004551b2874056f04e71b067ba1fb3ab77213f5a8d4b8ee3ee360d34",
+      "note": "Die entzogene Berechtigung und die darauf angewiesene nächste Anfrage sind auch im Fall der schon offenen Seite klar verbunden.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "उपयोगकर्ता की अनुमति हटाए जाने के बाद सेवा को उस अनुमति पर निर्भर अगला अनुरोध अस्वीकार करना होगा, भले ही संबंधित पृष्ठ अनुमति हटने से पहले खोला गया हो।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L16",
+      "item_sha256": "dada88f1ddf003f05886ea4c72cf85746e95f37506304b8259f71fb8873a5b51",
+      "note": "Identificador, versión anterior y versión resultante dan un referente preciso al orden de los cambios.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El historial deberá guardar el identificador del objeto, la versión anterior y la versión resultante de cada modificación confirmada, de manera que pueda reconstruirse el orden de los cambios.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L12",
+      "item_sha256": "6232cab8118639614f9854e4b0f1a1e589aa3290198353d7652dbf0197f039be",
+      "note": "日付だけを直せるよう他の入力値を残す理由が明確で自然。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "入力された日付が存在しない場合、アプリケーションは保存前にその値を拒否しなければならない。利用者が日付だけを修正できるよう、同じ入力画面に記入した他の項目の値は変更せずに保持すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L11",
+      "item_sha256": "b89cbcb4d9b0bd74e8b63de52d1cea1ef1e8077601a339e8836580850b28c718",
+      "note": "Die Übergabe an den Zustelldienst gilt ausdrücklich nicht als Beleg für das Lesen durch den Empfänger.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Служба уведомлений должна различать передачу сообщения службе доставки и подтверждение его прочтения получателем, поскольку успешная передача сама по себе не подтверждает прочтение.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L19",
+      "item_sha256": "5de5ff36b79f5517c56db3904be5da7f8144d879c194d558fb172daff47d2305",
+      "note": "La lista completa confirmada delimita los objetos que admite la modificación masiva.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Antes de aplicar una modificación masiva, la aplicación deberá fijar la lista completa de objetos seleccionados y limitar la ejecución a los objetos que figuren en esa lista confirmada.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L15",
+      "item_sha256": "d4b77b97c6fa479e7fe229ad0e8e656c41480e45013f8d6195a6eb4270273746",
+      "note": "Al alcanzar el límite de memoria se informa del trabajo pendiente y se excluyen del recuento los registros sin procesar.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Si una tarea en segundo plano alcanza su límite de memoria, el servicio deberá informar del trabajo pendiente y evitar que los registros todavía sin procesar se cuenten como resultados correctos.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L12",
+      "item_sha256": "252bddbca527e4dbcaac95dafa1d762d6baa3e8d5ab7ef4a007040e535c83842",
+      "note": "不存在的日期触发字段级纠错，其他表单值必须保留，例子具体。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "当用户输入不存在的日期时，应用程序必须在保存表单之前拒绝该日期，并明确指出需要更正的字段。为了让用户只修正出错的日期，系统应当保留同一表单内其他已经填写的值，不得因为一次日期校验失败而清空整份表单。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L07",
+      "item_sha256": "9fc9db619c5721b644fc4fd842878178ff5c97c42da67dab594802c5e6ccc6aa",
+      "note": "La zona de visualización se distingue del instante del evento almacenado.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "La vista del calendario deberá mostrar los eventos en la zona horaria elegida por el usuario sin modificar el instante almacenado de cada evento al cambiar esa preferencia de visualización.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L14",
+      "item_sha256": "5676bdfda2faa71b7308e1920b83367b85eb658276a22e2ad6a0a7b703a8016b",
+      "note": "Die beiden unterschiedlichen Statuswerte für eine leere und eine nicht gefundene Datei sind klar.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Layanan perbandingan berkas harus membedakan berkas kosong dari berkas yang tidak ditemukan dan mencatat kedua keadaan tersebut dengan nilai status yang berbeda dalam hasil terstruktur.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L09",
+      "item_sha256": "f65f48e4abdcacb62f604f910a4cbcbc53ab02e40416ed441518ca4869ae3aa6",
+      "note": "Die feminine Form „करनी होगी“ passt hier schlecht zu „दिनांक“. Mit „तारीख“ und einer direkten Formulierung werden Ablehnung und Erhalt der übrigen Felder natürlich lesbar.",
+      "observed_language": "hi",
+      "proposed_text": "फ़ॉर्म सहेजने से पहले अनुप्रयोग को अमान्य तारीख अस्वीकार करनी होगी। बाकी फ़ील्ड में भरे गए मान बने रहने चाहिए, ताकि उपयोगकर्ता केवल गलत तारीख ठीक कर सके।",
+      "reviewed_text": "अनुप्रयोग को अमान्य दिनांक सुरक्षित करने से पहले अस्वीकार करनी होगी और प्रपत्र के अन्य भरे हुए भागों को यथावत रखना होगा, ताकि केवल गलत दिनांक सुधारनी पड़े।",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "en-L06",
+      "item_sha256": "e978e6a690858004c7c40603705af8e650fa1b8113d573f0a21231782aafb16f",
+      "note": "Conflicting names must be reported before moving anything, and existing destination files remain unchanged.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "When the user restores a deleted folder, the application must report any conflicting destination names before moving files and must leave the existing destination files unchanged.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-S01",
+      "item_sha256": "4d01d137b6ee3bbcf68a6dd00f4769d90b0b78e7d635e42d0c39c9b66738e405",
+      "note": "„Пустой идентификатор“ ist das eindeutig bestimmte Objekt der Zurückweisung.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Пустой идентификатор должен быть отклонён.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-S02",
+      "item_sha256": "afc0818a6567bf7990e6f042078e6d8b876e5cf2da12f252265f5cf5c6474dd6",
+      "note": "「元のファイル名」ist eine klare Bezeichnung des zu erhaltenden Namens.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "元のファイル名を保持すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-S03",
+      "item_sha256": "f77808ddfe7929f13816d2551249fc90bac3d82bafd94c1555450d1264e7c65f",
+      "note": "El uso de UTF-8 se refiere inequívocamente a la respuesta.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "La respuesta debe usar UTF-8.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L19",
+      "item_sha256": "3b69a337e89e27f613247b5a916c49ad558c7784af4e2fff73ceeb285e9d9759",
+      "note": "对象列表须经确认，后台后来出现的对象要单独确认，范围定义明确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "执行批量修改之前，应用程序必须确定完整的目标对象列表，并让用户确认本次操作涉及的范围。实际执行时只能修改这份已确认列表中的对象，不得因为后台数据发生变化就自行加入其他对象；新增对象必须经过单独的确认。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L12",
+      "item_sha256": "275f55fcd69fa3858fe620ac421251b10f09ee60c664d000b1e412c5baf147c5",
+      "note": "Das leere Ergebnis führt die angewendeten Filter mit. Die Zeilen eines früheren Berichts werden ausdrücklich ausgeschlossen.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Quando nenhum registro atender aos filtros de um relatório, o gerador deverá produzir um resultado vazio com os filtros utilizados, sem reutilizar linhas de um relatório anterior.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L04",
+      "item_sha256": "3eb0025a87800db6000b0077e4a1cef5db388c62fb3b0a27cb8022d48fbab30b",
+      "note": "„порядок каждой … записи“ ordnet die Reihenfolge der einzelnen Aufzeichnung zu. Gemeint ist die Reihenfolge der ausgewählten Datensätze untereinander.",
+      "observed_language": "ru",
+      "proposed_text": "При экспорте система должна сохранять исходный идентификатор каждой выбранной записи и заданный порядок записей, чтобы результат можно было однозначно сопоставить с исходными данными.",
+      "reviewed_text": "При экспорте система должна сохранять исходный идентификатор и установленный порядок каждой выбранной записи, чтобы результат можно было однозначно сопоставить с исходными данными.",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "hi-L16",
+      "item_sha256": "4f850d1b2563d0bb956f145a3978ae3e8ea77b08d47ac9e34b4fc71f0bbb5a71",
+      "note": "Abgeschlossene und verbleibende Arbeit werden bei erschöpftem Speicher klar voneinander unterschieden.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "यदि पृष्ठभूमि में चल रहा कार्य निर्धारित स्मृति सीमा तक पहुँचता है, तो प्रणाली को पूरा हो चुका और बाकी बचा काम अलग बताना होगा, न कि पूरे कार्य को सफल घोषित करना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L01",
+      "item_sha256": "c52868b4338baede51086c6cb110035862cac4cc866852718185440fab010930",
+      "note": "Die gespeicherten Filter werden mit denselben Bedingungen auf aktuellen Daten erneut verwendet.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Ketika pengguna menyimpan pencarian, aplikasi harus menyimpan seluruh filter yang dipilih agar pencarian dapat dijalankan kembali dengan syarat yang sama pada data terbaru.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L08",
+      "item_sha256": "25bc54668a766a985bb67f2e3d171b3deeaeda23960a364409f8ad1529507d32",
+      "note": "Prüfung der Vollständigkeit und Projektidentität vor dem Ersetzen sowie das Beibehalten alter Daten sind verständlich.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Layanan pemulihan harus memeriksa kelengkapan cadangan serta identitas proyek sebelum mengganti data yang ada dan membiarkan data lama tetap utuh apabila pemeriksaan gagal.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L09",
+      "item_sha256": "7efb1077f296c5de64912076f625f055ee7dc756171608cc7ed805ee8120a793",
+      "note": "Changing the display language preserves the device ID, configuration values and identifiers used for communication.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "After a device changes its display language, the settings service must retain the device identifier and previously stored configuration values without translating identifiers used for communication.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L08",
+      "item_sha256": "7fdda68e3b0ca2aac87c3a3f4fe16f8a90ae7f7abca70a946daa40092e029633",
+      "note": "The displayed revision at comment creation fixes which document version the saved annotation belongs to.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The annotation editor must associate each saved comment with the document version that was displayed when the comment was created, rather than silently attaching it to a later version.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L12",
+      "item_sha256": "67a0896a0386f5ad423b8198582d4b8e5c8d6163392038cfa2b783d96b7b735a",
+      "note": "Ungültiges Datum und beibehaltene übrige Eingaben ergeben einen klaren Reparaturablauf für das Formular.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Aplikasi harus menolak tanggal yang tidak sah sebelum formulir disimpan dan mempertahankan isian lainnya agar pengguna dapat memperbaiki tanggal tanpa mengulang seluruh pengisian.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L02",
+      "item_sha256": "084cbbd08462aa8ec7524b32621223e3f5b42abf3cf3cfc0d6e00c591e1bee8f",
+      "note": "La comprobación del archivo entero evita que una transferencia parcial se muestre como terminada.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El servicio de carga deberá comprobar el contenido completo de cada archivo antes de marcarlo como disponible, de modo que una transferencia incompleta no aparezca como una carga terminada.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L04",
+      "item_sha256": "30b0fe690c5c4c4ee58f5e87cb647dbd32b1d71638bf9657a8ba880f472651c2",
+      "note": "Persistentes Speichern der Eingabe ist die klare zeitliche Voraussetzung für die Annahmebestätigung.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O processador de tarefas deverá confirmar a aceitação de uma solicitação somente depois de armazenar seus dados de entrada de forma persistente, permitindo identificar solicitações que não foram aceitas.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L13",
+      "item_sha256": "8572afdce8472b26b9164ce57c48e174438b250d5362889e079459d4b65dd3bf",
+      "note": "Effective dates on location changes support a historical lookup without editing the location history.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The equipment register must record the effective date of each location change and allow a reader to determine the recorded location at a requested date without modifying the change history.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L14",
+      "item_sha256": "6a85fd4e463072e338ee38e2b37c88b32d0160766c779f73285e012a744931f9",
+      "note": "Die Zeilenumbrüche bleiben beim Kopieren in den Texteditor erhalten. Der Ausschluss einer Ersetzung durch Leerzeichen konkretisiert das.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "A aplicação deverá preservar as quebras de linha ao copiar o conteúdo de uma célula de tabela para um editor de texto simples compatível, sem substituir essas quebras por espaços.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L01",
+      "item_sha256": "68136dcbae9617d0a159f327e814285edfcb0b7c46259050a6c00d38cf8b3b2b",
+      "note": "Der reservierte Zeitraum wird erst nach gespeichertem Storno freigegeben. Der genannte Schreibfehler erklärt die Reihenfolge.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Quando uma reserva de equipamento for cancelada, o serviço deverá liberar o período reservado somente após registrar o cancelamento, para impedir reservas simultâneas causadas por uma falha de gravação.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L09",
+      "item_sha256": "8029df7e4c271a1118073a5865affc531535f93417969d5d1873efbac8494d68",
+      "note": "La búsqueda admite acentos y conserva la escritura guardada, incluidos los signos de puntuación.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El buscador deberá admitir nombres con caracteres acentuados y mostrar la escritura original en los resultados, sin eliminar signos de puntuación ni sustituir los caracteres guardados.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L16",
+      "item_sha256": "5bb30e058e58971aa30e43b9146424dff33ecbedc9c9b464ae8e9336aafcbcd8",
+      "note": "対象の識別子と変更前後の版を保存して履歴を上書きしないという要件が明瞭。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "変更履歴には、確定した各変更について対象の識別子、変更前の版、変更後の版を記録しなければならない。後から変更の順序を追跡できるよう、過去の履歴を新しい変更の情報で上書きしないこと。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L04",
+      "item_sha256": "ef53900e024defde6d017962aed6fcc9d5dc5eda4ebfc50a5ffe520446ee1a2c",
+      "note": "La comparación con los registros de origen explica por qué se conservan identificadores y orden de exportación.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "La función de exportación deberá conservar el identificador original de cada registro seleccionado y su orden, para permitir la comparación del archivo exportado con los registros de origen.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L15",
+      "item_sha256": "10a5dcee2b636ce2e5af383fe42d7aa7cf9360a4cbef665b1e77c58d8f6dd071",
+      "note": "达到内存上限后，已完成与待处理工作要分开报告，剩余范围也要可识别。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "当后台任务达到规定的内存上限时，服务必须分别报告已经完成的工作和仍然等待处理的工作。尚未处理的记录不得计入成功数量，任务也不得仅因停止了继续分配内存就被标记为全部完成；剩余范围必须能够被明确识别。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L13",
+      "item_sha256": "032424638e1464b21335f3b41bac64337910ad802ed5e0b3799a42477d341b96",
+      "note": "Die Herkunft der Rechte grenzt den Entzug beim Ausscheiden aus der Gruppe klar ein.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "При удалении участника из группы система должна отзывать только разрешения, полученные через эту группу, и сохранять разрешения, которые были предоставлены участнику независимо от неё.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L05",
+      "item_sha256": "98e04eaf8c28fda1f35d0cfd66cb5974c04b35e6e3ed1d3259a1a59161b27761",
+      "note": "The round trip explicitly preserves spelling, punctuation, spaces and non-basic-Latin characters in contributor names.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "The media catalogue must preserve the original spelling of every contributor name during export and import, including punctuation, spaces and characters outside the basic Latin alphabet.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-L15",
+      "item_sha256": "a034d4004374cd6ff8f4a6a688f4f45701aba9e58a94ef2216a857dd3b562243",
+      "note": "An unknown required option blocks acceptance of jobs and must be identified in the structured diagnostic.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "If a configuration file contains an unknown required option, the service must reject that configuration before accepting jobs and identify the unsupported option in its structured diagnostic result.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L06",
+      "item_sha256": "4db3e2dc757fde8ceba4c3e92607a0cfbaaf07b42724767689198c9ed3c95cb2",
+      "note": "La versión posterior confirmada por otra persona da una condición concreta para rechazar el guardado.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Antes de guardar cambios en un documento compartido, el sistema deberá comprobar su versión y rechazar la operación si otro usuario ya ha confirmado una versión posterior del mismo documento.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L06",
+      "item_sha256": "10e7ac108e9d4dc85f2e2ff46cf8bb6859269216b423d523d1264ba8899e887c",
+      "note": "Die Formulierung legt die Namenskonfliktmeldung vor das Verschieben und schützt schon vorhandene Zieldateien.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Ao restaurar uma pasta excluída, a aplicação deverá informar conflitos de nomes no destino antes de mover os arquivos e manter inalterados os arquivos que já existam nesse destino.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L09",
+      "item_sha256": "24a4dab9725fcdcad5ba5c67d675a0c7a1867539200a82c94c17b9b7e368cbf7",
+      "note": "Der Text beschreibt Suche mit diakritischen Zeichen und unveränderte Wiedergabe der Originalschreibweise verständlich.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Поиск должен поддерживать имена с диакритическими знаками и выводить в результатах исходное написание имени без удаления знаков препинания или замены сохранённых символов.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L20",
+      "item_sha256": "98010755e261cbfb95af1214c9980ef7d214814441f65ab100f71d343d296072",
+      "note": "Die Gegenüberstellung „несохранённые“ und „подтверждены“ wechselt von Speicherung zu Bestätigung. Sie lässt unklar, ob bestätigte Änderungen auch gespeichert sind.",
+      "observed_language": "ru",
+      "proposed_text": "После завершения сеанса служба должна отклонять новые запросы с его идентификатором. Изменения, которые не были сохранены, нельзя показывать как сохранённые.",
+      "reviewed_text": "После завершения сеанса служба должна отклонять запросы с идентификатором завершённого сеанса и явно различать несохранённые изменения и изменения, которые уже были подтверждены.",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "hi-L08",
+      "item_sha256": "d974261d3efb4e3976b00b5b0613e311f185db4fd7768f704eb2d7ad70503fbc",
+      "note": "Der Erhalt der ursprünglichen Datensatzidentität ist klar auf den späteren Abgleich mit der Quelle bezogen.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "डेटा निर्यात करते समय सेवा को प्रत्येक चुने हुए रिकॉर्ड की मूल पहचान बनाए रखनी होगी, ताकि निर्यात की गई फ़ाइल को स्रोत रिकॉर्ड से स्पष्ट रूप से जोड़ा जा सके।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L01",
+      "item_sha256": "40f73d6ede95fcd1a2b350a82129112665f54c25184c625f4461bce8ccf03b8d",
+      "note": "Gleiche Suchbedingungen auf aktuellen Daten erläutern die Funktion der gespeicherten Filter.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "При сохранении поискового запроса приложение должно сохранять все выбранные фильтры, чтобы пользователь мог повторить поиск с теми же условиями по актуальному набору данных.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L17",
+      "item_sha256": "59a178a1072aaf32068295180ad9616b5afd3d4d6f759ac63e8d46f5154a94ed",
+      "note": "Die Quelle der Berechtigungen erklärt verständlich, was beim Entfernen des Mitglieds entzogen werden darf.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "किसी समूह से सदस्य हटाए जाने पर केवल उस समूह से मिली अनुमतियाँ हटनी चाहिए; सदस्य को स्वतंत्र रूप से दी गई अनुमतियों का रिकॉर्ड बिना अलग आदेश के नहीं बदलना चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L11",
+      "item_sha256": "bcd93e2b6720430086ba7c742424d7c15bf137b78ff00116d1a7bb7803f82fc6",
+      "note": "Versandvorgang und Lesebestätigung sind ausdrücklich verschiedene Ereignisse. Erfolgreicher Versand allein genügt nicht.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "प्रणाली को संदेश भेजने की सफल प्रक्रिया और प्राप्तकर्ता द्वारा संदेश पढ़े जाने की पुष्टि में अंतर रखना होगा; केवल भेजे जाने से पढ़े जाने की पुष्टि नहीं बननी चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L06",
+      "item_sha256": "85712c9b861b2cd6e70648df1c68081f11f429a1d87364c5e744e74d91ad3b90",
+      "note": "Die Fassung des gemeinsam bearbeiteten Dokuments entscheidet klar darüber, ob das Speichern zugelassen wird.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Sebelum menyimpan perubahan pada dokumen bersama, sistem harus memeriksa versi sumbernya dan menolak penyimpanan jika versi tersebut sudah digantikan oleh perubahan pengguna lain.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L02",
+      "item_sha256": "2e26a53b3753e00aaafc4688353e6c09ffbb3ffe7b7fb2ed840ada75e1fc8c54",
+      "note": "Die vollständig empfangene und geprüfte Datei ist verständlich von der nur teilweise empfangenen Datei abgegrenzt.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Layanan unggahan harus memeriksa isi berkas secara lengkap sebelum menyatakan unggahan selesai, sehingga berkas yang hanya diterima sebagian tidak ditampilkan sebagai berkas yang tersedia.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-S01",
+      "item_sha256": "2e6a78c53d61c0f1cc4f363ac696a2b37dfe887c97a6c96161014c064b6f93c8",
+      "note": "„Pengenal kosong“ ist eine natürliche Kurzbezeichnung für den leeren Bezeichner.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Pengenal kosong harus ditolak.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L07",
+      "item_sha256": "449a8c4c3a0d9888aa89b91df37c91ee9e46a0c2384ff093503aff96a8cb2735",
+      "note": "「時間帯」kann ein Tageszeitfenster bezeichnen. Für den gewählten geografischen Zeitbezug ist「タイムゾーン」eindeutig.",
+      "observed_language": "ja",
+      "proposed_text": "予定表は、利用者が選択したタイムゾーンで予定の日時を表示しなければならない。表示用のタイムゾーンを切り替えても、保存済みの予定が指す時点は変わらず、予定自体が別の時刻に移ったものとして扱ってはならない。",
+      "reviewed_text": "予定表は、利用者が選択した時間帯に合わせて予定の日時を表示しなければならない。表示用の時間帯を変更しても、保存されている実際の時点を変更せず、同じ予定が別の時点へ移動したように扱わないこと。",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "hi-L20",
+      "item_sha256": "ba245038127051928c09485f36f62a8d35d8299d79686285b513a64a9271d787",
+      "note": "„असुरक्षित“ kann „unsicher“ statt „ungespeichert“ bedeuten. Nach dem Abmelden soll der Speicherzustand eindeutig bezeichnet sein.",
+      "observed_language": "hi",
+      "proposed_text": "उपयोगकर्ता के लॉग आउट करने के बाद सेवा को समाप्त हो चुके सत्र से आने वाले नए अनुरोध अस्वीकार करने होंगे। जो बदलाव सहेजे नहीं गए हैं, उन्हें सहेजे गए बदलावों के रूप में नहीं दिखाना चाहिए।",
+      "reviewed_text": "उपयोगकर्ता के बाहर निकलने के बाद सेवा को समाप्त सत्र से आने वाले अनुरोध अस्वीकार करने होंगे और असुरक्षित परिवर्तनों को पहले से सुरक्षित जानकारी से स्पष्ट रूप से अलग रखना होगा।",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "ja-L02",
+      "item_sha256": "95e6cb047f95b918e7627b477f37854112ffb8d395e7a70640c20c826244d2e7",
+      "note": "アップロードの完了条件と、通信が切れた際の未完了表示が明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "ファイルをアップロードするサービスは、内容を最後まで受信して確認する前に、そのファイルを利用可能として扱ってはならない。途中で通信が切れた場合は、受信が完了していないことを結果に明示すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L18",
+      "item_sha256": "a0dd0c8ef16a9ad83aa84a964e7e085584fa3b719ba0af7739aeb0939a15afe0",
+      "note": "Alle betroffenen Importeinträge müssen genannt werden. Die Auswahl nur eines kollidierenden Eintrags ist klar ausgeschlossen.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Если импортируемый файл содержит повторяющиеся идентификаторы, служба должна сообщать обо всех затронутых записях и не должна молча выбирать одну из конфликтующих записей.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-S04",
+      "item_sha256": "ab6bf25aac2ac358eb9f26f903ab7ee5d538c18248664d4bebfb96f19e6c9f55",
+      "note": "Die unveränderte Zustandsbedingung im Fehlerfall ist kurz und verständlich formuliert.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "त्रुटि होने पर स्थिति नहीं बदलनी चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L06",
+      "item_sha256": "d0c5e0fc332c2fd1346de4e2989bb236b09dda5840875e6d35e563573e4bad7f",
+      "note": "Die schon von einem anderen Benutzer gespeicherte neuere Version erklärt, warum das Schreiben abgelehnt wird.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "Перед сохранением изменений в общем документе система должна проверять его версию и отклонять запись, если другой пользователь уже сохранил более новую версию этого документа.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-S02",
+      "item_sha256": "17e7a50890eb12e5fd71dd0c432450b6e5c614219feb9f7b2c7f4c89fdb9c1ac",
+      "note": "El imperativo identifica sin ambigüedad el nombre de archivo que se debe conservar.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Conserve el nombre original del archivo.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L20",
+      "item_sha256": "1a6efc34f8d7362f5a04f0ed97ee2e2960c5c26c4d5b9e59214f4b15760af2db",
+      "note": "終了したセッションでの新規要求を拒否し、未保存内容を保存済みと表示しないことが具体的。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "利用者がログアウトした後、サービスは終了したセッションを使用する新しい要求を拒否しなければならない。保存が確定した変更と未保存の変更を区別し、未保存の内容を保存済みとして表示してはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L15",
+      "item_sha256": "c7019109c5c46dfdb68c8814bb790c4b005feb8bd5df2a218023ebfe967b4cca",
+      "note": "Restarbeit und erfolgreich abgeschlossene Datensätze sind bei ausgeschöpftem Speicher deutlich unterschieden.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "При достижении предела памяти фоновая задача должна сообщать объём оставшейся работы и не должна учитывать ещё не обработанные записи как успешно завершённые результаты.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-S03",
+      "item_sha256": "2a73bca4c9565dec83670e01d90b338b1bad42a2bc5f7542a3b895f40a7c10ec",
+      "note": "„Limite de tentativas“ bezeichnet einen Höchstwert von drei Versuchen.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O limite de tentativas deve ser três.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L09",
+      "item_sha256": "65185a5c6f9f53ae610efecbdfa23f24da50d10d64b5ac5e942ab8c3adf72d64",
+      "note": "Anzeigesprache, gespeicherte Werte und technische Kennungen sind klar voneinander abgegrenzt.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Quando o usuário mudar o idioma da interface, a aplicação deverá manter os identificadores dos dispositivos e os valores de configuração armazenados, sem traduzir identificadores usados na comunicação.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-S02",
+      "item_sha256": "b6dc018482d1a4e067387436a0b52eaaa836023fb5456900a275e0e700b26fa4",
+      "note": "Der kurze Imperativ benennt den ursprünglichen SHA-256-Wert eindeutig.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Preserve o valor SHA-256 original.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L20",
+      "item_sha256": "f3df92426bc92bab15fc3018f3a60c632b5e835e5e146ce5ce27a15ac2a3743e",
+      "note": "Se rechazan las solicitudes de la sesión finalizada. El segundo criterio distingue los cambios pendientes de los guardados.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Después del cierre de sesión, el servicio deberá rechazar las solicitudes que usen la sesión finalizada y distinguir los cambios pendientes de los cambios que ya se hayan guardado correctamente.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L08",
+      "item_sha256": "6eec4ad9b1a31060a233581d3a827ff8b9b435aabcee81abe3f881b203f4f615",
+      "note": "La integridad de la copia, su proyecto y la conservación de los datos ante un fallo están expresados con claridad.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Antes de restaurar una copia de seguridad, el servicio deberá comprobar su integridad y la identidad del proyecto al que pertenece, y conservar los datos actuales si alguna comprobación falla.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L03",
+      "item_sha256": "33dca9fbf12416c6738c71b5ef673ff6d39ee471ca0742149f6da84e9eb6eadb",
+      "note": "La lista abierta anteriormente no conserva el permiso para la siguiente solicitud de lectura.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Después de retirar un permiso de lectura, el sistema deberá rechazar la siguiente solicitud que dependa de ese permiso, aunque el usuario haya abierto la lista de documentos con anterioridad.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-L10",
+      "item_sha256": "2daeeb18b24d29b3a3472ebde010a97c6ce2f44693514cc48006325b3b382a8c",
+      "note": "El estado cancelado y la prohibición de reejecutar automáticamente el trabajo tras el reinicio son claros.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "Un trabajo de impresión cancelado deberá permanecer registrado con ese estado y no podrá ejecutarse de nuevo automáticamente cuando se reinicie el servicio de impresión.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "en-S04",
+      "item_sha256": "03585b041beff92dd3d18b5c687d2900f1837d7f74bc0a9dcf0f18c4fda0376d",
+      "note": "The short imperative specifies both the JSON response and the Boolean type of the success field.",
+      "observed_language": "en",
+      "proposed_text": "",
+      "reviewed_text": "Return JSON with a Boolean success field.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L11",
+      "item_sha256": "0d2cf54dc1811e3c26313c02ce779d053b743a994905739719c8a764c9ed545b",
+      "note": "Eingabedatei und unvollständige Ausgabe werden bei einem Bildverarbeitungsfehler verständlich unterschiedlich behandelt.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Se o processamento de uma imagem falhar, o serviço deverá preservar o arquivo original e marcar qualquer arquivo de saída incompleto como indisponível para as próximas etapas.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "pt-L03",
+      "item_sha256": "0feea242710e7622e1499ca12c4be892edca36ca78e170b7805b4f24371be98c",
+      "note": "Der Zeitstempel der letzten Probe erläutert die Unterscheidung zwischen ausbleibender Messung und gemessener Null.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "Se um sensor deixar de enviar medições, o painel deverá informar o horário da última amostra recebida e distinguir a ausência de dados de uma medição cujo valor registrado seja zero.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L14",
+      "item_sha256": "57b1d74b3ccc464ca64f1cce58a32ce1a842b9ac2ed38f884ae939bc196a455d",
+      "note": "空文件与不存在的文件必须使用不同状态值，零长度的例子说明了原因。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "文件比较服务必须把空文件与不存在的文件作为不同状态处理，并在机器可读的结果中使用不同的状态值。后续处理应当能够仅依据这些结果判断文件是否实际存在，而不必从文件大小为零这一信息推测文件是否已经被删除。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-S04",
+      "item_sha256": "b02b982de4c60e212933773826f199f5989c99d23614f9411927fd477b9ce62a",
+      "note": "„dibatasi tiga kali“ setzt für die Wiederholungsversuche eine verständliche Obergrenze.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Percobaan ulang dibatasi tiga kali.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L11",
+      "item_sha256": "6a26d1b4597f1140462e15d9503f236c60a43b5e34e2573b06ace505e49238ce",
+      "note": "消息交给传输服务与收件人已读分别描述，禁止凭提交成功生成阅读确认。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "通知服务必须区分消息已经交给传输服务与收件人已经阅读消息这两种不同情况。成功提交消息只能作为传输阶段的记录，不能自动生成阅读确认，也不能让后续界面把尚未得到阅读确认的消息显示为已经被收件人阅读。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L01",
+      "item_sha256": "848638008400e203951812ab45d841a9d00ff9c4d5f18dfa0b4b4aa3e4abe1c3",
+      "note": "保存した絞り込み条件を再利用し、最新データから結果を求めることが自然に説明されている。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "利用者が検索条件を保存したとき、アプリケーションは選択されたすべての絞り込み条件を保持しなければならない。保存した検索を再度実行する場合も同じ条件を使用し、最新のデータに基づいて結果を計算すること。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L10",
+      "item_sha256": "1128987cb10aef85aa6707ef27d18a026c79f2b58793472634eee7e4a20a453d",
+      "note": "Der sichtbare Abbruchstatus und die ausbleibende automatische Ausführung nach dem Neustart sind eindeutig.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Pekerjaan cetak yang dibatalkan harus tetap tercatat dengan status dibatalkan dan tidak boleh dijalankan kembali secara otomatis ketika layanan pencetakan dimulai ulang.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "es-S01",
+      "item_sha256": "b0d9c447405e09cee8fc855b44b130d249810a28c8062b83234856a2f023f45c",
+      "note": "El identificador vacío está definido claramente como entrada que se debe rechazar.",
+      "observed_language": "es",
+      "proposed_text": "",
+      "reviewed_text": "El sistema debe rechazar un identificador vacío.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L13",
+      "item_sha256": "58bb6139a312df87feb534b2f24c126c55c91dca9d02caab279ad9d4a716b9af",
+      "note": "グループ由来の権限だけを取り消す条件と、個別に付与された権限の扱いが明確。",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "利用者をグループから削除した場合、システムはそのグループを通じて与えられた権限だけを取り消さなければならない。別の手段で個別に与えられた権限については、追加の指示がない限り変更しないこと。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L09",
+      "item_sha256": "b58378ee981c5791d4448c61ae4a52f354b3e69417afb84c0f95ec75b5243bdf",
+      "note": "匹配用的简化字符串不得回写原名，显示时也不得删去空格或标点，含义明确。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "搜索功能必须支持包含附加符号的名称，并且在结果中保留名称原来存储的写法。系统可以采用规定的匹配方式寻找对应记录，但不得把用于匹配的简化字符串写回原始名称，也不得在显示时擅自删除空格或标点符号。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L20",
+      "item_sha256": "8120e08d2cb82bf2e046456dc1e8f151780f282c54e854a6fadadab082b33e12",
+      "note": "„belum tersimpan“ und „sudah dikonfirmasi“ vermischen Speicherung und Bestätigung. Ein eindeutiges Begriffspaar erhält die Aussage über die noch offenen Änderungen.",
+      "observed_language": "id",
+      "proposed_text": "Setelah pengguna keluar, layanan harus menolak permintaan baru yang memakai sesi yang sudah berakhir. Perubahan yang belum disimpan tidak boleh ditampilkan sebagai perubahan yang sudah disimpan.",
+      "reviewed_text": "Setelah pengguna keluar, layanan harus menolak permintaan yang menggunakan sesi yang telah diakhiri dan membedakan perubahan yang belum tersimpan dari perubahan yang sudah dikonfirmasi.",
+      "verdict": "correct"
+    },
+    {
+      "item_id": "pt-L20",
+      "item_sha256": "a5a5fea888fad79908ecb41a98a6431a3ef8fa0031a8d3d798825e973d3c14e6",
+      "note": "Gleiche Anhangkennung bei unterschiedlichen Dateien ist ein klarer Konflikt. Keine der beteiligten Dateien soll gespeichert werden.",
+      "observed_language": "pt",
+      "proposed_text": "",
+      "reviewed_text": "O serviço de anexos deverá rejeitar uma solicitação com arquivos diferentes que usem o mesmo identificador de anexo e informar o conflito sem armazenar nenhum dos arquivos envolvidos.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L10",
+      "item_sha256": "22165874573ae69604affe140ba26211c33b299f6c7bfb60fb4faefa730a3fda",
+      "note": "Ein vor dem Start abgebrochener Auftrag behält seinen Status und darf nach dem Dienstneustart nicht selbsttätig starten.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "यदि किसी कार्य को शुरू होने से पहले रद्द किया जाता है, तो कार्य सूची में उसकी स्थिति रद्द के रूप में सुरक्षित रहनी चाहिए और सेवा दोबारा शुरू होने पर उसे स्वयं नहीं चलाना चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "zh-L18",
+      "item_sha256": "f8ff44ce4298a34d6e457420ddd7344fad65532565222c36bd98a0966098677a",
+      "note": "重复标识涉及的所有记录均要报告，冲突解决前不得直接写入或静默选取首末条目。",
+      "observed_language": "zh",
+      "proposed_text": "",
+      "reviewed_text": "如果导入文件包含使用同一标识符的多条记录，导入服务必须报告所有涉及冲突的记录，并在冲突处理完成之前阻止这些记录被直接写入。系统不得因为记录出现的位置不同而静默选择第一条或最后一条，也不得隐藏其余冲突内容。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L02",
+      "item_sha256": "dfdb1c4ffffaf333d48aef911b06d41f61d10cb07ffb6de1866f5508c1310077",
+      "note": "Der letzte erfolgreiche Übertragungsschritt bleibt erkennbar. Ein unvollständig empfangenes Dokument darf nicht als vollständig erscheinen.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "यदि दस्तावेज़ भेजते समय नेटवर्क का संपर्क टूट जाता है, तो प्रणाली को अंतिम सफल चरण का विवरण सुरक्षित रखना होगा और अधूरे दस्तावेज़ को पूरा प्राप्त हुआ नहीं दिखाना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L11",
+      "item_sha256": "8de2e7d9b9285948f318c12e28350cb28df1a950e4e5f2e6c8ed634719865396",
+      "note": "Die Übergabe an den Zustelldienst und das Lesen durch den Empfänger sind zwei klar benannte Ereignisse.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Sistem pemberitahuan harus membedakan pesan yang berhasil diserahkan kepada layanan pengiriman dari pesan yang sudah dibaca penerima, karena kedua kejadian itu memiliki arti berbeda.",
+      "verdict": "accept"
+    }
+  ],
+  "format_version": 2,
+  "id": "1f6d407a-072d-5f7a-a4d8-01161a7eb14c",
+  "method": "original_text_without_detector",
+  "model": "OpenAI Codex (GPT-6)",
+  "module_id": "language-corpus",
+  "module_sha256": "d321c8b4b49f150e308f3c4723e821a51b12c6dc2610e30a06f70fc65e1fadbf",
+  "review_kind": "ai_language"
+}

@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.120
+## Version 0.2.121
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.120` |
+| Dokumentversion | `0.2.121` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 3. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.120 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.121 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -1673,15 +1673,15 @@ Produktposition.
 
 Ausdrücklicher Nutzerauftrag vom 20. November 2026: `reviews/` MUSS eine kleine,
 offline nutzbare gemeinsame HTML-Oberfläche und passive austauschbare JSON-Module
-für menschliche Abnahmen enthalten. Der Sprachkorpus ist das erste Modul, kein
-Spezialfall im gemeinsamen Auswerter. Ein weiteres Modul MUSS ohne Änderung an
+für menschliche Abnahmen enthalten. Auch der Sprachkorpus als erstes Modul
+verwendet für persönliche Beiträge das gemeinsame Verfahren. Ein weiteres Modul MUSS ohne Änderung an
 Oberfläche/Auswerter durch Daten hinzukommen können. Die gemeinsam versionierte
 Formatbeschreibung in `reviews/GUIDE.md` konkretisiert Format 1. Das Werkzeug
 MUSS mit der Python-Standardbibliothek ab 3.10 aus einem Clone benutzbar sein.
 
 Ein Modul bindet stabile Modul-/Teil-/Prüfpunkt-IDs, Zweck, Herkunft, Kriterien,
 persönliche Fachbestätigung je Teil, Originaldaten und eine positive erforderliche
-Revieweranzahl. Ein Ergebnis MUSS Modulhash, exakten Prüfpunkt-/Kriterienhash,
+Revieweranzahl. Ein persönliches Ergebnis in Format 1 MUSS Modulhash, exakten Prüfpunkt-/Kriterienhash,
 Reviewername, E-Mail, UTC-Zeit, UUID, persönliche Prüfung und ausdrückliche
 Zustimmung zur öffentlichen Speicherung tragen. Identitäten/Befugnisse bleiben
 selbst erklärte, im Beitragsreview zu prüfende Angaben. Der Browser lädt/ exportiert
@@ -1706,6 +1706,25 @@ und übergroße Eingaben ablehnen. Fehler dürfen keine alte Übersicht ersetzen
 nennt offene/bestätigte Teile und einzelne Bewertungen samt Namen/E-Mail, auch
 mehrfach. Die Projekt-README MUSS auf offene menschliche Abnahmen verweisen.
 Die Daten werden durch normale Git-Beiträge übernommen; kein automatischer Push.
+
+Für die Sprachpunkte des Moduls `language-corpus` DARF ergänzend zu Format 1 eine
+KI-Sprachprüfung nach Ergebnisformat 2 verwendet werden. Das Modell MUSS jeden
+unveränderten Text unabhängig von den Ergebnissen des zu prüfenden Detektors
+lesen und Originaltext, Prüfpunktbindung, beobachtete Sprache, Urteil und einen
+konkreten sprachlichen oder inhaltlichen Grund dokumentieren. Eine Bestätigung
+setzt Übereinstimmung mit dem vorgesehenen Sprachlabel voraus. Ein Modell zählt
+je Prüfpunkt einmal. Offene Einwände halten den Punkt offen. Eine Änderung am
+Text erfordert eine neue Einzelbewertung. Die Übersicht kennzeichnet diese
+Beiträge als KI-Prüfung mit Modellangabe. Persönliche Ergebnisse behalten
+Format 1 und ihre ursprünglichen Bindungen.
+
+Die Herkunftsentscheidung zu diesem Korpus kann durch die ausdrückliche,
+dokumentierte Erklärung des Projektinhabers in Format 2 belegt werden. Sie
+bindet Rolle, Aussage, Lizenz und den SHA-256 des vollständigen Textbestands
+mit Kennungen, Labels und Partitionen. Ein Wechsel des Bestands erfordert eine
+aktuelle Freigabe. KI-Sprachurteile sind ausschließlich für die neun
+Sprachteile zulässig. Die eigenständige Bedienungs-, Fach- und Produktfreigabe
+sowie die technischen T.10-Grenzen gelten weiter.
 
 Die ursprüngliche Reihenfolge REPOSITORY-REVIEWS-768 erlaubte 19.u–19.x vor
 19.t. Der ausdrückliche Folgeauftrag HUMAN-ACCEPTANCE-LAST-779 erweitert diese
@@ -8514,6 +8533,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.121 | 2026-12-03 | Nutzerentscheidung 19.t | Dokumentierte KI-Einzelprüfung der Korpustexte und bestandsgebundene Lizenzentscheidung des Projektinhabers nach 2.5.7 und T.10. |
 | 0.2.120 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Vollständige, farbige und direkt aufrufbare CLI-Hilfe als Bedienreferenz auf jeder Befehlsebene nach 11.1.1. |
 | 0.2.119 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Installierbares Wheel für uv und pipx in zwei Geltungsbereichen sowie die externe PatchHarbor-PYZ 2.0.1. |
 | 0.2.118 | 2026-12-02 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | LEGACY-CLI-868: explizite rohe CLI-Eingaben, Verification-Rollen, Anhang-/Registryoperationen und vollständige aktuelle Importbindung; keine Freigabe oder neue Produktposition. |
@@ -12326,7 +12346,7 @@ Die ausdrückliche vorläufige Entwicklungsreihenfolge und das modulare öffentl
 Reviewverfahren stehen in 2.5.7 und 2.5.8. Sie stellen 19.t zeitweilig zurück, ändern aber
 keines der folgenden echten Abnahmeziele und erklären keinen Erfolg.
 
-Abnahme besteht aus getrennten Nachweisen: Protokoll-/Sicherheitstests ohne Detektor, echte Bibliotheksintegration, festes mehrsprachiges Korpus, Fehlkennzeichnungen, Unsicherheit, Core-ohne-Abhängigkeiten und Wiederaufnahme. Mocks allein erfüllen die Adapterabnahme nicht. Das Korpus wird vor dem Release versioniert, durch sprachkundige Reviewer geprüft und nach Datenherkunft/Lizenz dokumentiert. Je Hauptsprachlabel `de,en,hi,id,pt,es,ru,ja,zh` enthält es mindestens 20 eigenständig formulierte Requirement-Sachverhalte mit 80 bis 500 Codepoints; mindestens fünf zusätzliche kurze/technische Fälle je Label werden separat bewertet. Die englischen Regionalfälle und beiden chinesischen Deklarationsarten erhalten eigene Metadatentests.
+Abnahme besteht aus getrennten Nachweisen: Protokoll-/Sicherheitstests ohne Detektor, echte Bibliotheksintegration, festes mehrsprachiges Korpus, Fehlkennzeichnungen, Unsicherheit, Core-ohne-Abhängigkeiten und Wiederaufnahme. Mocks allein erfüllen die Adapterabnahme nicht. Das Korpus wird vor dem Release versioniert, durch sprachkundige Personen oder durch die dokumentierte KI-Einzelprüfung nach 2.5.7 geprüft und nach Datenherkunft/Lizenz dokumentiert. Je Hauptsprachlabel `de,en,hi,id,pt,es,ru,ja,zh` enthält es mindestens 20 eigenständig formulierte Requirement-Sachverhalte mit 80 bis 500 Codepoints; mindestens fünf zusätzliche kurze/technische Fälle je Label werden separat bewertet. Die englischen Regionalfälle und beiden chinesischen Deklarationsarten erhalten eigene Metadatentests.
 
 Für das feste lange Korpus müssen mit der Defaultpolicy je Label mindestens 18 von 20 erwartete Grundsprachen entschieden korrekt erkannt werden; die übrigen Fälle dürfen nur als Nichtentscheidung, nicht als entschiedene andere Sprache enden. Dies ist ein **Abnahmeziel auf dem veröffentlichten Testkorpus**, keine generelle Genauigkeitszusage. Ein verfehltes Ziel verlangt Modell-/Policy-Review und neu gebundene Tests; es darf nicht nachträglich durch heimlichen Korpuswechsel bestanden werden. Kurze, mehrsprachige, Code-, Zitat-, Leer- und reine Zifferntexte werden mit ausgewiesener Fehl-/Nichtentscheidungsquote geprüft; sie müssen insbesondere ohne Absturz und ohne gefälschte Sicherheit verarbeitet werden.
 

@@ -768,11 +768,11 @@
       "metadata": {
         "intended_language": "hi",
         "partition": "long",
-        "text_sha256": "155a3dd0de5a57a85450a497bd7a20d0f205b00d53772164102b16156db8a187"
+        "text_sha256": "fd8498943708d91cc5f3ef37487bf1109538356dee49398423f3b69e3f449d6f"
       },
       "required_note": false,
       "section": "hi",
-      "text": "अनुप्रयोग को अमान्य दिनांक सुरक्षित करने से पहले अस्वीकार करनी होगी और प्रपत्र के अन्य भरे हुए भागों को यथावत रखना होगा, ताकि केवल गलत दिनांक सुधारनी पड़े।",
+      "text": "फ़ॉर्म सहेजने से पहले अनुप्रयोग को अमान्य तारीख अस्वीकार करनी होगी। बाकी फ़ील्ड में भरे गए मान बने रहने चाहिए, ताकि उपयोगकर्ता केवल गलत तारीख ठीक कर सके।",
       "title": "Requirement"
     },
     {
@@ -807,11 +807,11 @@
       "metadata": {
         "intended_language": "hi",
         "partition": "long",
-        "text_sha256": "36fbd42168ba0c4c209d2a9fdb5c8aa2d9c90ec1313378e5da660b80b7884287"
+        "text_sha256": "2fc701441a3ca04fcbaa5e5474f8b6aca20cd1e8c2f1099ae1ff1943d7b5ac28"
       },
       "required_note": false,
       "section": "hi",
-      "text": "फ़ाइल आयात करते समय एक ही पहचान वाले दो रिकॉर्ड मिलने पर सेवा को दोनों रिकॉर्ड की स्थिति बतानी होगी और किसी एक रिकॉर्ड को बिना सूचना चुने हुए रिकॉर्ड के रूप में नहीं रखना होगा।",
+      "text": "फ़ाइल आयात करते समय यदि दो रिकॉर्डों में एक ही पहचानकर्ता मिले, तो सेवा को दोनों रिकॉर्ड की स्थिति बतानी होगी। उपयोगकर्ता को इस टकराव की सूचना दिए बिना सेवा किसी एक रिकॉर्ड को नहीं चुन सकती।",
       "title": "Requirement"
     },
     {
@@ -911,11 +911,11 @@
       "metadata": {
         "intended_language": "hi",
         "partition": "long",
-        "text_sha256": "2eead62e16ef3381e65c8ae2ca6932a3c212be3c689a8560df3c4aad92d5d474"
+        "text_sha256": "3391c74d83337ae57ad0b446295a89c01c408acf3bc1c6d5a86b325158e29b6b"
       },
       "required_note": false,
       "section": "hi",
-      "text": "उपयोगकर्ता के बाहर निकलने के बाद सेवा को समाप्त सत्र से आने वाले अनुरोध अस्वीकार करने होंगे और असुरक्षित परिवर्तनों को पहले से सुरक्षित जानकारी से स्पष्ट रूप से अलग रखना होगा।",
+      "text": "उपयोगकर्ता के लॉग आउट करने के बाद सेवा को समाप्त हो चुके सत्र से आने वाले नए अनुरोध अस्वीकार करने होंगे। जो बदलाव सहेजे नहीं गए हैं, उन्हें सहेजे गए बदलावों के रूप में नहीं दिखाना चाहिए।",
       "title": "Requirement"
     },
     {
@@ -924,11 +924,11 @@
       "metadata": {
         "intended_language": "hi",
         "partition": "short_technical",
-        "text_sha256": "4e706d0613d8e722936677dbbd1c321f9217d3efc9a115e48557a6c7e3b388a8"
+        "text_sha256": "7a08ef77f8590ee6edc0592b51af06d68ab107eb06a46dfb2e7022e3543e17a8"
       },
       "required_note": false,
       "section": "hi",
-      "text": "खाली पहचान स्वीकार नहीं की जानी चाहिए।",
+      "text": "सिस्टम को खाली पहचानकर्ता अस्वीकार करना होगा।",
       "title": "Short / technical case"
     },
     {
@@ -1236,11 +1236,11 @@
       "metadata": {
         "intended_language": "id",
         "partition": "long",
-        "text_sha256": "f5afacc391610daf071c81024c0374ff2945f117fffd25ba42789ed4a4a5f50a"
+        "text_sha256": "696d56f126a7ab0e84ad0ff95490b82ef02aa35fd6e2efee68d7d4d05a1b16a2"
       },
       "required_note": false,
       "section": "id",
-      "text": "Setelah pengguna keluar, layanan harus menolak permintaan yang menggunakan sesi yang telah diakhiri dan membedakan perubahan yang belum tersimpan dari perubahan yang sudah dikonfirmasi.",
+      "text": "Setelah pengguna keluar, layanan harus menolak permintaan baru yang memakai sesi yang sudah berakhir. Perubahan yang penyimpanannya belum dikonfirmasi tidak boleh ditampilkan sebagai perubahan yang sudah disimpan.",
       "title": "Requirement"
     },
     {
@@ -2003,11 +2003,11 @@
       "metadata": {
         "intended_language": "ru",
         "partition": "long",
-        "text_sha256": "2a65c269461bd7024a0ad9a3ed0c2a613155d999e76b8f52232d6b1609b0631f"
+        "text_sha256": "a3b87371dd135a96cca992d30701639a1c3f7477f10dd10df1ba404d24a8d002"
       },
       "required_note": false,
       "section": "ru",
-      "text": "При экспорте система должна сохранять исходный идентификатор и установленный порядок каждой выбранной записи, чтобы результат можно было однозначно сопоставить с исходными данными.",
+      "text": "При экспорте система должна сохранять исходный идентификатор каждой выбранной записи и заданный порядок записей, чтобы результат можно было однозначно сопоставить с исходными данными.",
       "title": "Requirement"
     },
     {
@@ -2211,11 +2211,11 @@
       "metadata": {
         "intended_language": "ru",
         "partition": "long",
-        "text_sha256": "277c1bd9fdbf4f36aee510414a528512a7412a6af520c8f252db4adda415c1b7"
+        "text_sha256": "01f0abf92de1dfd8c9cfb103ee789fc7b1ea4138c131dcf48d87ddf27ffc99a3"
       },
       "required_note": false,
       "section": "ru",
-      "text": "После завершения сеанса служба должна отклонять запросы с идентификатором завершённого сеанса и явно различать несохранённые изменения и изменения, которые уже были подтверждены.",
+      "text": "После завершения сеанса служба должна отклонять новые запросы с его идентификатором. Изменения, сохранение которых ещё не подтверждено, нельзя показывать как успешно сохранённые.",
       "title": "Requirement"
     },
     {
@@ -2367,11 +2367,11 @@
       "metadata": {
         "intended_language": "ja",
         "partition": "long",
-        "text_sha256": "939a184a12fa9ca9a976c56dbf2df49bf77c637f54daaee83ee775bb0a1dcef0"
+        "text_sha256": "ddeec5a58917783540465c900436f0e2662bea30712f83901217baf37cd8a74d"
       },
       "required_note": false,
       "section": "ja",
-      "text": "予定表は、利用者が選択した時間帯に合わせて予定の日時を表示しなければならない。表示用の時間帯を変更しても、保存されている実際の時点を変更せず、同じ予定が別の時点へ移動したように扱わないこと。",
+      "text": "予定表は、利用者が選択したタイムゾーンで予定の日時を表示しなければならない。表示用のタイムゾーンを切り替えても、保存済みの予定が指す時点は変わらず、予定自体が別の時刻に移ったものとして扱ってはならない。",
       "title": "Requirement"
     },
     {
@@ -2941,6 +2941,7 @@
       ],
       "id": "provenance-approval",
       "metadata": {
+        "corpus_sha256": "f5ed97ecdd6434a45202f6db43c03eca8fbf4ce8dd1a2feeb1a6d1b500917038",
         "initial_status": "pending_project_owner",
         "scope": "all 225 language candidate texts"
       },

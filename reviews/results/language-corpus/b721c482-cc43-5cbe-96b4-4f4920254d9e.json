@@ -1,0 +1,21 @@
+{
+  "corpus_sha256": "f5ed97ecdd6434a45202f6db43c03eca8fbf4ce8dd1a2feeb1a6d1b500917038",
+  "created_at": "2026-12-03T14:00:16Z",
+  "decisions": [
+    {
+      "item_id": "provenance-approval",
+      "item_sha256": "a4546ccb37f1b0f9f725a0faf36aefd212bac22d956bc1ae91815745ab762a0f",
+      "note": "Auf die Frage nach den Bedingungen für Test und Weitergabe aller 225 KI-entworfenen Korpustexte einschließlich sprachlicher Korrekturen hat der Projektinhaber ausdrücklich MIT erklärt. Die Herkunft der Entwürfe ist in der Modulquelle dokumentiert. Die Freigabe gilt für den hier gebundenen Textbestand.",
+      "proposed_text": "",
+      "verdict": "accept"
+    }
+  ],
+  "format_version": 2,
+  "id": "b721c482-cc43-5cbe-96b4-4f4920254d9e",
+  "issuer_role": "project_owner",
+  "license": "MIT",
+  "module_id": "language-corpus",
+  "module_sha256": "b7209b53d0e36fde5ca066ecc60c5a5c6a1d9d955a99589f1c07d3fb6e214c9f",
+  "review_kind": "owner_authorization",
+  "source_statement": "ich bin owner und erteile die Freigabe unter MIT lizenz"
+}

@@ -32093,6 +32093,16 @@
     "tests/test_transport_exact_version.py::test_same_result_format_requires_exact_product_version[2.0.0]",
     "tests/test_transport_exact_version.py::test_same_result_format_requires_exact_product_version[2.0.2]",
     "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.0]",
-    "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.2]"
+    "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.2]",
+    "tests/test_corpus_review_kinds.py::test_changed_text_invalidates_model_and_owner_even_with_old_permission_metadata",
+    "tests/test_corpus_review_kinds.py::test_foreign_observed_language_can_explain_a_rejection",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[foreign-module]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[missing-reason]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[personal-flag]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[rights]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-language]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-text]",
+    "tests/test_corpus_review_kinds.py::test_one_model_cannot_fill_quorum_or_supersede_a_person",
+    "tests/test_corpus_review_kinds.py::test_typed_contributions_round_trip_with_separate_identity_and_scope"
   ]
 }

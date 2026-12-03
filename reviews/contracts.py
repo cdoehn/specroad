@@ -116,39 +116,68 @@ def validate_module(module):
 
 
 def validate_review(review):
-    keys(review, 'format_version id module_id module_sha256 reviewer created_at publication_consent personal_review attestations decisions')
-    require(type(review['format_version']) is int and review['format_version'] == 1, 'Unsupported review version')
+    require(type(review) is dict and type(review.get('format_version')) is int, 'Invalid review')
+    version = review['format_version']
+    kind = review.get('review_kind')
+    common = 'format_version id module_id module_sha256 created_at decisions'
+    if version == 1:
+        keys(review, common + ' reviewer publication_consent personal_review attestations')
+    elif version == 2 and kind == 'ai_language':
+        keys(review, common + ' review_kind model method')
+        require(review['module_id'] == 'language-corpus', 'AI language review outside corpus')
+        from .language_corpus import linguistic_id
+        text(review['model'], 160)
+        require(review['method'] == 'original_text_without_detector', 'Invalid linguistic review method')
+    elif version == 2 and kind == 'owner_authorization':
+        keys(review, common + ' review_kind issuer_role source_statement license corpus_sha256')
+        require(review['module_id'] == 'language-corpus' and review['issuer_role'] == 'project_owner',
+                'Invalid corpus authority')
+        text(review['source_statement'])
+        token(review['license'])
+        token(review['corpus_sha256'], HASH)
+    else:
+        raise ReviewError('Unsupported review version or kind')
     try:
         require(str(uuid.UUID(review['id'])) == review['id'], 'Noncanonical review ID')
     except (ValueError, TypeError, AttributeError) as exc:
         raise ReviewError('Invalid review ID') from exc
     token(review['module_id'], MODULE_ID)
     token(review['module_sha256'], HASH)
-    keys(review['reviewer'], 'name email')
-    text(review['reviewer']['name'], 160)
-    email = review['reviewer']['email']
-    text(email, 254)
-    require(re.fullmatch(r'[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+', email) is not None, 'Invalid email')
     try:
         stamp = datetime.strptime(review['created_at'], '%Y-%m-%dT%H:%M:%SZ')
         require(stamp.strftime('%Y-%m-%dT%H:%M:%SZ') == review['created_at'], 'Noncanonical date')
     except (ValueError, TypeError) as exc:
         raise ReviewError('Invalid UTC timestamp') from exc
-    require(review['publication_consent'] is True and review['personal_review'] is True, 'Missing personal confirmation or publication consent')
-    strings(review['attestations'])
-    for section in review['attestations']:
-        token(section)
+    if version == 1:
+        keys(review['reviewer'], 'name email')
+        text(review['reviewer']['name'], 160)
+        email = text(review['reviewer']['email'], 254)
+        require(re.fullmatch(r'[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+', email) is not None, 'Invalid email')
+        require(review['publication_consent'] is True and review['personal_review'] is True,
+                'Missing personal confirmation or publication consent')
+        strings(review['attestations'])
+        for section in review['attestations']:
+            token(section)
     require(type(review['decisions']) is list and 1 <= len(review['decisions']) <= 5000, 'Empty or oversized review')
     seen = set()
     for decision in review['decisions']:
         require(type(decision) is dict, 'Invalid decision')
-        keys(decision, 'item_id item_sha256 verdict note proposed_text' + (' supersedes' if 'supersedes' in decision else ''))
+        names = 'item_id item_sha256 verdict note proposed_text'
+        if kind == 'ai_language':
+            names += ' observed_language reviewed_text'
+        keys(decision, names + (' supersedes' if 'supersedes' in decision else ''))
         token(decision['item_id'])
         token(decision['item_sha256'], HASH)
         require(decision['item_id'] not in seen, 'Duplicate decision')
         seen.add(decision['item_id'])
         require(decision['verdict'] in ('accept', 'correct', 'reject'), 'Invalid verdict')
-        text(decision['note'], empty=decision['verdict'] == 'accept')
+        text(decision['note'], empty=version == 1 and decision['verdict'] == 'accept')
+        if kind == 'ai_language':
+            require(linguistic_id(decision['item_id']), 'AI review requires a corpus text')
+            token(decision['observed_language'], r'[a-z]{2,3}')
+            text(decision['reviewed_text'])
+        elif kind == 'owner_authorization':
+            require(decision['item_id'] == 'provenance-approval', 'Owner decision requires the provenance item')
         text(decision['proposed_text'], empty=True)
         require(decision['verdict'] == 'correct' or not decision['proposed_text'], 'Unexpected replacement text')
         supersedes = decision.get('supersedes', [])

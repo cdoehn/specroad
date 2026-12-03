@@ -1,0 +1,84 @@
+{
+  "created_at": "2026-12-03T13:58:13Z",
+  "decisions": [
+    {
+      "item_id": "hi-S01",
+      "item_sha256": "bd6d4d721a510c65c515f6367ac0628391ed4c15c53a4e309a4dbb7a074d7a8a",
+      "note": "„पहचानकर्ता“ bezeichnet jetzt einen konkreten Bezeichner. Die Zurückweisung des leeren Werts ist als kurzer Satz verständlich.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "सिस्टम को खाली पहचानकर्ता अस्वीकार करना होगा।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L12",
+      "item_sha256": "cd4db5482c01cdad86d31db48daeab58230f45b021fa2b8adc8c288b8df6a5db",
+      "note": "„दो रिकॉर्डों में एक ही पहचानकर्ता“ benennt die Kollision. Meldung beider Datensätze und das Verbot stiller Auswahl sind jetzt getrennt lesbar.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "फ़ाइल आयात करते समय यदि दो रिकॉर्डों में एक ही पहचानकर्ता मिले, तो सेवा को दोनों रिकॉर्ड की स्थिति बतानी होगी। उपयोगकर्ता को इस टकराव की सूचना दिए बिना सेवा किसी एक रिकॉर्ड को नहीं चुन सकती।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L09",
+      "item_sha256": "a97452ee4baf692fe655507a1f2a0f3ff9cfd70fce03da1e997a1b188693f01a",
+      "note": "„अमान्य तारीख अस्वीकार करनी होगी“ ist grammatisch stimmig. Der zweite Satz erklärt, wie der Nutzer allein das Datum korrigiert.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "फ़ॉर्म सहेजने से पहले अनुप्रयोग को अमान्य तारीख अस्वीकार करनी होगी। बाकी फ़ील्ड में भरे गए मान बने रहने चाहिए, ताकि उपयोगकर्ता केवल गलत तारीख ठीक कर सके।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L04",
+      "item_sha256": "fa2790c16df1010bc9ef0591e5da65c54f43a845c7aab8721cee166e6f166e06",
+      "note": "„идентификатор каждой выбранной записи“ gehört zur einzelnen Aufzeichnung, „заданный порядок записей“ zur Gesamtheit. Beides bleibt beim Export erhalten.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "При экспорте система должна сохранять исходный идентификатор каждой выбранной записи и заданный порядок записей, чтобы результат можно было однозначно сопоставить с исходными данными.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ru-L20",
+      "item_sha256": "43954b3b84c62805d104768f512f18c8765af52e9aaff92647e652a051091acc",
+      "note": "Die Sitzung ist eindeutig beendet. „сохранение которых ещё не подтверждено“ beschreibt den Speicherstatus ohne Gleichsetzung mit einer allgemeinen Bestätigung.",
+      "observed_language": "ru",
+      "proposed_text": "",
+      "reviewed_text": "После завершения сеанса служба должна отклонять новые запросы с его идентификатором. Изменения, сохранение которых ещё не подтверждено, нельзя показывать как успешно сохранённые.",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "ja-L07",
+      "item_sha256": "46450121ca3320260209c894452784983f07b2308b882f11e2af60e3faa33dfe",
+      "note": "「タイムゾーン」ordnet die Anzeige eindeutig einer Zeitzone zu. Ein Wechsel verschiebt den gespeicherten Termin nicht.",
+      "observed_language": "ja",
+      "proposed_text": "",
+      "reviewed_text": "予定表は、利用者が選択したタイムゾーンで予定の日時を表示しなければならない。表示用のタイムゾーンを切り替えても、保存済みの予定が指す時点は変わらず、予定自体が別の時刻に移ったものとして扱ってはならない。",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "hi-L20",
+      "item_sha256": "e214710a32559367068409bfad3c4e13d513680ce996aabe670c2ff80fce46c8",
+      "note": "„सहेजे नहीं गए“ benennt ungespeicherte Änderungen ausdrücklich. Die Ablehnung neuer Anfragen aus der beendeten Sitzung ist klar.",
+      "observed_language": "hi",
+      "proposed_text": "",
+      "reviewed_text": "उपयोगकर्ता के लॉग आउट करने के बाद सेवा को समाप्त हो चुके सत्र से आने वाले नए अनुरोध अस्वीकार करने होंगे। जो बदलाव सहेजे नहीं गए हैं, उन्हें सहेजे गए बदलावों के रूप में नहीं दिखाना चाहिए।",
+      "verdict": "accept"
+    },
+    {
+      "item_id": "id-L20",
+      "item_sha256": "cbb618ea46e819666d824787343420082ed8d3635d11907100446d579c8e9760",
+      "note": "„penyimpanannya belum dikonfirmasi“ präzisiert, welche Bestätigung fehlt. Die neue Formulierung schützt vor einer irreführenden Anzeige als gespeichert.",
+      "observed_language": "id",
+      "proposed_text": "",
+      "reviewed_text": "Setelah pengguna keluar, layanan harus menolak permintaan baru yang memakai sesi yang sudah berakhir. Perubahan yang penyimpanannya belum dikonfirmasi tidak boleh ditampilkan sebagai perubahan yang sudah disimpan.",
+      "verdict": "accept"
+    }
+  ],
+  "format_version": 2,
+  "id": "07cddc2f-33cc-5a48-bdbb-4eac00e52735",
+  "method": "original_text_without_detector",
+  "model": "OpenAI Codex (GPT-6)",
+  "module_id": "language-corpus",
+  "module_sha256": "b7209b53d0e36fde5ca066ecc60c5a5c6a1d9d955a99589f1c07d3fb6e214c9f",
+  "review_kind": "ai_language"
+}

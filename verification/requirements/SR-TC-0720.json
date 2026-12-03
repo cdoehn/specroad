@@ -69,14 +69,13 @@
   },
   "method": "automated_behavior",
   "open_items": [
-    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
-    "Final obligation remains open: human_review; owner 20.k/20.m/20.n. Die reale Adapterabnahme MUSS die eingefrorenen mehrsprachigen Korpus- und Fehlfallziele aus Anhang T.10 nachweisen. No synthetic, transferred or selected-test success substitutes for this original evidence."
+    "Current-stage T.10 acceptance requires the frozen edition and original observations from its real Apply gate. Historical 21.v observations remain evidence only for their recorded source and scope.",
+    "19.y and 20.k still require the appropriate supported Core/add-on and release-candidate matrices. 20.n retains the final current-build release decision. A corpus review, MIT permission or selected test alone cannot complete those obligations."
   ],
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Die reale Adapterabnahme MUSS die eingefrorenen mehrsprachigen Korpus- und Fehlfallziele aus Anhang T.10 nachweisen.",
-    "scope": "Actual frozen corpus/reference-adapter behavior and original runtime outcomes. Independent real human language reviews and final current-build acceptance remain open."
+    "scope": "Actual frozen corpus/reference-adapter behavior and original runtime outcomes. T.10 language reviews may be personal or documented AI readings. Current corpus and technical outcome require separate bound evidence."
   },
   "preconditions": [
     "Native owned fixtures and actual runtime prerequisites of the bound tests; no fabricated external evidence."
@@ -93,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
   ],
@@ -142,6 +141,16 @@
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.11]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.12]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.13]",
-    "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]"
+    "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]",
+    "tests/test_corpus_review_kinds.py::test_changed_text_invalidates_model_and_owner_even_with_old_permission_metadata",
+    "tests/test_corpus_review_kinds.py::test_foreign_observed_language_can_explain_a_rejection",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[foreign-module]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[missing-reason]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[personal-flag]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[rights]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-language]",
+    "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-text]",
+    "tests/test_corpus_review_kinds.py::test_one_model_cannot_fill_quorum_or_supersede_a_person",
+    "tests/test_corpus_review_kinds.py::test_typed_contributions_round_trip_with_separate_identity_and_scope"
   ]
 }

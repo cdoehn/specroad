@@ -12,22 +12,15 @@ zu den einzelnen Meilensteinen, gemeinsamen Regeln und erhaltenen Nachweisen.
 
 ## Offene menschliche Reviews
 
-Die [Reviewübersicht](reviews/README.md) zeigt offene und bestätigte Prüfpunkte
-samt Reviewern. Das [modulare Offline-Formular](reviews/index.html) und die
-[Beitragsanleitung](reviews/GUIDE.md) liegen im Repository. Jede Abnahme ist ein
-eigenes Datenmodul; zuerst steht der Sprachkorpus mit 225 Kandidatentexten und
-offener Herkunfts-/Nutzungsfreigabe zur Prüfung. Bewertungen werden als kleine
-JSON-Dateien mit dem ausdrücklich veröffentlichten Namen und der E-Mail des
-Reviewers beigetragen. Mehrere unabhängige Bewertungen sind möglich.
+Für den T.10-Sprachkorpus zeigt die [Reviewübersicht](reviews/README.md) die
+persönlichen Einzelprüfungen, die als KI-Prüfung gekennzeichneten Belege und
+die gesonderte MIT-Freigabe des Projektinhabers. Persönliche Beiträge können
+weiterhin mit dem [Offline-Formular](reviews/index.html) erstellt werden.
+Herkunft, Verfahren und Belegformate stehen im [Leitfaden](reviews/GUIDE.md).
 
-Die menschlichen Abnahmen **bleiben offen**. Auf ausdrücklichen Nutzerauftrag
-folgen jetzt die unabhängig ausführbaren technischen Arbeiten aus Meilenstein
-20. Sprachkorpusreview, praktische Bedienungsdurchsicht und endgültige
-Freigabe liegen im Abschlussblock; notwendige Korpus-/Adapterprüfungen folgen
-erst dem tatsächlich geprüften Freeze. Technische Kandidatenartefakte sind
-keine Produktfreigabe. Die aktuelle Reihenfolge und ihre Abhängigkeiten stehen
-im [Plan](docs/implementation/SpecRoad_Implementierungsplan.md) und in der
-[Nutzerentscheidung](docs/implementation/decisions/human-acceptance-last-779.md).
+Die praktische Bedienungsdurchsicht und die abschließende Produktfreigabe sind
+eigene menschliche Abnahmen. Die aktuellen Positionen und ihre Abhängigkeiten
+stehen im [Implementierungsplan](docs/implementation/SpecRoad_Implementierungsplan.md).
 
 ## Lokale Entwicklungsumgebung
 

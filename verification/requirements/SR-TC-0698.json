@@ -115,7 +115,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "0e2648eba21b604ca281c3382ba4b3bb4da694040dfe39f03a86bee67725169f",
+  "specification_sha256": "45c300475d10e3cea274d1c2112caf8eb33d38df20aff35c91155c5567ff8192",
   "steps": [
     "Preserve complete independent strings, model ownership and all request, subject, model, candidate and version bindings.",
     "Actually rank representative full texts on each of five selected runtimes; compare every score against the original library.",
