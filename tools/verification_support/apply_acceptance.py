@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .acceptance import assemble_acceptance
 from .apply_gate import verify_commit_gate
+from .analyzer_matrix import analyzer_matrix
 from .common import CatalogError, read_object, sha256
 from .identity import source_identity
 from .integration_matrix import load_integration_matrix, integration_report
@@ -78,6 +79,7 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'catalog_complete': inventory['catalog_complete'],
         'cases': rows, 'case_counts': dict(sorted(Counter(row['status'] for row in rows).items())),
         'integration_matrix': integration,
+        'analyzer_matrix': analyzer_matrix(rows, integration, 'current', actual),
         'legacy_case_count': sum('legacy_acceptance' in row for row in rows),
         'full_suite_passed': None, 'original_specification_accepted': False,
         'release_approved': False, 'release_gate': 'not_evaluated'}

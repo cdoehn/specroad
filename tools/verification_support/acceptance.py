@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .catalog import load_catalog
 from .catalog_contract import validate_preflight_report
+from .analyzer_matrix import analyzer_matrix
 from .common import CatalogError, json_bytes, read_object, sha256
 from .acceptance_evidence import selected_run_status
 from .regressions import load_regressions, regression_report
@@ -59,7 +60,7 @@ This report is a development inventory, never a release authorization.
     if (source_identity(root) != source or load_catalog(root / 'verification') != catalog
             or not validate_preflight_report(root, collection, source)):
         raise CatalogError('Acceptance inputs changed during assembly')
-    return {
+    result = {
         'format_version': 1, 'purpose': 'development_acceptance_inventory',
         'source_sha256': source, 'specification_sha256': catalog.specification_sha256,
         'catalog_sha256': catalog.catalog_sha256, 'fixture_registry_sha256': fixture_hash,
@@ -83,3 +84,6 @@ This report is a development inventory, never a release authorization.
         'original_specification_accepted': False, 'release_approved': False,
         'release_gate': 'not_evaluated',
     }
+    result['analyzer_matrix'] = analyzer_matrix(rows, result['integration_matrix'], status,
+        report['test_outcomes'] if status == 'current' else {})
+    return result

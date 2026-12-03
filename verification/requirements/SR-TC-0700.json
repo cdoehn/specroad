@@ -100,11 +100,17 @@
   "steps": [
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
-    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
+    "Run the same one-subject projectless input through the bare Core on each actual ABI. Require the complete request-bound unavailable report, code 5 and byte preservation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0700",
   "test_ids": [
+    "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.10]",
+    "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.11]",
+    "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.12]",
+    "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.13]",
+    "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.14]",
     "tests/test_language_packaging.py::test_existing_destination_preserves_original_bytes",
     "tests/test_language_packaging.py::test_extra_is_optional_and_pins_the_reference_backend",
     "tests/test_language_packaging.py::test_missing_exact_wheel_is_explicit_and_does_not_use_another_abi[3.10]",

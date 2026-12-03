@@ -7,6 +7,7 @@
     5
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1",
     "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
     "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
@@ -102,11 +103,13 @@
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
     "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence.",
-    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
+    "Keep native observations separate by interpreter, distribution, regression and primary verification. Stale or incomplete evidence cannot confirm a missing job."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0701",
   "test_ids": [
+    "tests/test_analyzer_matrix_evidence.py::test_a_current_core_observation_does_not_cover_another_runtime_or_distribution",
     "tests/test_language_packaging.py::test_existing_destination_preserves_original_bytes",
     "tests/test_language_packaging.py::test_extra_is_optional_and_pins_the_reference_backend",
     "tests/test_language_packaging.py::test_missing_exact_wheel_is_explicit_and_does_not_use_another_abi[3.10]",

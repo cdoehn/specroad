@@ -10,6 +10,7 @@
     6
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1",
     "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-ENGINE-IDENTITY-v1",
     "SR-FIX-ANALYZER-LANGUAGE-POLICY-v1",
@@ -106,7 +107,8 @@
     "Assess materialized language actions without altering original observations or coverage; separate execution, language confirmation, findings and exit code.",
     "Bind measured numeric inventory and every model/runtime fact; compare deterministic reports only for equal input and engine bindings.",
     "Reject changed request or relevant engine component for continuation; unknown numeric facts cannot support reproducibility.",
-    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
+    "Keep native observations separate by interpreter, distribution, regression and primary verification. Stale or incomplete evidence cannot confirm a missing job."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0722",
@@ -137,6 +139,7 @@
     "tests/test_analyzer_engine_right.py::test_missing_numeric_identity_is_unavailable_not_compatible[runtime_inventory]",
     "tests/test_analyzer_engine_right.py::test_observed_version_must_agree_with_declared_engine",
     "tests/test_analyzer_engine_right.py::test_same_decisions_across_runtimes_do_not_pretend_byte_equal_reports",
+    "tests/test_analyzer_matrix_evidence.py::test_a_current_core_observation_does_not_cover_another_runtime_or_distribution",
     "tests/test_analyzer_policy.py::test_all_unknown_engine_facts_are_explicit_and_not_a_reproducibility_claim",
     "tests/test_analyzer_policy.py::test_complete_info_nondecision_has_zero_exit_without_language_confirmation",
     "tests/test_analyzer_policy.py::test_complete_report_copies_all_original_bindings_without_original_value",
