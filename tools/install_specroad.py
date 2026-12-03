@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -19,9 +20,9 @@ def manager_command(action, manager, scope, wheelhouse, python, language, *, env
         if wheelhouse is None or not wheelhouse.is_dir():
             raise ValueError('A local release wheelhouse is required')
         location = wheelhouse.resolve().as_uri()
-        env.update(UV_NO_INDEX='1', UV_FIND_LINKS=location, UV_OFFLINE='1', UV_NO_CONFIG='1',
+        env.update(UV_NO_INDEX='1', UV_FIND_LINKS=location, UV_OFFLINE='1', UV_NO_CONFIG='1', UV_NO_BUILD='1',
                    UV_PYTHON_DOWNLOADS='never', UV_LINK_MODE='copy', PIP_NO_INDEX='1',
-                   PIP_FIND_LINKS=location, PIP_DISABLE_PIP_VERSION_CHECK='1',
+                   PIP_FIND_LINKS=location, PIP_ONLY_BINARY=':all:', PIP_DISABLE_PIP_VERSION_CHECK='1',
                    PIP_CONFIG_FILE=os.devnull)
     requirement = 'specroad[language]' if language else 'specroad'
     command = [manager, 'tool', action] if manager == 'uv' else [manager, action]
@@ -32,6 +33,21 @@ def manager_command(action, manager, scope, wheelhouse, python, language, *, env
     else:
         command.append('specroad')
     return command, env
+
+
+def admin_executable(path):
+    path = Path(path)
+    resolved = path.resolve(strict=True)
+    for candidate in (path, resolved):
+        if not any(prefix in candidate.parents for prefix in (Path('/usr'), Path('/opt'), Path('/bin'))):
+            raise ValueError('System tools need an administratively maintained shared interpreter or executable')
+        for part in (candidate, *candidate.parents):
+            info = part.stat()
+            if info.st_uid != 0 or info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+                raise ValueError('System executable path is writable outside the administrator account')
+    if not os.access(resolved, os.X_OK) or not resolved.is_file():
+        raise ValueError('System executable is unavailable')
+    return path
 
 
 def main(argv=None):
@@ -61,6 +77,10 @@ def main(argv=None):
             raise ValueError(f'{command[0]} is not installed')
         command[0] = executable
         if args.scope == 'system':
+            admin_executable(executable)
+            if args.action == 'install':
+                admin_executable(python)
+            # Tool environments, including newly created ancestors, must be readable by other users.
             os.umask(0o022)
         return subprocess.run(command, env=env, check=False).returncode
     except (OSError, ValueError) as error:

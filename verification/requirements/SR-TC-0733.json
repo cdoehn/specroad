@@ -84,11 +84,11 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Der Hinexport MUSS ein vollständiges Paket nach W.2 mit SpecRoad-Distribution, unverändertem PatchHarbor-Result einschließlich dessen Runtime, verifiziertem Vollprojektbundle und einem lückenlosen Größen-/Hashinventar erzeugen.",
-    "scope": "Prepared 15.n.R/C completes native outbound runtime/workspace continuity and operating-boundary checks through final publication, using the pinned 1.8.0 API and native effective bytes. Behavior is not executed in Dev; Apply and the independent Python matrix remain required."
+    "scope": "OFFPLAN-INSTALL-PH201. Verify the current 2.0.1 outbound and opening contracts, exact artifacts, independent input hashes and writing boundaries. Prior receipts retain their original scope."
   },
   "preconditions": [
     "An explicitly registered local repository with HEAD, complete native project and portable history.",
-    "Explicit --patchharbor-pyz/--patchharbor-pyz-sha256, canonical pinned 1.8.0, safe-reference contract 1 and a separate owned output area; no Runtime-Result bootstrap."
+    "Explicit --patchharbor-pyz/--patchharbor-pyz-sha256, canonical pinned 2.0.1, safe-reference contract 1 and a separate owned output area; no Runtime-Result bootstrap."
   ],
   "primary_verification_id": "SR-VER-0051",
   "required_environment": {
@@ -105,7 +105,7 @@
   "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "Execute public argv and structured outbound bundle.create through source, module and PYZ paths.",
-    "Independently compare complete inner project/receipt bytes, native reference binding and exact embedded 1.8.0 PYZ member with outer manifest/member sizes and hashes.",
+    "Independently compare complete inner project/receipt bytes, native reference binding and exact embedded 2.0.1 PYZ member with outer manifest/member sizes and hashes.",
     "Observe unchanged source/index/history, explicit public PH operating effects, refusal contracts and retained actual output after faults.",
     "Resume native Work in fresh processes against the same source; verify source-change refusal, single capture, controls and terminal replay.",
     "Change retained runtime/workspace identity or permissions, registry/output boundaries and input bytes between phases; require refusal with retained actual reference, foreign files and unchanged project; inject a short projection write without a complete outer ZIP."

@@ -85,10 +85,10 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Das Öffnen eines Hinpakets MUSS die Vertrauens-, Versions-, Plattform- und Integritätsprüfungen aus W.4 vor dem Laden einer mitgelieferten Runtime durchführen.",
-    "scope": "Prepared offline inbound verification/extraction contribution only: exact native reference/project bytes, trusted standalone code, original receipts and guarded root publication. No return-path, release or completed execution evidence is claimed. 18.v binds the replacement interruption/normal-completion oracles; old automatic-repair evidence is historical only. Further plan scopes and release acceptance remain separate."
+    "scope": "OFFPLAN-INSTALL-PH201. Verify the current 2.0.1 outbound and opening contracts, exact artifacts, independent input hashes and writing boundaries. Prior receipts retain their original scope."
   },
   "preconditions": [
-    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 1.8.0 PYZ and external hash, actual closed outbound package and fresh private workspace.",
+    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 2.0.1 PYZ and external hash, actual closed outbound package and fresh private workspace.",
     "Use only owned native test roots with actual backup/original evidence. No historical success record authorizes replay or restoration of a protected partial publication."
   ],
   "primary_verification_id": "SR-VER-0051",

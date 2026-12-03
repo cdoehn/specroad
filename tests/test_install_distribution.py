@@ -35,3 +35,27 @@ def test_language_extra_is_part_of_the_original_named_requirement(tmp_path):
     command, _ = manager_command('install', 'pipx', 'user', tmp_path, Path('/usr/bin/python3'),
                                  True, environment={})
     assert command[-1] == 'specroad[language]'
+
+
+def test_manager_refuses_a_missing_wheelhouse_before_a_process_can_start(tmp_path):
+    with pytest.raises(ValueError, match='wheelhouse'):
+        manager_command('upgrade', 'pipx', 'user', tmp_path/'missing', None, False, environment={})
+
+
+def test_system_interpreter_cannot_live_in_a_private_home(tmp_path):
+    from install_specroad import admin_executable
+    private = tmp_path / 'python'
+    private.touch(mode=0o755)
+    with pytest.raises(ValueError):
+        admin_executable(private)
+
+
+def test_matrix_requires_distinct_reader_accounts(monkeypatch):
+    from types import SimpleNamespace
+    import verify_install_matrix as matrix
+
+    monkeypatch.setattr(matrix.os, 'geteuid', lambda:0)
+    monkeypatch.setattr(matrix.Path, 'is_file', lambda _p:True)
+    monkeypatch.setattr(matrix.Path, 'iterdir', lambda _p:iter([Path('lo')]))
+    with pytest.raises(ValueError, match='different'):
+        matrix.fresh_container([SimpleNamespace(pw_uid=1000)]*2)

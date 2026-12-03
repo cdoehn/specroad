@@ -32086,6 +32086,13 @@
     "tests/test_transport_pyz.py::test_all_required_capability_versions_are_strict_on_reuse[None-guarded_execute_contract_version]",
     "tests/test_transport_pyz.py::test_all_required_capability_versions_are_strict_on_reuse[True-guarded_execute_contract_version]",
     "tests/test_transport_pyz.py::test_older_standalone_pyz_is_rejected_even_with_its_correct_external_hash[1.8.0]",
-    "tests/test_transport_opening.py::test_opening_result_schemas_pin_both_released_transport_versions"
+    "tests/test_transport_opening.py::test_opening_result_schemas_pin_both_released_transport_versions",
+    "tests/test_install_distribution.py::test_manager_refuses_a_missing_wheelhouse_before_a_process_can_start",
+    "tests/test_install_distribution.py::test_matrix_requires_distinct_reader_accounts",
+    "tests/test_install_distribution.py::test_system_interpreter_cannot_live_in_a_private_home",
+    "tests/test_transport_exact_version.py::test_same_result_format_requires_exact_product_version[2.0.0]",
+    "tests/test_transport_exact_version.py::test_same_result_format_requires_exact_product_version[2.0.2]",
+    "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.0]",
+    "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.2]"
   ]
 }

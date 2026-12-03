@@ -85,10 +85,10 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Wiederholung, geänderte Basis, Paketfehler und Abbruch MÜSSEN nach W.6 ohne doppelte Fachänderung, stilles Rebase, Verlust fremder Dateien oder fingierten Erfolg behandelt werden.",
-    "scope": "Native outbound/opening coverage is retained. Prepared 18.q uses the actual pinned 1.8.0 API to export one exact reference-bound passive proposal patch from an offline Python-only sandbox; empty delta emits no patch. Prepared 18.r performs guarded host admission before payload, independent native draft publication, then a separate actual local review/apply fixture. R includes native receipt plus successful PH-Result replay, genuine foreign review isolation, TOCTOU, staging/identity collisions, process loss and Result-publication failure. No Dev behavior tests have run. Each stage needs its actual Apply gate. Full-suite and independent CPython/platform release evidence remain open. Correction 745 retains the successful Apply commits 18.q.W/R/C and 18.r.W. The complete remaining stage 18.r.C persists the actual native historical completion after publication, keeping the transient current_target_verified/replayed observation distinct from the durable receipt. Exact native proof and canonical receipt comparison, original successful PH Result, unchanged project and staging bytes remain mandatory. The corrected 18.r.R and 18.r.C still require their own Apply gates; no behavior was run in Dev."
+    "scope": "OFFPLAN-INSTALL-PH201. Verify the guarded native 2.0.1 proposal return, authorization, exact destination and typed failures. Prior receipts retain their original scope."
   },
   "preconditions": [
-    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 1.8.0 PYZ and external hash, actual closed outbound package and fresh private workspace.",
+    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 2.0.1 PYZ and external hash, actual closed outbound package and fresh private workspace.",
     "Use only owned native test roots with actual backup/original evidence. No historical success record authorizes replay or restoration of a protected partial publication.",
     "Original native outbound bundle with explicit full SHA-256, current complete project, explicit Proposal and pinned runtime; no implicit trust in package code.",
     "Apply-only tests use synthetic authority/actors and actual native artifacts; no fixture grants productive approval."
@@ -115,7 +115,7 @@
     "Preserve real PYZ directory members when constructing altered Core and build-record inputs; require their specific passive security rejection before runtime loading or workspace creation.",
     "Interrupt actual sandbox publication; preserve the parent-bound outer guard and all actual payload/workspace bytes. Opening again, including through an already extracted inner project, never completes an interrupted sandbox.",
     "Create, validate and check the native Proposal in an isolated Python-only process, then export through public argv and structured commands; verify exact bytes, original four-value binding and no_changes.",
-    "Inspect and validate the exact native patch, require explicit local transport authorization under apply_guarded before payload, then native PublicationAuthority for a draft only; compare unchanged Fachbytes.",
+    "Inspect and validate the exact native task, require explicit local transport authorization under execute_guarded before payload, then native PublicationAuthority for a draft only; compare unchanged Fachbytes.",
     "Use separate actual local review and transactional apply to match the independently prepared expected model root.",
     "Reject tampered/extra/missing payload, stale or exchanged sources, stage/identity conflict and foreign approval claims; require native receipt plus original successful PH Result for write-free replay.",
     "Kill real receiver processes at both draft boundaries and fail actual Result output after native completion; preserve partial state without automatic reapply or invented success.",

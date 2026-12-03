@@ -7,7 +7,7 @@ den Projektroot, einen expliziten Proposal und die gebundene PatchHarbor-PYZ:
 python3 specroad.pyz bundle create --profile ai-runtime --direction return \
   --project /sandbox/project --proposal /sandbox/proposal.json \
   --reference /sandbox/reference/outbound.zip --expected-sha256 "$outbound_sha256" \
-  --patchharbor-pyz /sandbox/runtime/patchharbor-1.8.0.pyz \
+  --patchharbor-pyz /sandbox/runtime/patchharbor-2.0.1.pyz \
   --patchharbor-pyz-sha256 "$patchharbor_sha256" \
   --output-root /output --output return.zip --format json
 ```

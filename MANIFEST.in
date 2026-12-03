@@ -3,3 +3,4 @@ include tools/distribution_assets/patchharbor201/LICENSE
 include tools/distribution_assets/patchharbor201/runtime-manifest.json
 include tools/distribution_assets/patchharbor201/patchharbor-2.0.1.pyz
 include tools/install_specroad.py docs/development/Install_SpecRoad.md
+include tools/verify_install_matrix.py tools/distribution_assets/install-test.Containerfile
