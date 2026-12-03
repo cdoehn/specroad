@@ -53,11 +53,11 @@ def _check_api(api, *, safe_reference=False):
         if not callable(getattr(api, name, None)):
             raise TransportUnavailable('api_capability_unavailable', capability=name)
     capabilities = api.integration_capabilities()
-    for name in ('contract_version', 'snapshot_contract_version', 'guarded_execute_contract_version'):
-        if type(getattr(capabilities, name, None)) is not int or getattr(capabilities, name) != 2:
+    for name, expected in _contract.API_VERSIONS:
+        if type(getattr(capabilities, name, None)) is not int or getattr(capabilities, name) != expected:
             raise TransportUnavailable('unsupported_api_contract', capability='PH-API-RESULT')
     if safe_reference and (type(getattr(capabilities, 'safe_reference_contract_version', None)) is not int
-            or capabilities.safe_reference_contract_version != 1):
+            or capabilities.safe_reference_contract_version != _contract.SAFE_REFERENCE_VERSION):
         raise TransportUnavailable('unsupported_safe_reference_contract')
 
 
@@ -89,7 +89,7 @@ The immutable distribution pin is additional to the caller's expected digest.
     def describe(self):
         value = _contract.describe_distribution(self._trusted_sha256, loaded=self._api is not None)
         if self._safe_reference:
-            value['safe_reference_contract_version'] = 1
+            value['safe_reference_contract_version'] = _contract.SAFE_REFERENCE_VERSION
             value['api_capabilities'].update({name: True for name in _contract.SAFE_OPERATIONS})
         return value
 

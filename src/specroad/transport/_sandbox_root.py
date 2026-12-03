@@ -14,6 +14,7 @@ from ..bundles.extraction import extract_bundle, _check_names, _directories
 from ..changes._lock_files import LockFiles
 from ..model.canonical import canonical_json_bytes
 
+from ._contract import ARTIFACT_FILENAME
 from ._sandbox_inventory import (COMPLETED, FORMAT, _require, _project_content,
     _project_inventory)
 
@@ -59,7 +60,7 @@ def publish_sandbox(opening):
     parent, target = root_destination(opening.output, invalid_reason='sandbox_target_invalid')
     _require(parent == opening.output_parent.root and target == opening.output)
     content = {'runtime/specroad.pyz': opening.container.payloads['runtime/specroad.pyz'],
-        'runtime/patchharbor-2.0.1.pyz': opening.pyz.raw,
+        'runtime/' + ARTIFACT_FILENAME: opening.pyz.raw,
         'reference/outbound.zip': opening.source.raw, 'reference/result.zip': opening.reference.raw}
     function = rename_function()
     tree = None

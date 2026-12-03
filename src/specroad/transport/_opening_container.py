@@ -60,13 +60,7 @@ class OpeningContainer:
             'project_id': m['project_id'], 'project_path': project_path,
             'scope_descriptor': m['scope_descriptor'], 'model_root_sha256': m['bundle_model_root_sha256'],
             'reference': _reference(manifest['reference'], payloads['reference/result.zip']),
-            'runtimes': {'specroad': identity, 'patchharbor': {
-                'path': 'reference/result.zip', 'member_path': 'runtime/' + _contract.ARTIFACT_FILENAME,
-                'tool_version': _contract.VERSION, 'artifact_sha256': _contract.ARTIFACT_SHA256,
-                'requires_python': _contract.REQUIRES_PYTHON, 'distribution_profile': _contract.PROFILE,
-                'supported_cpython': ['3.10', '3.11', '3.12', '3.13', '3.14'],
-                'platform_profile': 'linux-x86_64', 'integration_contract_version': 2,
-                'snapshot_contract_version': 2}},
+            'runtimes': {'specroad': identity, 'patchharbor': _contract.handoff_descriptor()},
             'entries': [{'path': name, 'size': len(content), 'sha256': sha256(content).hexdigest()}
                         for name, content in sorted(payloads.items())]}
         expected['package_id'] = sha256(FORMAT.encode() + b'\0' + canonical_json_bytes(expected)).hexdigest()

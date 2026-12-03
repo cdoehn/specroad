@@ -5,9 +5,17 @@ import sys
 
 from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
+from setuptools.command.build_py import build_py
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'tools'))
-from wheel_distribution import WheelModules
+from wheel_distribution import prepare_wheel_payload
+
+
+class WheelModules(build_py):
+    def run(self):
+        super().run()
+        prepare_wheel_payload(Path(self.build_lib) / 'specroad')
+
 
 class CoreWheel(bdist_wheel):
     def write_wheelfile(self, wheelfile_base, **kwargs):

@@ -32,7 +32,6 @@ def reference_runtime_member(snapshot):
 
 class OutboundContainer:
     def __init__(self, project, result, snapshot, core, core_identity, project_path):
-        runtime = snapshot.runtime
         member = reference_runtime_member(snapshot)
         require(result.runtime_member == member, 'reference_runtime_member_mismatch')
         require(snapshot.sha256 == result.sha256, 'reference_bytes_changed', 6)
@@ -53,17 +52,7 @@ class OutboundContainer:
             'project_path': project_path, 'scope_descriptor': m['scope_descriptor'],
             'model_root_sha256': m['bundle_model_root_sha256'],
             'reference': {'path': 'reference/result.zip', 'sha256': result.sha256, **binding(snapshot.context)},
-            'runtimes': {'specroad': core_identity, 'patchharbor': {
-                'path': 'reference/result.zip',
-                # The native Result reader has validated the complete runtime
-                # descriptor. The Result-5 contract fixes the member name;
-                # no second PH format validator or Result interpreter is used.
-                'member_path': result.runtime_member,
-                'tool_version': runtime.version, 'artifact_sha256': runtime.artifact_sha256,
-                'requires_python': runtime.requires_python, 'distribution_profile': runtime.profile,
-                'supported_cpython': ['3.10', '3.11', '3.12', '3.13', '3.14'],
-                'platform_profile': 'linux-x86_64', 'integration_contract_version': 2,
-                'snapshot_contract_version': 2}},
+            'runtimes': {'specroad': core_identity, 'patchharbor': _contract.handoff_descriptor()},
             'entries': [{'path': name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}
                         for name, raw in sorted(payloads.items())]}
         manifest['package_id'] = sha256(FORMAT.encode() + b'\0' + canonical_json_bytes(manifest)).hexdigest()

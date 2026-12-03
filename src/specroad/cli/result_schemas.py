@@ -26,7 +26,9 @@ def _nullable(schema):
 def _opening_manifest_schema():
     from ..transport import _contract
     from .._metadata import __version__
-    pinned = _contract.describe_distribution(_contract.ARTIFACT_SHA256, loaded=False)
+    patchharbor = {name: {'const': value} for name, value in _contract.handoff_descriptor().items()}
+    for field in ('integration_contract_version', 'snapshot_contract_version'):
+        patchharbor[field]['type'] = 'integer'
     text = {'type': 'string', 'minLength': 1}
     sha = {'type': 'string', 'pattern': r'^[0-9a-f]{64}(?![\s\S])'}
     platforms = {'supported_cpython': {'const': ['3.10', '3.11', '3.12', '3.13', '3.14']},
@@ -46,13 +48,7 @@ def _opening_manifest_schema():
             'path': {'const': 'runtime/specroad.pyz'}, 'tool_version': {'const': __version__},
             'artifact_sha256': sha, 'build_sha256': sha,
             'build_hash_algorithm': {'const': 'specroad-dev-payload-v1'}}),
-            'patchharbor': _object({**platforms, 'path': {'const': 'reference/result.zip'},
-                'member_path': {'const': 'runtime/' + _contract.ARTIFACT_FILENAME},
-                'tool_version': {'const': _contract.VERSION}, 'artifact_sha256': {'const': _contract.ARTIFACT_SHA256},
-                'requires_python': {'const': _contract.REQUIRES_PYTHON},
-                'distribution_profile': {'const': _contract.PROFILE},
-                'integration_contract_version': {'type': 'integer', 'const': pinned['integration_contract_version']},
-                'snapshot_contract_version': {'type': 'integer', 'const': pinned['snapshot_contract_version']}})}),
+            'patchharbor': _object(patchharbor)}),
         'entries': _array(_object({'path': {'enum': ['project/project.zip', 'reference/result.zip', 'runtime/specroad.pyz']},
                                   'size': {'type': 'integer', 'minimum': 0}, 'sha256': sha}))})
 
