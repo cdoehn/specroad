@@ -32050,6 +32050,10 @@
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[builtin]",
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[diagram]",
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]",
-    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[view]"
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[view]",
+    "tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",
+    "tests/test_release_candidates.py::test_missing_abi_prevents_any_candidate_publication"
   ]
 }

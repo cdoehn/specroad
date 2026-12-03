@@ -789,3 +789,5 @@
 - [Bundle 881 — vollständiger Korrekturrest 20.j.R/C](bundle-881-low-resource-correction.md).
 
 - [Bundle 882 — vollständiger Korrekturrest 20.j.R/C](bundle-882-low-resource-correction.md).
+
+- [Bundle 883 — technische Kandidatengruppe 20.m](bundle-883-release-candidates.md).

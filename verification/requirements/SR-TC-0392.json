@@ -7,9 +7,10 @@
     5
   ],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ISOLATED-CPYTHON-v1",
     "SR-FIX-OWNED-TEMP-v1",
-    "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1"
+    "SR-FIX-RELEASE-CANDIDATE-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [
@@ -21,7 +22,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.t",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.m.W",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -88,8 +89,8 @@
   },
   "method": "automated_behavior",
   "open_items": [
-    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "20.m needs its own native W gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
+    "All five final interpreter/add-on combinations, human corpus/provenance and final build resource/usage acceptance remain required before release. Candidate metadata does not assert these results."
   ],
   "oracle": {
     "kind": "behavior",
@@ -117,28 +118,29 @@
     "Invoke version in source and portable distributions and compare semantic identity data.",
     "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash.",
     "20.h.R: full six-reader CLI/request parity in fresh cwd for both distributions/all minors; real no-pip unactivated venvs, structured missing-input failures and unavailable python-bundled profiles; all W cases retained.",
-    "20.h correction: each real Python/module-or-PYZ row validates a native goal-only input completely; the unchanged document/configuration roundtrip input must refuse completeness with exactly its unavailable semantic gates. All transport, synthetic review, dry-run/apply and independent target-hash checks remain required."
+    "20.h correction: each real Python/module-or-PYZ row validates a native goal-only input completely; the unchanged document/configuration roundtrip input must refuse completeness with exactly its unavailable semantic gates. All transport, synthetic review, dry-run/apply and independent target-hash checks remain required.",
+    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0392",
   "test_ids": [
-    "test_identity.IdentityWorkTests.test_runtime_is_the_executing_interpreter",
-    "test_identity.IdentityWorkTests.test_portable_module_and_zipapp_share_the_recorded_payload_hash",
     "test_identity.IdentityRobustnessTests.test_declaration_and_actual_verification_are_distinct",
-    "test_identity.IdentityRobustnessTests.test_payload_hash_binds_program_bytes_not_paths_or_timestamps",
     "test_identity.IdentityRobustnessTests.test_invalid_bundled_records_fail_without_exposing_data",
-    "test_payload_identity.PayloadIdentityTests.test_module_and_zipapp_have_complete_reference_inventory",
-    "test_payload_identity.PayloadIdentityTests.test_each_profile_resource_binds_its_actual_bytes",
-    "test_payload_identity.PayloadIdentityTests.test_each_language_resource_binds_its_actual_bytes",
-    "test_payload_identity.PayloadIdentityTests.test_same_size_resource_edit_with_restored_mtime_changes_identity",
-    "test_payload_identity.PayloadIdentityTests.test_json_whitespace_is_bound_even_when_values_are_unchanged",
-    "test_payload_identity.PayloadIdentityTests.test_relocated_retimestamped_source_preserves_identity",
-    "test_payload_identity.PayloadIdentityTests.test_unregistered_files_do_not_enter_distribution_or_hash",
-    "test_payload_identity.PayloadIdentityTests.test_generated_build_record_is_excluded_and_source_record_is_inert",
-    "test_payload_identity.PayloadIdentityTests.test_relative_program_path_remains_part_of_the_hash",
-    "test_payload_identity.PayloadIdentityTests.test_build_keeps_all_source_bytes_unchanged",
-    "test_payload_identity.PayloadIdentityTests.test_reference_inventory_cannot_silently_drop_required_resources",
+    "test_identity.IdentityRobustnessTests.test_payload_hash_binds_program_bytes_not_paths_or_timestamps",
+    "test_identity.IdentityWorkTests.test_portable_module_and_zipapp_share_the_recorded_payload_hash",
+    "test_identity.IdentityWorkTests.test_runtime_is_the_executing_interpreter",
     "test_payload_identity.PayloadIdentityTests.test_actual_hash_rejects_incomplete_or_wrong_byte_expectations",
+    "test_payload_identity.PayloadIdentityTests.test_build_keeps_all_source_bytes_unchanged",
+    "test_payload_identity.PayloadIdentityTests.test_each_language_resource_binds_its_actual_bytes",
+    "test_payload_identity.PayloadIdentityTests.test_each_profile_resource_binds_its_actual_bytes",
+    "test_payload_identity.PayloadIdentityTests.test_generated_build_record_is_excluded_and_source_record_is_inert",
+    "test_payload_identity.PayloadIdentityTests.test_json_whitespace_is_bound_even_when_values_are_unchanged",
+    "test_payload_identity.PayloadIdentityTests.test_module_and_zipapp_have_complete_reference_inventory",
+    "test_payload_identity.PayloadIdentityTests.test_reference_inventory_cannot_silently_drop_required_resources",
+    "test_payload_identity.PayloadIdentityTests.test_relative_program_path_remains_part_of_the_hash",
+    "test_payload_identity.PayloadIdentityTests.test_relocated_retimestamped_source_preserves_identity",
+    "test_payload_identity.PayloadIdentityTests.test_same_size_resource_edit_with_restored_mtime_changes_identity",
+    "test_payload_identity.PayloadIdentityTests.test_unregistered_files_do_not_enter_distribution_or_hash",
     "tests/test_acceptance_python_matrix.py::test_real_minor_completes_native_offline_roundtrip_and_separate_host_review[module-3.10]",
     "tests/test_acceptance_python_matrix.py::test_real_minor_completes_native_offline_roundtrip_and_separate_host_review[module-3.11]",
     "tests/test_acceptance_python_matrix.py::test_real_minor_completes_native_offline_roundtrip_and_separate_host_review[module-3.12]",
@@ -208,6 +210,10 @@
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.11]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.12]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.13]",
-    "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.14]"
+    "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.14]",
+    "tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",
+    "tests/test_release_candidates.py::test_missing_abi_prevents_any_candidate_publication"
   ]
 }

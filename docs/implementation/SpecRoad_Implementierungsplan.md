@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 659 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 660 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -678,12 +678,17 @@ Die Eingabe-/Work-Trennung der Fixture wird berichtigt; R/C bleiben eigene Gatez
 Commit den vollständigen Rest aus 881 fort; bestätigt bleiben W und 973/999.
 Der externe Bundle-Ausgabeaufruf wird berichtigt; R/C bleiben eigene Gateziele.
 
+[Bundle 883](history/bundle-883-release-candidates.md) bestätigt 20.j.R/C und **975/999**.
+Die vollständige technische Kandidatengruppe 20.m erhält eigene W/R/C-Gates;
+die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.W
+mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
+
 ```yaml
-plan_revision: 659
+plan_revision: 660
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 975
-last_completed_plan_commit: 20.j.C
-next_plan_commit: 20.m.W
+implementation_plan_commits_completed: 976
+last_completed_plan_commit: 20.m.W
+next_plan_commit: 20.m.R
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 882

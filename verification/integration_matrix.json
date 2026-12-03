@@ -12883,7 +12883,9 @@
         "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[normative-payload]",
         "tests/test_plan_transport_right.py::test_real_plan_return_refuses_unauthorized_or_changed_inputs_without_fachwrites[stale-plan]",
         "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[module]",
-        "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[pyz]"
+        "tests/test_plan_transport_right.py::test_relocated_sandbox_and_real_receipt_replay_keep_exact_plan_originals[pyz]",
+        "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
+        "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]"
       ]
     },
     {
@@ -18646,6 +18648,8 @@
         "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[unbound]",
         "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[untyped]",
         "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[wrong_subject]",
+        "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
+        "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",
         "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-in_progress-failed]",
         "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-legacy_done-incomplete]",
         "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-open-failed]",

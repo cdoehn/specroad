@@ -3,14 +3,15 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-LANGUAGE-REGISTRY-v1"
+    "SR-FIX-LANGUAGE-REGISTRY-v1",
+    "SR-FIX-RELEASE-CANDIDATE-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
   "legacy_acceptance": {
     "assigned_group": "21.o",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.m.W",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -63,8 +64,8 @@
   },
   "method": "automated_behavior",
   "open_items": [
-    "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "20.m needs its own native W gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
+    "All five final interpreter/add-on combinations, human corpus/provenance and final build resource/usage acceptance remain required before release. Candidate metadata does not assert these results."
   ],
   "oracle": {
     "kind": "behavior",
@@ -88,15 +89,20 @@
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
-    "Run the referenced behavior cases with owned inputs and actual offline snapshot bytes."
+    "Run the referenced behavior cases with owned inputs and actual offline snapshot bytes.",
+    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0659",
   "test_ids": [
+    "test_language_right.LanguageIntegrationTests.test_changed_observation_not_refreshed_silently",
+    "test_language_right.LanguageIntegrationTests.test_registry_changes_between_reads",
+    "test_language_storage.RegistryStorageTests.test_bound_project_not_silently_upgraded",
     "test_language_storage.RegistryStorageTests.test_bound_snapshot_read_preserves_all_bytes",
     "test_language_storage.RegistryStorageTests.test_relocatable_module_and_zipapp_ship_snapshot",
-    "test_language_storage.RegistryStorageTests.test_bound_project_not_silently_upgraded",
-    "test_language_right.LanguageIntegrationTests.test_registry_changes_between_reads",
-    "test_language_right.LanguageIntegrationTests.test_changed_observation_not_refreshed_silently"
+    "tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
+    "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",
+    "tests/test_release_candidates.py::test_missing_abi_prevents_any_candidate_publication"
   ]
 }

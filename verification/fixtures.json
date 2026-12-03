@@ -820,6 +820,10 @@
       "kind": "Native complete Release/Capability/Requirement/Task and stored verification selection in an owned temporary project. Explicit synthetic approval history and current human reviews, real M13 gates, full-project Baseline snapshot and native locked publication. No production approval or external run is asserted.",
       "provider": "tests/test_release_baseline.py:release_project"
     },
+    "SR-FIX-RELEASE-CANDIDATE-v1": {
+      "kind": "Actual offline candidate Core/module/PYZ, five complete original hash-pinned ABI wheels reconstructed losslessly, original runtime and licenses, tiny native mixed Plan roundtrip; no human or release approval.",
+      "provider": "tests/test_release_candidates.py; tests/support/release_wheels.py; tests/support/plan_transport.py"
+    },
     "SR-FIX-RELEASE-READINESS-RIGHT-v1": {
       "kind": "Native eight-gate Release with exact Risk/Issue decisions, explicit synthetic current human review verification, native Scope/configuration parents, verification slots and Waivers. Revocation, mismatched bindings, provider failure, warning severity and stale evidence remain blocking; no real approval or execution claimed.",
       "provider": "tests/test_release_readiness_right.py:blocker_case"
@@ -1369,6 +1373,7 @@
     "SR-FIX-RELEASE-BASELINE-BOUNDARY-v1",
     "SR-FIX-RELEASE-BASELINE-RIGHT-v1",
     "SR-FIX-RELEASE-BASELINE-v1",
+    "SR-FIX-RELEASE-CANDIDATE-v1",
     "SR-FIX-RELEASE-READINESS-RIGHT-v1",
     "SR-FIX-RELEASE-READINESS-v1",
     "SR-FIX-RELEASE-SCOPE-RIGHT-v1",
