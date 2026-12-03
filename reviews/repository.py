@@ -15,7 +15,7 @@ def safe_directory(path):
     return path
 
 
-def read_file(path):
+def read_bytes(path):
     safe_directory(path.parent)
     before = path.lstat()
     require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_size <= MAX_BYTES, 'Linked, special or oversized input')
@@ -31,7 +31,12 @@ def read_file(path):
                 (actual.st_size, actual.st_mtime_ns, actual.st_ctime_ns, actual.st_nlink), 'Input changed while reading')
     safe_directory(path.parent)
     require(path.lstat() == end, 'Input changed after reading')
-    return decode(raw)
+    require(len(raw) <= MAX_BYTES, 'Oversized input')
+    return raw
+
+
+def read_file(path):
+    return decode(read_bytes(path))
 
 
 def load_repository(root):

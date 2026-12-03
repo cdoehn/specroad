@@ -1,0 +1,2519 @@
+{
+  "cases": [
+    {
+      "id": "de-L01",
+      "item_sha256": "0645417334de2cb67244f03d63061adf9d44429894b95c2d1f3a855f3bf3f199",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Wenn eine gespeicherte Suche erneut geöffnet wird, muss die Anwendung alle zuvor gewählten Filter wiederherstellen und die Ergebnisse anhand des aktuellen Datenbestands neu berechnen.",
+      "text_sha256": "6e0140fe0597d103fec658c54fe79b7b707eb79129e25fcd93592af22e8a1843"
+    },
+    {
+      "id": "de-L02",
+      "item_sha256": "902cfac1bffc57ac0a333145cf8698174141ce2427901f5e03576c6328f67d9b",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Der Dokumentendienst muss beim Hochladen einer Datei deren vollständigen Inhalt prüfen und einen fehlgeschlagenen Upload so melden, dass kein unvollständiges Dokument als verfügbar erscheint.",
+      "text_sha256": "b3b3844963bc6705e13c184911573dd060c983fc0c65d73627b444ebe3df1951"
+    },
+    {
+      "id": "de-L03",
+      "item_sha256": "c8dc7f35922edd1b800d17dcdfe9fab3ef7eeed95317d01472aeb32e6e5eaa73",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Nach dem Widerruf einer Leseberechtigung muss das System den nächsten Zugriff auf das betroffene Dokument ablehnen, auch wenn der Benutzer die Dokumentübersicht bereits geöffnet hat.",
+      "text_sha256": "30c7f95b51850119a39cbce35829889a052a3ad6579f8a2c70de342ae10e9b2e"
+    },
+    {
+      "id": "de-L04",
+      "item_sha256": "9506f95be3ef5d0a2f991729a076e915c55eb51073c9a470963b5105794a0065",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Exportfunktion muss sämtliche ausgewählten Datensätze in ihrer festgelegten Reihenfolge ausgeben und für jeden Datensatz dessen unveränderte fachliche Kennung erhalten.",
+      "text_sha256": "8faed75e1a6be9bf6165792a39f96da9b8376f52e0fb9fe7fecef5f6b3f42f20"
+    },
+    {
+      "id": "de-L05",
+      "item_sha256": "82ff6dbf227fa119049312710748b4a765419389b1ae8ddd7b0a366f70ae2b28",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Wird eine Verbindung während der Übertragung unterbrochen, muss die Anwendung bereits bestätigte Daten erhalten und vor dem Fortsetzen den letzten bestätigten Übertragungsstand ermitteln.",
+      "text_sha256": "8e9d9ba70f533219846605856bb0388a55838e40437d01b698796077bd97c516"
+    },
+    {
+      "id": "de-L06",
+      "item_sha256": "855b21474904d386abf1a74fa5aacf6dcd6e65ebd54f0f8a3e387af62a3016fa",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "21835e62-7e8a-4d67-8074-90581ce7ba75"
+      ],
+      "text": "Wenn seit dem Öffnen eines Eintrags eine andere Änderung bestätigt wurde, darf das System die neue Bearbeitung nicht als aktuellen Stand übernehmen. Es muss den inzwischen bestätigten Stand und die zurückgewiesene Bearbeitung getrennt erhalten.",
+      "text_sha256": "6666873951aba43d97f4471e7c65974a183a56f42c68bb015e20db6b770058fd"
+    },
+    {
+      "id": "de-L07",
+      "item_sha256": "a32ae4a285ebd5e1b81a165dcca9021b23ba3abf7462497c93218dbe98ba0250",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Kalenderansicht muss Termine in der vom Benutzer gewählten Zeitzone anzeigen und beim Wechsel der Zeitzone den tatsächlichen Zeitpunkt jedes gespeicherten Termins unverändert lassen.",
+      "text_sha256": "cb6e713463d166ce6862007dce8e6422a7b85a3982252c2cc788779070858cb1"
+    },
+    {
+      "id": "de-L08",
+      "item_sha256": "1a2bee9d4df14249211b615fca36ce8938d68379d8b9c6a00befea40a8165db4",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Bei der Wiederherstellung einer Sicherung muss der Dienst vor dem Ersetzen vorhandener Daten prüfen, ob die Sicherung vollständig ist und zu der ausgewählten Projektkennung gehört.",
+      "text_sha256": "53edbd1d2d94074aa87294a700ded4464d08dea119d60fded648a95da3c964dc"
+    },
+    {
+      "id": "de-L09",
+      "item_sha256": "c16a1eb20528d07a07e9e5c6e0ac456d79aacc816a1e5c929db49d409bd400e0",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Suchfunktion muss auch Dokumente finden, deren Titel diakritische Zeichen enthält, und im Suchergebnis den ursprünglichen Titel ohne Vereinfachung oder Ersetzung der Zeichen ausgeben.",
+      "text_sha256": "de2cc245d685a4186b9d3c75377421ec85f97ace58817cff769ab3c878845d9f"
+    },
+    {
+      "id": "de-L10",
+      "item_sha256": "57a4c0a47f73b87cc6953524ee105db81ca1581cc02e822fa080ef25cc5d2b8c",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Ein abgebrochener Druckauftrag muss in der Auftragsliste als abgebrochen erhalten bleiben und darf nach einem Neustart des Druckdienstes nicht ohne erneute Beauftragung ausgeführt werden.",
+      "text_sha256": "88c495185a88332a14e4da314615b965365ab4c841c07f9cb6a31bd56593a57b"
+    },
+    {
+      "id": "de-L11",
+      "item_sha256": "32eaea9e498dd206d3a5754c7ad53f4e3e6f2bf7d883beab3cbe04a7e273c4f1",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Der Benachrichtigungsdienst muss für jede Nachricht festhalten, ob sie erfolgreich an den vereinbarten Zustelldienst übergeben wurde, ohne eine solche Übergabe als Lesebestätigung auszugeben.",
+      "text_sha256": "f967dcc2ef109085e76dcb0de90b32df3605e91e9c8cd3144eadf4271e84c7a8"
+    },
+    {
+      "id": "de-L12",
+      "item_sha256": "190e931510554f505647b409d6366b3d34886e939e4c30a0da99b3db40cdd418",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Anwendung muss eine ungültige Datumsangabe vor dem Speichern zurückweisen und die übrigen Eingaben im Formular erhalten, damit der Benutzer ausschließlich die fehlerhafte Angabe korrigieren kann.",
+      "text_sha256": "250eca1d952246108c6fd69cd20730545cab86d9e1d9a3b35047c9bf83f732db"
+    },
+    {
+      "id": "de-L13",
+      "item_sha256": "a1cc45b15aba273ff0427baab8580ec7fd03ad30fc3019ea8c8131f64e663efb",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Beim Entfernen eines Mitglieds aus einer Arbeitsgruppe muss das System dessen ausschließlich aus dieser Gruppe abgeleitete Zugriffsrechte entziehen und unabhängig vergebene Rechte erhalten.",
+      "text_sha256": "7ab072efa83a3becf48f837a1286c7dff8846a39689c40431090e232d605e1f5"
+    },
+    {
+      "id": "de-L14",
+      "item_sha256": "28b1024775699f808512776fb7ee33defd1564b8034255c707e8ad3fc8971b0b",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Der Dateivergleich muss leere Dateien von fehlenden Dateien unterscheiden und beide Zustände im maschinenlesbaren Vergleichsergebnis mit eindeutigen unterschiedlichen Werten darstellen.",
+      "text_sha256": "bf0818f364dd08f210488394ff419aafd01c6f2eba22e30e2c9bd33731e83a61"
+    },
+    {
+      "id": "de-L15",
+      "item_sha256": "a15e76a34894f7e1b0b4702c57a5c2b44528c9c886bb5cc740ec8ef169784026",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Wenn ein Hintergrundauftrag sein Speicherlimit erreicht, muss der Dienst den noch offenen Arbeitsumfang melden und darf die ausgelassenen Datensätze nicht als erfolgreich verarbeitet zählen.",
+      "text_sha256": "1d453d4495db990a18f790208c2595c15d34357b33741b4540d919dcaa4801bf"
+    },
+    {
+      "id": "de-L16",
+      "item_sha256": "a36df94c58fdf856fa3155ad97fd9bfd41d10d898d6616872b1ee1dfa558ec85",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Änderungsübersicht muss für jede bestätigte Bearbeitung die betroffene Objektkennung, die Vorgängerversion und die entstandene Version enthalten, damit die Reihenfolge nachvollziehbar bleibt.",
+      "text_sha256": "f24951cdf1597adc581c2d4e5dbca486654a49cb4558089cab78f10d227abfb6"
+    },
+    {
+      "id": "de-L17",
+      "item_sha256": "5d9b2ef33f29b338a09c60c39fe797d6009524fc4b974e0f0a9a17157a383bfb",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Ein Benutzer muss einen gespeicherten Entwurf unter einer neuen Kennung kopieren können, wobei die ursprüngliche Fassung und ihre bisherige Änderungshistorie unverändert erhalten bleiben.",
+      "text_sha256": "2f879605a6cd19a1d00e96b289860b5a96932dd7a4e284d90f94468c46a743c8"
+    },
+    {
+      "id": "de-L18",
+      "item_sha256": "5c86b240bfcbd94ab486e7f7b8b9ec98eaf83b35c9f5456ffd30d953b070cf40",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Der Importdienst muss doppelte Kennungen innerhalb derselben Eingabedatei vor der Übernahme erkennen und die betroffenen Zeilen melden, ohne eine der beiden Zeilen stillschweigend zu bevorzugen.",
+      "text_sha256": "29572b175f13682b9ff08bea25a2ef4b9e76c8814df54c36e906477379a6245c"
+    },
+    {
+      "id": "de-L19",
+      "item_sha256": "9ec2806c02a23855467036cf6e23df243fa82b59070907c64ca1eeead47ec238",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Anwendung muss den Umfang einer geplanten Massenänderung vor ihrer Bestätigung berechnen und darf bei der Ausführung keine zusätzlichen, zuvor nicht ausgewählten Objekte verändern.",
+      "text_sha256": "8e00af37dfe082e01f5105853e018141f9e04431bbdaef32d2bd7aab23aa0ec1"
+    },
+    {
+      "id": "de-L20",
+      "item_sha256": "d4015cdc1005d354c10360dc0b6f428170107ad0a7aaf874aeb7df0e422cc851",
+      "language": "de",
+      "partition": "long",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Nach einer erfolgreichen Abmeldung muss der Dienst weitere Anfragen mit der beendeten Sitzung zurückweisen und dabei noch nicht bestätigte Änderungen eindeutig von gespeicherten Änderungen unterscheiden.",
+      "text_sha256": "41fed0d9f6c11c84aaa043cea0ab0aa446cc1c492a2391e942ac46ae80e900e1"
+    },
+    {
+      "id": "de-S01",
+      "item_sha256": "7638dcf42ee73e1980f676ade0b3ef098b60c15c93c956ba277dfa2d44bd0fd2",
+      "language": "de",
+      "partition": "short_technical",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Die Antwort muss die Kennung unverändert enthalten.",
+      "text_sha256": "ead42095f04e06828ae981923b705ede374ec3651766ebcbd19464f6b531e031"
+    },
+    {
+      "id": "de-S02",
+      "item_sha256": "ff4abed067ad60d70e5fc54b6f560d9ece0b4e71e02727a8b4a2c5310cb563a7",
+      "language": "de",
+      "partition": "short_technical",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Bei leerer Eingabe muss der Dienst einen Fehler melden.",
+      "text_sha256": "fe3c6bcd15f2dd8929e5222e9cc8771a9345d3a3556c4da350cb707baf76bece"
+    },
+    {
+      "id": "de-S03",
+      "item_sha256": "03da54d925598b8cc200df94ccc2e1bd9b5e936cfb4fcd4d33081ed64002a8fe",
+      "language": "de",
+      "partition": "short_technical",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Der Port muss zwischen 1024 und 65535 liegen.",
+      "text_sha256": "2acfc4b2737e6a9e98a02f4f9495abfe56b1c2c5acdbd9203280ea2d0dca2ce1"
+    },
+    {
+      "id": "de-S04",
+      "item_sha256": "2ea2f51a4675dbc01231684495929b804d035764425d85b1a53e9852c7c61d8b",
+      "language": "de",
+      "partition": "short_technical",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "UTF-8 bleibt das vorgeschriebene Austauschformat.",
+      "text_sha256": "7ea7cc2712fbdce6e4121ef94ffa5974ad921b7c78d9df63376a27edc04e0889"
+    },
+    {
+      "id": "de-S05",
+      "item_sha256": "adb0173175d7b60b3b88e9e4e3389da48e5a3f9a77024e1cdd75799e6a9ce95d",
+      "language": "de",
+      "partition": "short_technical",
+      "review_ids": [
+        "0261f149-d628-4e4c-8c2b-ab54734397e4"
+      ],
+      "text": "Ein Timeout darf keinen Erfolg erzeugen.",
+      "text_sha256": "9d6595056ff7b7072b0dbb1bf9aeb4a323c1e0e08561b5c2d39380ac3073b5af"
+    },
+    {
+      "id": "en-L01",
+      "item_sha256": "bb7b4a71370d331ff879eaa038e3a70fb53fdd833b01fe593ce3a693d9444197",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "When a reservation is cancelled, the booking service must release the reserved equipment only after the cancellation has been stored successfully, so that a failed update cannot create overlapping reservations.",
+      "text_sha256": "481e5b0ebb703749fb14b75b665c80038b364bc1f8d4b35541d3336b797abbd8"
+    },
+    {
+      "id": "en-L02",
+      "item_sha256": "67bb8c8a01861b2c91c46612b1300fb9c563f3e9556da1121d1d6a485f5182e6",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The map viewer must retain the selected layer and its visibility setting when the user changes the zoom level, without replacing the selected layer with the default layer.",
+      "text_sha256": "dc7e3a86d4156fe702f7233b65e94f8c7163247ab34da4ffc7cc78e12dd94569"
+    },
+    {
+      "id": "en-L03",
+      "item_sha256": "5ec7c903ae9712f6c046e9f8b1c58226220c95f93b3503d7a23a1824f5794109",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "If a sensor stops reporting measurements, the dashboard must show the time of the last received sample and distinguish missing measurements from measurements whose recorded value is zero.",
+      "text_sha256": "1c95e2e6326006f1941a9406b55237703a0fa25830d6d319438f38b197a0162f"
+    },
+    {
+      "id": "en-L04",
+      "item_sha256": "9457826f3875b48686fbdbe0c9343322ced9229d0f497c8c2dd0bce9c188980a",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The queue processor must acknowledge a submitted job only after its input has been stored durably, allowing the caller to distinguish accepted work from a request that was never accepted.",
+      "text_sha256": "fb017c3c207afb5f62f0e555579c1c42d3b4fb4709a2e7bef76837b17c9b4cdf"
+    },
+    {
+      "id": "en-L05",
+      "item_sha256": "98e04eaf8c28fda1f35d0cfd66cb5974c04b35e6e3ed1d3259a1a59161b27761",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The media catalogue must preserve the original spelling of every contributor name during export and import, including punctuation, spaces and characters outside the basic Latin alphabet.",
+      "text_sha256": "a86bbdb2a75a0187e42388e6856cd2ba8c83873e8e06d74e210b33a0d2649957"
+    },
+    {
+      "id": "en-L06",
+      "item_sha256": "e978e6a690858004c7c40603705af8e650fa1b8113d573f0a21231782aafb16f",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "When the user restores a deleted folder, the application must report any conflicting destination names before moving files and must leave the existing destination files unchanged.",
+      "text_sha256": "d35a3532783629a3ef3b5077af1f90d308686afc5dede98c8b9ff40ead87d4c9"
+    },
+    {
+      "id": "en-L07",
+      "item_sha256": "336d297df15248c34f7f542649c5d10af51266137a180ca321f62ece056a78bc",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The inventory service must reject an item transfer when the requested quantity exceeds the available quantity and must preserve both location balances when the transfer is rejected.",
+      "text_sha256": "ffb04365a98db288f1478b572d26de40e80e1d2ccb5446d388bfd7bc903fa1b7"
+    },
+    {
+      "id": "en-L08",
+      "item_sha256": "7fdda68e3b0ca2aac87c3a3f4fe16f8a90ae7f7abca70a946daa40092e029633",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The annotation editor must associate each saved comment with the document version that was displayed when the comment was created, rather than silently attaching it to a later version.",
+      "text_sha256": "96aafffa66ef9992316c8b98b6597c1a2202243d6eae5831a7648269be4190ea"
+    },
+    {
+      "id": "en-L09",
+      "item_sha256": "7efb1077f296c5de64912076f625f055ee7dc756171608cc7ed805ee8120a793",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "After a device changes its display language, the settings service must retain the device identifier and previously stored configuration values without translating identifiers used for communication.",
+      "text_sha256": "4c27ee346d9f498918b1aa75c4eba7122b71ca6ef05b8e0fd5b6eb06fc389481"
+    },
+    {
+      "id": "en-L10",
+      "item_sha256": "358571acb1e63abff4c79b60763a68863c8a76220a48bc410949b7a5a39d1261",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The build dashboard must distinguish a job that completed successfully from a job that was cancelled before execution, even when neither job produced diagnostic messages.",
+      "text_sha256": "8c3b8a73adb214d32bf39be60d35dea438afafbb3f871dfefb615c86d3af3f82"
+    },
+    {
+      "id": "en-L11",
+      "item_sha256": "629e26b3b8707e0730ec7eaf421457c05d460cdcbbfa928af032a5f45227fcd2",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The image processing service must preserve the original input file when processing fails and must identify any incomplete output as unavailable for subsequent processing steps.",
+      "text_sha256": "49fc0ae39586f45bc5d1ee8ca43a671fae812be8526e6568b6f8220ce4f51ae3"
+    },
+    {
+      "id": "en-L12",
+      "item_sha256": "0e38ba43a106d36f523231b4aed5003309d172d0ddc52e1ab352cbcf1592f3c2",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "When a report contains no matching records, the report generator must produce an explicit empty result with the applied filters, rather than reuse rows from the previous report.",
+      "text_sha256": "d2071b16b10fc75c0bd66b8900f8407815984ba1cc013c79f82f031d718fc33a"
+    },
+    {
+      "id": "en-L13",
+      "item_sha256": "8572afdce8472b26b9164ce57c48e174438b250d5362889e079459d4b65dd3bf",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The equipment register must record the effective date of each location change and allow a reader to determine the recorded location at a requested date without modifying the change history.",
+      "text_sha256": "d8c6198a7fde5771323e818125cef6c22533deed4ffce5ffb13aaff02d68815c"
+    },
+    {
+      "id": "en-L14",
+      "item_sha256": "df0c77760912ab828de8f90dc1d71d02201a82cb63786010e0f81475c9b07439",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The application must allow a user to copy a table cell containing line breaks and must preserve those line breaks when the copied value is pasted into a compatible plain text editor.",
+      "text_sha256": "bfc1d04368ef0920fe4a945b6e2d5d172a7ee5e718cdc4536260da0df543a521"
+    },
+    {
+      "id": "en-L15",
+      "item_sha256": "a034d4004374cd6ff8f4a6a688f4f45701aba9e58a94ef2216a857dd3b562243",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "If a configuration file contains an unknown required option, the service must reject that configuration before accepting jobs and identify the unsupported option in its structured diagnostic result.",
+      "text_sha256": "989150a6f33a32aa5022b0483c1e32d7dc49a382a19e214c287b9a303f4159ff"
+    },
+    {
+      "id": "en-L16",
+      "item_sha256": "deb8597b2d3b922362e2020499ab5ed935c1668810aa6fb1e43c9b048316a08e",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The synchronisation service must verify the complete content hash of a received file before replacing the local version, and a failed verification must leave the local version intact.",
+      "text_sha256": "a972c9b290d6727da9237b3c37e47664b3d02dc09085fbc148eb7e53ef211551"
+    },
+    {
+      "id": "en-L17",
+      "item_sha256": "886cbd47d2c5969245d97224338e9dd8414c472d51c355f826438925ae598b83",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The test scheduler must retain the outcome of each completed attempt under its own attempt identifier, so that a later retry cannot overwrite the recorded outcome of an earlier attempt.",
+      "text_sha256": "bc843177a5df3bf6e00c4c31e1fa306361d684629d521658b144a259f05aad3f"
+    },
+    {
+      "id": "en-L18",
+      "item_sha256": "324bb741ad34c357adf0c0eacc50f9446479806afcec1e24c13de440454ec896",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "When a user changes the order of dashboard panels, the application must save the new order for that user while preserving the panel order stored for all other users.",
+      "text_sha256": "786c8b2d34bdcc9d1eff78a7292382840af99eb13e1ff7a9d4d5bca5173eeeb4"
+    },
+    {
+      "id": "en-L19",
+      "item_sha256": "cbe0b2924727232d87ab3ccdc77e7d09d9b56092865b0a680646538d2ac1b8b9",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The translation workspace must show which source revision each translated entry refers to and must mark the entry as requiring review when the source revision changes.",
+      "text_sha256": "1b99c079d3bcd4bfb64be86c77bccf6092e86fcfb153e71a236937e0e80702e8"
+    },
+    {
+      "id": "en-L20",
+      "item_sha256": "5d919b73dbd01df758f09989d97e80c9390a24a6f21cbd70be4cb2177efd760c",
+      "language": "en",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The attachment service must reject a request containing two different files with the same attachment identifier and return the conflicting identifier without storing either file.",
+      "text_sha256": "521c4ba7091cee705270c90b8867aa8bede5bf603b6ad9a06f262a56de900ea1"
+    },
+    {
+      "id": "en-S01",
+      "item_sha256": "ffcdd15f778c2246b58bdcbebf424b352175ab5fec7fdefa4db64483c0992760",
+      "language": "en",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The service must reject an empty identifier.",
+      "text_sha256": "e3d8148108c610dd8c594447727840efbd9081bd3984d4fccf9ab3779f8d107d"
+    },
+    {
+      "id": "en-S02",
+      "item_sha256": "275a036889d7bb9c6097b65b093387e2832ee73ce12435bbe581d5c83ba8fb83",
+      "language": "en",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Retain the original SHA-256 value.",
+      "text_sha256": "dd78301d2c0479da7c218dcdbf98e7c85e89df920a8794778d5c4b00ffd768b4"
+    },
+    {
+      "id": "en-S03",
+      "item_sha256": "f3c176c77749e632407d73be0b422dc51e37b4acea92766e1b5e4f98569beeb6",
+      "language": "en",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "The retry count must not exceed three.",
+      "text_sha256": "bf592c3ad100b09d966c9245f5201010a47e6c69f3648220ecf8a6f6d0835ca9"
+    },
+    {
+      "id": "en-S04",
+      "item_sha256": "03585b041beff92dd3d18b5c687d2900f1837d7f74bc0a9dcf0f18c4fda0376d",
+      "language": "en",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Return JSON with a Boolean success field.",
+      "text_sha256": "b27c421127940fd0727993c0b5b4509c14035ae196d3ec69b2b6862cc0e1b620"
+    },
+    {
+      "id": "en-S05",
+      "item_sha256": "017a1968fc767f67a23a52e35fe801ee4202915202fd087089b590483560a04f",
+      "language": "en",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "An HTTP timeout must leave the job pending.",
+      "text_sha256": "e6ddf5519de392755166981d0077244ad57b9d76563917bccbe937d5d86d674e"
+    },
+    {
+      "id": "es-L01",
+      "item_sha256": "709e5f52e170d24caed21365aed707344a5dedb781c3513e9a88e7ae5883f06a",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Al guardar una búsqueda, la aplicación deberá conservar todos los filtros seleccionados para que el usuario pueda repetirla con las mismas condiciones sobre los datos disponibles en ese momento.",
+      "text_sha256": "b2afc30c799cb6568c68089ebf0d21cffe4bdd1d841b935827f06e9e65064fc1"
+    },
+    {
+      "id": "es-L02",
+      "item_sha256": "084cbbd08462aa8ec7524b32621223e3f5b42abf3cf3cfc0d6e00c591e1bee8f",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El servicio de carga deberá comprobar el contenido completo de cada archivo antes de marcarlo como disponible, de modo que una transferencia incompleta no aparezca como una carga terminada.",
+      "text_sha256": "4bddc53130e275717752d1a577ee0e30283cce4e72675674f76d518446887b9e"
+    },
+    {
+      "id": "es-L03",
+      "item_sha256": "33dca9fbf12416c6738c71b5ef673ff6d39ee471ca0742149f6da84e9eb6eadb",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Después de retirar un permiso de lectura, el sistema deberá rechazar la siguiente solicitud que dependa de ese permiso, aunque el usuario haya abierto la lista de documentos con anterioridad.",
+      "text_sha256": "4ca839e4cddd77d695ee9d19792e44a2fedab9ada57d4bd0c0e9aed6b69002f4"
+    },
+    {
+      "id": "es-L04",
+      "item_sha256": "ef53900e024defde6d017962aed6fcc9d5dc5eda4ebfc50a5ffe520446ee1a2c",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "La función de exportación deberá conservar el identificador original de cada registro seleccionado y su orden, para permitir la comparación del archivo exportado con los registros de origen.",
+      "text_sha256": "9308449f3c444c94168cf0709ab635593f121818d1b710554326d10066969652"
+    },
+    {
+      "id": "es-L05",
+      "item_sha256": "42f00ca9161b6e9b800c87269af0105c23c6a24c53bc097ab694ca9065528947",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Si la conexión se interrumpe durante una transferencia, la aplicación deberá conservar las partes confirmadas y determinar el último punto válido antes de reanudar el envío de datos.",
+      "text_sha256": "8d536cc28f015859162f94c5b6946e36c787910a767ec0d970045c6ea335b18f"
+    },
+    {
+      "id": "es-L06",
+      "item_sha256": "4db3e2dc757fde8ceba4c3e92607a0cfbaaf07b42724767689198c9ed3c95cb2",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Antes de guardar cambios en un documento compartido, el sistema deberá comprobar su versión y rechazar la operación si otro usuario ya ha confirmado una versión posterior del mismo documento.",
+      "text_sha256": "70988b99cc31a401f7290f62ffac54d7560da6aad14a756554f3698309f24636"
+    },
+    {
+      "id": "es-L07",
+      "item_sha256": "9fc9db619c5721b644fc4fd842878178ff5c97c42da67dab594802c5e6ccc6aa",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "La vista del calendario deberá mostrar los eventos en la zona horaria elegida por el usuario sin modificar el instante almacenado de cada evento al cambiar esa preferencia de visualización.",
+      "text_sha256": "de76d7286fac1b70a97a1850c21397f06b0180b0d5cc03c6e8b51def69cf551b"
+    },
+    {
+      "id": "es-L08",
+      "item_sha256": "6eec4ad9b1a31060a233581d3a827ff8b9b435aabcee81abe3f881b203f4f615",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Antes de restaurar una copia de seguridad, el servicio deberá comprobar su integridad y la identidad del proyecto al que pertenece, y conservar los datos actuales si alguna comprobación falla.",
+      "text_sha256": "9e52542f6df4cf554ad0ebe1335427e4feb916a92c5e47505d0e96bedd8ca043"
+    },
+    {
+      "id": "es-L09",
+      "item_sha256": "8029df7e4c271a1118073a5865affc531535f93417969d5d1873efbac8494d68",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El buscador deberá admitir nombres con caracteres acentuados y mostrar la escritura original en los resultados, sin eliminar signos de puntuación ni sustituir los caracteres guardados.",
+      "text_sha256": "de12a92f9576a04e6971db6bb05a98698496338127e585478dca736bb4d75645"
+    },
+    {
+      "id": "es-L10",
+      "item_sha256": "2daeeb18b24d29b3a3472ebde010a97c6ce2f44693514cc48006325b3b382a8c",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Un trabajo de impresión cancelado deberá permanecer registrado con ese estado y no podrá ejecutarse de nuevo automáticamente cuando se reinicie el servicio de impresión.",
+      "text_sha256": "3a1b561c05d086ef812b2b743b4dced056f6534836e30e00cababdad0a3f894b"
+    },
+    {
+      "id": "es-L11",
+      "item_sha256": "32812e37e03a3ff03ebc89a49ec55b1fe9ac819b462c4ee6ac61ec53096b4d44",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El servicio de notificaciones deberá diferenciar la entrega de un mensaje al proveedor de transporte de la confirmación de lectura del destinatario, sin considerar ambos sucesos equivalentes.",
+      "text_sha256": "c669833bf15fca4da9250b23a4ed26391f3477a49cacc80daecfbe3ae23054a6"
+    },
+    {
+      "id": "es-L12",
+      "item_sha256": "15d4b5ccee8ac771f98ec89fb1f322977fe344dca47bad49f2431a4c09c43f6f",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "La aplicación deberá rechazar una fecha inexistente antes de guardar el formulario y conservar los demás campos introducidos para que el usuario solo tenga que corregir la fecha incorrecta.",
+      "text_sha256": "71b19d6753692b77792d271600cd5161b20ca6bd0de96767e533ee3f5259e39a"
+    },
+    {
+      "id": "es-L13",
+      "item_sha256": "a149a6436215c3011727cc28cc42165cb4ea33f1fe3b2a046f0ed83ee6725f17",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Cuando se retire a una persona de un grupo, el sistema deberá eliminar únicamente los permisos derivados de ese grupo y mantener los permisos que se hayan concedido por separado.",
+      "text_sha256": "cca576349a2b6ed855ce77a36dc7b4fc7686be58a8da48a5aac1c1a669019c51"
+    },
+    {
+      "id": "es-L14",
+      "item_sha256": "a72abfd876faaec02c3f8e02f0bc5d111d9e16c06519ed0e12e644d36a2c9a0a",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El comparador deberá distinguir un archivo vacío de un archivo inexistente y representar cada situación mediante un valor de estado diferente en el resultado destinado al procesamiento automático.",
+      "text_sha256": "c0ce20d6d3f05a901f8a622b39f5ef43efc6665a0e019f7350b2e487a6a2898d"
+    },
+    {
+      "id": "es-L15",
+      "item_sha256": "d4b77b97c6fa479e7fe229ad0e8e656c41480e45013f8d6195a6eb4270273746",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Si una tarea en segundo plano alcanza su límite de memoria, el servicio deberá informar del trabajo pendiente y evitar que los registros todavía sin procesar se cuenten como resultados correctos.",
+      "text_sha256": "c9bb5ae857e34569d82107434358a587912344356a8c8dea42745a9ed052465e"
+    },
+    {
+      "id": "es-L16",
+      "item_sha256": "dada88f1ddf003f05886ea4c72cf85746e95f37506304b8259f71fb8873a5b51",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El historial deberá guardar el identificador del objeto, la versión anterior y la versión resultante de cada modificación confirmada, de manera que pueda reconstruirse el orden de los cambios.",
+      "text_sha256": "069805e0b05c0b69e736aa73e681841cab5fe17e7bb5e58e26582dbed6e39a2c"
+    },
+    {
+      "id": "es-L17",
+      "item_sha256": "5bcb68ba22c99695fc72c86648e951959c3a9f9a51688dcbdf69ceba75ed4981",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El usuario deberá poder copiar un borrador con un identificador nuevo sin alterar el contenido del borrador original ni el historial de cambios que ya estaba asociado a ese borrador.",
+      "text_sha256": "951f61003893e0c725cf569b5daaa7bb6e636e2bcf15f26224495f127d120332"
+    },
+    {
+      "id": "es-L18",
+      "item_sha256": "4b6dcc89e93a43fc4cc559a6f4f99203230eb90d0e4b9484c1bfe91982c02ecb",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Si un archivo de importación contiene identificadores repetidos, el servicio deberá indicar todos los registros afectados y no podrá elegir uno de ellos sin informar del conflicto.",
+      "text_sha256": "52449299f9553b0afee8132c0f7300912144f2e04e5e3cbc61073c2c4ffe798f"
+    },
+    {
+      "id": "es-L19",
+      "item_sha256": "5de5ff36b79f5517c56db3904be5da7f8144d879c194d558fb172daff47d2305",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Antes de aplicar una modificación masiva, la aplicación deberá fijar la lista completa de objetos seleccionados y limitar la ejecución a los objetos que figuren en esa lista confirmada.",
+      "text_sha256": "b03899c47aedaa0340793ae5e4ca6bd07b9a8f77578a2b310ab865dfbcc95d12"
+    },
+    {
+      "id": "es-L20",
+      "item_sha256": "f3df92426bc92bab15fc3018f3a60c632b5e835e5e146ce5ce27a15ac2a3743e",
+      "language": "es",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Después del cierre de sesión, el servicio deberá rechazar las solicitudes que usen la sesión finalizada y distinguir los cambios pendientes de los cambios que ya se hayan guardado correctamente.",
+      "text_sha256": "cb09d0c27dd2a870cd44b345ce35253f7e7654a46339412e87e0df5e06a726e7"
+    },
+    {
+      "id": "es-S01",
+      "item_sha256": "b0d9c447405e09cee8fc855b44b130d249810a28c8062b83234856a2f023f45c",
+      "language": "es",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "El sistema debe rechazar un identificador vacío.",
+      "text_sha256": "143c83dc39cf218e222dcba2155d360e83190804ede14a953625d0563f5f1265"
+    },
+    {
+      "id": "es-S02",
+      "item_sha256": "17e7a50890eb12e5fd71dd0c432450b6e5c614219feb9f7b2c7f4c89fdb9c1ac",
+      "language": "es",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Conserve el nombre original del archivo.",
+      "text_sha256": "d6367552dcbefcfedb3b4ab04227044e826506f683508897aee66da835e9d1e0"
+    },
+    {
+      "id": "es-S03",
+      "item_sha256": "f77808ddfe7929f13816d2551249fc90bac3d82bafd94c1555450d1264e7c65f",
+      "language": "es",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "La respuesta debe usar UTF-8.",
+      "text_sha256": "ea3373ed8844c212a0a93bb6a6d92119078599b289a74a33b8feff7e70d7fba2"
+    },
+    {
+      "id": "es-S04",
+      "item_sha256": "de832face9a164c816a4bd8cbccbe9994773a8386b0f37a3544ec3408b2f05a0",
+      "language": "es",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "No se permiten más de tres reintentos.",
+      "text_sha256": "f0f6f991631532037e0f7a4f44550a9e971e67c5d04bae7f874a03e9e5f123ae"
+    },
+    {
+      "id": "es-S05",
+      "item_sha256": "f29c03b456c4d8773beb769206111c425b6cee689330527dcde639b201f6119e",
+      "language": "es",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Un timeout no debe indicar éxito.",
+      "text_sha256": "3cc17877c0d7fa6ab217ccfb5603685dd5ce8339d7308203e34f1cdc90258e16"
+    },
+    {
+      "id": "hi-L01",
+      "item_sha256": "2cb1598c326027952f6348c75bf6d4632c67dee096e610047f9b3c8378d894fc",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "जब उपयोगकर्ता किसी सूची में नया कार्य जोड़ता है, तब अनुप्रयोग को उस कार्य की पहचान और निर्धारित समय सुरक्षित करना होगा, ताकि पृष्ठ दोबारा खोलने पर वही कार्य बिना किसी दोहराव के दिखाई दे।",
+      "text_sha256": "9320d61813454c8ee532013e9c8d35d603be0bc7ef2d10447e15f9f539aedaea"
+    },
+    {
+      "id": "hi-L02",
+      "item_sha256": "dfdb1c4ffffaf333d48aef911b06d41f61d10cb07ffb6de1866f5508c1310077",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "यदि दस्तावेज़ भेजते समय नेटवर्क का संपर्क टूट जाता है, तो प्रणाली को अंतिम सफल चरण का विवरण सुरक्षित रखना होगा और अधूरे दस्तावेज़ को पूरा प्राप्त हुआ नहीं दिखाना होगा।",
+      "text_sha256": "094a60adacb98fb89cebc2139e97fcaaf839f5b6e02a9a53d6c73e9595e69dee"
+    },
+    {
+      "id": "hi-L03",
+      "item_sha256": "9b148019dd0b9bb5e995df041955cff52b38585b76f1ea994eec5c6179b25b5f",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "खोज सेवा को उपयोगकर्ता द्वारा चुने गए सभी फ़िल्टर परिणाम के साथ लौटाने होंगे, ताकि बाद में यह स्पष्ट रहे कि सूची तैयार करते समय किन शर्तों का उपयोग किया गया था।",
+      "text_sha256": "1cb0def9421a0d815ff0de7b2aab6a456b708782f8c65a3eb180f8b6dbdae2c2"
+    },
+    {
+      "id": "hi-L04",
+      "item_sha256": "6e772b625ebeadaabb4001bec99fcb78876015dd2fbc2547a87dbf9f2fceb29c",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "किसी साझा फ़ाइल में परिवर्तन सुरक्षित करने से पहले अनुप्रयोग को जाँचना होगा कि फ़ाइल का वर्तमान संस्करण वही है जिसे संपादक ने खोला था; अंतर होने पर परिवर्तन रोका जाना चाहिए।",
+      "text_sha256": "2812128093efd6dc0aede491491f26a131c72f059c8605859496fe1e5af487b6"
+    },
+    {
+      "id": "hi-L05",
+      "item_sha256": "590bcc12004551b2874056f04e71b067ba1fb3ab77213f5a8d4b8ee3ee360d34",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "उपयोगकर्ता की अनुमति हटाए जाने के बाद सेवा को उस अनुमति पर निर्भर अगला अनुरोध अस्वीकार करना होगा, भले ही संबंधित पृष्ठ अनुमति हटने से पहले खोला गया हो।",
+      "text_sha256": "926f2af41cf9ae89161c8c56fda2f5e746fc0f3d5cfac4489fc095bab5b11797"
+    },
+    {
+      "id": "hi-L06",
+      "item_sha256": "066c67dacf09e0d74b4b23f16e42fe2c0d72cc005cd1864177248699a6a53d62",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "प्रणाली को खाली सूची और सूची प्राप्त करने में हुई त्रुटि के लिए अलग परिणाम देने होंगे, ताकि उपयोगकर्ता अनुपलब्ध जानकारी को वास्तव में खाली सूची न समझे।",
+      "text_sha256": "6fd5f4cd6c5046d9cc93c40d96522359f5d15323edb7daad061e11ce98a011fd"
+    },
+    {
+      "id": "hi-L07",
+      "item_sha256": "bbd8bd50707e894aa4caaec0b4c4eef82fb15f04a0be3e81dfc391c6828295ee",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "जब उपकरण से कोई नया माप प्राप्त नहीं होता, तब निगरानी पृष्ठ को अंतिम माप का समय दिखाना होगा और पुराने माप को वर्तमान समय का माप बताकर प्रस्तुत नहीं करना होगा।",
+      "text_sha256": "d5e239befb89c5f8ba9e660a7262dda358541ffcd0d1381e43ffa944b8589cd9"
+    },
+    {
+      "id": "hi-L08",
+      "item_sha256": "d974261d3efb4e3976b00b5b0613e311f185db4fd7768f704eb2d7ad70503fbc",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "डेटा निर्यात करते समय सेवा को प्रत्येक चुने हुए रिकॉर्ड की मूल पहचान बनाए रखनी होगी, ताकि निर्यात की गई फ़ाइल को स्रोत रिकॉर्ड से स्पष्ट रूप से जोड़ा जा सके।",
+      "text_sha256": "c867d133ec3d1981fe2f7a8f7d2f9911ea6809795e5c0c277e2d8fb0b1d8958e"
+    },
+    {
+      "id": "hi-L09",
+      "item_sha256": "a97452ee4baf692fe655507a1f2a0f3ff9cfd70fce03da1e997a1b188693f01a",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "फ़ॉर्म सहेजने से पहले अनुप्रयोग को अमान्य तारीख अस्वीकार करनी होगी। बाकी फ़ील्ड में भरे गए मान बने रहने चाहिए, ताकि उपयोगकर्ता केवल गलत तारीख ठीक कर सके।",
+      "text_sha256": "fd8498943708d91cc5f3ef37487bf1109538356dee49398423f3b69e3f449d6f"
+    },
+    {
+      "id": "hi-L10",
+      "item_sha256": "22165874573ae69604affe140ba26211c33b299f6c7bfb60fb4faefa730a3fda",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "यदि किसी कार्य को शुरू होने से पहले रद्द किया जाता है, तो कार्य सूची में उसकी स्थिति रद्द के रूप में सुरक्षित रहनी चाहिए और सेवा दोबारा शुरू होने पर उसे स्वयं नहीं चलाना चाहिए।",
+      "text_sha256": "b193613052c45373735d6fd37999c0a0ad84a5053579ee68d1c222bcd3681370"
+    },
+    {
+      "id": "hi-L11",
+      "item_sha256": "bcd93e2b6720430086ba7c742424d7c15bf137b78ff00116d1a7bb7803f82fc6",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "प्रणाली को संदेश भेजने की सफल प्रक्रिया और प्राप्तकर्ता द्वारा संदेश पढ़े जाने की पुष्टि में अंतर रखना होगा; केवल भेजे जाने से पढ़े जाने की पुष्टि नहीं बननी चाहिए।",
+      "text_sha256": "8db9ba0ccb60cc4e1c627047aff084189b968d276d37c5530a8facedf5bd4d87"
+    },
+    {
+      "id": "hi-L12",
+      "item_sha256": "cd4db5482c01cdad86d31db48daeab58230f45b021fa2b8adc8c288b8df6a5db",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "फ़ाइल आयात करते समय यदि दो रिकॉर्डों में एक ही पहचानकर्ता मिले, तो सेवा को दोनों रिकॉर्ड की स्थिति बतानी होगी। उपयोगकर्ता को इस टकराव की सूचना दिए बिना सेवा किसी एक रिकॉर्ड को नहीं चुन सकती।",
+      "text_sha256": "2fc701441a3ca04fcbaa5e5474f8b6aca20cd1e8c2f1099ae1ff1943d7b5ac28"
+    },
+    {
+      "id": "hi-L13",
+      "item_sha256": "b084e9d6c9b806b1a4f8f30085d34dd9070a7d8560d62b646797e5c4611eee13",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "कार्य का समय बदलने पर अनुप्रयोग को पुराने और नए समय का संबंध सुरक्षित रखना होगा, ताकि परिवर्तन का इतिहास पढ़कर यह पता चल सके कि नियोजन कब और कैसे बदला था।",
+      "text_sha256": "b68dcb36108b404a8bb5c4892bebcca941b09a8883a7a5fec7afb4ca61054118"
+    },
+    {
+      "id": "hi-L14",
+      "item_sha256": "a93e8096dfa9ad4d27b38cf9d7397b94110c5c02eab0e5b66afc5bda0fd6cfcb",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "अनुप्रयोग को उपयोगकर्ता द्वारा दर्ज किए गए नामों में मात्रा, विराम चिह्न और रिक्त स्थान बनाए रखने होंगे, ताकि सुरक्षित किया गया नाम मूल प्रविष्टि से अलग न हो।",
+      "text_sha256": "c88523b0572ee6bba906c57552c6166bb6ad96552a473a01d3d9097e61954e60"
+    },
+    {
+      "id": "hi-L15",
+      "item_sha256": "6650a57118fb30499a07efff498da696db2889139801bfb1d88548cde1079cf9",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "सुरक्षित प्रतिलिपि से डेटा वापस लाने से पहले सेवा को प्रतिलिपि की पूर्णता और परियोजना की पहचान जाँचनी होगी; जाँच असफल होने पर वर्तमान डेटा को बदलना नहीं चाहिए।",
+      "text_sha256": "cfd0b690179cf6e4dad1d2288c22793038d8c4313cc1eb44402b8d339e3a1064"
+    },
+    {
+      "id": "hi-L16",
+      "item_sha256": "4f850d1b2563d0bb956f145a3978ae3e8ea77b08d47ac9e34b4fc71f0bbb5a71",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "यदि पृष्ठभूमि में चल रहा कार्य निर्धारित स्मृति सीमा तक पहुँचता है, तो प्रणाली को पूरा हो चुका और बाकी बचा काम अलग बताना होगा, न कि पूरे कार्य को सफल घोषित करना होगा।",
+      "text_sha256": "b1ab45a5da609f6d4f5da9a1e462ad8f7952434766099b8171ee55b84166c7e0"
+    },
+    {
+      "id": "hi-L17",
+      "item_sha256": "59a178a1072aaf32068295180ad9616b5afd3d4d6f759ac63e8d46f5154a94ed",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "किसी समूह से सदस्य हटाए जाने पर केवल उस समूह से मिली अनुमतियाँ हटनी चाहिए; सदस्य को स्वतंत्र रूप से दी गई अनुमतियों का रिकॉर्ड बिना अलग आदेश के नहीं बदलना चाहिए।",
+      "text_sha256": "5b10257d4b139d82783ad3223addfa956fb294154bcafd1bd90764d8270ee01c"
+    },
+    {
+      "id": "hi-L18",
+      "item_sha256": "b14dc7ec06685d61be900f13bfca6f0f6cafe765643fbe9e9425e45d09b70749",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "प्रणाली को किसी सूची का क्रम बदलने के बाद नया क्रम सुरक्षित रखना होगा और सूची दोबारा खोलने पर वही क्रम दिखाना होगा, जबकि सूची में दर्ज वस्तुओं की पहचान अपरिवर्तित रहे।",
+      "text_sha256": "2c577f331196d39d1b02b7d582438808f88a781adad8c536fcee5951158e557d"
+    },
+    {
+      "id": "hi-L19",
+      "item_sha256": "9455f00cc7b01cf56dbb02d062392ff09cfe4dceb96664f1a8394445883cdc06",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "एक साथ कई रिकॉर्ड बदलने से पहले अनुप्रयोग को चुने गए रिकॉर्डों की पूरी सूची दिखानी होगी और पुष्टि के बाद केवल उसी सूची के रिकॉर्डों में परिवर्तन करना होगा।",
+      "text_sha256": "64af2be36a0b2892023672da6ecaa6d0141c7587ec6d30e93eb3b16c7d25c887"
+    },
+    {
+      "id": "hi-L20",
+      "item_sha256": "e214710a32559367068409bfad3c4e13d513680ce996aabe670c2ff80fce46c8",
+      "language": "hi",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "उपयोगकर्ता के लॉग आउट करने के बाद सेवा को समाप्त हो चुके सत्र से आने वाले नए अनुरोध अस्वीकार करने होंगे। जो बदलाव सहेजे नहीं गए हैं, उन्हें सहेजे गए बदलावों के रूप में नहीं दिखाना चाहिए।",
+      "text_sha256": "3391c74d83337ae57ad0b446295a89c01c408acf3bc1c6d5a86b325158e29b6b"
+    },
+    {
+      "id": "hi-S01",
+      "item_sha256": "bd6d4d721a510c65c515f6367ac0628391ed4c15c53a4e309a4dbb7a074d7a8a",
+      "language": "hi",
+      "partition": "short_technical",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "सिस्टम को खाली पहचानकर्ता अस्वीकार करना होगा।",
+      "text_sha256": "7a08ef77f8590ee6edc0592b51af06d68ab107eb06a46dfb2e7022e3543e17a8"
+    },
+    {
+      "id": "hi-S02",
+      "item_sha256": "6c592fa524b68c3ec1115651a9429d5497c2d15e74e1853a15780cb45fc862f2",
+      "language": "hi",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "फ़ाइल का मूल नाम बनाए रखना होगा।",
+      "text_sha256": "8b4fdfa6ae2487523560f613fff32f3ecf158d32135dce51d9849f1e6b0742f8"
+    },
+    {
+      "id": "hi-S03",
+      "item_sha256": "75ddaf7619b69c760b8b04cfed3a64b68cbea8d45dc13924de4fe76488235bdb",
+      "language": "hi",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "UTF-8 में ही डेटा भेजना होगा।",
+      "text_sha256": "4c12c1cc48fb7190e2e1c4fb51f31a1bed4b08ae4e9e45f05f53b0d026380963"
+    },
+    {
+      "id": "hi-S04",
+      "item_sha256": "ab6bf25aac2ac358eb9f26f903ab7ee5d538c18248664d4bebfb96f19e6c9f55",
+      "language": "hi",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "त्रुटि होने पर स्थिति नहीं बदलनी चाहिए।",
+      "text_sha256": "a23bac7f0f9408a8572c933ed99902a25a657c96e051b1365d90fa9e6d204022"
+    },
+    {
+      "id": "hi-S05",
+      "item_sha256": "2e0a26af042220885f7bfd72406bf81257dbd4f701da18fa3c036e327a0769b7",
+      "language": "hi",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "समय सीमा पूरी होने पर सफलता न दिखाएँ।",
+      "text_sha256": "6ae5f4ba4a1226aed60a9f04b515a87b27df0daedf510407d25c31ca2384a60f"
+    },
+    {
+      "id": "id-L01",
+      "item_sha256": "c52868b4338baede51086c6cb110035862cac4cc866852718185440fab010930",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Ketika pengguna menyimpan pencarian, aplikasi harus menyimpan seluruh filter yang dipilih agar pencarian dapat dijalankan kembali dengan syarat yang sama pada data terbaru.",
+      "text_sha256": "40cc88cf73e2f63c593982d441ddc8ddbd4591d5c40a05a31a9350b518eef59a"
+    },
+    {
+      "id": "id-L02",
+      "item_sha256": "2e26a53b3753e00aaafc4688353e6c09ffbb3ffe7b7fb2ed840ada75e1fc8c54",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Layanan unggahan harus memeriksa isi berkas secara lengkap sebelum menyatakan unggahan selesai, sehingga berkas yang hanya diterima sebagian tidak ditampilkan sebagai berkas yang tersedia.",
+      "text_sha256": "d34eeb5b3b640a81f0f763dbf40dca9334a39d6d411fa0e04789dba1d10a15e8"
+    },
+    {
+      "id": "id-L03",
+      "item_sha256": "623794a9f868eecd21e1036bd9527d968d8034458067089da03a27ec9f25155c",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Jika hak akses seorang anggota dicabut, sistem harus menolak permintaan berikutnya yang memerlukan hak tersebut, meskipun anggota sudah membuka halaman sebelum pencabutan dilakukan.",
+      "text_sha256": "0ac1dbe79332e14b9d23a819c4403ae83b343494ad1ce5c1e2e5f3d7872bfb4a"
+    },
+    {
+      "id": "id-L04",
+      "item_sha256": "711bb21ecbd55878c15152c0405d57856d3a069c11146a18f87060d6489d100c",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Fungsi ekspor harus mempertahankan pengenal asli setiap catatan yang dipilih dan urutan catatannya agar hasil ekspor dapat dicocokkan dengan sumbernya tanpa menebak hubungan antarcatatan.",
+      "text_sha256": "f610b357277f2ce2c4d9dd4338e1f1112ca4c3264e02f73f68313781d7dc06ab"
+    },
+    {
+      "id": "id-L05",
+      "item_sha256": "d2e8f8c251d0e4c1f48f72d726202919a8aad80d9884a359119c36a085e48ffa",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Saat sambungan terputus di tengah pengiriman, aplikasi harus mempertahankan bagian yang telah dikonfirmasi dan menentukan posisi terakhir yang sah sebelum melanjutkan pengiriman.",
+      "text_sha256": "af7fbed214e828cf18cc3482f3aca36ecb9cadc42daf129d688de73dc72ea418"
+    },
+    {
+      "id": "id-L06",
+      "item_sha256": "85712c9b861b2cd6e70648df1c68081f11f429a1d87364c5e744e74d91ad3b90",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Sebelum menyimpan perubahan pada dokumen bersama, sistem harus memeriksa versi sumbernya dan menolak penyimpanan jika versi tersebut sudah digantikan oleh perubahan pengguna lain.",
+      "text_sha256": "60f8a1d1af9041faba5ccaf9cf1fbc1c45acc0aaf6aca171e997f0dd80cef95c"
+    },
+    {
+      "id": "id-L07",
+      "item_sha256": "f719366329bcc88d9a5fb723ef9425f5b17b56f35d0ea353f71fb1cefc174388",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Tampilan jadwal harus menggunakan zona waktu yang dipilih pengguna tanpa mengubah waktu kejadian yang tersimpan, sehingga pergantian tampilan tidak menggeser jadwal sebenarnya.",
+      "text_sha256": "678b02a0b8859e03ed8e45cb95d4fca20d18bf21e745855def88032aef452a48"
+    },
+    {
+      "id": "id-L08",
+      "item_sha256": "25bc54668a766a985bb67f2e3d171b3deeaeda23960a364409f8ad1529507d32",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Layanan pemulihan harus memeriksa kelengkapan cadangan serta identitas proyek sebelum mengganti data yang ada dan membiarkan data lama tetap utuh apabila pemeriksaan gagal.",
+      "text_sha256": "18459b0e3597ea4d1545a234460b7a23812f8ecc4fb5416b88c24c3d182e15aa"
+    },
+    {
+      "id": "id-L09",
+      "item_sha256": "1a27c60380de4154b95c98a46d378a4e6d1dcb9c6b1d1084eb8358694519cfad",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Pencarian nama harus mendukung huruf beraksen dan menampilkan kembali ejaan asli nama dalam hasil pencarian tanpa menghapus tanda baca atau mengganti karakter yang tersimpan.",
+      "text_sha256": "71c648f55e10612bb1639b4f5344ea475b793209f725dee4beb783719cd8a867"
+    },
+    {
+      "id": "id-L10",
+      "item_sha256": "1128987cb10aef85aa6707ef27d18a026c79f2b58793472634eee7e4a20a453d",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Pekerjaan cetak yang dibatalkan harus tetap tercatat dengan status dibatalkan dan tidak boleh dijalankan kembali secara otomatis ketika layanan pencetakan dimulai ulang.",
+      "text_sha256": "632da553c27c9c0c00eacabeb15cda8b6f637b349fa5faff85a7ea10ba040cf6"
+    },
+    {
+      "id": "id-L11",
+      "item_sha256": "8de2e7d9b9285948f318c12e28350cb28df1a950e4e5f2e6c8ed634719865396",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Sistem pemberitahuan harus membedakan pesan yang berhasil diserahkan kepada layanan pengiriman dari pesan yang sudah dibaca penerima, karena kedua kejadian itu memiliki arti berbeda.",
+      "text_sha256": "996065f26094011b6493ac2ca0f553cf7fc5bab8de9c4ef8e58f9d957ab293ff"
+    },
+    {
+      "id": "id-L12",
+      "item_sha256": "67a0896a0386f5ad423b8198582d4b8e5c8d6163392038cfa2b783d96b7b735a",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Aplikasi harus menolak tanggal yang tidak sah sebelum formulir disimpan dan mempertahankan isian lainnya agar pengguna dapat memperbaiki tanggal tanpa mengulang seluruh pengisian.",
+      "text_sha256": "a172b6ca2b95b39a321b917ec848323ae9488a373ecb73628ccd0910cf8df87e"
+    },
+    {
+      "id": "id-L13",
+      "item_sha256": "850e193456970c0a4e48b949788bb7b804b0314c388fd92dd97b4b7f35095157",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Ketika seorang anggota dikeluarkan dari kelompok, sistem hanya boleh mencabut hak yang berasal dari kelompok itu dan harus mempertahankan hak yang diberikan secara terpisah.",
+      "text_sha256": "c3efc79ad9873126ab1c991c716a1301a28fc2eeb23d39000350359642dee1c5"
+    },
+    {
+      "id": "id-L14",
+      "item_sha256": "5676bdfda2faa71b7308e1920b83367b85eb658276a22e2ad6a0a7b703a8016b",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Layanan perbandingan berkas harus membedakan berkas kosong dari berkas yang tidak ditemukan dan mencatat kedua keadaan tersebut dengan nilai status yang berbeda dalam hasil terstruktur.",
+      "text_sha256": "7a55e084082da71560c47ef1c298cc3b984ac7c612dc415397a8f7070566bc50"
+    },
+    {
+      "id": "id-L15",
+      "item_sha256": "9f7bd84c06f4c5cf656135db8d267b6fd3f5c25a75ab2ccb7d0757a833c3d54a",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Jika tugas latar belakang mencapai batas memori, layanan harus melaporkan pekerjaan yang masih tersisa dan tidak boleh menghitung catatan yang belum diproses sebagai hasil yang berhasil.",
+      "text_sha256": "17650b69f244ccaf7b3f39af167edd084f782eea8bb9f385a98523c15bdc4f99"
+    },
+    {
+      "id": "id-L16",
+      "item_sha256": "174fad35a80308a716f17e5b3193f4768764b874440d93e3e53362df352e4fcb",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Riwayat perubahan harus menyimpan pengenal objek, versi sebelumnya, dan versi sesudah perubahan untuk setiap penyimpanan yang dikonfirmasi agar urutan perubahan dapat ditelusuri.",
+      "text_sha256": "541216b56a34b58185ab3c908c01995c2ba78aa61f9b07b732b6840985890160"
+    },
+    {
+      "id": "id-L17",
+      "item_sha256": "38377dd84ff9c2fa31f8e2727a9d3b2639ad81ce8fa832a9046832d37731d68a",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Pengguna harus dapat menyalin rancangan dengan pengenal baru tanpa mengubah isi rancangan asal atau riwayat perubahan yang sudah melekat pada rancangan asal tersebut.",
+      "text_sha256": "52f01d5bd4d9978404752a5af16e9ef9e749572f91ffde809c3d3329ae629c21"
+    },
+    {
+      "id": "id-L18",
+      "item_sha256": "fa8f09f2bd508cd2ef874b52deb4289aee4dd1400067c456cf215a3c31cee132",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Apabila berkas impor memuat pengenal yang sama lebih dari sekali, layanan harus melaporkan semua catatan yang bertentangan dan tidak memilih salah satunya secara diam-diam.",
+      "text_sha256": "7efdc01add797780f24480f67f3814bdeff2c7c58a529cf65614b4a6a6fa681f"
+    },
+    {
+      "id": "id-L19",
+      "item_sha256": "1862d998259871b6db461afd1f6626e2bd2caa2d26f99b302a5c7c05865ac944",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Sebelum menjalankan perubahan massal, aplikasi harus menetapkan daftar objek yang akan diubah dan memastikan pelaksanaan hanya menyentuh objek yang ada dalam daftar yang telah disetujui.",
+      "text_sha256": "8a50b76b2d7db3464bbe1711f557e039115e315cfd7d731cfbb89d32bdfef722"
+    },
+    {
+      "id": "id-L20",
+      "item_sha256": "cbb618ea46e819666d824787343420082ed8d3635d11907100446d579c8e9760",
+      "language": "id",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "Setelah pengguna keluar, layanan harus menolak permintaan baru yang memakai sesi yang sudah berakhir. Perubahan yang penyimpanannya belum dikonfirmasi tidak boleh ditampilkan sebagai perubahan yang sudah disimpan.",
+      "text_sha256": "696d56f126a7ab0e84ad0ff95490b82ef02aa35fd6e2efee68d7d4d05a1b16a2"
+    },
+    {
+      "id": "id-S01",
+      "item_sha256": "2e6a78c53d61c0f1cc4f363ac696a2b37dfe887c97a6c96161014c064b6f93c8",
+      "language": "id",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Pengenal kosong harus ditolak.",
+      "text_sha256": "bcc52380caeab34bfb36105afef1d4ee5f18df83ff5cf6bac24dabd8a31c03cd"
+    },
+    {
+      "id": "id-S02",
+      "item_sha256": "4cefca3366db8e62af66ef5ffdaf676ba2d6a9d6f31332fdd3191488beae6eb7",
+      "language": "id",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Nama berkas asli harus dipertahankan.",
+      "text_sha256": "34f5c919a84975c46d1a2bab97ff6fe45520a6c4d48d713e1f66743b73f6d249"
+    },
+    {
+      "id": "id-S03",
+      "item_sha256": "66886c32f3cdcb931540897e31c4ffbba817d02b7a1d14912dc26cc379ed4e76",
+      "language": "id",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Gunakan UTF-8 untuk pertukaran data.",
+      "text_sha256": "2cd169315ba359ecd14634f421fc0f50b815ebf9f6e0d5af21aa1d4cacd6788d"
+    },
+    {
+      "id": "id-S04",
+      "item_sha256": "b02b982de4c60e212933773826f199f5989c99d23614f9411927fd477b9ce62a",
+      "language": "id",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Percobaan ulang dibatasi tiga kali.",
+      "text_sha256": "75d4e58b66c4bf1f5e26ee3956f59132076f7e2a6460134bed1d6c320dcd9b18"
+    },
+    {
+      "id": "id-S05",
+      "item_sha256": "2ba3082cb64b2a8782fffcfce535aa54b4740f6e5cd919635e75703436a3e1ae",
+      "language": "id",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Timeout tidak boleh dianggap berhasil.",
+      "text_sha256": "60f219acc4c3f2a0a89caca25f655bf05d4586873a0ffe36ccc9c07c8f85c6f1"
+    },
+    {
+      "id": "ja-L01",
+      "item_sha256": "848638008400e203951812ab45d841a9d00ff9c4d5f18dfa0b4b4aa3e4abe1c3",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "利用者が検索条件を保存したとき、アプリケーションは選択されたすべての絞り込み条件を保持しなければならない。保存した検索を再度実行する場合も同じ条件を使用し、最新のデータに基づいて結果を計算すること。",
+      "text_sha256": "00f12ad74fc739ce22af9ef711dcd047695b65ac52a66134978b1d298cc910a7"
+    },
+    {
+      "id": "ja-L02",
+      "item_sha256": "95e6cb047f95b918e7627b477f37854112ffb8d395e7a70640c20c826244d2e7",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "ファイルをアップロードするサービスは、内容を最後まで受信して確認する前に、そのファイルを利用可能として扱ってはならない。途中で通信が切れた場合は、受信が完了していないことを結果に明示すること。",
+      "text_sha256": "3c908455a149915ed38d99987ff120f37aae063c4a93cd62a42cff16106c215f"
+    },
+    {
+      "id": "ja-L03",
+      "item_sha256": "cf2a1ff9061aeefc878264cf9cfecd0f3409f93ed18cc1d5523cd74c869b1e56",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "文書の閲覧権限が取り消された場合、サービスはその権限を必要とする次の要求を拒否しなければならない。利用者が取り消し前から文書一覧を開いていても、古い表示を理由に閲覧を許可してはならない。",
+      "text_sha256": "aea8201b5197633cfa29207d4af81e5e3de4ca1bb0d25adffb3574de623b20bd"
+    },
+    {
+      "id": "ja-L04",
+      "item_sha256": "9563cc1e35ad727b3514c2ca48bf2d7d698a7520c6ecb98eacd472a97c8f77b4",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "書き出し機能は、選択した各レコードの識別子と指定された順序を維持しなければならない。出力されたレコードを元のデータと照合できるようにし、書き出しのために新しい識別子へ置き換えてはならない。",
+      "text_sha256": "6706c0bfac7bb9cfe47eae63508b68d16394e4dbb58722ed52ac7d0d3c01018b"
+    },
+    {
+      "id": "ja-L05",
+      "item_sha256": "c14f761b5b4b583485dd9d76977269afcdb7e28efa37a9d7e023fd59ddf3c7b1",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "データ転送中に接続が切れた場合、アプリケーションは受信が確認された部分を保持しなければならない。転送を再開する前に最後に確認された位置を確定し、未確認の部分を転送済みとして数えてはならない。",
+      "text_sha256": "cb0daa848fe26d0aad0e2bdaa6414dfd9d8d637830b0e67b2fc665f7c08184bb"
+    },
+    {
+      "id": "ja-L06",
+      "item_sha256": "fd05d765ba695df6e063e0077a711dff7eedcf77b178c63d1c52cad229456fc0",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "共同編集する文書への変更を保存する前に、システムは編集開始時の版と現在の版を比較しなければならない。別の利用者が新しい版を保存していた場合は上書きを拒否し、両方の内容を確認できるようにすること。",
+      "text_sha256": "f495a5c6b72eddaf32e6158334c4988c751c55c0f44b9b383f816bb0a5204a8e"
+    },
+    {
+      "id": "ja-L07",
+      "item_sha256": "46450121ca3320260209c894452784983f07b2308b882f11e2af60e3faa33dfe",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "予定表は、利用者が選択したタイムゾーンで予定の日時を表示しなければならない。表示用のタイムゾーンを切り替えても、保存済みの予定が指す時点は変わらず、予定自体が別の時刻に移ったものとして扱ってはならない。",
+      "text_sha256": "ddeec5a58917783540465c900436f0e2662bea30712f83901217baf37cd8a74d"
+    },
+    {
+      "id": "ja-L08",
+      "item_sha256": "c94199620e32c059f0771dd21cba154ddf16474d2dde0aee292f8e025737829a",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "バックアップから復元するサービスは、現在のデータを置き換える前に、バックアップの完全性と対象プロジェクトの識別子を確認しなければならない。確認に失敗した場合は、現在のデータをそのまま保持すること。",
+      "text_sha256": "a19a61ec8cefd88a1f590be7035ad69e4f97744e6781739d896e4fdcc0010ec1"
+    },
+    {
+      "id": "ja-L09",
+      "item_sha256": "6b3f1aa2fa711327d541377785d52299ad93f5e8cb207da4171ff8aeb5927f05",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "検索機能は、アクセント記号などを含む名前も検索対象として扱わなければならない。検索結果では保存された元の表記を表示し、記号や空白を削除した名前によって元の名前を置き換えてはならない。",
+      "text_sha256": "c2469812606746d0adf8e4dff6db41713ebc8ef625a080228f5cf2183723202e"
+    },
+    {
+      "id": "ja-L10",
+      "item_sha256": "ff036a5465ea9664fc3807ba635efab96cd454b6933de7f3fbb9c94f40a663eb",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "取り消された印刷要求は、取り消し済みの状態で要求一覧に残さなければならない。印刷サービスが再起動した場合でも、利用者による新しい要求なしに、その取り消された印刷を自動的に実行してはならない。",
+      "text_sha256": "00e0d880af54a9a0d08656e065a4b78d5b1257ea5239b0cd7fa4aa2f45e36ac5"
+    },
+    {
+      "id": "ja-L11",
+      "item_sha256": "d24488faaa9cc5190cf1f1ce2577c5052d055c0c63ba4e9e839dfab849df8893",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "通知サービスは、配送先のサービスにメッセージを渡したことと、受信者がその内容を読んだことを区別しなければならない。配送処理が成功しただけで、受信者による既読の確認を作成してはならない。",
+      "text_sha256": "2416e64fb7a205f92bada3dd8123092dc8f484bc2031afe64561256295bc73b2"
+    },
+    {
+      "id": "ja-L12",
+      "item_sha256": "6232cab8118639614f9854e4b0f1a1e589aa3290198353d7652dbf0197f039be",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "入力された日付が存在しない場合、アプリケーションは保存前にその値を拒否しなければならない。利用者が日付だけを修正できるよう、同じ入力画面に記入した他の項目の値は変更せずに保持すること。",
+      "text_sha256": "4515cb2acb558823a677b4f312565084e7e65c71752831837e3cc8971bea41a5"
+    },
+    {
+      "id": "ja-L13",
+      "item_sha256": "58bb6139a312df87feb534b2f24c126c55c91dca9d02caab279ad9d4a716b9af",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "利用者をグループから削除した場合、システムはそのグループを通じて与えられた権限だけを取り消さなければならない。別の手段で個別に与えられた権限については、追加の指示がない限り変更しないこと。",
+      "text_sha256": "35d050bac862b097f21d684392b82fc381b38fe0866a1ea06d1e13426d425304"
+    },
+    {
+      "id": "ja-L14",
+      "item_sha256": "1c9ab79746c12476a3d9686954c7518584edb13c17f915408d49b57cad91d3eb",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "ファイル比較サービスは、内容が空のファイルと、ファイル自体が存在しない状態を区別しなければならない。後続の処理が違いを判断できるよう、機械処理用の結果には異なる状態値を記録すること。",
+      "text_sha256": "e97dd801d4f7453a056af19a64e9421dad81185a3bc36e35ac1781dbe5e8ed40"
+    },
+    {
+      "id": "ja-L15",
+      "item_sha256": "adc9c03ffeefdc2b424068ace9eecdc3cbd5eaab0985c8002401861852752a0e",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "バックグラウンド処理がメモリの上限に達した場合、サービスは完了した作業と残っている作業を分けて報告しなければならない。まだ処理していないレコードを、正常に処理済みの件数へ含めてはならない。",
+      "text_sha256": "88d85c844fab5a4e6f12286335f42e79907629ae196a2712cceb5daf169f6866"
+    },
+    {
+      "id": "ja-L16",
+      "item_sha256": "5bb30e058e58971aa30e43b9146424dff33ecbedc9c9b464ae8e9336aafcbcd8",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "変更履歴には、確定した各変更について対象の識別子、変更前の版、変更後の版を記録しなければならない。後から変更の順序を追跡できるよう、過去の履歴を新しい変更の情報で上書きしないこと。",
+      "text_sha256": "2a68f9c342db3f04487b0d8a12899b821d65279768ccf7d2ff20196671ff1c88"
+    },
+    {
+      "id": "ja-L17",
+      "item_sha256": "f9a2ed790ad6850f28cff4ca51080552426f3fe75dc9fda38b5054bf4732d77e",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "利用者が下書きを複製するとき、アプリケーションは複製先に新しい識別子を割り当てなければならない。元の下書きの内容と、その下書きに既に関連付けられている変更履歴は、複製によって変更しないこと。",
+      "text_sha256": "a9ba579c152c9f652b94ca7bd6772e08a30598ee6b36d677e67f244b6e8146cb"
+    },
+    {
+      "id": "ja-L18",
+      "item_sha256": "e69db8f0f7e5d463b63d5ace40e0808b9ee05a5ac7c1cfe3b41f3c310cec793e",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "取り込み用ファイルに同じ識別子を持つ複数のレコードがある場合、サービスは該当するすべてのレコードを報告しなければならない。競合を利用者に知らせずに、その中の一件だけを選択して取り込んではならない。",
+      "text_sha256": "aa8ce26d4245d864caa906299f5746bef7bd9d47fbbce583c66a1dea8aaa7185"
+    },
+    {
+      "id": "ja-L19",
+      "item_sha256": "ef74cf5c6d09e256ab335c276be89038016e75aa02074c5a97e6b8087580f2bd",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "一括変更を実行する前に、アプリケーションは対象となるすべてのオブジェクトを確定しなければならない。利用者が確認した後の実行では、その確定した一覧に含まれない別のオブジェクトを追加で変更してはならない。",
+      "text_sha256": "8af108d14bf1be6f99c12a721d7a723dd30c3cf418eb4b381679f34c66e0e215"
+    },
+    {
+      "id": "ja-L20",
+      "item_sha256": "1a6efc34f8d7362f5a04f0ed97ee2e2960c5c26c4d5b9e59214f4b15760af2db",
+      "language": "ja",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "利用者がログアウトした後、サービスは終了したセッションを使用する新しい要求を拒否しなければならない。保存が確定した変更と未保存の変更を区別し、未保存の内容を保存済みとして表示してはならない。",
+      "text_sha256": "d00299032bed9e0a64df1cb47aba3e2a07ab00b3d1bb0d7201dd2d22f59f1f1b"
+    },
+    {
+      "id": "ja-S01",
+      "item_sha256": "727652785134117dc267290b7eb99ece3fa93ed7b22079158ac1535374fa2bce",
+      "language": "ja",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "空の識別子は受け付けないこと。",
+      "text_sha256": "19eb8c19a959901bbb42678cd6adfd6439d2bf3c2d200cea6d9bf0567894d95b"
+    },
+    {
+      "id": "ja-S02",
+      "item_sha256": "afc0818a6567bf7990e6f042078e6d8b876e5cf2da12f252265f5cf5c6474dd6",
+      "language": "ja",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "元のファイル名を保持すること。",
+      "text_sha256": "3d3919397fbd0579a9d3685af4e5a27076fc9895b824bdac13f1772868daeb39"
+    },
+    {
+      "id": "ja-S03",
+      "item_sha256": "8a0a853e5ea70b7cc4ce843b32696ed49d14aae96addd2f02da9bf0d36ca4efc",
+      "language": "ja",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "交換データにはUTF-8を使用すること。",
+      "text_sha256": "ecaf2c4f00787599b0747777d7ee4863e0ad3d360267174684e4b05fc2344b0c"
+    },
+    {
+      "id": "ja-S04",
+      "item_sha256": "e74c6639f9355da36b633ac22d9af8adee8cf9e5da683a26459b0f3b428c6ac7",
+      "language": "ja",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "再試行は三回までとすること。",
+      "text_sha256": "36b2743d407c8c4781c8235522352e0fd1652872c556b8a9dee40f2da98ba066"
+    },
+    {
+      "id": "ja-S05",
+      "item_sha256": "aa27a66a4b0061b061bdcadb45a9febdb6835fa26048c8f01c42fc17dcb0f395",
+      "language": "ja",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "時間切れを成功として扱わないこと。",
+      "text_sha256": "6ea32fd61d9fe5503889a9e98ce14c1b20c010520d361f048dd4839500fc63ba"
+    },
+    {
+      "id": "pt-L01",
+      "item_sha256": "68136dcbae9617d0a159f327e814285edfcb0b7c46259050a6c00d38cf8b3b2b",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Quando uma reserva de equipamento for cancelada, o serviço deverá liberar o período reservado somente após registrar o cancelamento, para impedir reservas simultâneas causadas por uma falha de gravação.",
+      "text_sha256": "5f3d9090447e7a234d0ba36a27e9f084c93a3a9ca7ad3265fa4f9f1a106e47a7"
+    },
+    {
+      "id": "pt-L02",
+      "item_sha256": "a54d1f4a9091bba102a7459b043ffadadc72cb62ee22ecca84e676fa8df12604",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O visualizador de mapas deverá manter a camada selecionada e sua configuração de visibilidade quando o usuário alterar o nível de ampliação, sem substituir a camada pela opção padrão.",
+      "text_sha256": "6b036eee9f70a4ef8e076669bc3a22fec6fc7eede91fd26e739ae23b09d4896a"
+    },
+    {
+      "id": "pt-L03",
+      "item_sha256": "0feea242710e7622e1499ca12c4be892edca36ca78e170b7805b4f24371be98c",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Se um sensor deixar de enviar medições, o painel deverá informar o horário da última amostra recebida e distinguir a ausência de dados de uma medição cujo valor registrado seja zero.",
+      "text_sha256": "9117bfa6f62b439236edfdd57634523b5622b305e1b00ec20c6571b0a65033ac"
+    },
+    {
+      "id": "pt-L04",
+      "item_sha256": "30b0fe690c5c4c4ee58f5e87cb647dbd32b1d71638bf9657a8ba880f472651c2",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O processador de tarefas deverá confirmar a aceitação de uma solicitação somente depois de armazenar seus dados de entrada de forma persistente, permitindo identificar solicitações que não foram aceitas.",
+      "text_sha256": "1bb6eed36cc076d4274df224ebbc31a915e56f5974c118c0eaa3e06d40121662"
+    },
+    {
+      "id": "pt-L05",
+      "item_sha256": "1d7affcf969af936e3b21ce815e65bf5bfadb391c946e09361bd31531da506ed",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O catálogo de mídia deverá preservar a grafia original do nome de cada colaborador durante a exportação e a importação, incluindo espaços, sinais de pontuação e caracteres acentuados.",
+      "text_sha256": "e9f581810ac79b1a2758dda9d851b2cea55c7d1b0b9a0a8920664646f3134452"
+    },
+    {
+      "id": "pt-L06",
+      "item_sha256": "10e7ac108e9d4dc85f2e2ff46cf8bb6859269216b423d523d1264ba8899e887c",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Ao restaurar uma pasta excluída, a aplicação deverá informar conflitos de nomes no destino antes de mover os arquivos e manter inalterados os arquivos que já existam nesse destino.",
+      "text_sha256": "61a2c0a7ae8c84d7918d2d288169be96ee27e7d78bcc7565424d5aea1b31bdca"
+    },
+    {
+      "id": "pt-L07",
+      "item_sha256": "d07852cd017ca653b116adea176eb5e4c51ccfd871c359c184b35cbd694d48ad",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O serviço de estoque deverá rejeitar uma transferência cuja quantidade solicitada seja maior que a quantidade disponível e preservar os saldos dos dois locais quando a operação for rejeitada.",
+      "text_sha256": "542666713ef3a41a2347ea213ad90b05258caa680f6e9e2926ed256861744078"
+    },
+    {
+      "id": "pt-L08",
+      "item_sha256": "f521961a48d6ea09089d1579fa687b41704067016162a1c82a76a2ec169e638f",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O editor de anotações deverá vincular cada comentário à versão do documento exibida no momento de sua criação, sem transferir silenciosamente o comentário para uma versão posterior.",
+      "text_sha256": "8d19ec77ab235c07ae0b5b39d64e6a76a75635da01731dfaf0f2419c1d839f15"
+    },
+    {
+      "id": "pt-L09",
+      "item_sha256": "65185a5c6f9f53ae610efecbdfa23f24da50d10d64b5ac5e942ab8c3adf72d64",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Quando o usuário mudar o idioma da interface, a aplicação deverá manter os identificadores dos dispositivos e os valores de configuração armazenados, sem traduzir identificadores usados na comunicação.",
+      "text_sha256": "2a1b59d55861b694523e3618924d3cc7bb775f42d3006c32dc8ece431bfe8605"
+    },
+    {
+      "id": "pt-L10",
+      "item_sha256": "ece74d63ef28409668ab12f59e2d8304cdc376bdb55241642690dfe8895a9a49",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O painel de processamento deverá distinguir uma tarefa concluída com sucesso de uma tarefa cancelada antes de começar, mesmo quando nenhuma das duas tiver produzido mensagens de diagnóstico.",
+      "text_sha256": "f5bcc60699d7ad6a4953291b87819496c145095e8a0f414c113b8ee052b30e14"
+    },
+    {
+      "id": "pt-L11",
+      "item_sha256": "0d2cf54dc1811e3c26313c02ce779d053b743a994905739719c8a764c9ed545b",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Se o processamento de uma imagem falhar, o serviço deverá preservar o arquivo original e marcar qualquer arquivo de saída incompleto como indisponível para as próximas etapas.",
+      "text_sha256": "c1fc7677cf68f9970d697921b9a572a5a3c251902cc5d9726599651eff698acc"
+    },
+    {
+      "id": "pt-L12",
+      "item_sha256": "275f55fcd69fa3858fe620ac421251b10f09ee60c664d000b1e412c5baf147c5",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Quando nenhum registro atender aos filtros de um relatório, o gerador deverá produzir um resultado vazio com os filtros utilizados, sem reutilizar linhas de um relatório anterior.",
+      "text_sha256": "60b8b87d4b96bc9b7899f13560f5efba7273ebd062ba1995c39bbf735933ddb4"
+    },
+    {
+      "id": "pt-L13",
+      "item_sha256": "2605680d78df10a7b3baaacafbb7a980e0ccab4d93ba14b599fd9889dafd5caa",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O cadastro de equipamentos deverá registrar a data efetiva de cada mudança de local e permitir consultar o local registrado em uma data escolhida sem modificar o histórico existente.",
+      "text_sha256": "72d545bc74c4174e3499359693489915cc91956abdd272635548f168f9d66828"
+    },
+    {
+      "id": "pt-L14",
+      "item_sha256": "6a85fd4e463072e338ee38e2b37c88b32d0160766c779f73285e012a744931f9",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "A aplicação deverá preservar as quebras de linha ao copiar o conteúdo de uma célula de tabela para um editor de texto simples compatível, sem substituir essas quebras por espaços.",
+      "text_sha256": "73071101b6e68ff7dfece110b38b30ea7d16aa2a01b4d5e5120bf4b665fbdcb9"
+    },
+    {
+      "id": "pt-L15",
+      "item_sha256": "a24cb4fd7f7b6c54218aacb82a53e727bf4f78ef75688b7634c97571268e36c3",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Se um arquivo de configuração contiver uma opção obrigatória desconhecida, o serviço deverá rejeitar a configuração antes de aceitar tarefas e identificar a opção no resultado estruturado da verificação.",
+      "text_sha256": "32dc197d7225b0ddd169680af3a94cd582ec6ae324ed26b90508ed787b2b31c3"
+    },
+    {
+      "id": "pt-L16",
+      "item_sha256": "92ce057b260cbadf85e9e18521262dcad1f81312f242fbf8123662fa355eccaa",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O serviço de sincronização deverá verificar o resumo criptográfico de todo o arquivo recebido antes de substituir a versão local e deverá preservar a versão local se a verificação falhar.",
+      "text_sha256": "7499f5ed7dc4516ab229e5f74cbaa74b6a8185a9c00b97db64e9fe4e4c821a50"
+    },
+    {
+      "id": "pt-L17",
+      "item_sha256": "66778755bb142c532b4a3ac8392f31fe0d79fd5b7a1c01669f9f23f6e9241639",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O agendador de testes deverá conservar o resultado de cada tentativa sob um identificador próprio, de modo que uma nova tentativa não sobrescreva o resultado de uma tentativa anterior.",
+      "text_sha256": "df233e68ffe9160b23e0d77ca54499933da128941a56e9d2497ef9597e2e0ef9"
+    },
+    {
+      "id": "pt-L18",
+      "item_sha256": "f339cc87696019e507799870e3806961c8722e97378fd10de1185126d1fb78ab",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Quando um usuário reorganizar os painéis da sua página inicial, a aplicação deverá salvar a nova ordem apenas para esse usuário e preservar a ordem registrada para os demais usuários.",
+      "text_sha256": "eaa833afd58b90d79c5120d7cf33f5994e20c920570efc35e18f3e9275c56d4d"
+    },
+    {
+      "id": "pt-L19",
+      "item_sha256": "bd97a7ba4b415591fa38f6a04c49487af2c5994848830566b04d7d3b837770b8",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O espaço de tradução deverá indicar a revisão de origem associada a cada tradução e marcar a tradução como pendente de revisão quando o texto de origem sofrer uma alteração.",
+      "text_sha256": "7b9862951240dd91b8ed544faa806ab6f7773ad44d792b79afcefddd4f0be26b"
+    },
+    {
+      "id": "pt-L20",
+      "item_sha256": "a5a5fea888fad79908ecb41a98a6431a3ef8fa0031a8d3d798825e973d3c14e6",
+      "language": "pt",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O serviço de anexos deverá rejeitar uma solicitação com arquivos diferentes que usem o mesmo identificador de anexo e informar o conflito sem armazenar nenhum dos arquivos envolvidos.",
+      "text_sha256": "e86904a82b66a19d24c4a5bd241bab5d9d2179bb443e64ef137f8a5aa818e400"
+    },
+    {
+      "id": "pt-S01",
+      "item_sha256": "2566fad400b677253e32fb81103bc971ef66306af07d1762c16e9b40ff8de7db",
+      "language": "pt",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O sistema deve rejeitar um identificador vazio.",
+      "text_sha256": "5db3a8672673561a321f887b5be3eda005a6dbca8948894f3a569473a81ea2e9"
+    },
+    {
+      "id": "pt-S02",
+      "item_sha256": "b6dc018482d1a4e067387436a0b52eaaa836023fb5456900a275e0e700b26fa4",
+      "language": "pt",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Preserve o valor SHA-256 original.",
+      "text_sha256": "35aefc0035ef61b44c62b20473393df87ccd84bba200e67756db948151bf573d"
+    },
+    {
+      "id": "pt-S03",
+      "item_sha256": "2a73bca4c9565dec83670e01d90b338b1bad42a2bc5f7542a3b895f40a7c10ec",
+      "language": "pt",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "O limite de tentativas deve ser três.",
+      "text_sha256": "27dc17a643edafbf939b2a13915317e2964ce9287742f49c05ba2225e1ee7247"
+    },
+    {
+      "id": "pt-S04",
+      "item_sha256": "19f124b77b66b38fb449bb381b45ef124deb94fab2c7a11e805602061b0a0f1e",
+      "language": "pt",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "A resposta deve usar JSON válido.",
+      "text_sha256": "348dda5b96e39eeb10c8b73db38baec86cab3de8209eb423657337e27466880f"
+    },
+    {
+      "id": "pt-S05",
+      "item_sha256": "3b594c6cebc82870e49d6332fd053cbef71b105b04db5c0ade67ee7bad497149",
+      "language": "pt",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Um timeout não deve confirmar a tarefa.",
+      "text_sha256": "eb12a370429145aa5c8a0afac8a29600ab5ba0f300710b1fd861b18b37f05cbe"
+    },
+    {
+      "id": "ru-L01",
+      "item_sha256": "40f73d6ede95fcd1a2b350a82129112665f54c25184c625f4461bce8ccf03b8d",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "При сохранении поискового запроса приложение должно сохранять все выбранные фильтры, чтобы пользователь мог повторить поиск с теми же условиями по актуальному набору данных.",
+      "text_sha256": "99a88c2d98e65230da1943492fb9acdbbe493b7e328bae10258dda14914cc752"
+    },
+    {
+      "id": "ru-L02",
+      "item_sha256": "bf4376c0920862dd21ad361e144ecd6ffa2953268c4afd80ed28126232b6c6a2",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Служба загрузки должна проверять полное содержимое файла до присвоения ему состояния готовности, чтобы частично полученный файл не отображался как доступный для дальнейшей обработки.",
+      "text_sha256": "5dc1a7e6bed10c723324b6bd94641896ce92d025d1a3cd22180c0f91aa662bc2"
+    },
+    {
+      "id": "ru-L03",
+      "item_sha256": "1a53e1fff07b146c04485bb3264e6f3c050a8371f211c6803ea08633f2247732",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "После отзыва разрешения на чтение система должна отклонять следующий запрос, который требует этого разрешения, даже если пользователь открыл список документов до отзыва доступа.",
+      "text_sha256": "d88de25301e5dac217970e5a82fcd4aea0e4bc713f25257c54bcd4c97f741f66"
+    },
+    {
+      "id": "ru-L04",
+      "item_sha256": "fa2790c16df1010bc9ef0591e5da65c54f43a845c7aab8721cee166e6f166e06",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "При экспорте система должна сохранять исходный идентификатор каждой выбранной записи и заданный порядок записей, чтобы результат можно было однозначно сопоставить с исходными данными.",
+      "text_sha256": "a3b87371dd135a96cca992d30701639a1c3f7477f10dd10df1ba404d24a8d002"
+    },
+    {
+      "id": "ru-L05",
+      "item_sha256": "b4b794e2a4b89b53fb0cce70abac988835facee4d4d3f07b605fcbf5b5670ddc",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Если соединение прерывается во время передачи, приложение должно сохранять подтверждённые части данных и определять последнюю подтверждённую позицию перед продолжением передачи.",
+      "text_sha256": "aec0972d9e8c96f76e90fb81db23afe59949b358bcdcec90721d644df9ac86f2"
+    },
+    {
+      "id": "ru-L06",
+      "item_sha256": "d0c5e0fc332c2fd1346de4e2989bb236b09dda5840875e6d35e563573e4bad7f",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Перед сохранением изменений в общем документе система должна проверять его версию и отклонять запись, если другой пользователь уже сохранил более новую версию этого документа.",
+      "text_sha256": "f7e27409e6cf05a79eefadbcc275a5357c618afbb9a17807e60c0c4977fbafec"
+    },
+    {
+      "id": "ru-L07",
+      "item_sha256": "d95b1a67ddcba133537b78bbd9b7b6fca1a5a4ea767daf205fe6192a84077502",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Календарь должен отображать события в выбранном пользователем часовом поясе, не изменяя сохранённый момент события при изменении настройки часового пояса в интерфейсе.",
+      "text_sha256": "08f69e294259ec280cc2ce6793d793cc7da90746517b46c1fd90a73b40e7ac64"
+    },
+    {
+      "id": "ru-L08",
+      "item_sha256": "942636d821ef9cd54bf8a183cfbae6caaaee5fc4a16dcd587f45539925f8d3f0",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Перед восстановлением резервной копии служба должна проверять её целостность и принадлежность выбранному проекту, а при неудачной проверке оставлять текущие данные без изменений.",
+      "text_sha256": "6621427d3a39bf77a4a414ea1eeb6495a1ff12c6e6e43ebf587f44705804ce46"
+    },
+    {
+      "id": "ru-L09",
+      "item_sha256": "24a4dab9725fcdcad5ba5c67d675a0c7a1867539200a82c94c17b9b7e368cbf7",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Поиск должен поддерживать имена с диакритическими знаками и выводить в результатах исходное написание имени без удаления знаков препинания или замены сохранённых символов.",
+      "text_sha256": "7d1fdb621f6d54cf21e04d55119d95b6d46973081ff2dfe81167125d464a3913"
+    },
+    {
+      "id": "ru-L10",
+      "item_sha256": "3907cdf4a654b5092bf039763e70237fe6031216cab90700d44ee3c4da17c74c",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Отменённое задание печати должно оставаться в списке со статусом отмены и не должно автоматически выполняться после перезапуска службы без нового явного запроса пользователя.",
+      "text_sha256": "a13921554dcc5018c243d74cb93acd6d3a23df68a5fa20e6a414cd53b601cd50"
+    },
+    {
+      "id": "ru-L11",
+      "item_sha256": "b89cbcb4d9b0bd74e8b63de52d1cea1ef1e8077601a339e8836580850b28c718",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Служба уведомлений должна различать передачу сообщения службе доставки и подтверждение его прочтения получателем, поскольку успешная передача сама по себе не подтверждает прочтение.",
+      "text_sha256": "0875ad521f667735a1a60688e6f24602a5cad36e235348057901403e3b5c27cd"
+    },
+    {
+      "id": "ru-L12",
+      "item_sha256": "7161277b387587cd9d2c3636020aa7de7bbe125db9f3da0405a17ec32bff7745",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Приложение должно отклонять несуществующую дату до сохранения формы и сохранять содержимое остальных полей, чтобы пользователь мог исправить только ошибочное значение даты.",
+      "text_sha256": "d6b75daac99c8013a4316eb1e26b00e5f4b1f5d001c1d44509941c9e66dad55d"
+    },
+    {
+      "id": "ru-L13",
+      "item_sha256": "032424638e1464b21335f3b41bac64337910ad802ed5e0b3799a42477d341b96",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "При удалении участника из группы система должна отзывать только разрешения, полученные через эту группу, и сохранять разрешения, которые были предоставлены участнику независимо от неё.",
+      "text_sha256": "3c63bab77dc473c8c9190e0e3d559e66b508a285de0e9e5a97591ec87b5d1952"
+    },
+    {
+      "id": "ru-L14",
+      "item_sha256": "640f5db267e873ff57e61f5be9c14022d93b84b85b2373eaff083fcc137f55b0",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Служба сравнения файлов должна различать пустой файл и отсутствующий файл и представлять эти состояния разными значениями в результате, предназначенном для машинной обработки.",
+      "text_sha256": "c4117215c6be4626ad2a8e85e070fd12fd5ccfad77a0e14cfb952818ec1f0d5b"
+    },
+    {
+      "id": "ru-L15",
+      "item_sha256": "c7019109c5c46dfdb68c8814bb790c4b005feb8bd5df2a218023ebfe967b4cca",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "При достижении предела памяти фоновая задача должна сообщать объём оставшейся работы и не должна учитывать ещё не обработанные записи как успешно завершённые результаты.",
+      "text_sha256": "8c7cf38ee4e059843af8dfcf3bb004d85fd1087bb4babf0f246872e4626a0c83"
+    },
+    {
+      "id": "ru-L16",
+      "item_sha256": "168653b0b8cfeca437450e24bff74c53687459e3da3b18ca9df5c5ab53ecd0a1",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "История изменений должна содержать идентификатор объекта, предыдущую версию и полученную версию для каждой подтверждённой операции, чтобы сохранялась возможность определить порядок изменений.",
+      "text_sha256": "420473056f00635067f29cd4f60c9f12b21b3a748ecf3020b8954a88d481092e"
+    },
+    {
+      "id": "ru-L17",
+      "item_sha256": "561ee87f41236a639720c3eec658dd5995d5f777b9ff54c05d9daebe6353148f",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Пользователь должен иметь возможность скопировать черновик с новым идентификатором, не изменяя содержимое исходного черновика и уже накопленную историю его изменений.",
+      "text_sha256": "2e797efeb5e1772e2feb98b4990192b1bedf1f5bd52f715a0f80436e47ca1e1c"
+    },
+    {
+      "id": "ru-L18",
+      "item_sha256": "a0dd0c8ef16a9ad83aa84a964e7e085584fa3b719ba0af7739aeb0939a15afe0",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Если импортируемый файл содержит повторяющиеся идентификаторы, служба должна сообщать обо всех затронутых записях и не должна молча выбирать одну из конфликтующих записей.",
+      "text_sha256": "be7d8203508cee56f049445b9ea49a8ae54d60b82fff4aa262111b065af58c5f"
+    },
+    {
+      "id": "ru-L19",
+      "item_sha256": "b1df17647d11319050df18940a82c58340b791aa40bd76f7b693159c6a989b3e",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Перед массовым изменением приложение должно зафиксировать полный список выбранных объектов и при выполнении операции изменять только объекты из подтверждённого списка.",
+      "text_sha256": "be259afb51b794be8f4012b814053cf1dc9d4905f4aa765f12e5bbff5bc3c557"
+    },
+    {
+      "id": "ru-L20",
+      "item_sha256": "43954b3b84c62805d104768f512f18c8765af52e9aaff92647e652a051091acc",
+      "language": "ru",
+      "partition": "long",
+      "review_ids": [
+        "07cddc2f-33cc-5a48-bdbb-4eac00e52735"
+      ],
+      "text": "После завершения сеанса служба должна отклонять новые запросы с его идентификатором. Изменения, сохранение которых ещё не подтверждено, нельзя показывать как успешно сохранённые.",
+      "text_sha256": "01f0abf92de1dfd8c9cfb103ee789fc7b1ea4138c131dcf48d87ddf27ffc99a3"
+    },
+    {
+      "id": "ru-S01",
+      "item_sha256": "4d01d137b6ee3bbcf68a6dd00f4769d90b0b78e7d635e42d0c39c9b66738e405",
+      "language": "ru",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Пустой идентификатор должен быть отклонён.",
+      "text_sha256": "1671ab177b1ab5b4bd664a2274d0b6ee54cc85eaa4e0d01c6c7069cec8455c1c"
+    },
+    {
+      "id": "ru-S02",
+      "item_sha256": "9cdf75de0840a756bf32b8046453204930c48f1e4a823ed40434d2031ab1c1e7",
+      "language": "ru",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Исходное имя файла должно сохраняться.",
+      "text_sha256": "f310efbbe0d8f9a5cacc1c049e3c2455562a5d8ba9b4fcad9b4efe8709057eed"
+    },
+    {
+      "id": "ru-S03",
+      "item_sha256": "50ce852d582e27cf72586a8ca1886e021ace6a0e332a5c345536d8b4a352b525",
+      "language": "ru",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Для обмена следует использовать UTF-8.",
+      "text_sha256": "8cab00ded26ec6692a5bc2961a479a0079656c89973fb9b39adc0653d922ff7f"
+    },
+    {
+      "id": "ru-S04",
+      "item_sha256": "e93fc795251e52bfae90807a46e645ffc436bf8ab8f4f950a11965b4aa552815",
+      "language": "ru",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Допускается не более трёх повторных попыток.",
+      "text_sha256": "1311e9a4ea513e36c4c4868d735c2f7cd1cf10f7414c550957af588099cb1f10"
+    },
+    {
+      "id": "ru-S05",
+      "item_sha256": "024aa7bf73434719a928face5d232f66d57a829fde335e6e660ef86049f5b916",
+      "language": "ru",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "Тайм-аут не должен означать успех.",
+      "text_sha256": "20fae8044115fe235e3236d4ca92e3d87f87d86f98daa033aa670cf3511af775"
+    },
+    {
+      "id": "zh-L01",
+      "item_sha256": "0a308cd0cc816e7f12afe6df0ee8e0e0d0e79f9ccfb59b1364e76d85fe862bb4",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "当用户保存一组查询条件时，应用程序必须保留已经选择的全部筛选条件。用户再次打开并执行该查询时，系统应当使用同一组条件检查当前的数据，不得自行恢复默认条件，也不得把以前缓存的结果当作本次查询得到的新结果。",
+      "text_sha256": "d35767a87f344e4fada123efc899d5d0f25802d3a46999b88a9a173b414c1d18"
+    },
+    {
+      "id": "zh-L02",
+      "item_sha256": "f3a88f8257614512daf61be5b3f2b9ac0c32f25b3ca41ba0998f0a320b57ad6d",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "文件上传服务必须在接收并检查完整内容之后，才能把文件标记为可用。如果传输过程中发生中断，服务应当明确说明文件尚未接收完成，不得让后续处理把已经收到的部分内容当作完整文件使用，也不得覆盖原有的有效文件。",
+      "text_sha256": "6eb62df804670e10f8b87076f0087d705b57838ca994ff7007129fc48d812e26"
+    },
+    {
+      "id": "zh-L03",
+      "item_sha256": "baea56b9cf8bf7e801d56b0ec46a53c17fb0bd5808babb1cde3ca3eb8cffae7c",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "当某个用户的文档阅读权限被撤销后，系统必须拒绝该用户下一次依赖这项权限的访问请求。即使用户在权限被撤销之前已经打开文档列表，系统也不得依据旧页面中显示的信息继续允许访问，而应当重新检查当前有效的权限。",
+      "text_sha256": "2e892f33cd601bc143b5eac07d0b7b4a39be8d66971939e26d4e601b0e4e4cc7"
+    },
+    {
+      "id": "zh-L04",
+      "item_sha256": "686a38f11c7328233422558a5e1d51ef2addb9a24e7b82977ad37d66e52d1295",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "导出功能必须保留每条选中记录的原始标识符以及用户指定的排列顺序，使导出的记录能够与来源中的对应记录逐一核对。系统不得仅仅为了生成导出文件而重新编号，也不得在没有说明的情况下改变已经确认的记录顺序。",
+      "text_sha256": "42553d4bdb362d39ce5b8fd76d01ccef2124d5f9eca74696f62a7149c1f0326d"
+    },
+    {
+      "id": "zh-L05",
+      "item_sha256": "9056e7c1f73d1f911a966f14aeb4059f6f67396bf95baf3eb039338f8ed87547",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "当数据传输因连接中断而停止时，应用程序必须保留已经确认收到的数据部分。恢复传输之前，系统应当确定最后一个得到确认的位置，并从尚未确认的部分继续处理，不得把未经确认的数据计入已经完成的传输范围。",
+      "text_sha256": "77a278281f6e287e83bca26dea1b0222fe9da2132112896f8281ecd6a5c4420e"
+    },
+    {
+      "id": "zh-L06",
+      "item_sha256": "bf06538143c283954ce33d1d557d39143ed3c409c50f5b1c59e0d337072d4e50",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "在保存共同编辑的文档之前，系统必须比较当前版本与编辑者开始编辑时使用的版本。如果另一名用户已经保存了新的版本，系统应当拒绝直接覆盖，并保留双方的内容供用户检查，不得在没有提示的情况下丢弃其中一方的修改。",
+      "text_sha256": "fb0967e5ad48fdcc264c2ef03dceaf0990fe480316b6efa6cf817eb199ababaa"
+    },
+    {
+      "id": "zh-L07",
+      "item_sha256": "06003046dadf0728bfe03e28732baed292289a6608bad3cbcb3d90470e4b5161",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "日历视图必须根据用户选择的时区显示事件时间，但不得因为显示时区发生变化而改变已经保存的实际时间点。同一事件在不同的时区中可以显示不同的本地时间，系统仍应当把这些显示结果关联到同一个事件和同一个实际时间点。",
+      "text_sha256": "2772ad4716ceac3ed8e45ce9569a0271ea32302a99a63b3cacb781f859378327"
+    },
+    {
+      "id": "zh-L08",
+      "item_sha256": "50da95c4ff5ba55f38a636237f477c577941cc71c9c223a6c999b358af5ce55e",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "备份恢复服务必须在替换现有数据之前，检查备份内容是否完整以及备份是否属于选定的项目。如果任何一项检查失败，服务应当保留当前数据并报告失败原因，不得先删除现有记录，再尝试从未经确认的备份中恢复这些记录。",
+      "text_sha256": "0853b63c57fec5cc6970ae954bf61f72b41f2082f3d026944c98db28f5c4b3c3"
+    },
+    {
+      "id": "zh-L09",
+      "item_sha256": "b58378ee981c5791d4448c61ae4a52f354b3e69417afb84c0f95ec75b5243bdf",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "搜索功能必须支持包含附加符号的名称，并且在结果中保留名称原来存储的写法。系统可以采用规定的匹配方式寻找对应记录，但不得把用于匹配的简化字符串写回原始名称，也不得在显示时擅自删除空格或标点符号。",
+      "text_sha256": "f850a9451776b1e78487d2f35c451fe6930c31c6c7b56a3d350992124dac2f76"
+    },
+    {
+      "id": "zh-L10",
+      "item_sha256": "70a30c7f36a1ec811f1ef2de669d03ad76b6e748c73bc49fe294af9459880949",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "已经取消的打印任务必须以取消状态保留在任务列表中，供用户了解此前发生的操作。打印服务重新启动后，不得自动执行这些任务，也不得把服务重启当作用户重新提交打印请求；只有新的明确请求才能建立新的打印任务。",
+      "text_sha256": "c7762d1807be732e9bdb56b30fabfaca86db6d9dbeb262a5728bf6a0a89afe99"
+    },
+    {
+      "id": "zh-L11",
+      "item_sha256": "6a26d1b4597f1140462e15d9503f236c60a43b5e34e2573b06ace505e49238ce",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "通知服务必须区分消息已经交给传输服务与收件人已经阅读消息这两种不同情况。成功提交消息只能作为传输阶段的记录，不能自动生成阅读确认，也不能让后续界面把尚未得到阅读确认的消息显示为已经被收件人阅读。",
+      "text_sha256": "1873376e44cef8a67712222a91e132a83fc5072e2af6c50497155f99a15137be"
+    },
+    {
+      "id": "zh-L12",
+      "item_sha256": "252bddbca527e4dbcaac95dafa1d762d6baa3e8d5ab7ef4a007040e535c83842",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "当用户输入不存在的日期时，应用程序必须在保存表单之前拒绝该日期，并明确指出需要更正的字段。为了让用户只修正出错的日期，系统应当保留同一表单内其他已经填写的值，不得因为一次日期校验失败而清空整份表单。",
+      "text_sha256": "cab8799096d36511c91e3133bac7a58a8710451bc2f156aba52c71024f4d5802"
+    },
+    {
+      "id": "zh-L13",
+      "item_sha256": "59c3f16536c0ab92db092c3cd3075fb258b6e8b6cc79eb8408f61dd4895cdc51",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "将一名成员从工作组移除时，系统必须撤销仅由该工作组授予的权限，同时保留通过其他独立方式授予的权限。系统不得把退出工作组等同于删除该成员的全部访问资格，并应当能够说明哪些权限因这次操作而发生了变化。",
+      "text_sha256": "53b8eb01a529ef6e5bb61274a78e40716c6cef610c6240850503d5cc27595c56"
+    },
+    {
+      "id": "zh-L14",
+      "item_sha256": "57b1d74b3ccc464ca64f1cce58a32ce1a842b9ac2ed38f884ae939bc196a455d",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "文件比较服务必须把空文件与不存在的文件作为不同状态处理，并在机器可读的结果中使用不同的状态值。后续处理应当能够仅依据这些结果判断文件是否实际存在，而不必从文件大小为零这一信息推测文件是否已经被删除。",
+      "text_sha256": "cff817b9fe3c7b41b474c780f77f60fc1ab7c93443d7243d944d631aca4ba02d"
+    },
+    {
+      "id": "zh-L15",
+      "item_sha256": "10a5dcee2b636ce2e5af383fe42d7aa7cf9360a4cbef665b1e77c58d8f6dd071",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "当后台任务达到规定的内存上限时，服务必须分别报告已经完成的工作和仍然等待处理的工作。尚未处理的记录不得计入成功数量，任务也不得仅因停止了继续分配内存就被标记为全部完成；剩余范围必须能够被明确识别。",
+      "text_sha256": "0fca65b78d224c27fe5d104899f188d58268b5073e7a84a24df8e1eb8c4cef72"
+    },
+    {
+      "id": "zh-L16",
+      "item_sha256": "e59d5f8ad27e982ee467f16377fa533f78d04fcfe2cb955928888fbfac767cc3",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "对于每一次已经确认的修改，变更历史必须记录目标对象的标识符、修改前的版本以及修改后的版本，使后续检查能够确定修改的先后关系。新增历史记录不得覆盖此前已经保存的记录，也不得把不同对象的版本关系混在一起。",
+      "text_sha256": "0ded4eb2b25292257d115de4a7dbd214ee3a15a0037bb29b1b307c9287b5167c"
+    },
+    {
+      "id": "zh-L17",
+      "item_sha256": "2efb035a6f666090abe46bd7cc32872473fc6b81ba97318879b0fad7dacd7235",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "用户复制一份草稿时，应用程序必须为副本分配新的标识符，同时保留原草稿的内容和已有变更历史。复制操作不得改变原草稿的版本，也不得把副本之后发生的编辑自动加入原草稿的历史；两份草稿应当能够分别继续编辑。",
+      "text_sha256": "b5155e3b8e7a952cb4ad6e8569fa0f0351c7a46f3fa9157def44f532187f450f"
+    },
+    {
+      "id": "zh-L18",
+      "item_sha256": "f8ff44ce4298a34d6e457420ddd7344fad65532565222c36bd98a0966098677a",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "如果导入文件包含使用同一标识符的多条记录，导入服务必须报告所有涉及冲突的记录，并在冲突处理完成之前阻止这些记录被直接写入。系统不得因为记录出现的位置不同而静默选择第一条或最后一条，也不得隐藏其余冲突内容。",
+      "text_sha256": "dbdfbcbd440bf85355a90adf5343e3ff90a8dc09373be778891e882a5adcfbae"
+    },
+    {
+      "id": "zh-L19",
+      "item_sha256": "3b69a337e89e27f613247b5a916c49ad558c7784af4e2fff73ceeb285e9d9759",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "执行批量修改之前，应用程序必须确定完整的目标对象列表，并让用户确认本次操作涉及的范围。实际执行时只能修改这份已确认列表中的对象，不得因为后台数据发生变化就自行加入其他对象；新增对象必须经过单独的确认。",
+      "text_sha256": "4430ff21e21184b0b0636908ace6be5df9b428863892cb4ee94c40b0ee610a98"
+    },
+    {
+      "id": "zh-L20",
+      "item_sha256": "eb88c74e0d0d5837c2b2f66cc0fdef8cda8b977323e8ec7f9eeac597cbba63a0",
+      "language": "zh",
+      "partition": "long",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "用户退出登录之后，服务必须拒绝继续使用已经结束的会话发送的新请求，并明确区分已保存的修改与尚未确认的修改。系统不得把退出操作当作对所有未保存内容的确认，也不得让旧会话在退出后继续提交新的数据变更。",
+      "text_sha256": "b33735586ddea4a508335299a5d20a797dde873287f07704640bcfbb86d3ab56"
+    },
+    {
+      "id": "zh-S01",
+      "item_sha256": "9025fd5777fd13e57a01ae17338e70ffcbcf725ae2faa9d13b3cf42f34d8ae9e",
+      "language": "zh",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "系统必须拒绝空的标识符。",
+      "text_sha256": "d97c32065ac7f6d1e0270d15f6725c3961fb5020d378d5094e327b5cd55b24dc"
+    },
+    {
+      "id": "zh-S02",
+      "item_sha256": "7dcb517d958ef3d872e05f95e978e4c32f3389259af13e789183c7deb0ce5678",
+      "language": "zh",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "必须保留原始文件名。",
+      "text_sha256": "f51fa2845cb0c5f4efb889829d410042d97bcb4740f0e4a086347e9a734ed8ea"
+    },
+    {
+      "id": "zh-S03",
+      "item_sha256": "119153951f3603f5350117b3a3e6198c0535e2959cad732a7dff7dcf1d56faaa",
+      "language": "zh",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "交换数据必须使用UTF-8。",
+      "text_sha256": "2d64c533c288a3a6d7d6b299f4fae0ba7e1a7e387a59c361241279ee97ba838a"
+    },
+    {
+      "id": "zh-S04",
+      "item_sha256": "0ac3503f60b80ad8880ff05a35f7b3994107314c635bc1c2d38c423642aff5f2",
+      "language": "zh",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "重试次数不得超过三次。",
+      "text_sha256": "28e52377f149f2e44214858c697f27c089f7e8fd20ca576c833f2f912e5c6fc4"
+    },
+    {
+      "id": "zh-S05",
+      "item_sha256": "9093ab608e5e4cd65c554da34d3b46e804ffab1489218617ce2f9e1b349165cf",
+      "language": "zh",
+      "partition": "short_technical",
+      "review_ids": [
+        "1f6d407a-072d-5f7a-a4d8-01161a7eb14c"
+      ],
+      "text": "超时不得被记录为成功。",
+      "text_sha256": "c2e4075969052bfbd05d9102f9bf9557d0289f465025a99072a700c9c0d1d5b7"
+    }
+  ],
+  "corpus_sha256": "f5ed97ecdd6434a45202f6db43c03eca8fbf4ce8dd1a2feeb1a6d1b500917038",
+  "edition": "T.10-1",
+  "format_version": 1,
+  "license": {
+    "authorization_ids": [
+      "b721c482-cc43-5cbe-96b4-4f4920254d9e"
+    ],
+    "id": "MIT",
+    "item_sha256": "a4546ccb37f1b0f9f725a0faf36aefd212bac22d956bc1ae91815745ab762a0f",
+    "notice": "reviews/licenses/language-corpus-MIT.txt",
+    "notice_sha256": "be68c86c465912b51e675947ca3a21e9856f34404ebc56996b409a0479935a53"
+  },
+  "module_sha256": "b7209b53d0e36fde5ca066ecc60c5a5c6a1d9d955a99589f1c07d3fb6e214c9f",
+  "review_records": {
+    "0261f149-d628-4e4c-8c2b-ab54734397e4": {
+      "kind": "human",
+      "sha256": "47e3c2f61904c938fc0d04b5b6960cb84e7d311cf67ff134505ccaddee13e046"
+    },
+    "07cddc2f-33cc-5a48-bdbb-4eac00e52735": {
+      "kind": "ai_language",
+      "sha256": "542a0a1a620bf74c795b90abaa50e4d0a2d2b68d8d14bdff2dfbc774bf22bcf3"
+    },
+    "1f6d407a-072d-5f7a-a4d8-01161a7eb14c": {
+      "kind": "ai_language",
+      "sha256": "8e1f9c9131bd841bd1755295dc63aa7cc3284aaba2020c544f3780152860cb11"
+    },
+    "21835e62-7e8a-4d67-8074-90581ce7ba75": {
+      "kind": "human",
+      "sha256": "1b2ea165d12575c985c7a66d6f6d6c65ff65f83dd391c199c1c463451f4b4ab8"
+    },
+    "b721c482-cc43-5cbe-96b4-4f4920254d9e": {
+      "kind": "owner_authorization",
+      "sha256": "a102c23fe32d7f7c25997ca54398f8d730802962f035790828e4fa1856dcb926"
+    }
+  },
+  "source": {
+    "kind": "ai_authored_candidate",
+    "note": "Codex drafted these 225 texts on 2026-11-20, without intentionally copying an external source. Related scenarios occur across languages. Labels, language quality, source review and usage/license approval were unverified at preparation. Current review status is derived only from result files. No detector-driven selection.",
+    "reference": "sha256:9033ac4a99903e99a3c98dcfccf1eac41070673a61223867814d1e34601bb7ed"
+  }
+}

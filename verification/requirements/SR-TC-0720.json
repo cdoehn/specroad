@@ -3,7 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
-    "SR-FIX-OWNED-TEMP-v1"
+    "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -151,6 +152,9 @@
     "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-language]",
     "tests/test_corpus_review_kinds.py::test_model_cannot_claim_an_unreviewed_or_personal_approval[wrong-text]",
     "tests/test_corpus_review_kinds.py::test_one_model_cannot_fill_quorum_or_supersede_a_person",
-    "tests/test_corpus_review_kinds.py::test_typed_contributions_round_trip_with_separate_identity_and_scope"
+    "tests/test_corpus_review_kinds.py::test_typed_contributions_round_trip_with_separate_identity_and_scope",
+    "tests/test_t10_corpus_freeze.py::test_complete_reviews_of_an_undersized_corpus_cannot_freeze",
+    "tests/test_t10_corpus_freeze.py::test_frozen_originals_match_the_reviewed_evidence_and_full_language_inventory",
+    "tests/test_t10_corpus_freeze.py::test_linguistic_review_without_permission_cannot_freeze"
   ]
 }

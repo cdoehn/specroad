@@ -1052,6 +1052,10 @@
       "kind": "Synthetic explicit resource-use, attachment and current-review observations bound to source bytes; not authentic freshness decisions, live inventory or writes.",
       "provider": "tests/support/closure.py:observe"
     },
+    "SR-FIX-T10-CORPUS-v1": {
+      "kind": "Frozen reviewed original nine-language corpus, 20 long and five additional technical cases per label; MIT corpus notice and exact review bindings.",
+      "provider": "verification/fixtures/language_corpus_t10.json"
+    },
     "SR-FIX-TRANSACTION-COMMITTING-v1": {
       "kind": "Owned local Linux prepared transactions with native writer lock, real atomic target replacements, journal fsync acknowledgements and preserved before images. Host authority is explicit test-only; no receipts or automatic recovery.",
       "provider": "tests/support/committing.py:staged"
@@ -1433,6 +1437,7 @@
     "SR-FIX-SRX-RESOURCES-v1",
     "SR-FIX-STANDARD-PERFORMANCE-v1",
     "SR-FIX-STRONG-CLOSURE-v1",
+    "SR-FIX-T10-CORPUS-v1",
     "SR-FIX-TASK-DONE-REVIEW-v1",
     "SR-FIX-TRANSACTION-COMMITTING-v1",
     "SR-FIX-TRANSACTION-JOURNAL-v1",
