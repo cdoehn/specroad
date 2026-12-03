@@ -61,7 +61,9 @@ def _report(result):
     if code == 0:
         require(report['context_sha256'] is not None and report['target_model_root_sha256'] is not None
             and report['target_sources_sha256'] is not None
-            and set(report['checks']) == {'validation', 'lint', 'diff', 'impact', 'queries', 'renders'},
+            and set(report['checks']) in (
+                {'validation', 'lint', 'diff', 'impact', 'queries', 'renders'},
+                {'validation', 'lint', 'diff', 'impact', 'queries', 'renders', 'plan_consistency'}),
                 'proposal_work_complete_check_required')
     require(report['full_semantic_validation'] == report['passed']
         and report['workspace']['retained'] is False and report['workspace']['path'] is None

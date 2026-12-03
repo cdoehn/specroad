@@ -29,7 +29,10 @@ def distribution(root,kind):
 
 def invoke(command,**kwargs):
     result=subprocess.run([sys.executable,'-I','-B',*map(str,command)],capture_output=True,check=False,**kwargs)
-    assert result.returncode==0,(result.stdout,result.stderr)
+    if result.returncode:
+        pytest.fail('native child failed ('+str(result.returncode)+')\n'
+            +result.stdout.decode('utf-8',errors='replace')+'\n'
+            +result.stderr.decode('utf-8',errors='replace'), pytrace=False)
     return result.stdout
 
 
@@ -107,6 +110,6 @@ def test_preparation_keeps_full_reference_dimensions_but_tiny_behavior_fixture(t
     assert checked==plan and binding==digest((tmp_path/'prepared/low-resource.json').read_bytes())
     assert checked['final_acceptance']=='pending' and checked['measurement_status']=='not_run'
     assert recipe['distributions']==['module','pyz'] and recipe['runtimes']==['3.10','3.11','3.12','3.13','3.14']
-    assert checked['cases'][-1]['limits']==dict(cpu_seconds=2,wall_ns=3_000_000_000,rss_bytes=256*1024**2)
+    assert next(c for c in checked['cases'] if c['case_id']=='validate')['limits']==dict(cpu_seconds=2,wall_ns=3_000_000_000,rss_bytes=256*1024**2)
     (tmp_path/'prepared/history/3/.specroad/transactions/receipts/1.json').write_bytes(b'changed')
     with pytest.raises(ValueError):low.check_plan(tmp_path/'prepared')

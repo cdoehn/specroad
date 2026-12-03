@@ -486,7 +486,7 @@
     },
     "SR-FIX-LOW-RESOURCE-v1": {
       "kind": "Four complete native records, one relation, two short plans; immutable portable build; private actual writes. Separate single 100000-receipt boundary. Full reference data retained outside regular instrumentation fixtures.",
-      "provider": "tests/test_low_resource_acceptance.py"
+      "provider": "tests/test_low_resource_acceptance.py; tests/test_low_resource_right.py; tests/test_low_resource_probe_access.py; tests/test_proposal_work_plans.py; tests/test_document_project_plans.py"
     },
     "SR-FIX-MERGE-CLI-v1": {
       "description": "Small complete native Base/Ours/Theirs variants with primary document and real baseline/source adapters, isolated Work/transport/backup/writer paths and explicit synthetic host authority; no fabricated validation or permission.",

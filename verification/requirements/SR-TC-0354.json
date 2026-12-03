@@ -10,7 +10,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.p",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.j.R",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -65,7 +65,8 @@
   "method": "automated_behavior",
   "open_items": [
     "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "The complete 20.j.R/C correction needs its separate current Apply gates after the five-failure Result. Confirmed W, all final resource obligations and human/release acceptance remain unchanged."
   ],
   "oracle": {
     "kind": "behavior",
@@ -89,7 +90,8 @@
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
-    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
+    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
+    "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0354",
@@ -99,6 +101,11 @@
     "tests/test_acceptance_read_formats.py::test_native_view_machine_export_keeps_selected_values_and_originals[csv]",
     "tests/test_acceptance_read_formats.py::test_native_view_machine_export_keeps_selected_values_and_originals[json]",
     "tests/test_acceptance_read_formats.py::test_partial_view_export_retains_boundary_and_does_not_authorize_full_export",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-view]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[view]",
     "tests/test_document_rendering_behavior.py::test_attachment_declaration_never_starts_implicit_file_loading[![diagram](attachments/diagram.png)-html]",
     "tests/test_document_rendering_behavior.py::test_attachment_declaration_never_starts_implicit_file_loading[![diagram](attachments/diagram.png)-markdown]",
     "tests/test_document_rendering_behavior.py::test_attachment_declaration_never_starts_implicit_file_loading[[manual](attachments/manual.pdf)-html]",

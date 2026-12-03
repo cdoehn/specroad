@@ -10,7 +10,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.p",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.j.R",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -65,7 +65,8 @@
   "method": "automated_behavior",
   "open_items": [
     "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "The complete 20.j.R/C correction needs its separate current Apply gates after the five-failure Result. Confirmed W, all final resource obligations and human/release acceptance remain unchanged."
   ],
   "oracle": {
     "kind": "behavior",
@@ -89,11 +90,17 @@
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
-    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
+    "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
+    "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0311",
   "test_ids": [
-    "tests/test_acceptance_read_formats.py::test_document_option_selects_the_same_native_document_and_rejects_ambiguity"
+    "tests/test_acceptance_read_formats.py::test_document_option_selects_the_same_native_document_and_rejects_ambiguity",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-document]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]"
   ]
 }

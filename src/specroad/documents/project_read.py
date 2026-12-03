@@ -23,7 +23,7 @@ def document_read_steps(root, operation, identifier=None, **options):
             from ..authoring._inspection_snapshot import InspectionSnapshot
             from ..runtime.preflight import require_project_read_preflight
             from ..storage.preflight_metadata import MetadataPhases
-            snapshot = InspectionSnapshot(root, None)
+            snapshot = InspectionSnapshot(root, None, include_plan_sources=True)
             require_project_read_preflight(snapshot.source.boundary,
                 snapshot.source.configuration_bytes, MetadataPhases())
             model = snapshot.model

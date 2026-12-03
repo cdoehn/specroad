@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 653 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 658 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -659,15 +659,31 @@ vorbereitete Position 972/999 benötigt das eigene Gate von 20.i.C.
 Fehlende native Profilfähigkeit bleibt offen; danach 20.j.W.
 
 [Bundle 878](history/bundle-878-low-resource.md) bestätigt den sauberen Stand 972/999.
-Der Zielstand 973/999 nach 20.j.W gilt erst nach dessen eigenem erfolgreichen
-Apply-Gate und Commit; danach 20.j.R. Finale Ressourcenbelege bleiben offen.
+Der Zielstand 974/999 nach 20.j.R gilt erst nach dessen eigenem erfolgreichen
+Apply-Gate und Commit; danach 20.j.C. Finale Ressourcenbelege bleiben offen.
+
+[Bundle 879](history/bundle-879-low-resource-correction.md) bestätigt W und 973/999; R/C aus 878
+blieben offen. Der vollständige korrigierte Rest hat eigene Gates. Die oben
+angegebenen R/C-Zielstände sind weiterhin keine vorweggenommene Abnahme.
+
+[Bundle 880](history/bundle-880-low-resource-correction.md) führt nach fünf R-Fehlern und ohne weiteren
+Commit den vollständigen Rest aus 879 fort; bestätigt bleiben W und 973/999.
+R/C-Zähler und Markierungen sind ausschließlich Ziele ihrer eigenen Gates.
+
+[Bundle 881](history/bundle-881-low-resource-correction.md) führt nach zwei R-Fehlern und ohne weiteren
+Commit den vollständigen Rest aus 880 fort; bestätigt bleiben W und 973/999.
+Die Eingabe-/Work-Trennung der Fixture wird berichtigt; R/C bleiben eigene Gateziele.
+
+[Bundle 882](history/bundle-882-low-resource-correction.md) führt nach zwei R-Fehlern und ohne weiteren
+Commit den vollständigen Rest aus 881 fort; bestätigt bleiben W und 973/999.
+Der externe Bundle-Ausgabeaufruf wird berichtigt; R/C bleiben eigene Gateziele.
 
 ```yaml
-plan_revision: 653
+plan_revision: 658
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 973
-last_completed_plan_commit: 20.j.W
-next_plan_commit: 20.j.R
+implementation_plan_commits_completed: 974
+last_completed_plan_commit: 20.j.R
+next_plan_commit: 20.j.C
 priority_off_plan: null
 next_off_plan_commit: null
 last_completed_numbered_bundle: 877

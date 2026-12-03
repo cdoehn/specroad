@@ -781,3 +781,11 @@
 - [Bundle 877 — native Messaufrufe und offener Profilnachweis](bundle-877-native-measurement-invocation.md).
 
 - [Bundle 878 — vollständige Low-Resource-Instrumentierung](bundle-878-low-resource.md).
+
+- [Bundle 879 — vollständiger Korrekturrest 20.j.R/C](bundle-879-low-resource-correction.md).
+
+- [Bundle 880 — vollständiger Korrekturrest 20.j.R/C](bundle-880-low-resource-correction.md).
+
+- [Bundle 881 — vollständiger Korrekturrest 20.j.R/C](bundle-881-low-resource-correction.md).
+
+- [Bundle 882 — vollständiger Korrekturrest 20.j.R/C](bundle-882-low-resource-correction.md).

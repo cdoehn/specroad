@@ -17,7 +17,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.l",
     "current_stage": {
-      "commit_id": "21.v.R",
+      "commit_id": "20.j.R",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -70,7 +70,9 @@
   "method": "automated_behavior",
   "open_items": [
     "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "Corrected 20.j.R/C require separate fresh Apply gates after the native six-failure Result; previous W remains committed. Final measurements and human/release acceptance are not supplied by this preparation.",
+    "The complete 20.j.R/C correction needs its separate current Apply gates after the five-failure Result. Confirmed W, all final resource obligations and human/release acceptance remain unchanged."
   ],
   "oracle": {
     "kind": "behavior",
@@ -96,7 +98,9 @@
   "steps": [
     "Compare direct native checks with split and portable Work through public requests and actual checkpoint stores.",
     "Apply the same bound checked content only with current real test-host review originals and authority; observe exact target bytes and unchanged inputs on refusal.",
-    "R covers stale/revised bindings, changed engine, checkpoint/audit forgery, failed full validation, path limits, cancellation, loss of human authority under writer lock and historical replay."
+    "R covers stale/revised bindings, changed engine, checkpoint/audit forgery, failed full validation, path limits, cancellation, loss of human authority under writer lock and historical replay.",
+    "Bundle 879 retains full native constrained functions and original tests; exercise transparent descriptor observation and complete portable Proposal Work including original Markdown plans, unchanged native semantic checks and negative cases.",
+    "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0647",
@@ -108,6 +112,10 @@
     "tests/test_proposal_work.py::test_split_native_check_has_same_complete_result_without_project_writes[1]",
     "tests/test_proposal_work.py::test_split_native_check_has_same_complete_result_without_project_writes[3]",
     "tests/test_proposal_work.py::test_work_completion_does_not_replace_real_reviews_before_apply",
+    "tests/test_proposal_work_plans.py::test_changed_original_plan_cannot_start_work_for_old_proposal",
+    "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[mixed]",
+    "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[plan]",
+    "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[spec]",
     "tests/test_proposal_work_right.py::test_completed_work_is_not_a_reviewer_or_a_publication_capability[missing-host-originals]",
     "tests/test_proposal_work_right.py::test_completed_work_is_not_a_reviewer_or_a_publication_capability[no-publication-host]",
     "tests/test_proposal_work_right.py::test_completed_work_is_not_a_reviewer_or_a_publication_capability[withdrawn-current-authority]",

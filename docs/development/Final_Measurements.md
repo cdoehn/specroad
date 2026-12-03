@@ -201,3 +201,42 @@ Numerische Fälle verwenden Warm-up plus fünf Läufe: Median, doppelte
 Einzellauf-Zeitgrenze und RSS jedes Versuchs einschließlich Warm-up bleiben
 getrennte Prüfungen. Kein Wegwerfen oder Retry eines fehlgeschlagenen Laufs.
 Jeder Bericht bleibt `final_acceptance=pending`, `release_accepted=false`.
+
+Der zusätzliche Funktionsfall läuft einmal je Distribution/Runtime mit dem
+vollen 1000-Artefakte-Fixture und nativen Planträgern. Nur das eigene Kind
+bekommt per `sched_setaffinity` einen logischen Kern und per `RLIMIT_AS` ein
+Prozess-Adressraumlimit von 512 MiB; das ist eine konservative Prozessgrenze,
+keine Aussage über die gesamte physische Host-RAM-Größe. Vor und nach exec
+werden die tatsächlich wirksamen Grenzen erfasst. Kein CPU-/Walltimeout und
+keine Änderung von cgroups, Hostpool, Governor, Diensten oder fremden Tests.
+SpecRoad erhält ausdrücklich `constrained` mit 256 MiB Speicherbudget.
+
+Die vollständigen nativen Fachresultate, wirkliche Plan-/Proposal-Fortsetzung,
+alle zehn Planwrite-Kommandos und der vollständige Bundle-Rundweg sind Pflicht.
+Ein Zwischenresultat oder Softbudget-Abbruch ist kein Erfolg. Schreibfälle
+benutzen ausschließlich eine zuvor bytegleich vorbereitete synthetische
+Projektkopie mit expliziter Testautorität; sie erteilt keine Produktfreigabe.
+
+```sh
+python3 -I -B tools/prepare_final.py low-resource-verify --directory /messplatz/constrained --results /messplatz/constrained-pyz-314 --expected-results-sha256 SHA256_DER_LOW_RESOURCE_RESULTS_JSON
+```
+
+Dieser unabhängige Prüfer liest die Originale, vergleicht die Prozessgrenzen,
+vollständigen Ergebnisse und Rohmesswerte erneut und berechnet die Ziele neu.
+Er verlangt identische erlaubte Preflightzugriffe bei beiden Historygrößen.
+Ein ungültiges Lastfenster, fehlende Bindung oder unvollständiges Result bleibt
+ungültig; auch ein gültiger Bericht ersetzt nicht die finale vollständige
+Matrix und deren Abnahme unter 20.n.
+
+Der Preflight-Beobachter erhält bei der Instrumentierung die real vorhandenen
+nativen Descriptor-Capabilities und stellt sie auch im Fehlerfall wieder her.
+Der kalte Coreimport bleibt im Messintervall. Der native Proposal-Work-Anteil
+bindet originale Markdownpläne genauso wie der direkte Check und prüft dessen
+vollständigen Plankonsistenzbericht ohne semantische oder menschliche Freigabe.
+Die Fehlerkorrektur ist keine bestandene Messung oder vorweggenommene Abnahme.
+
+Der vollständige Constrained-Funktionslauf erreicht Dokumente über den nativen
+Projektleser einschließlich ursprünglicher Markdownpläne. Er muss alle
+Funktionen und echte Work-Fortsetzungen abschließen; ein früher Modellfehler
+ist kein Messpass. Korrekturen am Leser und an der Testfortsetzung ersetzen
+weder dieses eigene Apply-Gate noch die offenen finalen Ressourcenbelege.

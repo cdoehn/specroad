@@ -10,7 +10,8 @@
   "method": "automated_behavior",
   "open_items": [
     "Complete 21.p scope prepared at 21.p.C; actual behavior evidence requires this exact stage Apply gate.",
-    "Shared integration 21.u/v/w/x, human-reviewed language corpus 19.t, final resource and human acceptance remain open."
+    "Shared integration 21.u/v/w/x, human-reviewed language corpus 19.t, final resource and human acceptance remain open.",
+    "The complete 20.j.R/C correction needs its separate current Apply gates after the five-failure Result. Confirmed W, all final resource obligations and human/release acceptance remain unchanged."
   ],
   "oracle": {
     "kind": "behavior",
@@ -21,7 +22,8 @@
     "21.p.C: independently authored complete native Plan carriers and mixed JSON records; no behavior tests executed in Dev.",
     "Bundle 846 correction: actual failed W bytes retained; partial membership and original Plan references repaired, no behavior tests run in Dev.",
     "Bundle 847 correction: the test write oracle admits only the verified native null device for explicitly allowed subprocesses; every original product oracle and stage gate remains mandatory. No behavior tests run in Dev.",
-    "Bundle 848 correction: confirmed 21.p.W is retained; missing graph targets must raise the established exact SRX context error in View and diagram readers without source writes. No behavior tests run in Dev."
+    "Bundle 848 correction: confirmed 21.p.W is retained; missing graph targets must raise the established exact SRX context error in View and diagram readers without source writes. No behavior tests run in Dev.",
+    "Bundle 880 / 20.j.R: current bound Reader repair, native source rechecks and unchanged historical evidence; Apply gate pending, no Dev behavior execution."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {
@@ -37,7 +39,8 @@
   },
   "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
   "steps": [
-    "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical."
+    "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical.",
+    "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0772",
@@ -391,6 +394,26 @@
     "tests/test_document_diagrams_right.py::test_unknown_label_policy_does_not_run_a_template_or_renderer[html-mermaid]",
     "tests/test_document_diagrams_right.py::test_unknown_label_policy_does_not_run_a_template_or_renderer[markdown-dot]",
     "tests/test_document_diagrams_right.py::test_unknown_label_policy_does_not_run_a_template_or_renderer[markdown-mermaid]",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[builtin]",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[diagram]",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[document]",
+    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-builtin]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-diagram]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-builtin]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-diagram]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-view]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-builtin]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-diagram]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-document]",
+    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-view]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[builtin]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[diagram]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]",
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[view]",
     "tests/test_document_views.py::test_depth_limits_are_exact_and_cycles_never_count_the_source[0-targets0]",
     "tests/test_document_views.py::test_depth_limits_are_exact_and_cycles_never_count_the_source[1-targets1]",
     "tests/test_document_views.py::test_depth_limits_are_exact_and_cycles_never_count_the_source[1000-targets3]",

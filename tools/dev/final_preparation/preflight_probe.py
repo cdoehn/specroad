@@ -4,6 +4,7 @@ This standalone observer imports Core only from the supplied distribution. The
 measured interval excludes bootstrap, input creation and result serialization.
 No command handler, artificial success result or model service is substituted.
 """
+from contextlib import contextmanager
 import io
 import json
 import os
@@ -11,6 +12,62 @@ from pathlib import Path
 import resource
 import sys
 import time
+
+
+@contextmanager
+def observe_accesses(root, events):
+    directories = {'.', '.specroad', '.specroad/locks', '.specroad/transactions',
+                   '.specroad/recovery', '.specroad/write-state'}
+    files = directories | {'specroad.json', '.specroad/locks/project.json', '.specroad/write-state/pending.json'}
+    import builtins
+    native_open,native_builtin,native_io=os.open,builtins.open,io.open
+    native_scan,native_list=os.scandir,os.listdir
+    def observe(event, value, directory=None):
+        if isinstance(value,int):
+            path=Path(os.readlink('/proc/self/fd/'+str(value)))
+        else:
+            parent=Path.cwd() if directory is None else Path(os.readlink('/proc/self/fd/'+str(directory)))
+            path=Path(os.path.abspath(parent/os.fsdecode(value)))
+        if not path.is_relative_to(root):return
+        logical=path.relative_to(root).as_posix()
+        allowed=files if event=='open' else directories-{'.'}
+        if logical not in allowed:raise ValueError('preflight_forbidden_access:'+logical)
+        events.append([event,logical])
+    def opening(name,flags,*args,**kwargs):
+        observe('open',name,kwargs.get('dir_fd'))
+        return native_open(name,flags,*args,**kwargs)
+    def stream(native):
+        def opening(name,*args,**kwargs):
+            observe('open',name)
+            return native(name,*args,**kwargs)
+        return opening
+    def scan(path='.'):
+        observe('os.scandir',path)
+        return native_scan(path)
+    def listing(path='.'):
+        observe('os.listdir',path)
+        return native_list(path)
+    # Transparent instrumentation forwards every allowed call to its original
+    # native function. Descriptor-relative opens retain their real dir_fd.
+    replacements = ((native_open, opening), (native_scan, scan), (native_list, listing))
+    advertised = []
+    # These sets identify function objects. Advertise the forwarding wrapper
+    # iff the native function has the capability; never manufacture support.
+    for name in ('supports_dir_fd', 'supports_fd', 'supports_follow_symlinks', 'supports_effective_ids'):
+        capabilities = getattr(os, name, set())
+        for native, wrapper in replacements:
+            if native in capabilities:
+                capabilities.add(wrapper)
+                advertised.append((capabilities, wrapper))
+    os.open=opening;builtins.open=stream(native_builtin);io.open=stream(native_io)
+    os.scandir=scan;os.listdir=listing
+    try:
+        yield
+    finally:
+        os.open=native_open;builtins.open=native_builtin;io.open=native_io
+        os.scandir=native_scan;os.listdir=native_list
+        for capabilities, wrapper in advertised:
+            capabilities.remove(wrapper)
 
 
 def probe(distribution, project):
@@ -25,46 +82,15 @@ def probe(distribution, project):
     if main(['version', '--format', 'json'], stdout=output, stderr=io.StringIO()):
         raise ValueError('bootstrap_failed')
     invocation = builtin_registry().parse(['validate', '--project', str(root)])
-    directories = {'.', '.specroad', '.specroad/locks', '.specroad/transactions',
-                   '.specroad/recovery', '.specroad/write-state'}
-    files = directories | {'specroad.json', '.specroad/locks/project.json', '.specroad/write-state/pending.json'}
     events = []
-    active = [True]
-
-    def audit(event, args):
-        if not active[0] or event not in ('open', 'os.listdir', 'os.scandir'):
-            return
-        value = args[0]
-        if isinstance(value, int):
-            value = os.readlink('/proc/self/fd/' + str(value))
-        if not isinstance(value, (str, bytes, os.PathLike)):
-            raise ValueError('unknown_preflight_access')
-        path = Path(os.fsdecode(value))
-        # CPython audit events for native descriptor-relative opens omit dir_fd.
-        # The security boundary supplies component names; only its exact bounded
-        # metadata names are accepted below. Absolute paths remain root checked.
-        if path.is_absolute():
-            if not path.is_relative_to(root):
-                return  # interpreter/distribution imports, outside project scope
-            logical = path.relative_to(root).as_posix()
-        else:
-            logical = path.as_posix()
-        allowed = files if event == 'open' else directories
-        component_names = {'specroad.json', '.specroad', 'locks', 'transactions',
-                           'recovery', 'write-state', 'project.json', 'pending.json'}
-        if logical not in allowed and not (event == 'open' and logical in component_names):
-            raise ValueError('preflight_forbidden_access:' + logical)
-        events.append([event, logical])
-
-    sys.addaudithook(audit)
-    before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
-    cpu, wall = time.process_time_ns(), time.monotonic_ns()
-    try:
-        prepared = prepare_invocation(invocation, cwd=root.parent)
-    finally:
-        elapsed_wall = time.monotonic_ns() - wall
-        elapsed_cpu = time.process_time_ns() - cpu
-        active[0] = False
+    with observe_accesses(root, events):
+        before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        cpu, wall = time.process_time_ns(), time.monotonic_ns()
+        try:
+            prepared = prepare_invocation(invocation, cwd=root.parent)
+        finally:
+            elapsed_wall = time.monotonic_ns() - wall
+            elapsed_cpu = time.process_time_ns() - cpu
     after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
     summary = thaw(prepared.resolved.preflight)
     if not summary['preflight_passed'] or summary['model_loaded'] or summary['normal_operation_started']:

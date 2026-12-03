@@ -22,7 +22,8 @@ def prepare_proposal_work(registry, root, operand, *, cwd=None):
     source = ProjectSource(root); _preflight(source)
     supplied = ProposalInput(source, operand, cwd)
     original = supplied.original()
-    snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+    snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
+                                  include_plan_sources=True)
     basis_hash = specification_manifest(snapshot.model).sha256
     require(basis_hash == original.binding.base_model_root_sha256, 'proposal_work_basis_changed')
     resources = {'basis': file_bindings(snapshot.raw),
@@ -47,7 +48,8 @@ def _calculate(store, descriptor, rows, services):
         workspace.create()
         files = {path: raw for (kind, path), raw in rows.items() if kind == 'basis'}
         root = workspace.materialize('basis', files)
-        snapshot = InspectionSnapshot(root, None, include_archive_objects=True)
+        snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
+                                  include_plan_sources=True)
         require(snapshot.raw == files and snapshot.model.configuration.project_id == descriptor['project_id']
             and specification_manifest(snapshot.model).sha256 == descriptor['basis_sha256'],
                 'proposal_work_basis_changed')

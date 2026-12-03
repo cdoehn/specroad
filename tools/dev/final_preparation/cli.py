@@ -29,6 +29,10 @@ def parser():
     low.add_argument('--python', type=Path, required=True)
     low.add_argument('--distribution', choices=['module','pyz'], required=True)
     low.add_argument('--output', type=Path, required=True)
+    verify = commands.add_parser('low-resource-verify')
+    verify.add_argument('--directory', type=Path, required=True)
+    verify.add_argument('--results', type=Path, required=True)
+    verify.add_argument('--expected-results-sha256', required=True)
     perf = commands.add_parser('performance-prepare')
     perf.add_argument('--fixture', choices=sorted(PRESETS), required=True)
     perf.add_argument('--output', type=Path, required=True)
@@ -68,6 +72,9 @@ def main(root, argv=None):
             from .low_resource import run_low_resource
             value = run_low_resource(args.directory,args.output,expected_plan_sha256=args.expected_plan_sha256,
                 python=args.python,distribution=args.distribution)
+        elif args.command == 'low-resource-verify':
+            from .low_resource import verify_low_resource
+            value = verify_low_resource(args.directory,args.results,expected_results_sha256=args.expected_results_sha256)
         elif args.command == 'performance-prepare':
             from .performance import prepare_performance
             value = prepare_performance(root,args.output,args.fixture)
