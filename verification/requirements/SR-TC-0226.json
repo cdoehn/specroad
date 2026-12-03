@@ -11,7 +11,7 @@
   "legacy_acceptance": {
     "assigned_group": "21.t",
     "current_stage": {
-      "commit_id": "20.m.R",
+      "commit_id": "20.m.C",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "selected_scope_passed",
@@ -65,7 +65,7 @@
   },
   "method": "automated_behavior",
   "open_items": [
-    "20.m needs its own native R gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
+    "20.m needs its own native C gate for the actual candidate artifacts and complete behavior bindings. Existing tests and historical scope evidence remain preserved.",
     "All five final interpreter/add-on combinations, human corpus/provenance and final build resource/usage acceptance remain required before release. Candidate metadata does not assert these results."
   ],
   "oracle": {

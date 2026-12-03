@@ -41,3 +41,7 @@ Sie prüft die exakten Payloads und eingebetteten Originalpakete. Integrität is
 kein Nachweis der Herkunft eines selbst ausgedachten Erwartungshashes und keine
 Produktfreigabe. Das Build-Rezept führt dieselbe Inhaltsprüfung vor Publikation
 seines neuen Kandidaten aus. Temporäre Prüfdateien gehören nur dieser Prüfung.
+
+Ein unveränderlicher Core-Snapshot versorgt Modul, PYZ und alle fünf Add-ons;
+das Einzelpaket-Rezept verwendet dieselbe Komposition. Die Bytes und Gates
+bleiben erhalten, wiederholte Core-Verzeichnis-Builds entfallen.

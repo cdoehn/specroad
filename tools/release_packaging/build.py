@@ -8,11 +8,9 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
-import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from build_core import build_core
-from language_packaging.build import package_contents
+from language_packaging.build import core_contents, compose_package, read_wheels
 from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
 from language_packaging.wheels import regular_bytes
@@ -52,10 +50,8 @@ def runtime_contents(directory):
 
 
 def candidate_contents(source_root, wheelhouse, runtime_directory):
-    with tempfile.TemporaryDirectory(prefix='specroad-release-core-') as temp:
-        module, _ = build_core(source_root, Path(temp) / 'core')
-        core = {p.relative_to(module).as_posix(): regular_bytes(p)
-                for p in module.rglob('*') if p.is_file()}
+    adapter = core_contents(source_root)
+    core = {name[len('adapter/'):]:raw for name,raw in adapter.items()}
     version = literal(core['specroad/_metadata.py'], '__version__')
     if version != '0.2.0':
         raise ValueError('A 0.2.0 candidate source is required')
@@ -65,7 +61,8 @@ def candidate_contents(source_root, wheelhouse, runtime_directory):
     payload.update(runtime_contents(runtime_directory))
     addons = {}
     for minor, abi in NUMPY.items():
-        content = package_contents(source_root, wheelhouse, minor)
+        rows, wheels = read_wheels(wheelhouse, minor)
+        content = compose_package(adapter, rows, wheels, minor)
         manifest = json.loads(content['manifest.json'])
         if manifest['core_build'] != record or {
                 name[len('adapter/'):]: raw for name, raw in content.items()

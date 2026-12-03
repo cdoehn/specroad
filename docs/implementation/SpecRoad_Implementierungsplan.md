@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 661 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 662 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -684,14 +684,14 @@ die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.
 mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
 
 ```yaml
-plan_revision: 661
+plan_revision: 662
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 977
-last_completed_plan_commit: 20.m.R
-next_plan_commit: 20.m.C
+implementation_plan_commits_completed: 978
+last_completed_plan_commit: 20.m.C
+next_plan_commit: 19.t.W
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 882
+last_completed_numbered_bundle: 883
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

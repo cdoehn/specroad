@@ -10,12 +10,16 @@ from .archive import encoded as encoded, publish_archive as publish_archive
 
 __all__ = ('read_wheels','regular_bytes','wheel_files','encoded','publish_archive','package_contents','build_language')
 
-def package_contents(source_root, wheelhouse, python_minor):
-    rows, wheels = read_wheels(wheelhouse, python_minor)
+def core_contents(source_root):
     with tempfile.TemporaryDirectory(prefix='specroad-language-build-') as temp:
         module, _ = build_core(source_root, Path(temp) / 'core')
         payload = {'adapter/' + p.relative_to(module).as_posix(): p.read_bytes()
                    for p in module.rglob('*') if p.is_file()}
+    return payload
+
+
+def compose_package(core, rows, wheels, python_minor):
+    payload = dict(core)
     # Generated build metadata is a literal, never execute a supplied source tree.
     tree = ast.parse(payload['adapter/specroad/_build.py'].decode('utf-8'))
     record = ast.literal_eval(next(n.value for n in tree.body if isinstance(n, ast.Assign)))
@@ -46,6 +50,11 @@ def package_contents(source_root, wheelhouse, python_minor):
                for name, data in sorted(payload.items())})
     payload['manifest.json'] = encoded(manifest)
     return payload
+
+
+def package_contents(source_root, wheelhouse, python_minor):
+    rows, wheels = read_wheels(wheelhouse, python_minor)
+    return compose_package(core_contents(source_root), rows, wheels, python_minor)
 
 
 def build_language(source_root, wheelhouse, python_minor, output):
