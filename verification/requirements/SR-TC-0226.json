@@ -74,7 +74,7 @@
     "scope": "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash."
   },
   "preconditions": [
-    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 1.8.0 artifact; Git/entrypoint only on host transport side."
+    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.1 product transport artifact; Git/entrypoint only on host transport side."
   ],
   "primary_verification_id": "SR-VER-0027",
   "required_environment": {
@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
+  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash.",
     "20.h.R: full six-reader CLI/request parity in fresh cwd for both distributions/all minors; real no-pip unactivated venvs, structured missing-input failures and unavailable python-bundled profiles; all W cases retained.",
@@ -168,6 +168,20 @@
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.12]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.13]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.14]",
+    "tests/test_install_distribution.py::test_language_extra_is_part_of_the_original_named_requirement",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-user-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-user-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-user-uv]",
+    "tests/test_install_distribution.py::test_uninstall_succeeds_without_release_media",
     "tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline",
     "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[module]",
     "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return[pyz]",

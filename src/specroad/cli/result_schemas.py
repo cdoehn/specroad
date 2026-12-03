@@ -26,6 +26,7 @@ def _nullable(schema):
 def _opening_manifest_schema():
     from ..transport import _contract
     from .._metadata import __version__
+    pinned = _contract.describe_distribution(_contract.ARTIFACT_SHA256, loaded=False)
     text = {'type': 'string', 'minLength': 1}
     sha = {'type': 'string', 'pattern': r'^[0-9a-f]{64}(?![\s\S])'}
     platforms = {'supported_cpython': {'const': ['3.10', '3.11', '3.12', '3.13', '3.14']},
@@ -50,8 +51,8 @@ def _opening_manifest_schema():
                 'tool_version': {'const': _contract.VERSION}, 'artifact_sha256': {'const': _contract.ARTIFACT_SHA256},
                 'requires_python': {'const': _contract.REQUIRES_PYTHON},
                 'distribution_profile': {'const': _contract.PROFILE},
-                'integration_contract_version': {'type': 'integer', 'const': 1},
-                'snapshot_contract_version': {'type': 'integer', 'const': 1}})}),
+                'integration_contract_version': {'type': 'integer', 'const': pinned['integration_contract_version']},
+                'snapshot_contract_version': {'type': 'integer', 'const': pinned['snapshot_contract_version']}})}),
         'entries': _array(_object({'path': {'enum': ['project/project.zip', 'reference/result.zip', 'runtime/specroad.pyz']},
                                   'size': {'type': 'integer', 'minimum': 0}, 'sha256': sha}))})
 

@@ -42,10 +42,10 @@ print(json.dumps({'runtime':runtime.describe(),'export_sha256':exported.sha256,
     assert result['runtime']['source_artifact_sha256'] == digest
     assert 'source_result_sha256' not in result['runtime']
     assert stat.S_IMODE((tmp_path/'private').stat().st_mode) == 0o700
-    assert stat.S_IMODE((tmp_path/'private/patchharbor-1.8.0.pyz').stat().st_mode) == 0o600
+    assert stat.S_IMODE((tmp_path/'private/patchharbor-2.0.1.pyz').stat().st_mode) == 0o600
 
 
-@pytest.mark.parametrize('version', ('1.4.0','1.6.0','1.7.0'))
+@pytest.mark.parametrize('version', ('1.4.0','1.6.0','1.7.0','1.8.0'))
 def test_older_standalone_pyz_is_rejected_even_with_its_correct_external_hash(tmp_path,version):
     source = ROOT/'tests/fixtures'/('patchharbor'+version.replace('.',''))/('patchharbor-'+version+'.pyz')
     raw = source.read_bytes()
@@ -116,7 +116,7 @@ else: raise AssertionError('new request omitted its own runtime binding')
 @pytest.mark.parametrize('same_bytes', (False,True))
 def test_atomic_replacement_is_detected_even_with_identical_bytes(tmp_path,target,when,same_bytes):
     source,digest=runtime_artifact(tmp_path)
-    changed=source if target=='source' else tmp_path/'private/patchharbor-1.8.0.pyz'
+    changed=source if target=='source' else tmp_path/'private/patchharbor-2.0.1.pyz'
     body=adapter_source(source,digest,tmp_path/'private')+'''
 def replace_input():
     path=Path('''+repr(str(changed))+''')
@@ -155,7 +155,7 @@ else: raise AssertionError('failed import retried')
 def test_runtime_copy_must_remain_private_between_calls(tmp_path,target):
     source,digest=runtime_artifact(tmp_path)
     path=tmp_path/'private'
-    if target=='file': path=path/'patchharbor-1.8.0.pyz'
+    if target=='file': path=path/'patchharbor-2.0.1.pyz'
     body=adapter_source(source,digest,tmp_path/'private')+'''
 api=runtime.load_api()
 Path('''+repr(str(path))+''').chmod(0o777)
@@ -198,8 +198,8 @@ else: raise AssertionError('partial import adopted')
 
 
 @pytest.mark.parametrize('field', ('contract_version','snapshot_contract_version',
-                                 'guarded_apply_contract_version','safe_reference_contract_version'))
-@pytest.mark.parametrize('value', (None,True,2))
+                                 'guarded_execute_contract_version','safe_reference_contract_version'))
+@pytest.mark.parametrize('value', (None,True,9))
 def test_all_required_capability_versions_are_strict_on_reuse(tmp_path,field,value):
     source,digest=runtime_artifact(tmp_path)
     body=adapter_source(source,digest,tmp_path/'private',safe_reference=True)+'''

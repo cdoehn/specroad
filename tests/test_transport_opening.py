@@ -13,13 +13,32 @@ from build_core import build_core
 from specroad.cli.application import dispatch_result
 from specroad.cli.commands import builtin_registry
 from specroad.cli.requests import CommandRequest
-from specroad.cli.result_schemas import validate_result_document
+from specroad.cli.result_schemas import result_json_schema, validate_result_document
+from specroad.model._schema import validate_builtin
 from specroad.model.errors import ModelError
 from specroad.storage.project import ProjectSource
 from support.read_only import no_write_attempts
 from support.transport_outbound import ROOT, tree
 from support.transport_opening import make_handoff, opening_request, offline
 from test_bundle_receipts import receipts, retry
+
+
+def test_opening_result_schemas_pin_both_released_transport_versions():
+    release = ROOT / 'tools' / 'distribution_assets' / 'patchharbor201' / 'runtime-manifest.json'
+    capabilities = json.loads(release.read_bytes())['integration_capabilities']
+    versions = {
+        'integration_contract_version': capabilities['contract_version'],
+        'snapshot_contract_version': capabilities['snapshot_contract_version'],
+    }
+    for result_id in ('ai-runtime-verify-v1', 'ai-runtime-extract-v1'):
+        manifest = result_json_schema(result_id)['properties']['manifest']
+        runtimes = manifest['properties']['runtimes']['properties']
+        fields = runtimes['patchharbor']['properties']
+        for field, version in versions.items():
+            validate_builtin(version, fields[field])
+            for incompatible in (1, version + 1, True):
+                with pytest.raises(ModelError):
+                    validate_builtin(incompatible, fields[field])
 
 
 @pytest.fixture(scope='module')
@@ -72,7 +91,7 @@ def test_extract_publishes_exact_originals_and_native_project(tmp_path, distribu
     with ZipFile(handoff['source']) as archive:
         assert (target / 'reference/result.zip').read_bytes() == archive.read('reference/result.zip')
         assert (target / 'runtime/specroad.pyz').read_bytes() == archive.read('runtime/specroad.pyz')
-    assert (target / 'runtime/patchharbor-1.8.0.pyz').read_bytes() == handoff['runtime'].read_bytes()
+    assert (target / 'runtime/patchharbor-2.0.1.pyz').read_bytes() == handoff['runtime'].read_bytes()
     for name, raw in handoff['expected'].files.items():
         assert (target / 'project' / name).read_bytes() == raw
     assert (target / 'project/bundle-manifest.json').read_bytes() == handoff['expected'].manifest_bytes
@@ -80,7 +99,7 @@ def test_extract_publishes_exact_originals_and_native_project(tmp_path, distribu
     assert (target / 'project/.specroad/recovery/bundle-bootstrap/journal.json').is_file()
     assert not (target / '.specroad-bootstrap').exists()
     assert {p['path'] for p in data['files']} == {
-        'runtime/specroad.pyz', 'runtime/patchharbor-1.8.0.pyz', 'reference/outbound.zip', 'reference/result.zip',
+        'runtime/specroad.pyz', 'runtime/patchharbor-2.0.1.pyz', 'reference/outbound.zip', 'reference/result.zip',
         'project/bundle-manifest.json', *('project/' + p for p in handoff['expected'].files)}
     for row in data['files']:
         raw = (target / row['path']).read_bytes()
@@ -106,7 +125,7 @@ def test_receipts_keep_native_historical_replay_after_project_move(tmp_path, dis
         assert retry(moved / 'project', handoff['selected']) == outcome
     # A fresh process derives references only from the preserved original files.
     again = tmp_path / 'second-offline'; again.mkdir()
-    package = {'source': moved / 'reference/outbound.zip', 'runtime': moved / 'runtime/patchharbor-1.8.0.pyz'}
+    package = {'source': moved / 'reference/outbound.zip', 'runtime': moved / 'runtime/patchharbor-2.0.1.pyz'}
     checked = offline(again, moved / 'runtime/specroad.pyz', opening_request(again, package))
     assert checked['code'] == 0 and checked['outcome']['result']['manifest'] == result['outcome']['result']['manifest']
 

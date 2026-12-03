@@ -10,13 +10,13 @@ from support.processes import run_python
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / 'tests/fixtures/patchharbor160'
-RUNTIME_FIXTURE = ROOT / 'tests/fixtures/patchharbor180'
-ARTIFACT_SHA256 = '050cc2d1dc3ecbb1478f6a40c9a5123d1d34d350215d5cc0303025ea08dc4f1e'
+RUNTIME_FIXTURE = ROOT / 'tools/distribution_assets/patchharbor201'
+ARTIFACT_SHA256 = '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
 LEGACY_SHA256 = '377e715d7cb443eb5e80a3e7f9e8405f36092a0f7c062745b70c8b3a2e3eb055'
 
 
 def runtime_artifact(root):
-    source = RUNTIME_FIXTURE / 'patchharbor-1.8.0.pyz'
+    source = RUNTIME_FIXTURE / 'patchharbor-2.0.1.pyz'
     raw = source.read_bytes()
     assert sha256(raw).hexdigest() == ARTIFACT_SHA256
     target = root / source.name
@@ -50,12 +50,12 @@ def envelope(root, *, unavailable=False, fixture=FIXTURE):
     return target, sha256(target.read_bytes()).hexdigest()
 
 
-def native_patch(root):
+def native_patch(root, *, version='2.0.1'):
     # An inspect-only native patch. The entrypoint is data and never executed.
     patch = root / 'inspect-only.zip'
     with ZipFile(patch, 'w') as archive:
-        archive.writestr('patch.json', json.dumps({
-            'marker': 'patch-harbor', 'format_version': 1, 'entrypoint': 'run.sh',
+        archive.writestr('task.json', json.dumps({
+            'marker': 'patch-harbor-task-bundle', 'format_version': 3, 'patchharbor_version': version, 'entrypoint': 'run.sh',
             'repo_id': '00000000-0000-4000-8000-000000000001',
             'base_commit': '1' * 40, 'state_fingerprint': '2' * 16,
             'fingerprint_algorithm': 'patchharbor-state-v1',

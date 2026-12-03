@@ -91,7 +91,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
+  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "Declare storage without requesting a checkpoint and run small CLI metadata commands; require no work-file creation.",
     "Acquire an explicit or automatic external root, inspect private permissions and work binding, and prove native exclusion in another process while the project mutex remains available.",

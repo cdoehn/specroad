@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 662 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.118
+**Planrevision:** 663 · **Stand:** 3. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.119
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -220,6 +220,12 @@ Der Zielzähler 955 gilt erst nach dessen eigenem Gate; danach folgt 21.v.R.
 
 [Bundle 868](history/bundle-868-legacy-cli-right-clean.md) bestätigt 955/999 aus 21.v.W.
 21.v.C bereitet Ziel 957 und nächste Position 21.w.W vor; gültig erst nach den getrennten eigenen R/C-Gates.
+
+## OFF-PLAN · Installation und Transportbindung
+
+Der gesonderte [Implementierungs- und Abnahmeauftrag](decisions/install-wheel-ph201.md)
+führt drei eigene W/R/C-Gates. Produktzähler und nächste Produktposition richten
+sich weiterhin nach dem regulären Plan.
 
 ## Aktueller Auftrag: Planfeature vor gemeinsamer Endabnahme
 
@@ -684,7 +690,7 @@ die folgenden Zielzähler gelten erst nach ihrem jeweiligen Commit. Danach 19.t.
 mit echten Sprachreviews und Herkunftsfreigabe; alle finalen Abnahmen bleiben offen.
 
 ```yaml
-plan_revision: 662
+plan_revision: 663
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 978
 last_completed_plan_commit: 20.m.C

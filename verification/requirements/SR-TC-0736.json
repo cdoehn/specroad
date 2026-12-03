@@ -103,7 +103,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
+  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "Open actual repository-root and subproject packages via module/PYZ and argv/structured requests in a Python-only audited subprocess.",
     "Compare independent project manifest, every original reference/runtime byte, model root and portable receipt replay; relocate the sandbox and revalidate in a fresh process.",
@@ -164,6 +164,7 @@
     "tests/test_transport_opening.py::test_invalid_requests_cannot_create_operating_paths[subproject-work]",
     "tests/test_transport_opening.py::test_metadata_binds_variant_effects_without_loading_runtime[bundle.extract-root_creation]",
     "tests/test_transport_opening.py::test_metadata_binds_variant_effects_without_loading_runtime[bundle.verify-read_only]",
+    "tests/test_transport_opening.py::test_opening_result_schemas_pin_both_released_transport_versions",
     "tests/test_transport_opening.py::test_receipts_keep_native_historical_replay_after_project_move",
     "tests/test_transport_opening.py::test_untrusted_cwd_cannot_supply_runtime_modules[repository-root]",
     "tests/test_transport_opening.py::test_untrusted_cwd_cannot_supply_runtime_modules[subproject]",

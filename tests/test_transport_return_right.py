@@ -97,7 +97,7 @@ ReturnExport.prepare=modified
 original=target._api_call
 def modified(api,call,*args,**kwargs):
     value=original(api,call,*args,**kwargs)
-    if call is api.pack_patch:change()
+    if call is api.pack_task:change()
     return value
 target._api_call=modified
 ''')

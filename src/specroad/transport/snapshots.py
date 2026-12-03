@@ -31,7 +31,7 @@ def _semantic_exit_code(facts):
         return 2
     if facts['reason'] in ('usage_error', 'interpreter_error'):
         return 2
-    if facts['reason'] in ('source_error', 'patch_package_error', 'no_valid_script'):
+    if facts['reason'] in ('source_error', 'task_bundle_error', 'no_valid_script'):
         return 3
     if facts['reason'] in ('state_mismatch', 'repository_busy'):
         return 6

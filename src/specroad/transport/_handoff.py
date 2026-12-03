@@ -14,13 +14,13 @@ MAX_BYTES = 512 * 1024 * 1024
 
 
 def reference_runtime_member(snapshot):
-    """Map the fully validated native Result-3 contract to its canonical member.
+    """Map the fully validated native Result-5 contract to its canonical member.
 
     No Result bytes are interpreted here. The public snapshot reader has already
     verified the inner artifact inventory; these are the consumer's pinned facts.
     """
     runtime = snapshot.runtime
-    require(snapshot.format_version == 3 and runtime.status == 'embedded'
+    require(snapshot.format_version == 5 and runtime.status == 'embedded'
             and runtime.version == _contract.VERSION
             and runtime.artifact_sha256 == _contract.ARTIFACT_SHA256
             and runtime.artifact_size == _contract.ARTIFACT_SIZE
@@ -56,14 +56,14 @@ class OutboundContainer:
             'runtimes': {'specroad': core_identity, 'patchharbor': {
                 'path': 'reference/result.zip',
                 # The native Result reader has validated the complete runtime
-                # descriptor. The Result-3 contract fixes the member name;
+                # descriptor. The Result-5 contract fixes the member name;
                 # no second PH format validator or Result interpreter is used.
                 'member_path': result.runtime_member,
                 'tool_version': runtime.version, 'artifact_sha256': runtime.artifact_sha256,
                 'requires_python': runtime.requires_python, 'distribution_profile': runtime.profile,
                 'supported_cpython': ['3.10', '3.11', '3.12', '3.13', '3.14'],
-                'platform_profile': 'linux-x86_64', 'integration_contract_version': 1,
-                'snapshot_contract_version': 1}},
+                'platform_profile': 'linux-x86_64', 'integration_contract_version': 2,
+                'snapshot_contract_version': 2}},
             'entries': [{'path': name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}
                         for name, raw in sorted(payloads.items())]}
         manifest['package_id'] = sha256(FORMAT.encode() + b'\0' + canonical_json_bytes(manifest)).hexdigest()

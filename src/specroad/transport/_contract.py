@@ -3,18 +3,18 @@
 import re
 
 
-VERSION = '1.8.0'
-ARTIFACT_SHA256 = '050cc2d1dc3ecbb1478f6a40c9a5123d1d34d350215d5cc0303025ea08dc4f1e'
+VERSION = '2.0.1'
+ARTIFACT_SHA256 = '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
 PYTHONS = ((3, 10), (3, 11), (3, 12), (3, 13), (3, 14))
 REQUIRES_PYTHON = '>=3.10'
 PROFILE = 'patchharbor-core-no-watcher-v1'
-ARTIFACT_FILENAME = 'patchharbor-1.8.0.pyz'
-ARTIFACT_SIZE = 1049613
+ARTIFACT_FILENAME = 'patchharbor-2.0.1.pyz'
+ARTIFACT_SIZE = 1184449
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
-CONTENT_ID = 'f144df901034f6dd6b3211a2a6b5e613646fa1afb2f7ce19c75862a7a4c4bf21'
-SOURCE_COMMIT = '2121d3abd2ca4b6c523d9e0698d997a86581d5bc'
+CONTENT_ID = 'ef0326b8a3e99941f83943ab68e7e8789c3222108e1b8b3e0e5ad14ad964dc0f'
+SOURCE_COMMIT = '90452415be3d0e522730ad22f07c0be28453734d'
 SAFE_OPERATIONS = ('context', 'prepare_reference_export', 'repositories', 'configuration')
-OPERATIONS = ('bundle', 'inspect_patch', 'validate_patch', 'pack_patch', 'apply', 'apply_guarded',
+OPERATIONS = ('bundle', 'inspect_task', 'validate_task', 'pack_task', 'execute', 'execute_guarded',
               'integration_capabilities', 'read_result_snapshot', 'export_runtime')
 
 
@@ -37,9 +37,9 @@ def describe_distribution(source_sha256, *, loaded):
         'runtime_source': 'standalone_pyz',
         'api_capabilities': {name: True for name in OPERATIONS},
         'unavailable_capabilities': [],
-        'integration_contract_version': 1,
-        'snapshot_contract_version': 1,
-        'guarded_apply_contract_version': 1,
+        'integration_contract_version': 2,
+        'snapshot_contract_version': 2,
+        'guarded_execute_contract_version': 2,
         'runtime_loaded': loaded,
         'capability_scope': 'pinned_distribution_contract',
         'full_reference_valid': False,

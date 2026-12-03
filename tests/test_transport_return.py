@@ -43,7 +43,8 @@ def test_native_return_is_one_bound_passive_patch_without_input_writes(tmp_path,
     without_id = {k:v for k,v in manifest.items() if k != 'return_id'}
     assert manifest['return_id'] == sha256(b'specroad-proposal-return-v1\0' + canonical_json_bytes(without_id)).hexdigest()
     with ZipFile(path) as archive:
-        native = json.loads(archive.read('patch.json'))
+        native = json.loads(archive.read('task.json'))
+        assert (native['format_version'], native['patchharbor_version']) == (3, '2.0.1')
         for field in ('repo_id','base_commit','fingerprint_algorithm','state_fingerprint'):
             assert native[field] == manifest['reference'][field]
         environment = json.loads(archive.read('PATCHHARBOR_META/environment.json'))
@@ -56,8 +57,8 @@ def test_native_return_is_one_bound_passive_patch_without_input_writes(tmp_path,
         entry = archive.read(key + '/receive.sh')
         assert sha256(entry).hexdigest() == manifest['entrypoint_sha256']
         assert b'proposal_received' in entry and b'git ' not in entry and b'pytest' not in entry
-        assert set(archive.namelist()) == {'patch.json', 'PATCHHARBOR_META/environment.json',
-            'PATCHHARBOR_META/CHAT_INSTRUCTIONS.md', key+'/return.json',key+'/proposal.json',key+'/receive.sh',
+        assert set(archive.namelist()) == {'task.json', 'PATCHHARBOR_META/environment.json',
+            'PATCHHARBOR_META/CHAT_INSTRUCTIONS.md','PATCHHARBOR_META/tools/pyz_bootstrap.py', key+'/return.json',key+'/proposal.json',key+'/receive.sh',
             *(key+'/data/'+d['after_sha256'] for d in manifest['delta'] if d['after_sha256'] is not None)}
         for row in manifest['delta']:
             target = archive.read(key + '/data/' + row['after_sha256'])

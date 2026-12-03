@@ -113,7 +113,7 @@
   },
   "preconditions": [
     "Use the current trusted checkout and a private temporary directory.",
-    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 1.8.0 artifact; Git/entrypoint only on host transport side."
+    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.1 product transport artifact; Git/entrypoint only on host transport side."
   ],
   "primary_verification_id": "SR-VER-0017",
   "required_environment": {
@@ -127,7 +127,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
+  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "Execute the listed behavior tests in the current prescribed parallel gate; record the actual selected scope without asserting a full suite.",
     "Observe the declared file effects, returned data and exit statuses without matching human text.",

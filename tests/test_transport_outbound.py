@@ -60,12 +60,12 @@ def test_native_outbound_binds_exact_project_runtime_and_reference(tmp_path,dist
         assert manifest['reference']['base_commit']==registered['base_commit']
         frozen={k:v for k,v in manifest.items() if k!='package_id'}
         assert manifest['package_id']==sha256(b'specroad-ai-handoff-v1\0'+canonical_json_bytes(frozen)).hexdigest()
-        assert manifest['runtimes']['patchharbor']['tool_version']=='1.8.0'
-        assert manifest['runtimes']['patchharbor']['artifact_sha256']=='050cc2d1dc3ecbb1478f6a40c9a5123d1d34d350215d5cc0303025ea08dc4f1e'
+        assert manifest['runtimes']['patchharbor']['tool_version']=='2.0.1'
+        assert manifest['runtimes']['patchharbor']['artifact_sha256']=='9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
         assert z.read('reference/result.zip')==Path(result['transport']['reference_published']).read_bytes()
         with ZipFile(BytesIO(z.read('reference/result.zip'))) as reference:
             member=manifest['runtimes']['patchharbor']['member_path']
-            assert member=='runtime/patchharbor-1.8.0.pyz'
+            assert member=='runtime/patchharbor-2.0.1.pyz'
             assert sha256(reference.read(member)).hexdigest()==manifest['runtimes']['patchharbor']['artifact_sha256']
     assert result['file']['sha256']==sha256(raw).hexdigest()
     assert result['approval_granted'] is result['write_authorized'] is False

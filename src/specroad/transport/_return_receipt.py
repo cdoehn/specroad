@@ -71,7 +71,7 @@ def read_replay(receiver):
     require(receiver.prior_result is not None, 'return_prior_native_result_required', 6)
     prior = receiver.prior_result
     snapshot = receiver.opening.runtime.read_snapshot(prior.path, expected_sha256=prior.sha256)
-    require(snapshot.operation == 'apply' and not snapshot.dry_run and snapshot.primary_result.success,
+    require(snapshot.operation == 'execute' and not snapshot.dry_run and snapshot.primary_result.success,
             'return_prior_result_not_successful', 6)
     receipt_name = path.relative_to(receiver.repository.root).as_posix()
     prefix = receiver.data.manifest['project_path']

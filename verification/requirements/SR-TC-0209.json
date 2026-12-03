@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3a415c873228b80f2b68855366166b627d735ee1c3a655f84f3d19aecb4bdea0",
+  "specification_sha256": "86378b34705222f9b61156dfad3f0e8eb6730fea3215f262d9f3c1977aad2d66",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
   ],
@@ -169,6 +169,20 @@
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.11]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.12]",
     "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.13]",
-    "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]"
+    "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime[3.14]",
+    "tests/test_install_distribution.py::test_language_extra_is_part_of_the_original_named_requirement",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-user-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[uninstall-user-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-system-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-system-uv]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-user-pipx]",
+    "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[upgrade-user-uv]",
+    "tests/test_install_distribution.py::test_uninstall_succeeds_without_release_media"
   ]
 }

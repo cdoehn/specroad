@@ -42,7 +42,7 @@ def outbound_options(options):
 
 def outbound_contract(base):
     example = CommandRequest('bundle.create', {'--profile': ['ai-runtime'], '--direction': 'outbound',
-        '--project': '/project', '--patchharbor-pyz': '/trusted/patchharbor-1.8.0.pyz',
+        '--project': '/project', '--patchharbor-pyz': '/trusted/patchharbor-2.0.1.pyz',
         '--patchharbor-pyz-sha256': '1' * 64, '--specroad-pyz': '/trusted/specroad.pyz',
         '--specroad-pyz-sha256': '2' * 64, '--output-root': '/output', '--output': 'outbound.zip'})
     protocol = replace(base.protocol, example=example, handler_exit_codes=(*base.protocol.handler_exit_codes, 8),

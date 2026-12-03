@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from support.transport_outbound import child, register, FIXTURE, ROOT
+from support.transport_outbound import child, register, ROOT
 
 
 @pytest.mark.parametrize('case', ['clean', 'dirty', 'locked', 'foreign'])
@@ -12,7 +12,7 @@ def test_installed_checkpoint_adapter_uses_native_identity_snapshot_and_lock(tmp
     repository = tmp_path / 'apply'
     repository.mkdir()
     (repository / 'tracked.txt').write_bytes(b'committed\n')
-    initial = register(tmp_path, repository)
+    initial = register(tmp_path, repository, provider=ROOT / 'tests/fixtures/patchharbor180/patchharbor-1.8.0.pyz')
     installed = tmp_path / 'installed'
     installed.mkdir()
     shutil.copy2(ROOT / 'tools/dev/codex/control/specroad_control/ph_checkpoint.py', installed / 'ph_checkpoint.py')
@@ -22,7 +22,7 @@ def test_installed_checkpoint_adapter_uses_native_identity_snapshot_and_lock(tmp
     result = child(tmp_path, '''
 import contextlib, importlib.util, io, json, subprocess
 from pathlib import Path
-sys.path.insert(0, ''' + repr(str(FIXTURE / 'patchharbor-1.8.0.pyz')) + ''')
+sys.path.insert(0, ''' + repr(str(ROOT / 'tests/fixtures/patchharbor180/patchharbor-1.8.0.pyz')) + ''')
 from patchharbor import api
 from patchharbor.repository_state import locked_repository_context_for_id
 from patchharbor.models import RepositoryId

@@ -58,7 +58,7 @@ print(json.dumps({'path':proposal.original.path}))
     value={'command_id':'bundle.create','options':{'--project':str(sandbox/'project'),
         '--profile':['ai-runtime'],'--direction':'return','--reference':str(sandbox/'reference/outbound.zip'),
         '--expected-sha256':sha256(handoff['source'].read_bytes()).hexdigest(),'--proposal':str(proposal_file),
-        '--patchharbor-pyz':str(sandbox/'runtime/patchharbor-1.8.0.pyz'),
+        '--patchharbor-pyz':str(sandbox/'runtime/patchharbor-2.0.1.pyz'),
         '--patchharbor-pyz-sha256':sha256(handoff['runtime'].read_bytes()).hexdigest(),
         '--output-root':str(output),'--output':'return.zip','--format':'json'}}
     result=offline_export(remote,distribution[route],value,python=python);assert result['code']==0,result

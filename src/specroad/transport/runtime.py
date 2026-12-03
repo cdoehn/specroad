@@ -1,4 +1,4 @@
-"""Explicit, lazy use of the hash-pinned public PatchHarbor 1.8.0 API.
+"""Explicit, lazy use of the hash-pinned public PatchHarbor 2.0.1 API.
 
 Only the selected standalone PYZ supplies code. Results are passive snapshot
 inputs, never a bootstrap or fallback. No installer or external process runs.
@@ -53,8 +53,8 @@ def _check_api(api, *, safe_reference=False):
         if not callable(getattr(api, name, None)):
             raise TransportUnavailable('api_capability_unavailable', capability=name)
     capabilities = api.integration_capabilities()
-    for name in ('contract_version', 'snapshot_contract_version', 'guarded_apply_contract_version'):
-        if type(getattr(capabilities, name, None)) is not int or getattr(capabilities, name) != 1:
+    for name in ('contract_version', 'snapshot_contract_version', 'guarded_execute_contract_version'):
+        if type(getattr(capabilities, name, None)) is not int or getattr(capabilities, name) != 2:
             raise TransportUnavailable('unsupported_api_contract', capability='PH-API-RESULT')
     if safe_reference and (type(getattr(capabilities, 'safe_reference_contract_version', None)) is not int
             or capabilities.safe_reference_contract_version != 1):

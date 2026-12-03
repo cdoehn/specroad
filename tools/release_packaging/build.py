@@ -18,6 +18,9 @@ from specroad.transport import _contract
 from .archive import archive_bytes, publish
 
 
+RUNTIME_MANIFEST_SHA256 = '512c08c89260889bdeda11f5bd2d2169628864e7d055da9e820d545c6bbb5c0d'
+
+
 def literal(raw, name):
     values = [ast.literal_eval(node.value) for node in ast.parse(raw).body
               if isinstance(node, ast.Assign) and len(node.targets) == 1
@@ -38,7 +41,7 @@ def runtime_contents(directory):
     if len(raw) != _contract.ARTIFACT_SIZE or sha256(raw).hexdigest() != _contract.ARTIFACT_SHA256:
         raise ValueError('Unexpected PatchHarbor runtime')
     manifest_raw = regular_bytes(directory / 'runtime-manifest.json')
-    if sha256(manifest_raw).hexdigest() != '05bd2ce38ecde037d64516bbe22eda44395ed4a05a6c1745df0a05d87ad70811':
+    if sha256(manifest_raw).hexdigest() != RUNTIME_MANIFEST_SHA256:
         raise ValueError('Unexpected PatchHarbor provenance')
     license_raw = regular_bytes(directory / 'LICENSE')
     with ZipFile(BytesIO(raw)) as archive:

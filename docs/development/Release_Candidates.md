@@ -4,7 +4,7 @@
 für SpecRoad 0.2.0. Es installiert nichts und startet keine Tests, Dienste oder
 Automatik. Die Eingänge sind vertrauenswürdige versionierte Corequellen, eine
 vollständige lokale Wheelablage nach `language_packaging/inventory.py` und die
-gebundene PatchHarbor-1.8.0-Distribution mit Originalmanifest und Lizenz.
+gebundene PatchHarbor-2.0.1-Distribution mit Originalmanifest und Lizenz.
 Fehlende oder ersetzte Eingänge ergeben keinen Kandidaten.
 
 ```sh
@@ -45,3 +45,5 @@ seines neuen Kandidaten aus. Temporäre Prüfdateien gehören nur dieser Prüfun
 Ein unveränderlicher Core-Snapshot versorgt Modul, PYZ und alle fünf Add-ons;
 das Einzelpaket-Rezept verwendet dieselbe Komposition. Die Bytes und Gates
 bleiben erhalten, wiederholte Core-Verzeichnis-Builds entfallen.
+
+Das installierbare SpecRoad-Wheel für uv und pipx wird aus denselben Corequellen als eigenes Releaseartefakt neben dem Kandidaten-ZIP gebaut. Die Versionsangabe und die Core-Build-ID müssen übereinstimmen. Quelle, Bau und Abnahme der vier Installationswege sind im [Installationsleitfaden](Install_SpecRoad.md) beschrieben.

@@ -53,9 +53,9 @@ class ReturnReceiver:
     def prepare(self):
         require(self.data is None, 'return_host_already_prepared', 6)
         self.opening.verify()
-        self.api = self.opening.runtime.load_api(required=('inspect_patch', 'validate_patch', 'apply_guarded'))
-        inspection = _api_call(self.api, self.api.inspect_patch, self.source.path)
-        _api_call(self.api, self.api.validate_patch, self.source.path, reference_bundle=self.opening.reference.path)
+        self.api = self.opening.runtime.load_api(required=('inspect_task', 'validate_task', 'execute_guarded'))
+        inspection = _api_call(self.api, self.api.inspect_task, self.source.path)
+        _api_call(self.api, self.api.validate_task, self.source.path, reference_bundle=self.opening.reference.path)
         contents = _checked_contents(self.source.raw, inspection)
         prefix = inspection.entrypoint.rsplit('/', 1)[0]
         require(prefix.startswith('.specroad-return/') and prefix.count('/') == 1
@@ -147,11 +147,11 @@ class ReturnReceiver:
                 'applied':False, 'approval_granted':False, 'receiver_failure':None,
                 'patchharbor':{'success':None,'result_status':'not_reapplied','result_path':None}}
         self._fresh_stage()
-        _api_call(self.api, self.api.validate_patch, self.source.path, repository=self.repository.root)
+        _api_call(self.api, self.api.validate_task, self.source.path, repository=self.repository.root)
         failure = None
         with receiver_channel(self._receive, self.timeout) as outcome:
             try:
-                report = _api_call(self.api, self.api.apply_guarded, self.source.path,
+                report = _api_call(self.api, self.api.execute_guarded, self.source.path,
                 expected_sha256=self.source.sha256, expected_repository=self.repository.root,
                     admission=self._admit, output_directory=self.workspace, timeout=self.timeout)
             except TransportFailure as error:

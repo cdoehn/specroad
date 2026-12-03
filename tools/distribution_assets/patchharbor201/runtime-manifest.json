@@ -1,0 +1,27 @@
+{
+  "capability_host": {
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "format_version": 1,
+  "integration_capabilities": {
+    "contract_version": 2,
+    "guarded_execute_contract_version": 2,
+    "safe_reference_contract_version": 1,
+    "snapshot_contract_version": 2
+  },
+  "marker": "patchharbor-runtime-release",
+  "runtime": {
+    "content_id": "ef0326b8a3e99941f83943ab68e7e8789c3222108e1b8b3e0e5ad14ad964dc0f",
+    "filename": "patchharbor-2.0.1.pyz",
+    "profile": "patchharbor-core-no-watcher-v1",
+    "requires_python": ">=3.10",
+    "sha256": "9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50",
+    "size": 1184449
+  },
+  "source_commit": "90452415be3d0e522730ad22f07c0be28453734d",
+  "tag": "v2.0.1",
+  "version": "2.0.1"
+}

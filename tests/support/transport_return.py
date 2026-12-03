@@ -66,7 +66,7 @@ print(json.dumps({'proposal':proposal.data,'path':proposal.original.path}))
         '--project': str(root / 'sandbox/project'), '--profile': ['ai-runtime'], '--direction': 'return',
         '--reference': str(root / 'sandbox/reference/outbound.zip'),
         '--expected-sha256': sha256(handoff['source'].read_bytes()).hexdigest(), '--proposal': str(supplied),
-        '--patchharbor-pyz': str(root / 'sandbox/runtime/patchharbor-1.8.0.pyz'),
+        '--patchharbor-pyz': str(root / 'sandbox/runtime/patchharbor-2.0.1.pyz'),
         '--patchharbor-pyz-sha256': sha256(handoff['runtime'].read_bytes()).hexdigest(),
         '--output-root': str(output), '--output': 'return.zip', '--format': 'json'}}, proposal
 

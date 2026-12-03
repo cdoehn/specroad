@@ -20,7 +20,7 @@ def candidate(tmp_path_factory):
     from support.release_wheels import materialize_wheels
     wheelhouse = materialize_wheels(ROOT/'tests/data/language_wheels',root/'wheelhouse')
     package = build_candidate(ROOT/'src', wheelhouse,
-        ROOT/'tests/fixtures/patchharbor180', root/'candidate.zip')
+        ROOT/'tools/distribution_assets/patchharbor201', root/'candidate.zip')
     # Only the two Core routes and the original runtime are needed on disk.
     # Add-on bytes remain in their separate archives until explicitly probed.
     with ZipFile(package) as archive:
@@ -35,6 +35,8 @@ def candidate(tmp_path_factory):
 def test_actual_candidate_resources_and_separate_abi_packages_start_offline(candidate, tmp_path):
     root, package, manifest = candidate
     assert manifest['program_version'] == '0.2.0'
+    assert manifest['patchharbor']['version'] == '2.0.1'
+    assert manifest['patchharbor']['runtime']['sha256'] == '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
     assert manifest['release_approved'] is False
     assert manifest['human_acceptance'] == manifest['resource_acceptance'] == 'pending'
     assert manifest['python_support']['tested_minors'] == []
@@ -119,24 +121,24 @@ def test_delivered_artifacts_produce_original_result_and_validate_mixed_return(c
 import json
 from pathlib import Path
 from specroad.transport import PatchHarborRuntime
-runtime=PatchHarborRuntime(Path('''+repr(str(root/'runtime/patchharbor-1.8.0.pyz'))+'''),
+runtime=PatchHarborRuntime(Path('''+repr(str(root/'runtime/patchharbor-2.0.1.pyz'))+'''),
     trusted_artifact_sha256='''+repr(manifest['patchharbor']['runtime']['sha256'])+''',
     workspace=Path('''+repr(str(tmp_path/'remote/validation-runtime'))+'''))
-api=runtime.load_api(required=('inspect_patch','validate_patch'))
+api=runtime.load_api(required=('inspect_task','validate_task'))
 patch=Path('''+repr(str(package))+''');reference=Path('''+repr(str(original))+''')
-checked=api.validate_patch(patch,reference_bundle=reference)
+checked=api.validate_task(patch,reference_bundle=reference)
 assert checked.binding_matches is True
 assert checked.reference_sha256 == __import__('hashlib').sha256(reference.read_bytes()).hexdigest()
-inspected=api.inspect_patch(patch)
+inspected=api.inspect_task(patch)
 caps=api.integration_capabilities()
 print(json.dumps(dict(hash=inspected.package_sha256, snapshot=caps.snapshot_contract_version,
-    safe=caps.safe_reference_contract_version, guarded=caps.guarded_apply_contract_version)))
+    safe=caps.safe_reference_contract_version, guarded=caps.guarded_execute_contract_version)))
 ''', source=distribution[route])
-    assert value == dict(hash=sha256(package.read_bytes()).hexdigest(),snapshot=1,safe=1,guarded=1)
+    assert value == dict(hash=sha256(package.read_bytes()).hexdigest(),snapshot=2,safe=1,guarded=2)
     assert snapshot(handoff['origin']).source_files == before.source_files
 
 
 def test_missing_abi_prevents_any_candidate_publication(tmp_path):
     with pytest.raises(ValueError,match='Missing offline wheel'):
-        build_candidate(ROOT/'src',tmp_path,ROOT/'tests/fixtures/patchharbor180',tmp_path/'candidate.zip')
+        build_candidate(ROOT/'src',tmp_path,ROOT/'tools/distribution_assets/patchharbor201',tmp_path/'candidate.zip')
     assert not (tmp_path/'candidate.zip').exists()

@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.118
+## Version 0.2.119
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.118` |
+| Dokumentversion | `0.2.119` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 2. Dezember 2026 |
+| Stand | 3. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.118 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.119 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -38,7 +38,7 @@ SpecRoad setzt keine fortbestehende KI-Sitzung voraus. Jeder Aufruf ermittelt se
 Zum System SpecRoad 0.2 gehören:
 
 - ein reines, nichtinteraktives CLI-Programm;
-- eine entpackbare Python-Modul-Distribution und eine Python-Zipapp;
+- eine entpackbare Python-Modul-Distribution, eine Python-Zipapp und ein installierbares Wheel;
 - ein portables Paket aus SpecRoad-Distribution, vollständigem Projekt und unverändertem PatchHarbor-Result sowie der gebundene Rückweg nach Anhang W;
 - das kanonische typisierte Modell aus JSON-Ressourcen und normativen Markdown-Implementierungsplänen mit versionierten Schemas;
 - vollständiges CLI-Authoring für Artefakte, Beziehungen, Lifecycle, Dokumente und Evidence;
@@ -6082,7 +6082,7 @@ Der vollständige Core bleibt in eingeschränkten Python-Linux-Umgebungen offlin
 | SR-REQ-0223 | Der SpecRoad Core MUSS vollständig unter CPython 3.10 ausführbar sein; CPython 3.10 ist die niedrigste unterstützte Laufzeitversion. | SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0223 |
 | SR-REQ-0224 | Die entpackte Core-Distribution und die Core-Zipapp DÜRFEN NICHT für eine nicht Git-spezifische Core-Funktion extern zu installierende Laufzeitpakete voraussetzen; die PatchHarbor-Runtime für das Transportprofil MUSS offline mitgeliefert und ausschließlich bei dessen Nutzung geladen werden, während Analyzer-Zusatzvoraussetzungen getrennt Anhang T.6 folgen. | SR-NEED-0008, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0224 |
 | SR-REQ-0225 | Die zwingenden Umgebungsvoraussetzungen nicht Git-spezifischer Core-Funktionen DÜRFEN über eine unterstützte Python-Laufzeit, Leserechte für Distribution und Projekteingaben sowie die jeweils erforderlichen Schreibrechte für Projekt-, Ausgabe- und Temporärpfade nicht hinausgehen; die ausdrücklich Git-spezifische lokale Transportseite nach Anhang W MUSS ihre zusätzlichen Voraussetzungen getrennt ausweisen. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0011 | SR-VER-0017 | SR-TC-0225 |
-| SR-REQ-0226 | Jedes Release MUSS funktional äquivalente selbstenthaltene Modul- und Zipapp-Core-Distributionen bereitstellen, die ohne Installation zusätzlicher Pakete starten; die zusätzliche Language-Detection-Distribution folgt Anhang T.6. | SR-NEED-0001, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0226 |
+| SR-REQ-0226 | Jedes Release MUSS funktional äquivalente selbstenthaltene Modul- und Zipapp-Core-Distributionen bereitstellen, die ohne Installation zusätzlicher Pakete starten; die zusätzliche Language-Detection-Distribution folgt Anhang T.6. Zusätzlich gilt der Wheel-Installationsvertrag in Anhang W.1.2. | SR-NEED-0001, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0226 |
 | SR-REQ-0227 | Sämtliche in Kapitel 11.2 aufgeführten Kernfunktionen MÜSSEN vollständig über nichtinteraktive CLI-Aufrufe ausführbar sein und bei fehlenden Eingaben eine strukturierte Nutzungsdiagnose statt einer Rückfrage erzeugen. | SR-NEED-0001, SR-NEED-0007, SR-NEED-0008 | SR-VER-0027 | SR-TC-0227 |
 | SR-REQ-0228 | Der Mensch-KI-Roundtrip aus `SR-SCN-0013` MUSS KI-erzeugte normative Änderungen über die Folge `proposal create`, `proposal change`, `proposal validate`, `proposal check`, menschliches `proposal review` und `proposal apply` führen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0017 | SR-TC-0228 |
 | SR-REQ-0229 | Nicht ausdrücklich Git-spezifische Kernbefehle DÜRFEN NICHT Bash, GNU-Utilities, eine aktivierte virtuelle Umgebung, einen Paketmanager, einen Compiler oder einen dauerhaft laufenden SpecRoad-Dienst voraussetzen. | SR-NEED-0007, SR-NEED-0011, SR-NEED-0012 | SR-VER-0017 | SR-TC-0229 |
@@ -7294,8 +7294,8 @@ benötigten öffentlichen API-Fähigkeiten. Diese Anforderungen sind noch offen.
 | SR-REQ-0735 | Das Öffnen eines Hinpakets MUSS die Vertrauens-, Versions-, Plattform- und Integritätsprüfungen aus W.4 vor dem Laden einer mitgelieferten Runtime durchführen. | SR-NEED-0008, SR-NEED-0011 | SR-VER-0051 | SR-TC-0735 |
 | SR-REQ-0736 | Die Materialisierung in der Sandbox MUSS ohne Git, Shell, Netzwerk oder Paketinstallation einen neuen, vollständig geprüften Projektroot nach W.4 erzeugen und vorhandene Ziele sowie Partial-Bundle-Schreibgrenzen erhalten. | SR-NEED-0008, SR-NEED-0011 | SR-VER-0051 | SR-TC-0736 |
 | SR-REQ-0737 | Hin- und Rückexport MÜSSEN denselben Befehl `bundle create --profile ai-runtime` mit expliziter Richtung verwenden; der Rückexport MUSS seine PatchHarbor-Bindungswerte unverändert aus dem ursprünglichen Result übernehmen. | SR-NEED-0001, SR-NEED-0008 | SR-VER-0051 | SR-TC-0737 |
-| SR-REQ-0738 | Der Rückexport MUSS nach W.5 ausschließlich einen vollständig ausgewiesenen Proposal samt benötigten passiven Daten und einem vertrauenswürdig vorgegebenen Entrypoint über `patchharbor.api.pack_patch` verpacken. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0738 |
-| SR-REQ-0739 | Der lokale Integrationsadapter MUSS Paketintegrität, Referenzbindung, zulässigen Payload, Entrypoint und aktuelles Ziel vor dem ersten PatchHarbor-Payloadwrite prüfen und erst nach ausdrücklicher Übernahmeautorisierung die öffentliche Apply-API (mit `patchharbor.api.apply_guarded` nach W.5.1) aufrufen. | SR-NEED-0003, SR-NEED-0011 | SR-VER-0051 | SR-TC-0739 |
+| SR-REQ-0738 | Der Rückexport MUSS nach W.5 ausschließlich einen vollständig ausgewiesenen Proposal samt benötigten passiven Daten und einem vertrauenswürdig vorgegebenen Entrypoint über `patchharbor.api.pack_task` verpacken. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0738 |
+| SR-REQ-0739 | Der lokale Integrationsadapter MUSS Paketintegrität, Referenzbindung, zulässigen Payload, Entrypoint und aktuelles Ziel vor dem ersten PatchHarbor-Payloadwrite prüfen und erst nach ausdrücklicher Übernahmeautorisierung die öffentliche Apply-API (mit `patchharbor.api.execute_guarded` nach W.5.1) aufrufen. | SR-NEED-0003, SR-NEED-0011 | SR-VER-0051 | SR-TC-0739 |
 | SR-REQ-0740 | Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen menschlichen Review und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0740 |
 | SR-REQ-0741 | Wiederholung, geänderte Basis, Paketfehler und Abbruch MÜSSEN nach W.6 ohne doppelte Fachänderung, stilles Rebase, Verlust fremder Dateien oder fingierten Erfolg behandelt werden. | SR-NEED-0003, SR-NEED-0009, SR-NEED-0011 | SR-VER-0051 | SR-TC-0741 |
 | SR-REQ-0742 | Die Featureabnahme MUSS den vollständigen API-basierten Rundweg, die negativen Sicherheits-/Zustandsfälle und jedes angebotene Runtimeprofil nach W.7 mit realen Paketartefakten und gebundener Laufzeit-Evidence nachweisen. | SR-NEED-0005, SR-NEED-0008, SR-NEED-0012 | SR-VER-0051 | SR-TC-0742 |
@@ -8423,7 +8423,7 @@ Kataloghashbindungen werden fortgeschrieben.
 erlaubten Control-Vertrag 3, schließt in W.4.1 die Runtime-/Prüfbereichseingaben,
 die vollständige native Innenprüfung, das dauerhafte Sandbox-Referenzinventar
 und die getrennten maschinenlesbaren Ergebnisse. Die direkte kanonische
-PatchHarbor-1.8.0-PYZ bleibt die einzige Codequelle; es gibt keinen Result-
+PatchHarbor-2.0.1-PYZ bleibt die einzige Codequelle; es gibt keinen Result-
 Bootstrap, impliziten Projektwrite oder Herkunfts-/Freigabeersatz. Bestehende
 Paketformate, Anhang-E-Verträge, menschliche Reviews und Originalnachweise
 bleiben erhalten. Umsetzung und Modul-/PYZ-/Offline-/Abbruchabnahmen bleiben
@@ -8504,6 +8504,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.119 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Installierbares Wheel für uv und pipx in zwei Geltungsbereichen sowie die externe PatchHarbor-PYZ 2.0.1. |
 | 0.2.118 | 2026-12-02 | Delegierte Detailklärung nach SPECROAD-DECISION-1 | LEGACY-CLI-868: explizite rohe CLI-Eingaben, Verification-Rollen, Anhang-/Registryoperationen und vollständige aktuelle Importbindung; keine Freigabe oder neue Produktposition. |
 | 0.2.117 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-BUNDLE-CONTEXT-855: originale Markdownträger als getrennter Außenkanten-Prüfkontext. |
 | 0.2.116 | 2026-11-30 | Delegiert gemäß SPECROAD-DECISION-1, Vertrag 4 | PLAN-EXCHANGE-852: versionierte vollständige Planträgerprofile und gebundener Markdownimport. |
@@ -12402,7 +12403,7 @@ Planträger und gemischte Proposals gehören nach X.10 zum vollständigen Projek
 
 SpecRoad bestimmt Projektclosure, fachliche Validierung, Proposals, menschliche
 Reviews und transaktionale Änderungen. PatchHarbor bestimmt seine Result- und
-Patchformate, Zustandsbindung und lokale Paketübernahme. Die Integration verwendet
+Taskformate, Zustandsbindung und lokale Paketübernahme. Die Integration verwendet
 `from patchharbor import api`; CLI-Subprozesse und private PatchHarbor-Module sind
 kein Ersatz. Die separat verteilte, mit CPython 3.10 bis 3.14 kompatible Runtime
 wird versions- und hashgebunden ausgeliefert. Normaler Core-Start lädt sie nicht.
@@ -12412,10 +12413,10 @@ Die Zuständigkeiten der öffentlichen Aufrufe sind fest:
 | Aufgabe | API und Grenze |
 |---|---|
 | Lokalen Referenzstand erfassen | Ausschließlich die öffentliche Safe-Folge aus W.1.1: `api.context(..., capture_mode="safe")`, `api.prepare_reference_export(...)`, Grenzprüfung und `api.bundle(..., capture_mode="safe", export_plan=...)`. Bereits registriertes Repository mit HEAD; keine implizite Registrierung oder Remoteaktion. |
-| Rückpaket erzeugen | `api.pack_patch(..., reference_bundle=..., entrypoint=...)`; SpecRoad bereitet den vollständigen Payload und den festen Entrypoint vor. PatchHarbor wählt keine Änderungen aus und erzeugt keinen Proposal. |
-| Rückpaket prüfen | `api.inspect_patch` und `api.validate_patch` mit ursprünglichem Result; lokale Zielbindung wird zusätzlich gegen das registrierte Ziel geprüft. Ein gültiges Paket ist keine Freigabe seiner Fachänderungen. |
-| Lokal übernehmen | Ausschließlich der bewusst aufgerufene lokale Integrationsadapter verwendet `api.apply` mit explizitem geprüftem Paket und Repository. Keine automatische Auswahl fremder Pakete, Watcher oder rekursiven Apply-/Bundle-Aufrufe. |
-| Result prüfen und Snapshot liefern | `api.read_result_snapshot(..., expected_sha256=...)` mit `integration_capabilities().snapshot_contract_version == 1`; vollständige Resultprüfung und schreibfreie Ausgabe der Base-/Index-/Worktree-/Untracked-/Effective-Inventare. Die in 15.m nachgewiesene 1.6.0-Bindung bleibt historisch erhalten; für alle aktiven Adapter gilt die konkrete direkte 1.8.0-Bindung aus W.1.1, die bei jedem Aufruf geprüft wird. |
+| Rückpaket erzeugen | `api.pack_task(..., reference_bundle=..., entrypoint=...)`; SpecRoad bereitet den vollständigen Payload und den festen Entrypoint vor. PatchHarbor wählt keine Änderungen aus und erzeugt keinen Proposal. |
+| Rückpaket prüfen | `api.inspect_task` und `api.validate_task` mit ursprünglichem Result; lokale Zielbindung wird zusätzlich gegen das registrierte Ziel geprüft. Ein gültiges Paket ist keine Freigabe seiner Fachänderungen. |
+| Lokal übernehmen | Ausschließlich der bewusst aufgerufene lokale Integrationsadapter verwendet `api.execute_guarded` mit explizitem geprüftem Paket und Repository. Keine automatische Auswahl fremder Pakete, Watcher oder rekursiven Apply-/Bundle-Aufrufe. |
+| Result prüfen und Snapshot liefern | `api.read_result_snapshot(..., expected_sha256=...)` mit `integration_capabilities().snapshot_contract_version == 2`; vollständige Resultprüfung und schreibfreie Ausgabe der Base-/Index-/Worktree-/Untracked-/Effective-Inventare. Die in 15.m nachgewiesene 1.6.0-Bindung bleibt historisch erhalten; für alle aktiven Adapter gilt die konkrete direkte 2.0.1-Bindung aus W.1.1, die bei jedem Aufruf geprüft wird. |
 
 Die letzte Zeile ist eine ausdrückliche Integrationsvoraussetzung. Sie umfasst
 Manifest, Kontext, Runtime, Base, staged/unstaged Änderungen und untracked Daten
@@ -12427,20 +12428,20 @@ Patchinterpreter oder eigenen PatchHarbor-Formatvalidator als Umgehung.
 
 ### W.1.1 Sichere Referenzerzeugung und direkte Runtimebindung (TRANSPORT-PYZ-541)
 
-Der ausdrückliche Nutzerauftrag vom 1. November 2026 bindet alle aktiven
-Transportadapter an die separat gelieferte **Core-PYZ 1.8.0**:
-SHA-256 `050cc2d1dc3ecbb1478f6a40c9a5123d1d34d350215d5cc0303025ea08dc4f1e`,
-Größe 1.049.613 Bytes, Profil `patchharbor-core-no-watcher-v1`, Python `>=3.10`.
-Quellcommit ist `2121d3abd2ca4b6c523d9e0698d997a86581d5bc`, Content-ID
-`f144df901034f6dd6b3211a2a6b5e613646fa1afb2f7ce19c75862a7a4c4bf21`.
-Der lokale offizielle Build wurde gegen den bytegleichen Kandidaten desselben
-Commits geprüft. Sein lokales Runtime-Manifest hat SHA-256
-`05bd2ce38ecde037d64516bbe22eda44395ed4a05a6c1745df0a05d87ad70811`;
-das bereits vorhandene Kandidatenmanifest hat SHA-256
-`7101ba8465112aabb69b4a77381c209ab9f845d96ffb5c9d47705f719ddca159`.
-Dies belegt Herkunft und lokale Artefaktprüfung, keine veröffentlichte Release-
-oder vollständige Plattformabnahme. Die Provenienz wird außerhalb der PYZ
-geführt; ihre Originalbytes werden weder umgebaut noch nachträglich ergänzt.
+Der aktive Transport bindet die veröffentlichte Core-PYZ von PatchHarbor 2.0.1.
+Ihre SHA-256 ist `9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50`,
+ihre Größe 1.184.449 Bytes. Das Profil heißt `patchharbor-core-no-watcher-v1`
+und benötigt Python ab 3.10. Das Release v2.0.1 stammt aus Commit
+`90452415be3d0e522730ad22f07c0be28453734d`, Content-ID
+`ef0326b8a3e99941f83943ab68e7e8789c3222108e1b8b3e0e5ad14ad964dc0f`.
+Die SHA-256 des veröffentlichten Runtime-Manifests ist
+`512c08c89260889bdeda11f5bd2d2169628864e7d055da9e820d545c6bbb5c0d`.
+Für Runtime, Task und Result ist genau die Produzentenversion 2.0.1 erforderlich.
+Ein numerisch passendes Format einer anderen Produktversion wird abgelehnt.
+Der Verbraucher liest native Results im Format 5 und erzeugt Tasks im Format 3.
+Der Execute-Bericht hat Version 2. Ältere Results behalten ihren Beweiswert für
+ihren ursprünglichen Stand. Für einen neuen Transport wird ein frisches Result
+mit der gebundenen Runtime erzeugt.
 
 Die Codequelle ist ausschließlich eine explizite reguläre PYZ-Datei mit extern
 übergebenem vollständigem SHA-256 **und** der fest gebundenen Artefaktidentität.
@@ -12471,14 +12472,12 @@ Version/Hash/Content-ID/Herkunft und Fähigkeiten. `full_reference_valid=false`
 bleibt bis zur gesonderten nativen Resultprüfung wahrheitsgemäß.
 
 Diese Bindung ersetzt die aktive 1.6.0-/1.7.0-Ladebindung. Historische Fixtures,
-Resultbytes, Originalhashes und Nachweise bleiben unverändert erhalten und
-werden ausschließlich als passive Daten mit ihren tatsächlichen Fakten
-gelesen. Eine andere Runtime benötigt eine neue ausdrückliche Bindung.
+Resultbytes, Originalhashes und Nachweise bleiben als historische Belege erhalten. Eine andere Runtime benötigt eine neue ausdrückliche Bindung.
 
 Vor jeder Quellaufnahme verlangt der Adapter von
-`api.integration_capabilities()` exakt die Ganzzahl `1` für
+`api.integration_capabilities()` exakt die Ganzzahl `2` für
 `contract_version`, `snapshot_contract_version`,
-`guarded_apply_contract_version` und `safe_reference_contract_version`; Boolean, fehlender Wert und unbekannte
+`guarded_execute_contract_version` sowie die Ganzzahl `1` für `safe_reference_contract_version`. Boolean, fehlender Wert und unbekannte
 Version sind inkompatibel. Die benötigten öffentlichen Funktionen müssen
 vorhanden sein. Der neue Erzeuger unterstützt `linux-x86_64` auf CPython
 3.10–3.14 mit Git, `/proc/self/fd` und exklusiver atomarer Hardlink-Veröffentlichung.
@@ -12540,7 +12539,7 @@ besondere Indexzustände, Links, Submodule und unvollständige Objektspeicher
 wirksam. Keine Probeausführung eines vermeintlich harmlosen Filters und kein
 Rückfall auf `capture_mode="git"`. Die sicheren Clean-/Dirty-Fälle samt
 binären/leeren Dateien, Rename/Löschung und Modi behalten die native
-Result-3-/state-v1-Semantik. Ignorierte Pflichtdaten bleiben nach W.3.1 ein
+Result-5-/state-v1-Semantik. Ignorierte Pflichtdaten bleiben nach W.3.1 ein
 Abdeckungsfehler; dieser Vertrag macht sie nicht nachträglich verfügbar.
 
 Fehler werden anhand öffentlicher semantischer Felder nach 11.8/W.6 umgesetzt,
@@ -12570,6 +12569,27 @@ Prozessabbruch sind versteckte `.tmp`-Bytes kein fertiges Result. Vor Fortsetzun
 müssen tatsächlicher Teilzustand und unveränderte Auftragsbindung geprüft
 werden; Anhang P erteilt keine Umgehung dieser Prüfung.
 
+
+### W.1.2 Installation des Core-Wheels
+
+Zu SR-REQ-0209 und SR-REQ-0226 gehört ein Wheel mit dem Console-Script
+`specroad`. Auf Linux x86-64 verwenden uv und pipx dasselbe Wheel pro Version.
+Beide unterstützen Installation, Upgrade und Deinstallation im Benutzerkonto
+und systemweit. Die systemweite Paketpflege obliegt der Administration. Der
+installierte Befehl muss für ein zweites unprivilegiertes Konto außerhalb des
+Quellbaums ausführbar sein. Ein Benutzer kann seine persönlichen Projekte,
+Profile und Daten unabhängig vom Besitzer der Installation bearbeiten.
+
+Die Offline-Quelle ist ein ausdrücklich bereitgestelltes Wheel-Verzeichnis.
+Das optionale Extra `language` verwendet dieselben ABI-gebundenen Räder wie
+Anhang T. Zum Core gehören registrierte Sprach- und Profildaten, die gebundene
+portable SpecRoad-PYZ mit Build-Identität und die unveränderte PatchHarbor-PYZ
+mit Release-Manifest und Lizenz. Der Transport verlangt weiterhin die expliziten
+Dateipfade und extern erwarteten Hashes. Ein Update oder Entfernen betrifft die
+vom Manager verwaltete Installation. SpecRoad-Projekte und Benutzerdaten bleiben
+erhalten. Die Abnahme verwendet zwei verschiedene Wheel-Versionen, kontrolliert
+deren tatsächliche CLI-Versionen und prüft nach Deinstallation Dateien und
+Befehlsweg in einer eigenständigen Testumgebung.
 
 ## W.2 Paketformat und Runtimeprofile
 
@@ -12678,7 +12698,7 @@ Bereich entstehen, ohne fremde Inhalte zu löschen oder ungebundene alte
 Versuche zu übernehmen.
 
 Der direkte PYZ-Adapter lädt für den Hinexport ausschließlich die
-nach W.1.1 gebundene PatchHarbor-1.8.0-Distribution. Die explizite PYZ liefert Bibliothekscode,
+nach W.1.1 gebundene PatchHarbor-2.0.1-Distribution. Die explizite PYZ liefert Bibliothekscode,
 nicht die neue Projektbasis: Das neue `reference/result.zip` entsteht durch den
 expliziten öffentlichen sicheren `api.bundle`-Aufruf nach W.1.1. Das sichere
 `api.context(..., capture_mode="safe")` liefert für den gewählten Projektroot
@@ -12753,10 +12773,10 @@ ist der tatsächliche vom nativen Resultvertrag gebundene innere PYZ-Memberpfad.
 Er wird nicht zu einem zusätzlichen äußeren Member. Version, voller
 Artefakthash, Pythonanforderung und Distributionsprofil müssen sowohl dem
 nativ geprüften Result als auch der tatsächlich verwendeten, in W.1.1
-gebundenen 1.8.0-Runtime entsprechen. Die zusätzliche sichere Fähigkeit wird
+gebundenen 2.0.1-Runtime entsprechen. Die zusätzliche sichere Fähigkeit wird
 nach W.1.1 zur Ausführung geprüft; sie erzeugt kein zusätzliches Feld in diesem
 geschlossenen v1-Manifest. Die beiden hier gespeicherten Vertragsversionen sind die
-geprüften öffentlichen Ganzzahlwerte 1, keine Booleans.
+geprüften öffentlichen Ganzzahlwerte 2, keine Booleans.
 `supported_cpython` und `platform_profile` haben die zuvor beschriebenen
 gebundenen Werte. Ein verfügbarer Bootstrap allein ist keine Resultprüfung.
 
@@ -12882,7 +12902,7 @@ ein gesonderter, nach Anhang P geprüfter Vertrag.
 ### W.4.1 Geschlossener Öffnungsvertrag (TRANSPORT-OPEN-543)
 
 Diese Detailentscheidung konkretisiert 15.o unter SPECROAD-DECISION-1.
-Das Hinformat aus W.2.1 und die direkte 1.8.0-Codequelle aus W.1.1 bleiben
+Das Hinformat aus W.2.1 und die direkte 2.0.1-Codequelle aus W.1.1 bleiben
 unverändert. Die folgenden Varianten bedienen ausschließlich vollständige
 `outbound`-Pakete mit `runtime_profile=python-present`; sie sind weder
 Rückpaketannahme noch Proposalübernahme oder Projektmigration.
@@ -12966,7 +12986,7 @@ Die vollständige innere Resultprüfung MUSS über
 Resultreader oder eine bloße Manifest-/Bootstrapprüfung ersetzt sie nicht.
 Result-SHA, alle vier nativen Zustandsbindungen und die native Runtimebindung
 müssen mit `handoff.json` übereinstimmen. Der tatsächlich gebundene innere
-Runtime-Member muss bytegleich zur separaten 1.8.0-PYZ sein; er wird als Daten
+Runtime-Member muss bytegleich zur separaten 2.0.1-PYZ sein; er wird als Daten
 geprüft, nicht als alternative Codequelle benutzt.
 
 `project/project.zip` MUSS vollständig nach Anhang E geprüft werden. Zulässig
@@ -12998,7 +13018,7 @@ Nutzlast wird unter genau einem Sandboxroot veröffentlicht:
 | Relativer Pfad | Unveränderter Inhalt beziehungsweise Bedeutung |
 |---|---|
 | `runtime/specroad.pyz` | Vollständig geprüfte Originalbytes des äußeren Runtime-Members. |
-| `runtime/patchharbor-1.8.0.pyz` | Originalbytes der separat geprüften PYZ; zuvor nachgewiesen bytegleich zum nativen Result-Member. |
+| `runtime/patchharbor-2.0.1.pyz` | Originalbytes der separat geprüften PYZ; zuvor nachgewiesen bytegleich zum nativen Result-Member. |
 | `reference/outbound.zip` | Byteidentisches vollständiges Eingangs-Hinpaket; maßgeblicher späterer `--reference`-Eingang nach W.5. |
 | `reference/result.zip` | Byteidentisches inneres Originalresult; seine Bindung wird niemals aus dem später veränderten Projekt neu abgeleitet. |
 | `project/` | Vollständig geprüfter Projektpayload samt ursprünglichem `bundle-manifest.json`, portablen Originalreceipts und den bestehenden lokalen Extraktionsnachweisen nach Anhang E. |
@@ -13076,11 +13096,11 @@ Offline-, Receipt-, Negativ- und Abbruchnachweise bleiben 15.o.W/R/C zugeordnet.
 `bundle create --profile ai-runtime --direction return` verlangt das ursprüngliche
 Hinpaket und einen explizit ausgewählten Proposal. Der Befehl prüft Referenz,
 Projekt-ID und Proposalbasis erneut. Das Ergebnis ist genau eine native
-PatchHarbor-Patch-ZIP, kein neues Result und keine erneute äußere Runtime-ZIP.
+PatchHarbor-Task-ZIP, kein neues Result und keine erneute äußere Runtime-ZIP.
 Alle PatchHarbor-Bindungswerte stammen unverändert aus dem Referenzresult. Das
 Hinpaket darf nicht anhand späterer KI-Änderungen neu gebunden werden.
 
-SpecRoad erzeugt vor `pack_patch` ein vollständiges passives Rückgabeinventar:
+SpecRoad erzeugt vor `pack_task` ein vollständiges passives Rückgabeinventar:
 Proposalinhalt, geordnete Operationen, referenzierte neue Daten und deren Hashes,
 Basis-/Zielbindungen sowie ausdrücklich ausgewiesene Löschungen und Umbenennungen.
 Keine automatische Dateiauswahl durch PatchHarbor, keine beliebige Working-Tree-
@@ -13094,7 +13114,7 @@ darf weder seinen Code noch lokale Test-/Commit-/Pushbefehle vorgeben.
 Rückdaten ausschließlich in einem frischen, eindeutig zum Paket gehörenden
 Stagingpfad außerhalb normativer Projektressourcen. Ein Verzeichnis namens
 `payload/` ist kein Schutzmechanismus. Der lokale Integrationsadapter prüft vor
-`api.apply` das vollständige Pfadinventar, fehlende Zielkollisionen und Links,
+`api.execute_guarded` das vollständige Pfadinventar, fehlende Zielkollisionen und Links,
 Referenz-/Zielbindung sowie den exakten zugelassenen Entrypoint. Ohne diese
 Prüfung darf das Paket nicht an einen allgemeinen Auto-Apply-Workflow übergeben
 werden. Prüfung und Apply müssen dieselben unveränderbaren Paketbytes und die
@@ -13174,8 +13194,8 @@ native `PublicationAuthority`. Die Transportfunktion muss nach vollständiger
 Prüfung unter der PH-Sperre exakt True für die gebundenen Paket-/Projekt-/
 Referenzdaten zurückgeben, bevor irgendeine Payloaddatei geschrieben wird.
 Ihre Entscheidung ersetzt nicht die spätere native Writerautorisierung. Weder Paket noch Akteurslabel dürfen diese Autorität
-herstellen. `inspect_patch`, `validate_patch` und `apply_guarded` werden über
-die öffentliche API benutzt. Der versionierte `guarded_apply_contract_version=1`
+herstellen. `inspect_task`, `validate_task` und `execute_guarded` werden über
+die öffentliche API benutzt. Der versionierte `guarded_execute_contract_version=2`
 prüft denselben vollständigen Paketinhalt unter der nativen Repositorysperre
 vor Payload-Ausbringung. Der Adapter prüft dabei erneut Originalbasis,
 Projektidentität, komplettes rekonstruiertes Inventar, feste Entrypointbytes
@@ -13199,7 +13219,7 @@ Ein separat lokal erzeugter `received.json`-Beleg im paketgebundenen Staging
 bindet den vollständigen Patch-Hash, das Rückmanifest und den nachgewiesenen
 nativen SpecRoad-Abschluss. Er ist keine Payload und keine PH-Erfolgsbehauptung.
 Ein erneuter Empfang derselben ZIP verlangt zusätzlich `prior_result` und
-`prior_result_sha256`: das tatsächlich erfolgreiche native PH-Apply-Result mit
+`prior_result_sha256`: das tatsächlich erfolgreiche native PH-Execute-Result mit
 externem vollständigem Hash. Der öffentliche Snapshotreader prüft dessen
 Originalbytes, Paketstaging, Draft und lokale Receiptbytes. Sein Zustand muss
 mit der aktuellen nativen Repositorybindung übereinstimmen. Der Empfänger
@@ -13256,7 +13276,7 @@ PYZ-Distribution; bytegleicher öffentlicher Runtime-Export; fehlende/falsche/
 ältere Runtime, Link-/Pfad-/Größenfehler, bereits belegtes Ziel, Fremdimports,
 Quell-/Kopiewechsel auch bei identischen Bytes, widerrufene private Rechte,
 Abbruch/Teilimport und falsche Fähigkeiten. Native Hinpakete müssen genau
-die gebundene 1.8.0-PYZ im tatsächlichen Result-Member enthalten. Neue Work-
+die gebundene 2.0.1-PYZ im tatsächlichen Result-Member enthalten. Neue Work-
 Aufträge werden über Prozessgrenzen fortgesetzt; alte Result-Aufrufe und alte
 Work-Bindungen werden weder akzeptiert noch still umgedeutet. Historische
 Results bleiben native schreibfreie Eingaben mit unveränderten Originalfakten.

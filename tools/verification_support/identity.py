@@ -28,6 +28,9 @@ def source_identity(root):
     # Limit the source tree to the package, not local editable-install siblings.
     for relative in ("src/specroad", "tests", "tools", "verification", "pyproject.toml"):
         visit(root / relative)
+    for packaging_file in ("setup.py", "MANIFEST.in"):
+        if os.path.lexists(root / packaging_file):
+            visit(root / packaging_file)
     # Public review code, module data and evidence are also test inputs.
     if os.path.lexists(root / "reviews"):
         visit(root / "reviews")

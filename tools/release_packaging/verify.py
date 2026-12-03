@@ -14,7 +14,7 @@ from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
 from language_packaging.verify import verify_package
 from specroad.transport import _contract
-from .build import inventory, literal
+from .build import RUNTIME_MANIFEST_SHA256, inventory, literal
 
 LIMIT = 512 * 1024**2
 
@@ -109,8 +109,7 @@ def _verify(payload):
             raise ValueError('Candidate label resource differs')
     runtime = 'runtime/'+_contract.ARTIFACT_FILENAME
     if (sha256(payload[runtime]).hexdigest() != _contract.ARTIFACT_SHA256
-            or sha256(payload['runtime/runtime-manifest.json']).hexdigest() !=
-                '05bd2ce38ecde037d64516bbe22eda44395ed4a05a6c1745df0a05d87ad70811'
+            or sha256(payload['runtime/runtime-manifest.json']).hexdigest() != RUNTIME_MANIFEST_SHA256
             or manifest['patchharbor'] != json.loads(payload['runtime/runtime-manifest.json'])):
         raise ValueError('Candidate PatchHarbor binding differs')
     with ZipFile(BytesIO(payload[runtime])) as archive:

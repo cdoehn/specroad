@@ -28,14 +28,14 @@ def test_independent_verification_and_rebuild_keep_exact_candidate_bytes(candida
     for path in sources.rglob('*'):
         if path.is_file():os.utime(path,(1234567890,1234567890));path.chmod(0o600)
     rebuilt=build_candidate(sources,root/'wheelhouse',
-        ROOT/'tests/fixtures/patchharbor180',tmp_path/'rebuild.zip')
+        ROOT/'tools/distribution_assets/patchharbor201',tmp_path/'rebuild.zip')
     assert sha256(rebuilt.read_bytes()).hexdigest() == original_hash
     assert verify_candidate(rebuilt,expected_sha256=original_hash) == manifest
     with pytest.raises(ValueError,match='hash mismatch'):
         verify_candidate(rebuilt,expected_sha256='0'*64)
     with pytest.raises(FileExistsError):
         build_candidate(sources,root/'wheelhouse',
-            ROOT/'tests/fixtures/patchharbor180',rebuilt)
+            ROOT/'tools/distribution_assets/patchharbor201',rebuilt)
     assert sha256(rebuilt.read_bytes()).hexdigest() == original_hash
 
 
@@ -83,8 +83,8 @@ def test_candidate_links_and_special_files_are_rejected_without_blocking(tmp_pat
 
 
 def test_untrusted_runtime_input_never_yields_a_candidate(tmp_path):
-    runtime=tmp_path/'runtime';shutil.copytree(ROOT/'tests/fixtures/patchharbor180',runtime)
-    (runtime/'patchharbor-1.8.0.pyz').write_bytes(b'not the pinned runtime')
+    runtime=tmp_path/'runtime';shutil.copytree(ROOT/'tools/distribution_assets/patchharbor201',runtime)
+    (runtime/'patchharbor-2.0.1.pyz').write_bytes(b'not the pinned runtime')
     with pytest.raises(ValueError,match='Unexpected PatchHarbor runtime'):
         build_candidate(ROOT/'src',ROOT/'tests/data/language_wheels',runtime,tmp_path/'out.zip')
     assert not (tmp_path/'out.zip').exists()

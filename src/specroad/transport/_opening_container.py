@@ -65,8 +65,8 @@ class OpeningContainer:
                 'tool_version': _contract.VERSION, 'artifact_sha256': _contract.ARTIFACT_SHA256,
                 'requires_python': _contract.REQUIRES_PYTHON, 'distribution_profile': _contract.PROFILE,
                 'supported_cpython': ['3.10', '3.11', '3.12', '3.13', '3.14'],
-                'platform_profile': 'linux-x86_64', 'integration_contract_version': 1,
-                'snapshot_contract_version': 1}},
+                'platform_profile': 'linux-x86_64', 'integration_contract_version': 2,
+                'snapshot_contract_version': 2}},
             'entries': [{'path': name, 'size': len(content), 'sha256': sha256(content).hexdigest()}
                         for name, content in sorted(payloads.items())]}
         expected['package_id'] = sha256(FORMAT.encode() + b'\0' + canonical_json_bytes(expected)).hexdigest()

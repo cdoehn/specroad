@@ -1,4 +1,4 @@
-"""Public lazy integration with the original shipped 1.8.0 runtime, offline."""
+"""Public lazy integration with the original shipped 2.0.1 runtime, offline."""
 
 from hashlib import sha256
 import json
@@ -23,9 +23,9 @@ def test_real_public_import_and_native_inspection_from_delivered_artifacts(tmp_p
     body = adapter_source(reference, digest, workspace) + '''
 assert not any(n == 'patchharbor' or n.startswith('patchharbor.') for n in sys.modules)
 before = runtime.describe()
-api = runtime.load_api(required=('inspect_patch', 'validate_patch', 'pack_patch'))
-assert api is runtime.load_api(required=('bundle', 'apply'))
-result = api.inspect_patch(''' + repr(str(patch)) + ''')
+api = runtime.load_api(required=('inspect_task', 'validate_task', 'pack_task'))
+assert api is runtime.load_api(required=('bundle', 'execute'))
+result = api.inspect_task(''' + repr(str(patch)) + ''')
 print(json.dumps({'before': before, 'after': runtime.describe(),
  'api_name': api.__name__, 'api_origin': api.__file__,
  'inspection_sha256': result.package_sha256,
@@ -34,21 +34,21 @@ print(json.dumps({'before': before, 'after': runtime.describe(),
 '''
     result = probe(tmp_path, body, distribution=module if distribution_kind == 'module' else archive)
     assert result['api_name'] == 'patchharbor.api'
-    assert result['api_origin'].startswith(str(workspace / 'patchharbor-1.8.0.pyz'))
+    assert result['api_origin'].startswith(str(workspace / 'patchharbor-2.0.1.pyz'))
     assert result['inspection_sha256'] == sha256(patch.read_bytes()).hexdigest()
     assert result['python'] == list(sys.version_info[:2])
     assert result['before']['runtime_loaded'] is False
     assert result['after']['runtime_loaded'] is True
     assert result['after']['artifact_sha256'] == ARTIFACT_SHA256
-    assert result['after']['version'] == '1.8.0'
+    assert result['after']['version'] == '2.0.1'
     assert result['after']['source_artifact_sha256'] == digest
     assert result['after']['supported_cpython'] == ['3.10', '3.11', '3.12', '3.13', '3.14']
     assert result['after']['unavailable_capabilities'] == []
     assert all(result['after']['api_capabilities'].values())
     assert result['full_reference_valid'] is False
     assert reference.read_bytes() == before
-    assert list(workspace.iterdir()) == [workspace / 'patchharbor-1.8.0.pyz']
-    assert sha256((workspace / 'patchharbor-1.8.0.pyz').read_bytes()).hexdigest() == ARTIFACT_SHA256
+    assert list(workspace.iterdir()) == [workspace / 'patchharbor-2.0.1.pyz']
+    assert sha256((workspace / 'patchharbor-2.0.1.pyz').read_bytes()).hexdigest() == ARTIFACT_SHA256
 
 
 @pytest.mark.parametrize('distribution_kind', ['module', 'zipapp'])
@@ -168,7 +168,7 @@ print(json.dumps({'api': api.__name__, 'origin': api.__file__}))
 '''
     result = probe(tmp_path, body)
     assert result['api'] == 'patchharbor.api'
-    assert result['origin'].startswith(str(tmp_path / 'runtime' / 'patchharbor-1.8.0.pyz'))
+    assert result['origin'].startswith(str(tmp_path / 'runtime' / 'patchharbor-2.0.1.pyz'))
 
 
 def test_loaded_foreign_origin_is_not_evicted_or_overwritten(tmp_path):
@@ -196,7 +196,7 @@ else:
 @pytest.mark.parametrize('changed', ['reference', 'runtime'])
 def test_reuse_rechecks_both_reference_and_prepared_bytes(tmp_path, changed):
     reference, digest = runtime_artifact(tmp_path)
-    target = reference if changed == 'reference' else tmp_path / 'runtime' / 'patchharbor-1.8.0.pyz'
+    target = reference if changed == 'reference' else tmp_path / 'runtime' / 'patchharbor-2.0.1.pyz'
     body = adapter_source(reference, digest, tmp_path / 'runtime') + '''
 api = runtime.load_api()
 path = Path(''' + repr(str(target)) + ''')

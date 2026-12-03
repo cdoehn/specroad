@@ -8,11 +8,12 @@ from zipfile import ZipFile
 import pytest
 
 from support.portable import build_distribution, files_under
+from support.transport_snapshot201 import current_dirty_result
 from support.transport_runtime import FIXTURE, RUNTIME_FIXTURE, adapter_source, probe
 
 
 def ready(root):
-    provider = RUNTIME_FIXTURE / 'patchharbor-1.8.0.pyz'
+    provider = RUNTIME_FIXTURE / 'patchharbor-2.0.1.pyz'
     return adapter_source(provider, sha256(provider.read_bytes()).hexdigest(), root / 'runtime') + '''
 api = runtime.load_api(required=('PH-API-RESULT',))
 from specroad.transport import TransportFailure
@@ -27,7 +28,7 @@ def read_code(path, digest=None):
 @pytest.mark.parametrize('distribution_kind', ['module', 'zipapp'])
 def test_complete_native_dirty_snapshot_matches_independent_git_and_disk(tmp_path, distribution_kind):
     module, archive = build_distribution(tmp_path / 'core')
-    source = FIXTURE / 'result-dirty.zip'
+    source = current_dirty_result(tmp_path/'producer')
     reference = tmp_path / 'reference.zip'; reference.write_bytes(source.read_bytes())
     expected = json.loads((FIXTURE / 'expected.json').read_bytes())
     body = ready(tmp_path) + 'snapshot = ' + read_code(reference) + '''
@@ -51,7 +52,7 @@ print(json.dumps(dict(inventories=inventories, dirty=snapshot.context.dirty,
 '''
     result = probe(tmp_path, body, distribution=module if distribution_kind == 'module' else archive)
     assert result['inventories'] == expected
-    assert result['dirty'] and result['contract'] == 1
+    assert result['dirty'] and result['contract'] == 2
     assert result['digest'] == sha256(source.read_bytes()).hexdigest()
     assert not (tmp_path / 'text.txt').exists()
 
@@ -61,36 +62,21 @@ print(json.dumps(dict(inventories=inventories, dirty=snapshot.context.dirty,
                                  'result-dry-run.zip'])
 def test_historical_result_facts_are_passive_and_not_rewritten(tmp_path, name):
     reference = FIXTURE / 'historical' / name
-    with ZipFile(reference) as archive:
-        manifest = json.loads(archive.read('manifest.json'))
-        context = json.loads(archive.read('context.json'))
-        run = json.loads(archive.read('logs/run.json'))
     before = reference.read_bytes()
-    body = ready(tmp_path) + 'snapshot = ' + read_code(reference) + '''
-print(json.dumps(dict(digest=snapshot.sha256, runtime=snapshot.runtime.version,
-    runtime_status=snapshot.runtime.status, dry_run=snapshot.dry_run,
-    dirty=snapshot.context.dirty, success=snapshot.primary_result.success,
-    exit=snapshot.primary_result.entrypoint_exit_code,
-    repo_id=snapshot.context.repo_id.value, commit=snapshot.context.base_commit.value,
-    fingerprint=snapshot.context.state_fingerprint,
-    algorithm=snapshot.context.fingerprint_algorithm)))
+    body = ready(tmp_path) + 'try:\n    ' + read_code(reference) + '''
+except TransportFailure as error:
+    print(json.dumps(error.as_dict()))
+else:
+    raise AssertionError("obsolete native Result accepted")
 '''
     result = probe(tmp_path, body)
-    assert result['digest'] == sha256(before).hexdigest()
-    assert result['dirty'] == context['dirty']
-    assert result['dry_run'] == manifest['dry_run']
-    assert result['success'] == run['primary_result']['success']
-    assert result['exit'] == run['primary_result']['entrypoint_exit_code']
-    assert result['runtime_status'] == manifest['runtime']['status']
-    assert result['commit'] == context['base_commit']
-    assert result['repo_id'] == context['repo_id']
-    assert result['fingerprint'] == context['state_fingerprint']
-    assert result['algorithm'] == context['fingerprint_algorithm']
+    assert result['patchharbor']['code'] == 'invalid_result'
+    assert result['full_reference_valid'] is False
     assert reference.read_bytes() == before
 
 
 def damaged_result(root, fault):
-    with ZipFile(FIXTURE / 'result-dirty.zip') as archive:
+    with ZipFile(current_dirty_result(root/'producer')) as archive:
         members = [(i, archive.read(i)) for i in archive.infolist()]
     target = root / 'bad-result.zip'
     with ZipFile(target, 'w') as archive:
@@ -101,7 +87,7 @@ def damaged_result(root, fault):
                 raw = b'wrong base bytes'
             if fault == 'untracked_hash' and info.filename == 'untracked/loose.bin':
                 raw = b'wrong untracked bytes'
-            if fault == 'runtime_hash' and info.filename == 'runtime/patchharbor-1.6.0.pyz':
+            if fault == 'runtime_hash' and info.filename == 'runtime/patchharbor-2.0.1.pyz':
                 raw = b'code must never be loaded'
             if fault == 'invalid_patch' and info.filename == 'changes/staged.patch':
                 raw = raw.replace(b'-base\n', b'-wrong context\n')
@@ -137,7 +123,7 @@ else:
     assert result['patchharbor']['reason'] == 'source_error'
     assert result['patchharbor']['code'] in ('invalid_result', 'invalid_patch')
     assert reference.read_bytes() == before
-    assert set(p.name for p in tmp_path.iterdir()) == {'bad-result.zip', 'runtime'}
+    assert set(p.name for p in tmp_path.iterdir()) == {'bad-result.zip', 'runtime', 'producer'}
 
 
 def test_snapshot_does_not_implicitly_bootstrap_from_its_input(tmp_path):
@@ -158,7 +144,7 @@ else:
 
 @pytest.mark.parametrize('case', ['digest', 'missing', 'relative', 'bad_digest'])
 def test_snapshot_input_errors_preserve_upstream_facts(tmp_path, case):
-    reference = FIXTURE / 'result-dirty.zip'
+    reference = current_dirty_result(tmp_path/'producer')
     expression = read_code(reference, '0' * 64) if case == 'digest' else read_code(reference)
     if case == 'missing': expression = read_code(tmp_path / 'missing', '0' * 64)
     if case == 'relative': expression = "runtime.read_snapshot('relative', expected_sha256='0' * 64)"
@@ -236,7 +222,7 @@ def test_runtime_reuse_rejects_changed_api_contract_and_origin(tmp_path, change)
     if change == 'capability':
         body += 'api.read_result_snapshot = None\n'
     elif change == 'contract':
-        body += 'api.integration_capabilities = lambda: api.IntegrationCapabilities(2, 1, 1)\n'
+        body += 'caps=api.integration_capabilities(); api.integration_capabilities = lambda: __import__("dataclasses").replace(caps, contract_version=1)\n'
     else:
         body += "api.__spec__.origin = '/foreign/patchharbor/api.py'\n"
     body += '''

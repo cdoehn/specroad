@@ -11,7 +11,10 @@ import sys
 import pytest
 
 from apply_deletion_support import git_apply, regular_file
-from support.transport_runtime import ARTIFACT_SHA256, RUNTIME_FIXTURE
+from support.transport_runtime import ROOT
+
+RUNTIME_FIXTURE = ROOT / "tests/fixtures/patchharbor180"
+ARTIFACT_SHA256 = "050cc2d1dc3ecbb1478f6a40c9a5123d1d34d350215d5cc0303025ea08dc4f1e"
 from verification_support.bundle_apply import run_bundle
 from verification_support.bundle_contract import public_plan, validate_continuation
 

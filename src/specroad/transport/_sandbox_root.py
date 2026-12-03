@@ -59,7 +59,7 @@ def publish_sandbox(opening):
     parent, target = root_destination(opening.output, invalid_reason='sandbox_target_invalid')
     _require(parent == opening.output_parent.root and target == opening.output)
     content = {'runtime/specroad.pyz': opening.container.payloads['runtime/specroad.pyz'],
-        'runtime/patchharbor-1.8.0.pyz': opening.pyz.raw,
+        'runtime/patchharbor-2.0.1.pyz': opening.pyz.raw,
         'reference/outbound.zip': opening.source.raw, 'reference/result.zip': opening.reference.raw}
     function = rename_function()
     tree = None

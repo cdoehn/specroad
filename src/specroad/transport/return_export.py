@@ -87,7 +87,7 @@ class ReturnExport:
             return {**common, 'status': 'no_changes', 'generated': False, 'file': None}
         content = self.workspace / 'contents'
         _write_contents(content, data.contents, data.entrypoint)
-        api = self.opening.runtime.load_api(required=('pack_patch', 'inspect_patch', 'validate_patch'))
+        api = self.opening.runtime.load_api(required=('pack_task', 'inspect_task', 'validate_task'))
         self.verify_current()
         # Complete bytes/modes are checked again before the native packer sees them.
         actual = {}
@@ -101,11 +101,11 @@ class ReturnExport:
                     'return_prepared_mode_changed')
             actual[name] = captured.raw
         require(actual == dict(data.contents), 'return_prepared_inventory_changed')
-        result = _api_call(api, api.pack_patch, content, reference_bundle=self.opening.reference.path,
+        result = _api_call(api, api.pack_task, content, reference_bundle=self.opening.reference.path,
             entrypoint=data.entrypoint, output=self.destination,
             modes={name: 0o755 if name == data.entrypoint else 0o644 for name in data.contents})
-        data.check_inspection(_api_call(api, api.inspect_patch, result.path))
-        checked = _api_call(api, api.validate_patch, result.path, reference_bundle=self.opening.reference.path)
+        data.check_inspection(_api_call(api, api.inspect_task, result.path))
+        checked = _api_call(api, api.validate_task, result.path, reference_bundle=self.opening.reference.path)
         require(checked.binding_matches is True and checked.reference_sha256 == self.opening.reference.sha256,
                 'return_native_reference_mismatch', 6)
         self.verify_current()
