@@ -23,7 +23,7 @@
     "Bundle 846 correction: actual failed W bytes retained; partial membership and original Plan references repaired, no behavior tests run in Dev.",
     "Bundle 847 correction: the test write oracle admits only the verified native null device for explicitly allowed subprocesses; every original product oracle and stage gate remains mandatory. No behavior tests run in Dev.",
     "Bundle 848 correction: confirmed 21.p.W is retained; missing graph targets must raise the established exact SRX context error in View and diagram readers without source writes. No behavior tests run in Dev.",
-    "Bundle 880 / 20.j.R: current bound Reader repair, native source rechecks and unchanged historical evidence; Apply gate pending, no Dev behavior execution."
+    "Bundle 880 / 20.j.C: current bound Reader repair, native source rechecks and unchanged historical evidence; Apply gate pending, no Dev behavior execution."
   ],
   "primary_verification_id": "SR-VER-0058",
   "required_environment": {

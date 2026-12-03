@@ -11,7 +11,7 @@
   "legacy_acceptance": {
     "assigned_group": "20.i",
     "current_stage": {
-      "commit_id": "20.j.R",
+      "commit_id": "20.j.C",
       "execution_status": "pending",
       "prior_evidence_is_current": false,
       "prior_scope_status": "no_automated_tests",
