@@ -41,6 +41,14 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         raise CatalogError('20.d requires current R-48 through R-87, U.3 and the frozen corpus on every supported ABI')
     rows = []
     actual = observed['test_outcomes']
+    if test_plan['commit_id'] in ('20.k.W', '20.k.R', '20.k.C'):
+        from .analyzer_matrix import PYTHON_MINORS, corpus_test_id, observation
+        jobs = [corpus_test_id(minor) for minor in PYTHON_MINORS]
+        jobs.extend('tests/test_plan_language_adapter.py::test_existing_real_adapter_preserves_native_mixed_plan_subjects['
+                    + minor + ']' for minor in PYTHON_MINORS)
+        jobs.append('tests/test_release_candidates.py::test_actual_candidate_resources_and_separate_abi_packages_start_offline')
+        if observation(jobs, actual, 'current')['status'] != 'passed':
+            raise CatalogError('20.k requires the offered release member, real corpus and mixed Plan worker on every ABI')
     for original in inventory['cases']:
         row = dict(original)
         expected = set(row['test_ids'])

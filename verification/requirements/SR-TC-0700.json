@@ -10,6 +10,7 @@
     "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
     "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
+    "SR-FIX-RELEASE-CANDIDATE-v1",
     "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
@@ -101,7 +102,8 @@
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
     "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
-    "Run the same one-subject projectless input through the bare Core on each actual ABI. Require the complete request-bound unavailable report, code 5 and byte preservation."
+    "Run the same one-subject projectless input through the bare Core on each actual ABI. Require the complete request-bound unavailable report, code 5 and byte preservation.",
+    "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0700",

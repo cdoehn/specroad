@@ -52,6 +52,17 @@ def runtime_contents(directory):
             'runtime/LICENSE': license_raw}
 
 
+def language_member(adapter, wheelhouse, minor, record):
+    """Build the exact separately offered ABI member of the release candidate."""
+    rows, wheels = read_wheels(wheelhouse, minor)
+    content = compose_package(adapter, rows, wheels, minor)
+    manifest = json.loads(content['manifest.json'])
+    if manifest['core_build'] != record or {
+            name: raw for name, raw in content.items() if name.startswith('adapter/')} != adapter:
+        raise ValueError('Candidate source changed during packaging')
+    return archive_bytes(content, compression=ZIP_DEFLATED)
+
+
 def candidate_contents(source_root, wheelhouse, runtime_directory):
     adapter = core_contents(source_root)
     core = {name[len('adapter/'):]:raw for name,raw in adapter.items()}
@@ -64,15 +75,8 @@ def candidate_contents(source_root, wheelhouse, runtime_directory):
     payload.update(runtime_contents(runtime_directory))
     addons = {}
     for minor, abi in NUMPY.items():
-        rows, wheels = read_wheels(wheelhouse, minor)
-        content = compose_package(adapter, rows, wheels, minor)
-        manifest = json.loads(content['manifest.json'])
-        if manifest['core_build'] != record or {
-                name[len('adapter/'):]: raw for name, raw in content.items()
-                if name.startswith('adapter/')} != core:
-            raise ValueError('Candidate source changed during packaging')
         target = 'language/' + abi['abi'] + '.zip'
-        payload[target] = archive_bytes(content, compression=ZIP_DEFLATED)
+        payload[target] = language_member(adapter, wheelhouse, minor, record)
         addons[minor] = dict(path=target, abi=abi['abi'], glibc_min=abi['glibc_min'],
                             platform='linux-x86_64')
     registry = json.loads(core['specroad/language_data/snapshot.json'])

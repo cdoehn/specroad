@@ -7,3 +7,5 @@ Das Result von Bundle 889 mit SHA-256 `7313d999485d79834f4b1c27a661870c788e2d862
 20.d.R prüft die Score- und Zahlenentscheidungen bei geändertem Decimal-Kontext, die Grenzen der Regions- und Scriptzuordnung und getrennte Analyse-/Work-Identitäten vor und nach dem Snapshot. Im Bericht bleiben reale Bibliotheksläufe, deterministische Vektoren und ihre Beobachtungsstände einzeln erkennbar.
 
 20.d.C verwendet dieselben kleinen U.3-Oracles in der Konformitäts- und Integrationsprüfung. Der Bericht bezieht die stabilen Korpus-Testidentitäten aus derselben ABI-Zuordnung wie die Analyzermatrix.
+
+20.k.W prüft das angebotene Offline-Archiv jeder x86-64-ABI in einer leeren Installation. Dieselben 225 eingefrorenen Texte laufen je ABI einmal. Archiv, Manifest, Lizenzen, Originalwheels, Modell und separater Core werden mit den Beobachtungen gebunden. Die Messpflicht nach RESOURCE-FINAL-809 bleibt für den endgültigen Build offen.

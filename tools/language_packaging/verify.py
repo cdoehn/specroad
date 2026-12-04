@@ -105,6 +105,40 @@ print(json.dumps(dict(python_minor=minor, python_version=platform.python_version
 '''
 
 
+def install_verified(site, manifest, files):
+    """Populate an exclusively created site from verified package members."""
+    site.mkdir()
+    payload={name[len('adapter/'):]:data for name,data in files.items() if name.startswith('adapter/')}
+    for name,row in {'numpy':NUMPY[manifest['python_minor']],'py3langid':LANGID}.items():
+        parts=wheel_files(files['wheels/'+row['filename']],name,row)
+        if payload.keys() & parts.keys(): raise ValueError('Overlapping wheel files')
+        payload.update(parts)
+    for name,data in payload.items():
+        dest=site/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+
+
+def probe_site(site, manifest, interpreter):
+    """Observe the selected installation with the same isolated ABI contract as the worker."""
+    # No installer, PATH discovery, inherited Python settings or project CWD.
+    completed=subprocess.run([str(interpreter),'-I','-S','-B','-c',PROBE,str(site),manifest['python_minor']],
+        cwd=site.parent,input=b'',capture_output=True,check=False,
+        env={'PATH':os.defpath,'LANG':'C.UTF-8','OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'})
+    if completed.returncode:
+        raise ValueError('The selected ABI runtime did not pass the package probe')
+    try:
+        observation=json.loads(completed.stdout)
+    except (ValueError,UnicodeError) as error:
+        raise ValueError('Invalid runtime observation') from error
+    expected=dict(python_minor=manifest['python_minor'],implementation='cpython',platform='linux-x86_64',
+        numpy_version=NUMPY[manifest['python_minor']]['version'],py3langid_version=LANGID['version'],
+        numpy_check=6,core_build_sha256=manifest['core_build']['build_sha256'])
+    if (type(observation) is not dict or set(observation) != set(expected)|{'python_version'}
+            or any(observation[k]!=v for k,v in expected.items())
+            or not observation['python_version'].startswith(manifest['python_minor']+'.')):
+        raise ValueError('Runtime identity differs from the separate package')
+    return observation
+
+
 def probe_package(path, interpreter, *, expected_core_sha256):
     """Execute only an explicitly selected interpreter and independently trusted Core."""
     if not isinstance(expected_core_sha256,str) or len(expected_core_sha256)!=64:
@@ -114,31 +148,9 @@ def probe_package(path, interpreter, *, expected_core_sha256):
         raise ValueError('Explicit installed interpreter required')
     manifest,files,package_hash=verify_package(path,expected_core_sha256=expected_core_sha256)
     with tempfile.TemporaryDirectory(prefix='specroad-language-probe-') as temp:
-        root=Path(temp); site=root/'site';site.mkdir()
-        payload={name[len('adapter/'):]:data for name,data in files.items() if name.startswith('adapter/')}
-        for name,row in {'numpy':NUMPY[manifest['python_minor']],'py3langid':LANGID}.items():
-            parts=wheel_files(files['wheels/'+row['filename']],name,row)
-            if payload.keys() & parts.keys(): raise ValueError('Overlapping wheel files')
-            payload.update(parts)
-        for name,data in payload.items():
-            dest=site/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
-        # No installer, PATH discovery, inherited Python settings or project CWD.
-        completed=subprocess.run([str(interpreter),'-I','-S','-B','-c',PROBE,str(site),manifest['python_minor']],
-            cwd=root,input=b'',capture_output=True,check=False,
-            env={'PATH':os.defpath,'LANG':'C.UTF-8','OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'})
-    if completed.returncode:
-        raise ValueError('The selected ABI runtime did not pass the package probe')
-    try:
-        observation=json.loads(completed.stdout)
-    except (ValueError,UnicodeError) as error:
-        raise ValueError('Invalid runtime observation') from error
-    expected=dict(python_minor=manifest['python_minor'],implementation='cpython',platform='linux-x86_64',
-        numpy_version=NUMPY[manifest['python_minor']]['version'],py3langid_version=LANGID['version'],
-        numpy_check=6,core_build_sha256=expected_core_sha256)
-    if (type(observation) is not dict or set(observation) != set(expected)|{'python_version'}
-            or any(observation[k]!=v for k,v in expected.items())
-            or not observation['python_version'].startswith(manifest['python_minor']+'.')):
-        raise ValueError('Runtime identity differs from the separate package')
+        site = Path(temp) / 'site'
+        install_verified(site, manifest, files)
+        observation = probe_site(site, manifest, interpreter)
     return dict(format_version=1,package_sha256=package_hash,observation=observation,
                 language_classification_verified=False,release_approved=False)
 

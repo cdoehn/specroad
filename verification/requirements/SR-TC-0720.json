@@ -5,7 +5,9 @@
   "fixture_ids": [
     "SR-FIX-ACCEPTANCE-PYTHON-MATRIX-v1",
     "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
+    "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
     "SR-FIX-OWNED-TEMP-v1",
+    "SR-FIX-RELEASE-CANDIDATE-v1",
     "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
@@ -99,7 +101,8 @@
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Check the request-bound nine-language decision scope, conditional half-even scores, a clear outside language and the absence of a language code on abstention.",
-    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results."
+    "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
+    "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0720",

@@ -15,7 +15,9 @@
     "SR-FIX-ANALYZER-ENGINE-IDENTITY-v1",
     "SR-FIX-ANALYZER-LANGUAGE-POLICY-v1",
     "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
+    "SR-FIX-LANGUAGE-PACKAGING-WORKER-v1",
     "SR-FIX-PLAN-WORK-v1",
+    "SR-FIX-RELEASE-CANDIDATE-v1",
     "SR-FIX-T10-CORPUS-v1"
   ],
   "implementation_status": "partial",
@@ -109,7 +111,8 @@
     "Reject changed request or relevant engine component for continuation; unknown numeric facts cannot support reproducibility.",
     "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
     "Keep native observations separate by interpreter, distribution, regression and primary verification. Stale or incomplete evidence cannot confirm a missing job.",
-    "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations."
+    "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations.",
+    "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0722",

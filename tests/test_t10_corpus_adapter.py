@@ -5,38 +5,60 @@ from pathlib import Path
 
 import pytest
 
-from support.analyzer_runtimes import runtime_factory as runtime_factory
+from support.offline_language import offline_edition
+from language_packaging.build import core_contents
+from language_packaging.runtime_matrix import load_runtime_matrix
+from release_packaging.build import language_member, literal
 from language_packaging.inventory import NUMPY
 from support.python_matrix import fresh_cli
 from test_acceptance_python_matrix import matrix_distribution as matrix_distribution
-from t10_corpus import evaluate, grade
+from t10_corpus import grade
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(scope='module')
+def offline_media():
+    return load_runtime_matrix(), core_contents(ROOT / 'src')
+
+
 def test_real_default_worker_on_the_entire_frozen_edition(
-        tmp_path, runtime_factory, matrix_distribution, record_property):
-    check_edition(tmp_path, runtime_factory, matrix_distribution, record_property, '3.14')
+        tmp_path, offline_media, matrix_distribution, record_property):
+    check_edition(tmp_path, offline_media, matrix_distribution, record_property, '3.14')
 
 
 @pytest.mark.parametrize('minor', ['3.10', '3.11', '3.12', '3.13'])
 def test_frozen_edition_on_other_supported_minors(
-        tmp_path, runtime_factory, matrix_distribution, record_property, minor):
-    check_edition(tmp_path, runtime_factory, matrix_distribution, record_property, minor)
+        tmp_path, offline_media, matrix_distribution, record_property, minor):
+    check_edition(tmp_path, offline_media, matrix_distribution, record_property, minor)
 
 
-def check_edition(tmp_path, runtime_factory, matrix_distribution, record_property, minor):
-    site, interpreter, manifest = runtime_factory(minor)
-    assert manifest['python_minor'] == minor and manifest['abi'] == NUMPY[minor]['abi']
+def check_edition(tmp_path, offline_media, matrix_distribution, record_property, minor):
+    matrix, adapter = offline_media
+    interpreter = matrix['interpreters'][minor]
     run = fresh_cli(interpreter, minor, matrix_distribution[0], tmp_path, ['version', '--format=json'])
     assert run.returncode == 0, (run.stdout, run.stderr)
     core = json.loads(run.stdout)['result']
     assert core['runtime']['python_version'] == interpreter['version']
-    assert core['build_sha256'] == manifest['core_build']['build_sha256']
+    record = literal(adapter['adapter/specroad/_build.py'], 'BUILD_METADATA')
+    assert record['build_sha256'] == core['build_sha256']
+    package = tmp_path / (NUMPY[minor]['abi'] + '.zip')
+    package.write_bytes(language_member(adapter, matrix['wheelhouse'], minor, record))
+    directory = tmp_path / 't10-evidence'
+    manifest, result, receipt, isolation = offline_edition(ROOT, directory, package, minor, interpreter,
+                                                       core['build_sha256'])
+    assert isolation['socket_families_denied'] == ['unix', 'ipv4', 'ipv6']
+    record_property('offline_package_isolation', json.dumps({'package_sha256': receipt['package_sha256'],
+                                                             'isolation': isolation}, sort_keys=True))
+    assert manifest['python_minor'] == minor and manifest['abi'] == NUMPY[minor]['abi']
+    assert receipt['package_sha256'] == sha256(package.read_bytes()).hexdigest()
+    assert receipt['probe']['python_version'] == interpreter['version']
+    assert receipt['passed'] and receipt['release_approved'] is False
+    assert receipt['resources']['policy_id'] == 'RESOURCE-FINAL-809'
+    assert json.loads((directory / 'offline-package.json').read_bytes()) == receipt
+    record_property('offline_package_acceptance', json.dumps(receipt, sort_keys=True))
     dependencies = {row['name']: row['version'] for row in manifest['dependencies']}
-    directory = tmp_path/'t10-evidence'
-    result = evaluate(ROOT, directory, interpreter['executable'], site)
     assert json.loads((directory/'outcome.json').read_bytes()) == result
     record_property('t10_corpus_observations', json.dumps(result, sort_keys=True, ensure_ascii=False))
     assert result['interpreter_sha256'] == interpreter['sha256']
