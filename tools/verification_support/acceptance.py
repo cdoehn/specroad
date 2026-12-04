@@ -89,5 +89,8 @@ This report is a development inventory, never a release authorization.
     result['analyzer_matrix'] = analyzer_matrix(rows, result['integration_matrix'], status,
         report['test_outcomes'] if status == 'current' else {})
     result['scenario_matrix'] = scenario_report(scenarios, rows, status,
-        report['test_outcomes'] if status == 'current' else {})
+        report['test_outcomes'] if status == 'current' else {}, evidence_binding={
+            'source_sha256': source, 'specification_sha256': catalog.specification_sha256,
+            'catalog_sha256': catalog.catalog_sha256, 'collection_sha256': result['collection_sha256'],
+            'report_sha256': result['evidence_sha256'], 'selected_run': result['selected_run']})
     return result

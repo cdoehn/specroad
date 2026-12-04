@@ -63,7 +63,11 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
                 and not row['open_items']),
             original_requirement_accepted=False)
         rows.append(row)
-    scenarios = scenario_report(load_scenarios(root, collection, rows, integration), rows, 'current', actual)
+    scenarios = scenario_report(load_scenarios(root, collection, rows, integration), rows, 'current', actual,
+        evidence_binding={'source_sha256': source, 'base_commit': head, 'commit_id': test_plan['commit_id'],
+            'specification_sha256': inventory['specification_sha256'], 'catalog_sha256': inventory['catalog_sha256'],
+            'collection_sha256': inventory['collection_sha256'], 'selection_sha256': proof['selection_sha256'],
+            'observations_sha256': proof['observations_sha256']})
     if test_plan['commit_id'] in ('20.b.W', '20.b.R', '20.b.C') and (
             scenarios is None or not scenarios['all_automated_scenarios_passed']):
         raise CatalogError('20.b needs every current public workflow and its complete automated TC scope')

@@ -32129,6 +32129,9 @@
     "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine[3.14]",
     "tests/test_analyzer_matrix_evidence.py::test_a_current_core_observation_does_not_cover_another_runtime_or_distribution",
     "tests/test_functional_scenarios.py::test_local_and_transferred_project_allocate_independent_artifacts",
-    "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement"
+    "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
+    "tests/test_functional_scenarios.py::test_denied_and_stale_edits_preserve_the_last_published_revision",
+    "tests/test_scenario_evidence.py::test_a_success_label_requires_native_evidence_and_every_selected_result",
+    "tests/test_scenario_evidence.py::test_partial_or_stale_observations_cannot_complete_a_scenario"
   ]
 }

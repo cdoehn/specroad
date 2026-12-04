@@ -3,6 +3,7 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1",
     "SR-FIX-NATIVE-PLAN-AUTHORING-v1",
     "SR-FIX-OWNED-TEMP-v1"
   ],
@@ -97,6 +98,8 @@
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Follow a native requirement through dry-run, committed publication, fresh reader, verified bundle and idempotent retry. The scenario inventory retains the complete automated TC scope for each public workflow.",
+    "Attempt the unauthorized edit and a stale revision against the actual earlier write. Validate native exit codes and every owned file.",
+    "Keep failed, missing and stale native outcomes distinct. Scope hashes and the selected original report identify which technical evidence was actually observed.",
     "Create and replay independent writes in the local origin and a verified transferred copy. Both retain separate random identities with no central allocation."
   ],
   "test_case_format_version": 1,
@@ -124,7 +127,10 @@
     "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[missing_inventory]",
     "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[stale_collection]",
     "tests/test_acceptance_regressions_right.py::test_selection_cannot_hide_missing_or_stale_contract_inputs[wrong_commit]",
+    "tests/test_functional_scenarios.py::test_denied_and_stale_edits_preserve_the_last_published_revision",
     "tests/test_functional_scenarios.py::test_local_and_transferred_project_allocate_independent_artifacts",
-    "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement"
+    "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
+    "tests/test_scenario_evidence.py::test_a_success_label_requires_native_evidence_and_every_selected_result",
+    "tests/test_scenario_evidence.py::test_partial_or_stale_observations_cannot_complete_a_scenario"
   ]
 }

@@ -14,7 +14,8 @@ def load_scenarios(root, collection, cases, integration):
     if not path.exists() and not path.is_symlink():
         return None
     data, digest = read_object(path)
-    if (data.get('format_version') != 1 or data.get('specification_sha256') != collection['specification_sha256']
+    if (set(data) != {'format_version', 'specification_sha256', 'scenarios'}
+            or type(data.get('format_version')) is not int or data['format_version'] != 1 or data.get('specification_sha256') != collection['specification_sha256']
             or not isinstance(data.get('scenarios'), list) or len(data['scenarios']) != 54
             or integration is None):
         raise CatalogError('Incomplete functional scenario inventory')
@@ -27,11 +28,21 @@ def load_scenarios(root, collection, cases, integration):
     bound = []
     for index, row in enumerate(data['scenarios'], 1):
         scenario, evidence = 'SR-SCN-%04d' % index, 'SR-E2E-%04d' % index
+        if type(row) is not dict or set(row) != {'scenario_id', 'evidence_id', 'test_case_ids', 'workflow_nodes'}:
+            raise CatalogError('Malformed functional scenario: ' + scenario)
         case_ids, nodes = row['test_case_ids'], row['workflow_nodes']
+        if any(type(items) is not list or any(type(v) is not str for v in items)
+               for items in (case_ids, nodes)):
+            raise CatalogError('Invalid functional scenario identities: ' + scenario)
         if (row['scenario_id'] != scenario or row['evidence_id'] != evidence
                 or not case_ids or case_ids != sorted(set(case_ids)) or not set(case_ids) <= by_case.keys()
                 or not nodes or nodes != sorted(set(nodes)) or any(node not in families for node in nodes)):
             raise CatalogError('Unknown scenario, requirement case or public workflow: ' + scenario)
+        for name in case_ids:
+            case = by_case[name]
+            if not case['test_ids'] and not (case.get('not_automated_by_user_policy') == 'TD-001'
+                                              and case.get('method') == 'manual_presentation'):
+                raise CatalogError('Required behavior has no executable case: ' + name)
         minimum[scenario] = case_ids
         workflows = set().union(*(families[node] for node in nodes))
         if index >= 47:
@@ -45,9 +56,19 @@ def load_scenarios(root, collection, cases, integration):
     return digest, bound
 
 
-def scenario_report(loaded, cases, status, actual):
+def scenario_report(loaded, cases, status, actual, *, evidence_binding=None):
     if loaded is None:
         return None
+    if status not in ('current', 'stale', 'invalid', 'not_supplied'):
+        raise CatalogError('Invalid native scenario observation state')
+    if status == 'current':
+        required = {'source_sha256', 'specification_sha256', 'catalog_sha256', 'collection_sha256'}
+        if (type(evidence_binding) is not dict or not required <= evidence_binding.keys()
+                or not ({'report_sha256', 'selected_run'} <= evidence_binding.keys()
+                        or {'selection_sha256', 'observations_sha256', 'base_commit', 'commit_id'} <= evidence_binding.keys())
+                or any(type(value) is not str or len(value) != 64 or set(value) - set('0123456789abcdef')
+                       for key, value in evidence_binding.items() if key.endswith('_sha256'))):
+            raise CatalogError('A current scenario report needs its native execution binding')
     inventory_sha256, scopes = loaded
     original = {case['test_case_id']: case for case in cases}
     result = []
@@ -70,6 +91,10 @@ def scenario_report(loaded, cases, status, actual):
             'workflow_test_ids_sha256': sha256(json_bytes(sorted(workflows))),
             'missing_workflow_test_ids': sorted(workflows - seen),
             'failed_test_ids': failed,
+            'failed_case_ids': [c['test_case_id'] for c in cases_in_scope
+                                if set(failed).intersection(c['test_ids'])],
+            'missing_test_ids_sha256': sha256(json_bytes(sorted(missing))),
+            'observed_outcomes_sha256': sha256(json_bytes({n: actual[n] for n in seen})) if seen else None,
             'incomplete_case_ids': [c['test_case_id'] for c in cases_in_scope
                                     if missing.intersection(c['test_ids'])],
             'pending_case_ids': [c['test_case_id'] for c in cases_in_scope
@@ -78,5 +103,6 @@ def scenario_report(loaded, cases, status, actual):
                                          if c.get('policy_excluded_scope') or c.get('not_automated_by_user_policy')],
             'original_requirements_accepted': False})
     return {'inventory_sha256': inventory_sha256, 'scenarios': result,
+            'evidence_binding': dict(evidence_binding) if status == 'current' else None,
             'all_automated_scenarios_passed': all(r['technical_status'] == 'passed' for r in result),
             'release_approved': False}

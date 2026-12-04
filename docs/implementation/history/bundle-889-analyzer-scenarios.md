@@ -9,3 +9,5 @@ Das saubere Result von Bundle 888 (SHA-256 `54f73d4eb640176022b27e3ef838bbea6728
 19.y.C bündelt den Aufbau der geprüften Offlineinstallationen pro ABI. Der Test mit verändertem Modell verwendet ein eigenes Verzeichnis. Eingaben, separate Prozesse, Paketprüfungen, Fehleroracles und das Pflichtgate aus R bleiben erhalten.
 
 20.b.W verbindet alle 54 öffentlichen Szenariowege mit ihren SR-E2E-Identitäten und den genauen SR-TC-Mindestumfängen aus § 15.6. Jede benötigte native Testidentität wird pro Gate einmal ausgewählt. Die Auswertung weist offene menschliche Anteile und fehlende Beobachtungen aus.
+
+20.b.R prüft fehlende, veraltete, negative und nicht zugelassene Nachweise. Für jede Szenariokette bleiben die konkreten Tests und die exakten nichtautomatisierten Teile sichtbar.

@@ -37,6 +37,25 @@ def test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement(tmp_pat
     assert files(root) == after
 
 
+def test_denied_and_stale_edits_preserve_the_last_published_revision(tmp_path):
+    original = requirement(1)
+    root = setup(tmp_path/'project', with_plan=False,
+                 artifacts=[record_value('document'), original])
+    edit = ['artifact', 'update', original['id'], '--expected-revision', '1',
+            '--set', '/title="Published title"']
+    before = files(root)
+    denied = run(root, edit, authority=None)
+    assert denied.exit_code == 7 and files(root) == before
+    published = run(root, [*edit, '--request-id', 'scenario-edit'])
+    assert published.exit_code == 0, published.as_dict()
+    after = files(root)
+    stale = run(root, [*edit[:-1], '/title="Obsolete title"', '--request-id', 'scenario-stale'])
+    assert stale.exit_code == 3, stale.as_dict()
+    stored = json.loads(after[artifact_path('requirement', original['id'], 'SR')])
+    assert stored['title'] == 'Published title' and stored['revision'] == 2
+    assert files(root) == after
+
+
 def test_local_and_transferred_project_allocate_independent_artifacts(tmp_path):
     from specroad.model.canonical import canonical_json_bytes
     from support.analyzer_roundtrip import install_owned_files

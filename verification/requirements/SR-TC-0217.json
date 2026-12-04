@@ -101,7 +101,8 @@
     "Exercise same/conflicting historical requests before new allocation/plan/lock, actor and host refusals, unrelated invalid model data and missing required semantic gates.",
     "Exercise collisions in current/archive/reserved IDs under real cross-process mutex exclusion; malformed draft fields, specialized records and inconsistent inventories must refuse before allocation. Check entropy failures, foreign writer/base state and injected failures before/after real target moves, preserving recovery evidence and blocking blind retries.",
     "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev.",
-    "Follow a native requirement through dry-run, committed publication, fresh reader, verified bundle and idempotent retry. The scenario inventory retains the complete automated TC scope for each public workflow."
+    "Follow a native requirement through dry-run, committed publication, fresh reader, verified bundle and idempotent retry. The scenario inventory retains the complete automated TC scope for each public workflow.",
+    "Attempt the unauthorized edit and a stale revision against the actual earlier write. Validate native exit codes and every owned file."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0217",
@@ -235,6 +236,7 @@
     "tests/test_artifact_creation_right.py::test_writer_revalidates_required_draft_fields_before_lock_or_entropy[null-test-test_identity]",
     "tests/test_artifact_creation_right.py::test_writer_revalidates_required_draft_fields_before_lock_or_entropy[null-verification-method]",
     "tests/test_artifact_creation_right.py::test_writer_revalidates_required_draft_fields_before_lock_or_entropy[null-view-scope_descriptor]",
+    "tests/test_functional_scenarios.py::test_denied_and_stale_edits_preserve_the_last_published_revision",
     "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
     "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry",
     "tests/test_native_authoring_cli.py::test_raw_option_order_is_preserved_through_registry_execute",
