@@ -28,7 +28,7 @@ def test_real_default_worker_on_the_entire_frozen_edition(
     check_edition(tmp_path, offline_media, matrix_distribution, record_property, '3.14')
 
 
-@pytest.mark.parametrize('minor', ['3.10', '3.11', '3.12', '3.13'])
+@pytest.mark.parametrize('minor', tuple(minor for minor in NUMPY if minor != '3.14'))
 def test_frozen_edition_on_other_supported_minors(
         tmp_path, offline_media, matrix_distribution, record_property, minor):
     check_edition(tmp_path, offline_media, matrix_distribution, record_property, minor)

@@ -42,7 +42,7 @@ def test_original_wheels_bind_adapter_model_licenses_and_inventory(offline_packa
             assert sha256(archive.read(item['wheel'])).hexdigest() == item['sha256']
 
 
-@pytest.mark.parametrize('minor', ['3.10','3.11','3.12','3.13','3.14'])
+@pytest.mark.parametrize('minor', tuple(NUMPY))
 def test_missing_exact_wheel_is_explicit_and_does_not_use_another_abi(tmp_path, minor):
     with pytest.raises(ValueError, match='Missing offline wheel'):
         build_language(ROOT / 'src', tmp_path, minor, tmp_path/'out.zip')

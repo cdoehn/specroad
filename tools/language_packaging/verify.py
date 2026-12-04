@@ -111,13 +111,17 @@ print(json.dumps(dict(python_minor=minor, python_version=platform.python_version
 def install_verified(site, manifest, files):
     """Populate an exclusively created site from verified package members."""
     site.mkdir()
-    payload={name[len('adapter/'):]:data for name,data in files.items() if name.startswith('adapter/')}
-    for name,row in {'numpy':NUMPY[manifest['python_minor']],'py3langid':LANGID}.items():
-        parts=wheel_files(files['wheels/'+row['filename']],name,row)
-        if payload.keys() & parts.keys(): raise ValueError('Overlapping wheel files')
+    payload = {name.removeprefix('adapter/'): data for name, data in files.items()
+               if name.startswith('adapter/')}
+    for name, row in {'numpy': NUMPY[manifest['python_minor']], 'py3langid': LANGID}.items():
+        parts = wheel_files(files['wheels/' + row['filename']], name, row)
+        if payload.keys() & parts.keys():
+            raise ValueError('Overlapping wheel files')
         payload.update(parts)
-    for name,data in payload.items():
-        dest=site/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+    for name, data in payload.items():
+        dest = site / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
 
 
 def probe_site(site, manifest, interpreter):

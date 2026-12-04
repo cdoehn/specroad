@@ -11,3 +11,5 @@ Das Result von Bundle 889 mit SHA-256 `7313d999485d79834f4b1c27a661870c788e2d862
 20.k.W prüft das angebotene Offline-Archiv jeder x86-64-ABI in einer leeren Installation. Dieselben 225 eingefrorenen Texte laufen je ABI einmal. Archiv, Manifest, Lizenzen, Originalwheels, Modell und separater Core werden mit den Beobachtungen gebunden. Die Messpflicht nach RESOURCE-FINAL-809 bleibt für den endgültigen Build offen.
 
 20.k.R weist fehlende Wheels, inkompatibles NumPy, Modell-, ABI- und Core-Abweichungen vor einer positiven Abnahme zurück. Die Ressourcenprüfung unterscheidet Parent- und Worker-RSS, gleichzeitigen Gesamt-RSS und Gesamtprozess-CPU. Historische Messwerte bleiben beim gemessenen Build.
+
+20.k.C nutzt dieselbe geprüfte Installations- und Probeimplementierung für Paket- und Adapterprüfungen. Alle fünf eigenständigen ABI-Läufe, der gemischte Planpfad und die vollständigen W/R-Fehleroracles bleiben Pflicht. Es folgen die Bedienabnahme in 20.l und der abschließende Ressourcennachweis in 20.n.

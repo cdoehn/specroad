@@ -1,5 +1,6 @@
 """Actual existing isolated library; no fabricated Plan language-quality claim."""
 import pytest
+from language_packaging.inventory import NUMPY
 
 from specroad.analyzers.subjects import request_from_project
 from specroad.analyzers.file_adapter import default_inputs
@@ -10,7 +11,7 @@ from support.plan_language import project, PLAN, ENTRY
 from support.read_only import inventory
 
 
-@pytest.mark.parametrize('minor',['3.10','3.11','3.12','3.13','3.14'])
+@pytest.mark.parametrize('minor',tuple(NUMPY))
 def test_existing_real_adapter_preserves_native_mixed_plan_subjects(tmp_path,monkeypatch,runtime_factory,minor):
     root=tmp_path/'project'; _,_,requirement,_=project(root)
     supplied=default_inputs({})

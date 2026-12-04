@@ -279,7 +279,7 @@ else:
 '''
 
 
-@pytest.mark.parametrize('minor', ['3.10', '3.11', '3.12', '3.13', '3.14'])
+@pytest.mark.parametrize('minor', tuple(NUMPY))
 def test_original_backend_and_failures_on_each_supported_runtime(tmp_path, minor):
     matrix = load_runtime_matrix()
     # This case corrupts its own model; it needs a private writable installation.
