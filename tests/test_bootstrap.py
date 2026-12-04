@@ -201,6 +201,8 @@ def observe(event, args):
 sys.addaudithook(observe)
 from specroad.cli.application import dispatch
 assert dispatch(['--help']) == 0
+assert dispatch(['plan', 'entry', 'add', '--help']) == 0
+assert dispatch(['create', '-h', '--format=json']) == 0
 assert dispatch(['version']) == 0
 assert effects == []
 '''

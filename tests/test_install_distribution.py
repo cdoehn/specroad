@@ -59,3 +59,17 @@ def test_matrix_requires_distinct_reader_accounts(monkeypatch):
     monkeypatch.setattr(matrix.Path, 'iterdir', lambda _p:iter([Path('lo')]))
     with pytest.raises(ValueError, match='different'):
         matrix.fresh_container([SimpleNamespace(pw_uid=1000)]*2)
+
+def test_installer_help_finishes_before_host_or_manager_access(monkeypatch, tmp_path):
+    import install_specroad
+    def forbidden(*args, **kwargs):
+        pytest.fail("installer help attempted an operating action")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(install_specroad.os, "geteuid", forbidden)
+    monkeypatch.setattr(install_specroad.shutil, "which", forbidden)
+    monkeypatch.setattr(install_specroad.subprocess, "run", forbidden)
+    for spelling in ("--help", "-h"):
+        with pytest.raises(SystemExit) as caught:
+            install_specroad.main([spelling])
+        assert caught.value.code == 0
+    assert list(tmp_path.iterdir()) == []

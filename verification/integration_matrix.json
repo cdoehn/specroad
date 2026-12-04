@@ -13045,11 +13045,14 @@
       "contract": "Every command class shares the complete JSON envelope; help/parse/no-project/export/large-file results stay separate.",
       "test_files": [
         "tests/test_force_contract.py",
+        "tests/test_help_paths.py",
         "tests/test_legacy_cli_completion.py",
         "tests/test_plan_cli_output.py",
         "tests/test_plan_cli_output_right.py"
       ],
       "test_ids": [
+        "test_bootstrap.BootstrapRobustnessTests.test_instrumented_bootstrap_performs_no_project_reads_scans_or_processes",
+        "test_cli.EntryPointTests.test_module_and_zipapp_have_same_exit_and_file_effects",
         "tests/test_force_contract.py::test_every_declared_gate_class_keeps_its_negative_finding[False-actor]",
         "tests/test_force_contract.py::test_every_declared_gate_class_keeps_its_negative_finding[False-analyzer_policy]",
         "tests/test_force_contract.py::test_every_declared_gate_class_keeps_its_negative_finding[False-approval]",
@@ -13112,6 +13115,9 @@
         "tests/test_force_contract.py::test_public_force_api_is_importable_after_independent_specialists[specroad.planning.relations]",
         "tests/test_force_contract.py::test_public_force_api_is_importable_after_independent_specialists[specroad.verification]",
         "tests/test_force_contract.py::test_unknown_command_never_becomes_force_success",
+        "tests/test_help_paths.py::test_catalog_paths_aliases_and_children_share_one_bootstrap_contract",
+        "tests/test_help_paths.py::test_help_never_consumes_data_or_masks_unknown_input",
+        "tests/test_help_paths.py::test_leaf_parameters_variants_effects_and_exits_follow_the_actual_registry",
         "tests/test_legacy_cli_completion.py::test_bad_verification_descriptor_never_becomes_a_coverage_success",
         "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[lint]",
         "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[validate]",

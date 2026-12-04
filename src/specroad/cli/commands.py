@@ -16,17 +16,8 @@ def _published_result(invocation, payload):
 
 
 def _help(invocation) -> CommandResult:
-    return _published_result(invocation, {
-        "usage": "specroad --help [--format pretty|json] [--no-color] [--quiet]",
-        "options": [{"flag": "--format", "values": ["pretty", "json"]},
-                    {"flag": "--no-color"}, {"flag": "--quiet"}],
-        "commands": [{"command_id": cmd.command_id, "words": list(cmd.words),
-                      "aliases": [list(alias) for alias in cmd.aliases]}
-                     for cmd in invocation.registry.commands],
-        "exit_codes": {"0": "completed", "2": "invalid usage", "4": "internal error", "5": "I/O failure"},
-        "examples": ["specroad --help", "specroad version --format json"],
-        "scope": "Core bootstrap and environment diagnosis; model operations remain separate.",
-    })
+    from .help_pages import help_page
+    return _published_result(invocation, help_page(invocation.registry, invocation.arguments.get("path", ())))
 
 
 def _distribution_result(invocation, producer) -> CommandResult:
@@ -412,6 +403,7 @@ def builtin_registry() -> CommandRegistry:
         command_class=CommandClass.READ_ONLY,
         preflight_profile=PreflightProfile.BOOTSTRAP,
         effect_scope=EffectScope.NONE, handler=_help,
+        positionals=(PositionalSpec("path", required=False, repeatable=True),),
         protocol=CommandProtocol("help-v1", {"command_id": "help", "options": {"--format": "json"}},
             work=WorkContract("registry_projection", ("command_registry",))),
         options=(OptionSpec("--format", takes_value=True, choices=("pretty", "json")),

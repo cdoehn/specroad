@@ -60,6 +60,19 @@ class EntryPointTests(unittest.TestCase):
             c = run_process(["-I", "-S", "-B", str(module), "--help"], project)
             for result in (a, b, c):
                 self.assertEqual(result.returncode, 0, result.stderr)
+            # Reuse the same distribution for all nested bootstrap forms.
+            import json
+            help_args = ["plan", "entry", "add", "-h", "--format", "json"]
+            launchers = ((["-E", "-S", "-B", "-m", "specroad"], module),
+                         (["-I", "-S", "-B", str(archive)], project),
+                         (["-I", "-S", "-B", str(module)], project))
+            pages = []
+            for prefix, cwd in launchers:
+                observed = run_process([*prefix, *help_args], cwd, capture=True)
+                self.assertEqual(observed.returncode, 0, observed.stderr)
+                pages.append(json.loads(observed.stdout)["result"])
+            self.assertEqual(pages[0]["topic"]["command_id"], "plan.entry.add")
+            self.assertEqual(pages, [pages[0]] * len(launchers))
             self.assertEqual(project_before, files_under(project))
             self.assertEqual(distribution_before, files_under(root / "build"))
 

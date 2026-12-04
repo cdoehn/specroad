@@ -230,9 +230,26 @@ def _fields(schema_id):
                         "operation": nonempty, "observed_binding": True, "requested_binding": True,
                         "effect": nonempty}))})}, extra=True)})
     if schema_id == "help-v1":
-        return _object({"usage": text, "options": _array(_object({"flag": text, "values": strings}, ("flag",))),
+        exits = {"type": "object", "additionalProperties": text}
+        operation = {"preflight": text, "requires_project": boolean, "requires_git": boolean,
+                     "effect_scope": text, "prerequisites": strings, "effects": strings, "formats": strings,
+                     "output": text, "result_schema": text, "exit_codes": exits}
+        parameter = {"datatype": text, "required": boolean, "repeatable": boolean, "choices": strings,
+                     "description": text}
+        argument = _object({**parameter, "name": text, "kind": {"const": "positional"}},
+                           ("name", "kind", "datatype", "required", "choices", "description"))
+        option = _object({**parameter, "flag": text, "values": strings, "excludes": strings}, ("flag",))
+        topic = _object({"kind": {"enum": ["root", "group", "command"]}, "path": strings,
+                         "command_id": _nullable(text), "aliases": _array(strings),
+                         "children": _array(_object({"words": strings, "canonical": strings, "purpose": text})),
+                         "parameters": _array(argument), "operation": _object(operation),
+                         "variants": _array(_object({**operation, "selector": text, "when": obj,
+                                                     "required_options": strings, "example": text})),
+                         "notes": strings})
+        return _object({"usage": text, "options": _array(option),
             "commands": _array(_object({k: surface[k] for k in ("command_id", "words", "aliases")})),
-            "exit_codes": {"type": "object", "additionalProperties": text}, "examples": strings, "scope": text})
+            "exit_codes": exits, "examples": strings, "scope": text, "topic": topic},
+            ("usage", "options", "commands", "exit_codes", "examples", "scope"))
     if schema_id == 'work-command-v1':
         return _object({'format_version': {'const': 'work-command-v1'},
             'operation': {'enum': ['status', 'resume', 'prompt', 'export', 'restore', 'cancel']},

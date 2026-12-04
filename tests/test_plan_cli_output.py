@@ -69,6 +69,12 @@ def test_actual_self_description_results_keep_all_data_for_both_presenters(tmp_p
         document=result.as_dict();seen=[];encode=json.dumps
         with monkeypatch.context() as context:
             context.setattr('specroad.cli.presentation.json.dumps',lambda value,**kw:seen.append(value) or encode(value,**kw))
+            if command_id == 'help':
+                from specroad.cli.help_display import render_help
+                def observe_help(writer, stream, page):
+                    seen.append(page)
+                    return render_help(writer, stream, page)
+                context.setattr('specroad.cli.presentation.render_help', observe_help)
             PrettyRenderer(StringIO(),StringIO(),quiet=True).finish(result)
         for key in ('result','summary'):
             assert document[key] in seen

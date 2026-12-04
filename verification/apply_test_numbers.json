@@ -32144,6 +32144,10 @@
     "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-abi]",
     "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-core]",
     "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-model]",
-    "tests/test_offline_resource_roles.py::test_separate_rss_peaks_do_not_replace_the_simultaneous_total"
+    "tests/test_offline_resource_roles.py::test_separate_rss_peaks_do_not_replace_the_simultaneous_total",
+    "tests/test_help_paths.py::test_catalog_paths_aliases_and_children_share_one_bootstrap_contract",
+    "tests/test_help_paths.py::test_help_never_consumes_data_or_masks_unknown_input",
+    "tests/test_help_paths.py::test_leaf_parameters_variants_effects_and_exits_follow_the_actual_registry",
+    "tests/test_install_distribution.py::test_installer_help_finishes_before_host_or_manager_access"
   ]
 }

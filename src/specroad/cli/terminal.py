@@ -54,6 +54,11 @@ class TerminalWriter:
         colors = {"title": "1;36", "success": "1;32", "warning": "1;33", "error": "1;31", "muted": "2", "phase": "36"}
         return "\033[" + colors[style] + "m" + text + "\033[0m" if self.policy.color else text
 
+    def literal(self, stream, text):
+        """Keep a shell example on one physical line for copy/paste."""
+        stream.write(_safe(text) + "\n")
+        stream.flush()
+
     def line(self, stream, text="", *, style=None, prefix=""):
         width = max(12, self.policy.width - len(prefix))
         lines = _safe(text).splitlines() or [""]

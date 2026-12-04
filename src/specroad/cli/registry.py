@@ -129,11 +129,20 @@ class CommandRegistry:
                 item.encode('utf-8')
         except UnicodeError as error:
             raise CommandUsageError("Argument vector is not valid Unicode") from error
+        help_command = self._commands.get("help")
+        is_help = (help_command is not None and help_command.protocol is not None
+                   and help_command.protocol.result_schema == "help-v1")
+        if is_help and ("--help" in arguments or "-h" in arguments):
+            from .help_topics import parse_help
+            addressed = parse_help(self, help_command, tuple(arguments))
+            if addressed is not None:
+                return addressed
         candidates = []
         for route, command in self._routes.items():
             try:
                 ordered = []
-                values, positions = bind_options(tuple(arguments), route, command.options, command.positionals, ordered=ordered)
+                positionals = () if is_help and command is help_command else command.positionals
+                values, positions = bind_options(tuple(arguments), route, command.options, positionals, ordered=ordered)
             except CommandUsageError:
                 continue
             candidates.append(Invocation(self._bound_variant(command, values), values, arguments=positions, option_order=tuple(ordered), raw_arguments=tuple(arguments)))

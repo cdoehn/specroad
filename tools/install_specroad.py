@@ -50,14 +50,37 @@ def admin_executable(path):
     return path
 
 
+def installer_examples():
+    lines = ["Install uv or pipx and a supported CPython 3.10-3.14 on Linux x86-64.",
+             "Run the examples from the installer directory. Place the released wheels in ./wheels.",
+             "For a language installation, include the",
+             "verified wheels for the interpreter ABI and add --language to the install command.",
+             "Run user actions as the intended account with ~/.local/bin on PATH. System actions",
+             "require an administrator, a trusted installer, wheelhouse, manager and shared Python.",
+             "System uv uses /opt/uv/tools and pipx uses /opt/pipx. Both expose /usr/local/bin/specroad.",
+             "Choose one manager for each command directory. Run specroad version to check the result."]
+    for manager in ("uv", "pipx"):
+        for scope in ("user", "system"):
+            lines.extend(("", f"{manager} / {scope}"))
+            prefix = "sudo " if scope == "system" else ""
+            for action in ("install", "upgrade", "uninstall"):
+                wheel = " --wheelhouse ./wheels" if action != "uninstall" else ""
+                lines.append(f"{prefix}python3 {Path(__file__).name} {action} --manager {manager} --scope {scope}{wheel}")
+    return "\n".join(lines)
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('action', choices=('install', 'upgrade', 'uninstall'))
-    parser.add_argument('--manager', required=True, choices=('uv', 'pipx'))
-    parser.add_argument('--scope', required=True, choices=('user', 'system'))
-    parser.add_argument('--wheelhouse', type=Path)
-    parser.add_argument('--python', type=Path)
-    parser.add_argument('--language', action='store_true', help='Install the optional language extra')
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     epilog=installer_examples())
+    parser.add_argument('action', choices=('install', 'upgrade', 'uninstall'),
+                        help='Create, update or remove the managed SpecRoad environment.')
+    parser.add_argument('--manager', required=True, choices=('uv', 'pipx'), help='Already installed tool manager.')
+    parser.add_argument('--scope', required=True, choices=('user', 'system'), help='Personal or shared installation.')
+    parser.add_argument('--wheelhouse', type=Path, help='Local release wheels, required for install and upgrade.')
+    parser.add_argument('--python', type=Path, help='Absolute interpreter for install. Defaults to the running '
+                        'Python for user scope and /usr/bin/python3 for system scope.')
+    parser.add_argument('--language', action='store_true', help='Install the optional language extra (install only).')
     args = parser.parse_args(argv)
     if (args.python is not None or args.language) and args.action != 'install':
         parser.error('--python and --language apply to install only')

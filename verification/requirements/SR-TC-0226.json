@@ -93,7 +93,8 @@
     "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash.",
     "20.h.R: full six-reader CLI/request parity in fresh cwd for both distributions/all minors; real no-pip unactivated venvs, structured missing-input failures and unavailable python-bundled profiles; all W cases retained.",
     "20.h correction: each real Python/module-or-PYZ row validates a native goal-only input completely; the unchanged document/configuration roundtrip input must refuse completeness with exactly its unavailable semantic gates. All transport, synthetic review, dry-run/apply and independent target-hash checks remain required.",
-    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."
+    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence.",
+    "Request the standalone installer help on an empty root before any manager lookup, process or administrative action."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0226",
@@ -168,6 +169,7 @@
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.12]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.13]",
     "tests/test_acceptance_python_matrix_right.py::test_unactivated_no_pip_environment_runs_the_same_distribution[pyz-3.14]",
+    "tests/test_install_distribution.py::test_installer_help_finishes_before_host_or_manager_access",
     "tests/test_install_distribution.py::test_language_extra_is_part_of_the_original_named_requirement",
     "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-pipx]",
     "tests/test_install_distribution.py::test_manager_owns_each_lifecycle_action[install-system-uv]",

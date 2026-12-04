@@ -4,6 +4,7 @@ import json
 
 from .results import CommandResult, FailureKind, ResultStatus, normalize_result
 from .terminal import DisplayPolicy, TerminalWriter
+from .help_display import render_help
 
 
 class PrettyRenderer:
@@ -56,7 +57,9 @@ class PrettyRenderer:
         if not self.quiet:
             self._line(stream, "SpecRoad  /  " + outcome.command, style="title")
             self._line(stream, ("─" if self.unicode else "-") * self.width, style="muted")
-        if payload is not None:
+        if outcome.command == "help" and isinstance(payload, dict) and "topic" in payload:
+            render_help(self._terminal, stream, payload)
+        elif payload is not None:
             self._line(stream, json.dumps(payload, ensure_ascii=True, indent=2, allow_nan=False))
         if document['project'] is not None:
             self._line(stream, "Project", style="title")

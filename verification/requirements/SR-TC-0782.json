@@ -34,11 +34,17 @@
   },
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
-    "Complete public command inventory, pretty/json shared semantic outcomes, real plan inspection, export payload separation, early errors, complete diagnostics/Force/Impact, external and large results."
+    "Complete public command inventory, pretty/json shared semantic outcomes, real plan inspection, export payload separation, early errors, complete diagnostics/Force/Impact, external and large results.",
+    "Resolve every help path from the registered command tree, bind each shell example, compare canonical variants and reject invalid requests. Exercise native bootstrap and the distribution entry points with intact result data."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0782",
   "test_ids": [
+    "test_bootstrap.BootstrapRobustnessTests.test_instrumented_bootstrap_performs_no_project_reads_scans_or_processes",
+    "test_cli.EntryPointTests.test_module_and_zipapp_have_same_exit_and_file_effects",
+    "tests/test_help_paths.py::test_catalog_paths_aliases_and_children_share_one_bootstrap_contract",
+    "tests/test_help_paths.py::test_help_never_consumes_data_or_masks_unknown_input",
+    "tests/test_help_paths.py::test_leaf_parameters_variants_effects_and_exits_follow_the_actual_registry",
     "tests/test_plan_cli_output.py::test_actual_self_description_results_keep_all_data_for_both_presenters[capabilities]",
     "tests/test_plan_cli_output.py::test_actual_self_description_results_keep_all_data_for_both_presenters[command.describe]",
     "tests/test_plan_cli_output.py::test_actual_self_description_results_keep_all_data_for_both_presenters[help]",

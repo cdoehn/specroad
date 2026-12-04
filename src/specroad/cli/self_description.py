@@ -31,6 +31,39 @@ def output_formats(command):
     return next((list(opt.choices) for opt in command.options if opt.flag == "--format"), ["pretty"])
 
 
+def command_parameters(command):
+    return [{"name": arg.name, "kind": "positional",
+             "datatype": "string_array" if arg.repeatable else "string",
+             "required": arg.required, "choices": list(arg.choices),
+             **({"repeatable": True} if arg.repeatable else {})} for arg in command.positionals]
+
+
+def command_options(command):
+    return [{"flag": opt.flag, "datatype": "string" if opt.takes_value else "boolean",
+             "repeatable": opt.repeatable, "required": opt.required,
+             "choices": list(opt.choices), "excludes": sorted(opt.excludes)}
+            for opt in sorted(command.options, key=lambda item: item.flag)]
+
+
+def command_exit_codes(command):
+    return sorted(set(command.protocol.handler_exit_codes) | {2, 4, 5})
+
+
+def variant_condition(variant):
+    name = variant.command_id
+    if name.startswith("analyzer."):
+        required = {"required": ["--project"]}
+        if name == "analyzer.run":
+            return {"anyOf": [required, {"not": {"required": ["--request"]}}]}
+        return required
+    if name == "format":
+        return {"--check": True}
+    condition = {"--profile": ["ai-runtime"]}
+    if name == "bundle.create":
+        condition["--direction"] = variant.protocol.example.options["--direction"]
+    return condition
+
+
 def describe_command(registry, command_id):
     command, protocol = published_contract(registry, command_id)
     formats = output_formats(command)
@@ -41,13 +74,8 @@ def describe_command(registry, command_id):
         "lock_kind": protocol.lock_kind,
         "authorization": authorization_contract(protocol),
         "work": protocol.work.as_dict(),
-        "parameters": [{"name": arg.name, "kind": "positional", "datatype": "string_array" if arg.repeatable else "string",
-                        "required": arg.required, "choices": list(arg.choices),
-                        **({"repeatable":True} if arg.repeatable else {})} for arg in command.positionals],
-        "options": [{"flag": opt.flag, "datatype": "string" if opt.takes_value else "boolean",
-                     "repeatable": opt.repeatable, "required": opt.required,
-                     "choices": list(opt.choices), "excludes": sorted(opt.excludes)}
-                    for opt in sorted(command.options, key=lambda item: item.flag)],
+        "parameters": command_parameters(command),
+        "options": command_options(command),
         "mutually_exclusive": [list(pair) for pair in exclusive_pairs(command.options)],
         "stdin": {"mode": "unused", "explicit_markers": []},
         "stdout": {"formats": formats, "default_format": "pretty", "json_envelope_version": FORMAT_VERSION,
@@ -55,7 +83,7 @@ def describe_command(registry, command_id):
                    "continuation": {"supported": protocol.work.continuation_supported,
                                     "sarif_fallback": None}},
         "diagnostic_codes": sorted(set(protocol.diagnostic_codes) | {"CORE_USAGE", "CORE_INTERNAL", "CORE_ENVIRONMENT"}),
-        "exit_codes": sorted(set(protocol.handler_exit_codes) | {2, 4, 5}),
+        "exit_codes": command_exit_codes(command),
         "write_effects": {"scope": command.effect_scope.value, "required_write_paths": list(command.requires_write_paths),
                           "external_work": list(protocol.work.external_side_effects)},
         "requires_project": command.requires_project, "requires_git": command.requires_git,
@@ -65,10 +93,7 @@ def describe_command(registry, command_id):
     variants = registry.variants(command)
     if variants and command.command_id.startswith('analyzer.'):
         variant = variants[0]
-        when = {'required': ['--project']}
-        if command.command_id == 'analyzer.run':
-            when = {'anyOf': [when, {'not': {'required': ['--request']}}]}
-        result['variants'] = [{**command_surface(variant), 'when': when,
+        result['variants'] = [{**command_surface(variant), 'when': variant_condition(variant),
             'required_options': sorted(o.flag for o in variant.options if o.required),
             'effect_scope': variant.effect_scope.value, 'requires_git': variant.requires_git,
             'budget_policy_version': variant.budget_policy_version, 'work': variant.protocol.work.as_dict(),
@@ -77,12 +102,11 @@ def describe_command(registry, command_id):
             'request_schema': request_schema(variant), 'authorization': authorization_contract(variant.protocol),
             'example': variant.protocol.example.as_dict()}]
     elif variants:
-        result['variants'] = [{**command_surface(v), 'when': ({'--profile': ['ai-runtime'], '--direction': v.protocol.example.options['--direction']}
-                if v.command_id == 'bundle.create' else {'--profile': ['ai-runtime']}),
+        result['variants'] = [{**command_surface(v), 'when': variant_condition(v),
             'required_options': sorted(o.flag for o in v.options if o.required),
             'effect_scope': v.effect_scope.value, 'requires_git': v.requires_git,
             'budget_policy_version': v.budget_policy_version, 'work': v.protocol.work.as_dict(),
-            'operating_effects': ['external_private_runtime', 'patchharbor_registry_and_repository_locks',
+            'operating_effects': [] if v.command_id == 'format' else ['external_private_runtime', 'patchharbor_registry_and_repository_locks',
                                   'external_reference_and_diagnostics', 'external_create_only_handoff']
                 if v.command_id == 'bundle.create' and v.requires_git else ['explicit_external_private_workspace',
                     'standalone_runtime_private_copy', 'passive_reference_file']

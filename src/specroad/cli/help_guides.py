@@ -1,0 +1,103 @@
+"""Operating examples that supplement the registry's bound request examples."""
+
+NOTES = {
+    "help": (
+        "Run specroad, python3 -m specroad, or python3 specroad.pyz with the same arguments. "
+        "Use --help or -h after any group or command, even outside a project.",
+        "Start with version and capabilities to identify the installed build. "
+        "Use environment check before changing a project and validate to inspect current findings.",
+        "For installation, upgrade and removal, run python3 tools/install_specroad.py --help "
+        "from the release, or python3 install_specroad.py --help beside a copied installer.",
+    ),
+    "analyzer": ("Choose an analyzer from analyzer list. An external language engine needs its verified "
+                 "offline package for this Python ABI. An unavailable engine produces no classification.",),
+    "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
+                        '"owner":"product","relations":[],"extensions":{}}. Supply this file with --input. '
+                        'The authoring command allocates the identity. Field switches accept plain text for string '
+                        'fields and shell-quoted JSON for other field types.',),
+    "artifact.update": ("Use the identity and current revision from artifact show. "
+                        "For --set, quote the entire pointer and JSON value as a single shell argument.",),
+    "bundle": ("A complete project bundle can serve as a backup. A partial bundle records its selection and boundary. "
+               "Verify the original bytes, full digest and closure before extracting into a new directory.",),
+    "bundle.create": ("For an outbound AI runtime supply both release zipapps and their independent full hashes. "
+                      "For a return use the original outbound archive, its hash, the explicit proposal, the sandbox "
+                      "project and the trusted PatchHarbor zipapp. Supply an external output root and a relative output name.",
+                      "A created return identifies one ZIP and its digest. A no_changes result produces no patch. "
+                      "A registered receiving host can accept a draft. Validation, check, review and proposal apply "
+                      "are separate steps. When delivery is uncertain, first verify the original receipt and package."),
+    "change.apply": ("Retain the original change plan and the pre-write backup. After lost stdout, inspect the "
+                     "receipt for that exact request before retrying. An interrupted writer leaves its marker in place. "
+                     "Keep the original root for diagnosis and validate a separate complete checkout before further work.",),
+    "diff": ("Use HEAD for a Git base or --against-kind local with a second project directory. "
+             "Relative local paths start at the invocation directory. A missing reference or mismatched project "
+             "identity is a failed comparison.",),
+    "environment.check": ("Select the command whose prerequisites you need to inspect. "
+                          "Unknown capabilities and quotas require further evidence before a write.",),
+    "export": ("Choose a destination for exchange bytes. The JSON result identifies the export separately. "
+               "Retain the mapping and its exact digest when the exchange format needs a mapping.",),
+    "format": ("To publish normalized files, identify the actor. To inspect them, use --check with no write options.",),
+    "import": ("Keep the original exchange bytes, accompanying metadata and mapping. Inspect the plan's losses "
+               "and digest before supplying the same bindings to import apply.",),
+    "init": ("Choose a new or suitable empty destination. Inspect an existing project with project inspect.",),
+    "merge": ("Bind the three sources base, ours and theirs. Inspect merge conflicts, resolve each selected "
+              "conflict and retain the new plan digest for apply. A reopened checkbox, a delete/edit conflict "
+              "and competing sibling orders require explicit decisions.",),
+    "migrate": ("The reference-0.1-v1 source contract is version 1.0.1. Supply its explicit mapping and "
+                "target version. Missing mappings are reported in the plan.",),
+    "migrate.plan": ("Choose separate input and output roots. Supply the mapping file, actor, planning "
+                     "timestamp and plan identity. Keep the emitted plan bytes and hashes.",),
+    "migrate.apply": ("Supply the bound plan and input hashes, or a completed planning Work directory. "
+                      "Verify the full source backup before the first write. The registered host supplies "
+                      "publication authority for the transaction; reuse a request ID only for its original data.",),
+    "migrate.verify": ("Use the original transaction, plan, mapping, report and full backup with their observed "
+                       "hashes. The verification checks the current target and the historic operation separately.",),
+    "plan": ("Use native plan and entry identities from the project. The display number is editable. "
+             "Use --dry-run to inspect a proposed edit and supply only the intended changes.",),
+    "plan.create": ('Example fields.json: {"title":"Implementation","display_id":"P1","language":"en",'
+                    '"scope":{"scope_version":"scope-v1","scope_kind":"explicit","selector":{"artifact_ids":[],'
+                    '"resource_ids":[]},"configuration_id":null,"closure_profile":"core-closure-v1","boundary_policy":"closed"}}',),
+    "plan.entry.add": ('Example fields.json: {"title":"Implement export","display_id":"P1.1","language":"en",'
+                       '"entry_kind":"commit","work_kind":"implementation"}. Substitute the existing parent identity.',),
+    "plan.update": ('Example fields.json for a title change: {"title":"Revised plan"}.',),
+    "plan.entry.update": ('Example fields.json for a title change: {"title":"Verify export"}.',),
+    "plan.entry.move": ("Choose the target plan and parent by identity. Position 0 inserts the entry first.",),
+    "plan.progress": ("Explicit parent checks, progress derived from required leaves and optional subtrees "
+                      "are reported separately. An empty stage provides no completion evidence.",),
+    "plan.entry.check": ("Check the entry's named prerequisites. Numbering alone establishes no dependency.",),
+    "plan.coverage": ("Select the intended requirements in the plan scope. A zero denominator yields a null ratio. "
+                      "Partial contributions, alternatives and stale evidence have distinct meanings.",),
+    "plan.context": ('The JSON input identifies the required sources, for example '
+                     '{"format_version":"plan-context-request-v1","requirement_ids":["REQ_ID"]}. '
+                     'Substitute a real requirement identity.',),
+    "plan.impact": ("Inspect affected tasks and previously checked entries after a requirement changes. "
+                    "Review stale context before rebinding it.",),
+    "plan.rebind": ("Supply the binding_ids to renew and a reason in the JSON file. "
+                    "Review the new context separately.",),
+    "proposal": ("Retain the proposal identity and revision. Validate, check, open review, record the actual "
+                 "review decision, then apply against the reviewed revision with the required authority.",),
+    "query": ("Repeat one filter to select any of its values. Different filters and SRX filter files are "
+              "combined with AND. Relative --filter paths start at the working directory. Paging follows "
+              "selection and sorting; total counts every match.",),
+    "trace": ("Direction is relative to the selected artifact. Depth 0 selects the starting level. "
+              "Step budgets affect scheduling, while --depth sets the actual traversal boundary.",),
+    "validate": ("Use the diagnostics and exit code to identify which checks failed. "
+                 "An explicitly partial result applies to its declared scope.",),
+    "work": ("Keep the complete checkpoint and sealed inputs outside the project. Exit 8 supplies a next "
+             "action. A resume may return another checkpoint. Preserve every result reference, byte count and hash. "
+             "Use work export and work restore to move the sealed state.",),
+}
+
+READERS = {"artifact.show", "query", "trace", "why", "impact", "diff"}
+READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before publishing the findings. "
+                 "Soft resource targets govern execution steps. They preserve the selected scope. "
+                 "If machine output breaks, exit 5 can leave a partial document on the pipe. "
+                 "Repeat a read to obtain a complete current result.")
+
+EXAMPLES = {
+    "help": ("specroad --help", "specroad plan --help", "specroad version --format json"),
+    "query": ("specroad query --project project --type requirement --owner team-a --limit 100 --format json",
+              "specroad query --project project --filter filter.json --select /title --sort title:desc"),
+    "diff": ("specroad diff --project project --against HEAD --format json",
+             "specroad diff --project current --against before --against-kind local --format json"),
+    "trace": ("specroad trace SR-REQ-00000000000000000000000001 --direction out --depth 3 --step-wall-ms 1 --metrics",),
+}
