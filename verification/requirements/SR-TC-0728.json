@@ -96,12 +96,14 @@
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
     "Evaluate actual numeric expressions and inspect values/structured errors.",
-    "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier."
+    "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier.",
+    "Exercise every U.3 decision under changed process decimal defaults, alongside exact score thresholds and declared regional/script metadata."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0728",
   "test_ids": [
     "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
+    "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions",
     "tests/test_srx_arithmetic.py::test_normative_decision_vectors",
     "tests/test_srx_arithmetic_right.py::test_all_vectors_survive_modified_process_decimal_defaults",
     "tests/test_srx_arithmetic_right.py::test_bounded_integer_corpus_against_independent_rational_oracle"

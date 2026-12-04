@@ -3,3 +3,5 @@
 Das Result von Bundle 889 mit SHA-256 `7313d999485d79834f4b1c27a661870c788e2d8625621d9bd783d9790b102193` bestätigt 19.y.W/R/C und 20.b.W/R/C. Die sechs Gates umfassten der Reihe nach 8692, 10046, 9932, 25915, 25916 und 25879 Testausführungen. Der bestätigte Planstand beträgt 987 von 999. Die neun Sprachen, die Nichtentscheidung und die eingefrorene Korpusausgabe aus 19.t bleiben verbindlich.
 
 20.d.W prüft gemeinsam R-48 bis R-87 aus den aktuellen Katalogbindungen, alle U.3-Vektoren und die eingefrorene T.10-Ausgabe auf fünf Python-Versionen. Ein kleiner nativer Plan und ein Requirement prüfen Fachhashes und unabhängige Analysekennungen.
+
+20.d.R prüft die Score- und Zahlenentscheidungen bei geändertem Decimal-Kontext, die Grenzen der Regions- und Scriptzuordnung und getrennte Analyse-/Work-Identitäten vor und nach dem Snapshot. Im Bericht bleiben reale Bibliotheksläufe, deterministische Vektoren und ihre Beobachtungsstände einzeln erkennbar.

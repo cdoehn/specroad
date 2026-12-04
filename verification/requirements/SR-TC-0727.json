@@ -95,11 +95,13 @@
   },
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
-    "Evaluate actual numeric expressions and inspect values/structured errors."
+    "Evaluate actual numeric expressions and inspect values/structured errors.",
+    "Exercise every U.3 decision under changed process decimal defaults, alongside exact score thresholds and declared regional/script metadata."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0727",
   "test_ids": [
+    "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions",
     "tests/test_srx_arithmetic.py::test_project_policy_changes_result_not_program",
     "tests/test_srx_arithmetic_right.py::test_all_vectors_survive_modified_process_decimal_defaults"
   ]

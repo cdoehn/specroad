@@ -32133,6 +32133,10 @@
     "tests/test_functional_scenarios.py::test_denied_and_stale_edits_preserve_the_last_published_revision",
     "tests/test_scenario_evidence.py::test_a_success_label_requires_native_evidence_and_every_selected_result",
     "tests/test_scenario_evidence.py::test_partial_or_stale_observations_cannot_complete_a_scenario",
-    "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact"
+    "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
+    "tests/test_multilingual_evidence.py::test_numeric_success_cannot_supply_a_missing_or_stale_real_worker",
+    "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions",
+    "tests/test_multilingual_work_boundary.py::test_invalid_input_cannot_allocate_analyzer_work",
+    "tests/test_multilingual_work_boundary.py::test_partial_work_keeps_its_own_id_before_and_after_the_snapshot"
   ]
 }

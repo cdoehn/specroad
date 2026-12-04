@@ -8672,7 +8672,8 @@
         "tests/test_analyzer_text_right.py::test_unbound_library_version_cannot_publish_a_ranked_subject",
         "tests/test_analyzer_text_right.py::test_wrong_model_contract_is_unavailable_without_false_language_claim[change0]",
         "tests/test_analyzer_text_right.py::test_wrong_model_contract_is_unavailable_without_false_language_claim[change1]",
-        "tests/test_analyzer_text_right.py::test_wrong_model_contract_is_unavailable_without_false_language_claim[change2]"
+        "tests/test_analyzer_text_right.py::test_wrong_model_contract_is_unavailable_without_false_language_claim[change2]",
+        "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions"
       ]
     },
     {
@@ -8790,7 +8791,8 @@
         "tests/test_analyzer_comparison_right.py::test_uncomparable_detected_codes_are_unverifiable_even_when_equal_to_declaration[qaa]",
         "tests/test_analyzer_comparison_right.py::test_uncomparable_detected_codes_are_unverifiable_even_when_equal_to_declaration[und]",
         "tests/test_analyzer_comparison_right.py::test_uncomparable_detected_codes_are_unverifiable_even_when_equal_to_declaration[zxx]",
-        "tests/test_analyzer_comparison_right.py::test_uncomparable_detected_codes_are_unverifiable_even_when_equal_to_declaration[zzzz]"
+        "tests/test_analyzer_comparison_right.py::test_uncomparable_detected_codes_are_unverifiable_even_when_equal_to_declaration[zzzz]",
+        "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions"
       ]
     },
     {
@@ -10118,6 +10120,7 @@
         "test_srx_conformance_right.SrxConformanceRightTests.test_unknown_expected_field_is_not_silently_ignored",
         "test_srx_conformance_right.SrxConformanceRightTests.test_unrecognized_reason_stays_an_explicit_generic_repair",
         "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
+        "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions",
         "tests/test_srx_arithmetic.py::test_arithmetic_inside_quantifier",
         "tests/test_srx_arithmetic.py::test_bad_policies_are_code_two[None]",
         "tests/test_srx_arithmetic.py::test_bad_policies_are_code_two[True]",
@@ -11084,7 +11087,8 @@
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[subject_key-0000000000000000000000000000000000000000000000000000000000000000]",
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[value_sha256-0000000000000000000000000000000000000000000000000000000000000000]",
         "tests/test_analyzer_requests_right.py::test_write_and_analysis_ids_cannot_cross_either_typed_boundary",
-        "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact"
+        "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
+        "tests/test_multilingual_work_boundary.py::test_partial_work_keeps_its_own_id_before_and_after_the_snapshot"
       ]
     },
     {
@@ -11774,7 +11778,8 @@
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[normative_force-approved]",
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[subject_key-0000000000000000000000000000000000000000000000000000000000000000]",
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[value_sha256-0000000000000000000000000000000000000000000000000000000000000000]",
-        "tests/test_analyzer_requests_right.py::test_write_and_analysis_ids_cannot_cross_either_typed_boundary"
+        "tests/test_analyzer_requests_right.py::test_write_and_analysis_ids_cannot_cross_either_typed_boundary",
+        "tests/test_multilingual_work_boundary.py::test_invalid_input_cannot_allocate_analyzer_work"
       ]
     },
     {
@@ -12217,7 +12222,8 @@
         "tests/test_analyzer_work_checkpoints_right.py::test_no_checkpoint_space_before_snapshot_is_real_five_not_eight",
         "tests/test_analyzer_work_checkpoints_right.py::test_storage_failure_after_seal_can_finish_small_request_in_memory",
         "tests/test_analyzer_work_checkpoints_right.py::test_wrong_resume_binding_is_conflict_and_keeps_all_persisted_bytes[expected0]",
-        "tests/test_analyzer_work_checkpoints_right.py::test_wrong_resume_binding_is_conflict_and_keeps_all_persisted_bytes[expected1]"
+        "tests/test_analyzer_work_checkpoints_right.py::test_wrong_resume_binding_is_conflict_and_keeps_all_persisted_bytes[expected1]",
+        "tests/test_multilingual_work_boundary.py::test_partial_work_keeps_its_own_id_before_and_after_the_snapshot"
       ]
     },
     {

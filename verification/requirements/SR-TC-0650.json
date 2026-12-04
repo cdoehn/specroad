@@ -3,6 +3,8 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [],
   "fixture_ids": [
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1",
+    "SR-FIX-ANALYZER-WORK-v1",
     "SR-FIX-CONTRACT-REGRESSIONS-v1",
     "SR-FIX-SRX-NUMERIC-v1",
     "SR-FIX-WRITE-FAULT-MATRIX-v1"
@@ -96,7 +98,9 @@
     "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair.",
     "Bundle 879 retains full native constrained functions and original tests; exercise transparent descriptor observation and complete portable Proposal Work including original Markdown plans, unchanged native semantic checks and negative cases.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations.",
-    "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier."
+    "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier.",
+    "Follow analysis and Work identifiers through the original early checkpoint and actual resume. Reject malformed explicit input before allocating Work.",
+    "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0650",
@@ -1471,7 +1475,10 @@
     "tests/test_migration_relations_right.py::test_relation_lookup_rejects_a_changed_or_unbound_original[path]",
     "tests/test_migration_relations_right.py::test_relation_lookup_rejects_a_changed_or_unbound_original[role]",
     "tests/test_migration_relations_right.py::test_relation_lookup_rejects_a_changed_or_unbound_original[snapshot]",
+    "tests/test_multilingual_evidence.py::test_numeric_success_cannot_supply_a_missing_or_stale_real_worker",
     "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
+    "tests/test_multilingual_work_boundary.py::test_invalid_input_cannot_allocate_analyzer_work",
+    "tests/test_multilingual_work_boundary.py::test_partial_work_keeps_its_own_id_before_and_after_the_snapshot",
     "tests/test_negative_relation_review.py::test_another_gate_cannot_turn_an_error_into_an_exempt_review_outcome",
     "tests/test_negative_relation_review.py::test_denied_authority_preserves_both_original_source_and_review_history",
     "tests/test_negative_relation_review.py::test_draft_rejection_creates_no_source_revision_or_unjustified_withdrawal",
