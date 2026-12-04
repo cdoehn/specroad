@@ -7,7 +7,8 @@
     4
   ],
   "fixture_ids": [
-    "SR-FIX-ACCEPTANCE-INVENTORY-v1"
+    "SR-FIX-ACCEPTANCE-INVENTORY-v1",
+    "SR-FIX-NATIVE-PLAN-AUTHORING-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -98,7 +99,9 @@
   },
   "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
   "steps": [
-    "Assemble actual REQ/VER/test/fixture bindings from native collection; compare original selected run with all current input hashes."
+    "Assemble actual REQ/VER/test/fixture bindings from native collection; compare original selected run with all current input hashes.",
+    "Follow a native requirement through dry-run, committed publication, fresh reader, verified bundle and idempotent retry. The scenario inventory retains the complete automated TC scope for each public workflow.",
+    "Create and replay independent writes in the local origin and a verified transferred copy. Both retain separate random identities with no central allocation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0493",
@@ -158,6 +161,8 @@
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[only_skipped]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[unknown_error]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[worker_crash]",
-    "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[zero_exit]"
+    "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[zero_exit]",
+    "tests/test_functional_scenarios.py::test_local_and_transferred_project_allocate_independent_artifacts",
+    "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement"
   ]
 }

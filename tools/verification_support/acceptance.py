@@ -9,6 +9,7 @@ from pathlib import Path
 from .catalog import load_catalog
 from .catalog_contract import validate_preflight_report
 from .analyzer_matrix import analyzer_matrix
+from .scenarios import load_scenarios, scenario_report
 from .common import CatalogError, json_bytes, read_object, sha256
 from .acceptance_evidence import selected_run_status
 from .regressions import load_regressions, regression_report
@@ -57,6 +58,7 @@ This report is a development inventory, never a release authorization.
             'open_items': data['open_items'],
             **({'legacy_acceptance': data['legacy_acceptance']} if 'legacy_acceptance' in data else {}),
         })
+    scenarios = load_scenarios(root, collection, rows, integration[0] if integration else None)
     if (source_identity(root) != source or load_catalog(root / 'verification') != catalog
             or not validate_preflight_report(root, collection, source)):
         raise CatalogError('Acceptance inputs changed during assembly')
@@ -85,5 +87,7 @@ This report is a development inventory, never a release authorization.
         'release_gate': 'not_evaluated',
     }
     result['analyzer_matrix'] = analyzer_matrix(rows, result['integration_matrix'], status,
+        report['test_outcomes'] if status == 'current' else {})
+    result['scenario_matrix'] = scenario_report(scenarios, rows, status,
         report['test_outcomes'] if status == 'current' else {})
     return result

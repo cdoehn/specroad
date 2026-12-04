@@ -10,6 +10,7 @@ from pathlib import Path
 from .acceptance import assemble_acceptance
 from .apply_gate import verify_commit_gate
 from .analyzer_matrix import analyzer_matrix
+from .scenarios import load_scenarios, scenario_report
 from .common import CatalogError, read_object, sha256
 from .identity import source_identity
 from .integration_matrix import load_integration_matrix, integration_report
@@ -62,6 +63,10 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
                 and not row['open_items']),
             original_requirement_accepted=False)
         rows.append(row)
+    scenarios = scenario_report(load_scenarios(root, collection, rows, integration), rows, 'current', actual)
+    if test_plan['commit_id'] in ('20.b.W', '20.b.R', '20.b.C') and (
+            scenarios is None or not scenarios['all_automated_scenarios_passed']):
+        raise CatalogError('20.b needs every current public workflow and its complete automated TC scope')
     if (source_identity(root) != source
             or any((directory / name).read_bytes() != raw for name, raw in inputs.items())):
         raise CatalogError('Apply acceptance inputs changed during assembly')
@@ -78,7 +83,7 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'unmapped_test_ids': inventory['unmapped_test_ids'],
         'catalog_complete': inventory['catalog_complete'],
         'cases': rows, 'case_counts': dict(sorted(Counter(row['status'] for row in rows).items())),
-        'integration_matrix': integration,
+        'integration_matrix': integration, 'scenario_matrix': scenarios,
         'analyzer_matrix': analyzer_matrix(rows, integration, 'current', actual),
         'legacy_case_count': sum('legacy_acceptance' in row for row in rows),
         'full_suite_passed': None, 'original_specification_accepted': False,

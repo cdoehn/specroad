@@ -1,0 +1,1580 @@
+{
+  "format_version": 1,
+  "scenarios": [
+    {
+      "evidence_id": "SR-E2E-0001",
+      "scenario_id": "SR-SCN-0001",
+      "test_case_ids": [
+        "SR-TC-0001",
+        "SR-TC-0002",
+        "SR-TC-0003",
+        "SR-TC-0004",
+        "SR-TC-0005",
+        "SR-TC-0006",
+        "SR-TC-0007",
+        "SR-TC-0008",
+        "SR-TC-0009",
+        "SR-TC-0010",
+        "SR-TC-0179",
+        "SR-TC-0180",
+        "SR-TC-0181",
+        "SR-TC-0182",
+        "SR-TC-0183",
+        "SR-TC-0184",
+        "SR-TC-0185",
+        "SR-TC-0186",
+        "SR-TC-0187",
+        "SR-TC-0188",
+        "SR-TC-0223",
+        "SR-TC-0224",
+        "SR-TC-0225",
+        "SR-TC-0226",
+        "SR-TC-0227",
+        "SR-TC-0480"
+      ],
+      "workflow_nodes": [
+        "tests/test_project_initialization.py::test_init_creates_real_bound_minimum_project",
+        "tests/test_project_inspection.py::test_actual_initialized_project_binds_distributed_profiles_and_language_packages"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0002",
+      "scenario_id": "SR-SCN-0002",
+      "test_case_ids": [
+        "SR-TC-0066",
+        "SR-TC-0067",
+        "SR-TC-0068",
+        "SR-TC-0069",
+        "SR-TC-0070",
+        "SR-TC-0071",
+        "SR-TC-0072",
+        "SR-TC-0073",
+        "SR-TC-0074",
+        "SR-TC-0075",
+        "SR-TC-0076",
+        "SR-TC-0077",
+        "SR-TC-0078",
+        "SR-TC-0079",
+        "SR-TC-0080",
+        "SR-TC-0081",
+        "SR-TC-0082",
+        "SR-TC-0216",
+        "SR-TC-0217",
+        "SR-TC-0218",
+        "SR-TC-0231",
+        "SR-TC-0232",
+        "SR-TC-0233",
+        "SR-TC-0234",
+        "SR-TC-0235",
+        "SR-TC-0236",
+        "SR-TC-0237",
+        "SR-TC-0238",
+        "SR-TC-0239",
+        "SR-TC-0240",
+        "SR-TC-0241",
+        "SR-TC-0242",
+        "SR-TC-0243",
+        "SR-TC-0435",
+        "SR-TC-0436",
+        "SR-TC-0437",
+        "SR-TC-0438",
+        "SR-TC-0439",
+        "SR-TC-0440",
+        "SR-TC-0441",
+        "SR-TC-0442",
+        "SR-TC-0443",
+        "SR-TC-0504",
+        "SR-TC-0505",
+        "SR-TC-0507"
+      ],
+      "workflow_nodes": [
+        "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
+        "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry",
+        "tests/test_validation_target_reference_sets.py::test_complete_field_findings_agree_for_project_target_and_dry_run"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0003",
+      "scenario_id": "SR-SCN-0003",
+      "test_case_ids": [
+        "SR-TC-0083",
+        "SR-TC-0084",
+        "SR-TC-0085",
+        "SR-TC-0086",
+        "SR-TC-0087",
+        "SR-TC-0088",
+        "SR-TC-0089",
+        "SR-TC-0090",
+        "SR-TC-0091",
+        "SR-TC-0092",
+        "SR-TC-0093",
+        "SR-TC-0094",
+        "SR-TC-0095",
+        "SR-TC-0096",
+        "SR-TC-0097",
+        "SR-TC-0098",
+        "SR-TC-0099",
+        "SR-TC-0100",
+        "SR-TC-0286",
+        "SR-TC-0287",
+        "SR-TC-0288",
+        "SR-TC-0289",
+        "SR-TC-0290",
+        "SR-TC-0291",
+        "SR-TC-0292",
+        "SR-TC-0293",
+        "SR-TC-0294",
+        "SR-TC-0295",
+        "SR-TC-0296",
+        "SR-TC-0297",
+        "SR-TC-0298",
+        "SR-TC-0499",
+        "SR-TC-0500",
+        "SR-TC-0517",
+        "SR-TC-0518",
+        "SR-TC-0519",
+        "SR-TC-0520",
+        "SR-TC-0521",
+        "SR-TC-0522",
+        "SR-TC-0523"
+      ],
+      "workflow_nodes": [
+        "tests/test_core_lint.py::ProjectCoreLintWorkTests::test_project_reader_exposes_each_missing_core_obligation",
+        "tests/test_validation_target_reference_sets.py::test_complete_field_findings_agree_for_project_target_and_dry_run"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0004",
+      "scenario_id": "SR-SCN-0004",
+      "test_case_ids": [
+        "SR-TC-0052",
+        "SR-TC-0053",
+        "SR-TC-0054",
+        "SR-TC-0055",
+        "SR-TC-0056",
+        "SR-TC-0057",
+        "SR-TC-0058",
+        "SR-TC-0059",
+        "SR-TC-0060",
+        "SR-TC-0061",
+        "SR-TC-0062",
+        "SR-TC-0063",
+        "SR-TC-0064",
+        "SR-TC-0065",
+        "SR-TC-0108",
+        "SR-TC-0109",
+        "SR-TC-0110",
+        "SR-TC-0111",
+        "SR-TC-0112",
+        "SR-TC-0113",
+        "SR-TC-0275",
+        "SR-TC-0276",
+        "SR-TC-0277",
+        "SR-TC-0278",
+        "SR-TC-0279",
+        "SR-TC-0280",
+        "SR-TC-0281",
+        "SR-TC-0282",
+        "SR-TC-0283",
+        "SR-TC-0284",
+        "SR-TC-0285",
+        "SR-TC-0415",
+        "SR-TC-0416",
+        "SR-TC-0417",
+        "SR-TC-0418",
+        "SR-TC-0514",
+        "SR-TC-0515",
+        "SR-TC-0516"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
+        "tests/test_query_why.py::test_direct_cli_request_and_process_return_the_same_machine_paths"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0005",
+      "scenario_id": "SR-SCN-0005",
+      "test_case_ids": [
+        "SR-TC-0114",
+        "SR-TC-0115",
+        "SR-TC-0116",
+        "SR-TC-0117",
+        "SR-TC-0361",
+        "SR-TC-0362",
+        "SR-TC-0363",
+        "SR-TC-0364",
+        "SR-TC-0365",
+        "SR-TC-0366",
+        "SR-TC-0367",
+        "SR-TC-0368",
+        "SR-TC-0369",
+        "SR-TC-0370",
+        "SR-TC-0371",
+        "SR-TC-0372",
+        "SR-TC-0373",
+        "SR-TC-0374",
+        "SR-TC-0375",
+        "SR-TC-0476",
+        "SR-TC-0477",
+        "SR-TC-0541",
+        "SR-TC-0542"
+      ],
+      "workflow_nodes": [
+        "tests/test_baseline_comparison.py::test_baseline_compare_and_independently_materialized_projects_have_the_same_diff",
+        "tests/test_configuration_diff.py::test_native_sources_api_cli_and_request_use_the_same_selected_scope"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0006",
+      "scenario_id": "SR-SCN-0006",
+      "test_case_ids": [
+        "SR-TC-0118",
+        "SR-TC-0119",
+        "SR-TC-0120",
+        "SR-TC-0121",
+        "SR-TC-0122",
+        "SR-TC-0123",
+        "SR-TC-0124",
+        "SR-TC-0125",
+        "SR-TC-0126",
+        "SR-TC-0127",
+        "SR-TC-0128",
+        "SR-TC-0136",
+        "SR-TC-0137",
+        "SR-TC-0138",
+        "SR-TC-0139",
+        "SR-TC-0140",
+        "SR-TC-0141",
+        "SR-TC-0400",
+        "SR-TC-0401",
+        "SR-TC-0402",
+        "SR-TC-0403",
+        "SR-TC-0404",
+        "SR-TC-0405",
+        "SR-TC-0406",
+        "SR-TC-0407",
+        "SR-TC-0408",
+        "SR-TC-0409",
+        "SR-TC-0410",
+        "SR-TC-0411",
+        "SR-TC-0412",
+        "SR-TC-0413",
+        "SR-TC-0414",
+        "SR-TC-0450"
+      ],
+      "workflow_nodes": [
+        "tests/test_release_readiness.py::test_complete_release_with_native_capability_task_done_and_evidence_is_ready",
+        "tests/test_release_readiness.py::test_native_evidence_failures_block_verification_and_coverage"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0007",
+      "scenario_id": "SR-SCN-0007",
+      "test_case_ids": [
+        "SR-TC-0129",
+        "SR-TC-0130",
+        "SR-TC-0131",
+        "SR-TC-0132",
+        "SR-TC-0133",
+        "SR-TC-0134",
+        "SR-TC-0135",
+        "SR-TC-0136",
+        "SR-TC-0137",
+        "SR-TC-0138",
+        "SR-TC-0139",
+        "SR-TC-0140",
+        "SR-TC-0141",
+        "SR-TC-0142",
+        "SR-TC-0444",
+        "SR-TC-0445",
+        "SR-TC-0446",
+        "SR-TC-0447",
+        "SR-TC-0448",
+        "SR-TC-0449",
+        "SR-TC-0450",
+        "SR-TC-0451",
+        "SR-TC-0452"
+      ],
+      "workflow_nodes": [
+        "tests/test_verification_coverage_right.py::test_partially_present_evidence_keeps_missing_and_stale_sets_beside_success",
+        "tests/test_verification_evaluation.py::test_changed_actual_input_or_product_identity_changes_state"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0008",
+      "scenario_id": "SR-SCN-0008",
+      "test_case_ids": [
+        "SR-TC-0143",
+        "SR-TC-0144",
+        "SR-TC-0145",
+        "SR-TC-0146",
+        "SR-TC-0147",
+        "SR-TC-0148",
+        "SR-TC-0149",
+        "SR-TC-0150",
+        "SR-TC-0151",
+        "SR-TC-0152",
+        "SR-TC-0153",
+        "SR-TC-0433",
+        "SR-TC-0434",
+        "SR-TC-0435",
+        "SR-TC-0436",
+        "SR-TC-0437",
+        "SR-TC-0438",
+        "SR-TC-0439",
+        "SR-TC-0440",
+        "SR-TC-0441",
+        "SR-TC-0442",
+        "SR-TC-0443",
+        "SR-TC-0444",
+        "SR-TC-0445",
+        "SR-TC-0446",
+        "SR-TC-0447",
+        "SR-TC-0448",
+        "SR-TC-0449",
+        "SR-TC-0450",
+        "SR-TC-0451",
+        "SR-TC-0452",
+        "SR-TC-0453",
+        "SR-TC-0454",
+        "SR-TC-0455",
+        "SR-TC-0456",
+        "SR-TC-0457",
+        "SR-TC-0458",
+        "SR-TC-0459",
+        "SR-TC-0460",
+        "SR-TC-0461",
+        "SR-TC-0462",
+        "SR-TC-0463",
+        "SR-TC-0464",
+        "SR-TC-0465",
+        "SR-TC-0466",
+        "SR-TC-0467",
+        "SR-TC-0468",
+        "SR-TC-0469",
+        "SR-TC-0470",
+        "SR-TC-0471",
+        "SR-TC-0472",
+        "SR-TC-0473",
+        "SR-TC-0474",
+        "SR-TC-0475",
+        "SR-TC-0476",
+        "SR-TC-0477",
+        "SR-TC-0478",
+        "SR-TC-0479",
+        "SR-TC-0480",
+        "SR-TC-0481"
+      ],
+      "workflow_nodes": [
+        "tests/test_baseline_comparison.py::test_successive_native_baselines_compare_stored_records_and_their_archived_history",
+        "tests/test_baseline_creation.py::test_native_baseline_publishes_sealed_record_and_all_exact_objects"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0009",
+      "scenario_id": "SR-SCN-0009",
+      "test_case_ids": [
+        "SR-TC-0154",
+        "SR-TC-0155",
+        "SR-TC-0156",
+        "SR-TC-0157",
+        "SR-TC-0158",
+        "SR-TC-0159",
+        "SR-TC-0160",
+        "SR-TC-0161",
+        "SR-TC-0162",
+        "SR-TC-0163",
+        "SR-TC-0164",
+        "SR-TC-0165",
+        "SR-TC-0166",
+        "SR-TC-0167",
+        "SR-TC-0168",
+        "SR-TC-0169",
+        "SR-TC-0170",
+        "SR-TC-0426",
+        "SR-TC-0427",
+        "SR-TC-0428",
+        "SR-TC-0429",
+        "SR-TC-0430",
+        "SR-TC-0502",
+        "SR-TC-0503"
+      ],
+      "workflow_nodes": [
+        "tests/test_native_authoring_proposals.py::test_public_ai_redirect_publishes_only_an_explicit_proposal_and_replays",
+        "tests/test_proposal_check.py::test_check_uses_actual_target_and_full_native_gates_without_original_writes"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0010",
+      "scenario_id": "SR-SCN-0010",
+      "test_case_ids": [
+        "SR-TC-0171",
+        "SR-TC-0172",
+        "SR-TC-0173",
+        "SR-TC-0174",
+        "SR-TC-0175",
+        "SR-TC-0176",
+        "SR-TC-0177",
+        "SR-TC-0178",
+        "SR-TC-0431",
+        "SR-TC-0432",
+        "SR-TC-0433",
+        "SR-TC-0434",
+        "SR-TC-0435",
+        "SR-TC-0436",
+        "SR-TC-0437",
+        "SR-TC-0438",
+        "SR-TC-0439",
+        "SR-TC-0440",
+        "SR-TC-0441",
+        "SR-TC-0442",
+        "SR-TC-0443"
+      ],
+      "workflow_nodes": [
+        "tests/test_proposal_apply.py::test_configured_two_human_quorum_is_required_before_real_apply",
+        "tests/test_proposal_apply.py::test_real_apply_commits_exact_inner_results_and_one_control_revision"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0011",
+      "scenario_id": "SR-SCN-0011",
+      "test_case_ids": [
+        "SR-TC-0083",
+        "SR-TC-0084",
+        "SR-TC-0085",
+        "SR-TC-0086",
+        "SR-TC-0087",
+        "SR-TC-0088",
+        "SR-TC-0089",
+        "SR-TC-0090",
+        "SR-TC-0091",
+        "SR-TC-0092",
+        "SR-TC-0093",
+        "SR-TC-0094",
+        "SR-TC-0095",
+        "SR-TC-0096",
+        "SR-TC-0097",
+        "SR-TC-0098",
+        "SR-TC-0099",
+        "SR-TC-0100",
+        "SR-TC-0179",
+        "SR-TC-0180",
+        "SR-TC-0181",
+        "SR-TC-0182",
+        "SR-TC-0183",
+        "SR-TC-0184",
+        "SR-TC-0185",
+        "SR-TC-0186",
+        "SR-TC-0187",
+        "SR-TC-0188",
+        "SR-TC-0189",
+        "SR-TC-0190",
+        "SR-TC-0191",
+        "SR-TC-0192",
+        "SR-TC-0193",
+        "SR-TC-0194",
+        "SR-TC-0476",
+        "SR-TC-0477"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_read_formats.py::test_native_partial_validation_has_equivalent_json_and_sarif_data",
+        "tests/test_core_lint.py::ProjectCoreLintWorkTests::test_project_reader_exposes_each_missing_core_obligation"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0012",
+      "scenario_id": "SR-SCN-0012",
+      "test_case_ids": [
+        "SR-TC-0101",
+        "SR-TC-0102",
+        "SR-TC-0103",
+        "SR-TC-0104",
+        "SR-TC-0105",
+        "SR-TC-0106",
+        "SR-TC-0107",
+        "SR-TC-0299",
+        "SR-TC-0300",
+        "SR-TC-0301",
+        "SR-TC-0302",
+        "SR-TC-0303",
+        "SR-TC-0304",
+        "SR-TC-0305",
+        "SR-TC-0306",
+        "SR-TC-0307",
+        "SR-TC-0308",
+        "SR-TC-0309",
+        "SR-TC-0310",
+        "SR-TC-0311",
+        "SR-TC-0312",
+        "SR-TC-0467",
+        "SR-TC-0468",
+        "SR-TC-0469",
+        "SR-TC-0470",
+        "SR-TC-0471",
+        "SR-TC-0472",
+        "SR-TC-0524",
+        "SR-TC-0525",
+        "SR-TC-0526",
+        "SR-TC-0527",
+        "SR-TC-0528",
+        "SR-TC-0529",
+        "SR-TC-0530",
+        "SR-TC-0531"
+      ],
+      "workflow_nodes": [
+        "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation",
+        "tests/test_document_rendering_behavior.py::test_document_rendering_cannot_write_execute_or_mutate_owned_sources"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0013",
+      "scenario_id": "SR-SCN-0013",
+      "test_case_ids": [
+        "SR-TC-0223",
+        "SR-TC-0224",
+        "SR-TC-0225",
+        "SR-TC-0226",
+        "SR-TC-0227",
+        "SR-TC-0228",
+        "SR-TC-0229",
+        "SR-TC-0230",
+        "SR-TC-0386",
+        "SR-TC-0387",
+        "SR-TC-0388",
+        "SR-TC-0389",
+        "SR-TC-0390",
+        "SR-TC-0391",
+        "SR-TC-0392",
+        "SR-TC-0393",
+        "SR-TC-0394",
+        "SR-TC-0487",
+        "SR-TC-0488",
+        "SR-TC-0489",
+        "SR-TC-0490",
+        "SR-TC-0544",
+        "SR-TC-0545",
+        "SR-TC-0731",
+        "SR-TC-0732",
+        "SR-TC-0733",
+        "SR-TC-0734",
+        "SR-TC-0735",
+        "SR-TC-0736",
+        "SR-TC-0737",
+        "SR-TC-0738",
+        "SR-TC-0739",
+        "SR-TC-0740",
+        "SR-TC-0741",
+        "SR-TC-0742"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_python_matrix.py::test_real_minor_completes_native_offline_roundtrip_and_separate_host_review"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0014",
+      "scenario_id": "SR-SCN-0014",
+      "test_case_ids": [
+        "SR-TC-0216",
+        "SR-TC-0217",
+        "SR-TC-0218",
+        "SR-TC-0231",
+        "SR-TC-0232",
+        "SR-TC-0233",
+        "SR-TC-0234",
+        "SR-TC-0235",
+        "SR-TC-0236",
+        "SR-TC-0237",
+        "SR-TC-0238",
+        "SR-TC-0239",
+        "SR-TC-0240",
+        "SR-TC-0241",
+        "SR-TC-0242",
+        "SR-TC-0243",
+        "SR-TC-0435",
+        "SR-TC-0436",
+        "SR-TC-0437",
+        "SR-TC-0438",
+        "SR-TC-0439",
+        "SR-TC-0440",
+        "SR-TC-0441",
+        "SR-TC-0442",
+        "SR-TC-0443",
+        "SR-TC-0504",
+        "SR-TC-0505",
+        "SR-TC-0507"
+      ],
+      "workflow_nodes": [
+        "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
+        "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0015",
+      "scenario_id": "SR-SCN-0015",
+      "test_case_ids": [
+        "SR-TC-0244",
+        "SR-TC-0245",
+        "SR-TC-0246",
+        "SR-TC-0247",
+        "SR-TC-0248",
+        "SR-TC-0249",
+        "SR-TC-0250",
+        "SR-TC-0251",
+        "SR-TC-0361",
+        "SR-TC-0362",
+        "SR-TC-0363",
+        "SR-TC-0364",
+        "SR-TC-0365",
+        "SR-TC-0366",
+        "SR-TC-0367",
+        "SR-TC-0368",
+        "SR-TC-0369",
+        "SR-TC-0370",
+        "SR-TC-0371",
+        "SR-TC-0372",
+        "SR-TC-0373",
+        "SR-TC-0374",
+        "SR-TC-0375",
+        "SR-TC-0508",
+        "SR-TC-0509",
+        "SR-TC-0510",
+        "SR-TC-0541",
+        "SR-TC-0542"
+      ],
+      "workflow_nodes": [
+        "tests/test_functional_scenarios.py::test_local_and_transferred_project_allocate_independent_artifacts",
+        "tests/test_merge_apply_cli.py::test_complete_public_merge_preserves_exact_target_for_all_sources_and_work_modes",
+        "tests/test_project_initialization.py::test_independent_initializations_allocate_new_random_identities"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0016",
+      "scenario_id": "SR-SCN-0016",
+      "test_case_ids": [
+        "SR-TC-0252",
+        "SR-TC-0253",
+        "SR-TC-0254",
+        "SR-TC-0255",
+        "SR-TC-0256",
+        "SR-TC-0257",
+        "SR-TC-0258",
+        "SR-TC-0259",
+        "SR-TC-0260",
+        "SR-TC-0261",
+        "SR-TC-0262",
+        "SR-TC-0458",
+        "SR-TC-0459",
+        "SR-TC-0460",
+        "SR-TC-0461",
+        "SR-TC-0462",
+        "SR-TC-0511"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_write_matrix.py::test_real_kill_then_full_fresh_git_checkout_never_unlocks_original"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0017",
+      "scenario_id": "SR-SCN-0017",
+      "test_case_ids": [
+        "SR-TC-0263",
+        "SR-TC-0264",
+        "SR-TC-0265",
+        "SR-TC-0266",
+        "SR-TC-0267",
+        "SR-TC-0268",
+        "SR-TC-0269",
+        "SR-TC-0270",
+        "SR-TC-0271",
+        "SR-TC-0272",
+        "SR-TC-0273",
+        "SR-TC-0274",
+        "SR-TC-0481",
+        "SR-TC-0512",
+        "SR-TC-0513"
+      ],
+      "workflow_nodes": [
+        "tests/test_migration_cli.py::test_public_migration_plan_apply_verify_and_restore_roundtrip"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0018",
+      "scenario_id": "SR-SCN-0018",
+      "test_case_ids": [
+        "SR-TC-0275",
+        "SR-TC-0276",
+        "SR-TC-0277",
+        "SR-TC-0278",
+        "SR-TC-0279",
+        "SR-TC-0280",
+        "SR-TC-0281",
+        "SR-TC-0282",
+        "SR-TC-0283",
+        "SR-TC-0284",
+        "SR-TC-0285",
+        "SR-TC-0415",
+        "SR-TC-0416",
+        "SR-TC-0417",
+        "SR-TC-0418",
+        "SR-TC-0514",
+        "SR-TC-0515",
+        "SR-TC-0516"
+      ],
+      "workflow_nodes": [
+        "tests/test_negative_relation_review.py::test_negative_review_and_single_revision_withdrawal_share_native_receipt",
+        "tests/test_relation_review_authoring.py::test_record_binds_exact_review_and_publishes_one_new_immutable_artifact",
+        "tests/test_relation_review_status.py::test_changed_endpoint_statement_makes_previous_review_suspect"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0019",
+      "scenario_id": "SR-SCN-0019",
+      "test_case_ids": [
+        "SR-TC-0299",
+        "SR-TC-0300",
+        "SR-TC-0301",
+        "SR-TC-0302",
+        "SR-TC-0303",
+        "SR-TC-0304",
+        "SR-TC-0305",
+        "SR-TC-0306",
+        "SR-TC-0307",
+        "SR-TC-0308",
+        "SR-TC-0309",
+        "SR-TC-0310",
+        "SR-TC-0311",
+        "SR-TC-0312",
+        "SR-TC-0467",
+        "SR-TC-0468",
+        "SR-TC-0469",
+        "SR-TC-0470",
+        "SR-TC-0471",
+        "SR-TC-0472",
+        "SR-TC-0524",
+        "SR-TC-0525",
+        "SR-TC-0526",
+        "SR-TC-0527",
+        "SR-TC-0528",
+        "SR-TC-0529",
+        "SR-TC-0530",
+        "SR-TC-0531"
+      ],
+      "workflow_nodes": [
+        "tests/test_document_composition_preservation.py::test_actual_move_changes_only_relation_owners_and_preserves_all_content_bytes",
+        "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation",
+        "tests/test_document_structure.py::test_nested_composition_binds_actual_sources_and_stored_parent_relations"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0020",
+      "scenario_id": "SR-SCN-0020",
+      "test_case_ids": [
+        "SR-TC-0313",
+        "SR-TC-0314",
+        "SR-TC-0315",
+        "SR-TC-0316",
+        "SR-TC-0317",
+        "SR-TC-0318",
+        "SR-TC-0319",
+        "SR-TC-0320",
+        "SR-TC-0321",
+        "SR-TC-0322",
+        "SR-TC-0323",
+        "SR-TC-0324",
+        "SR-TC-0325",
+        "SR-TC-0326",
+        "SR-TC-0327",
+        "SR-TC-0328",
+        "SR-TC-0329",
+        "SR-TC-0330",
+        "SR-TC-0331",
+        "SR-TC-0332",
+        "SR-TC-0453",
+        "SR-TC-0454",
+        "SR-TC-0455",
+        "SR-TC-0456",
+        "SR-TC-0457",
+        "SR-TC-0486",
+        "SR-TC-0532"
+      ],
+      "workflow_nodes": [
+        "tests/test_format_roundtrips.py::test_reqif_intersection_keeps_values_relations_occurrences_and_attachment_bytes",
+        "tests/test_reqifz.py::test_container_roundtrip_keeps_every_original_byte_and_derives_external_manifest"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0021",
+      "scenario_id": "SR-SCN-0021",
+      "test_case_ids": [
+        "SR-TC-0333",
+        "SR-TC-0334",
+        "SR-TC-0335",
+        "SR-TC-0336",
+        "SR-TC-0337",
+        "SR-TC-0338",
+        "SR-TC-0339",
+        "SR-TC-0340",
+        "SR-TC-0341",
+        "SR-TC-0444",
+        "SR-TC-0445",
+        "SR-TC-0446",
+        "SR-TC-0447",
+        "SR-TC-0448",
+        "SR-TC-0449",
+        "SR-TC-0450",
+        "SR-TC-0451",
+        "SR-TC-0452",
+        "SR-TC-0533",
+        "SR-TC-0534",
+        "SR-TC-0535"
+      ],
+      "workflow_nodes": [
+        "tests/test_evidence_import_transaction.py::test_complete_import_is_one_transaction_preserving_subjects_and_originals",
+        "tests/test_native_import_formats.py::test_import_formats_publish_exact_failed_measurements_and_originals"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0022",
+      "scenario_id": "SR-SCN-0022",
+      "test_case_ids": [
+        "SR-TC-0342",
+        "SR-TC-0343",
+        "SR-TC-0344",
+        "SR-TC-0345",
+        "SR-TC-0346",
+        "SR-TC-0347",
+        "SR-TC-0348",
+        "SR-TC-0495",
+        "SR-TC-0536",
+        "SR-TC-0537"
+      ],
+      "workflow_nodes": [
+        "tests/test_code_reference_state.py::test_first_matching_selection_rule_decides_one_state",
+        "tests/test_currentness_read_integration.py::test_all_consumers_share_exact_states_without_subject_writes"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0023",
+      "scenario_id": "SR-SCN-0023",
+      "test_case_ids": [
+        "SR-TC-0349",
+        "SR-TC-0350",
+        "SR-TC-0351",
+        "SR-TC-0352",
+        "SR-TC-0353",
+        "SR-TC-0354",
+        "SR-TC-0355",
+        "SR-TC-0356",
+        "SR-TC-0357",
+        "SR-TC-0358",
+        "SR-TC-0359",
+        "SR-TC-0360",
+        "SR-TC-0473",
+        "SR-TC-0474",
+        "SR-TC-0475",
+        "SR-TC-0476",
+        "SR-TC-0538",
+        "SR-TC-0539",
+        "SR-TC-0540"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_read_formats.py::test_native_view_machine_export_keeps_selected_values_and_originals",
+        "tests/test_document_exports.py::test_json_roundtrip_preserves_typed_cells_row_order_and_actual_bindings",
+        "tests/test_document_rendering_behavior.py::test_view_rendering_cannot_write_execute_or_mutate_projected_sources"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0024",
+      "scenario_id": "SR-SCN-0024",
+      "test_case_ids": [
+        "SR-TC-0361",
+        "SR-TC-0362",
+        "SR-TC-0363",
+        "SR-TC-0364",
+        "SR-TC-0365",
+        "SR-TC-0366",
+        "SR-TC-0367",
+        "SR-TC-0368",
+        "SR-TC-0369",
+        "SR-TC-0370",
+        "SR-TC-0371",
+        "SR-TC-0372",
+        "SR-TC-0373",
+        "SR-TC-0374",
+        "SR-TC-0375",
+        "SR-TC-0435",
+        "SR-TC-0436",
+        "SR-TC-0437",
+        "SR-TC-0438",
+        "SR-TC-0439",
+        "SR-TC-0440",
+        "SR-TC-0441",
+        "SR-TC-0442",
+        "SR-TC-0443",
+        "SR-TC-0541",
+        "SR-TC-0542"
+      ],
+      "workflow_nodes": [
+        "tests/test_merge_apply_cli.py::test_complete_public_merge_preserves_exact_target_for_all_sources_and_work_modes"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0025",
+      "scenario_id": "SR-SCN-0025",
+      "test_case_ids": [
+        "SR-TC-0376",
+        "SR-TC-0377",
+        "SR-TC-0378",
+        "SR-TC-0379",
+        "SR-TC-0380",
+        "SR-TC-0381",
+        "SR-TC-0382",
+        "SR-TC-0383",
+        "SR-TC-0384",
+        "SR-TC-0385",
+        "SR-TC-0386",
+        "SR-TC-0387",
+        "SR-TC-0388",
+        "SR-TC-0389",
+        "SR-TC-0390",
+        "SR-TC-0391",
+        "SR-TC-0392",
+        "SR-TC-0393",
+        "SR-TC-0394",
+        "SR-TC-0476",
+        "SR-TC-0477",
+        "SR-TC-0478",
+        "SR-TC-0479",
+        "SR-TC-0480",
+        "SR-TC-0481",
+        "SR-TC-0482",
+        "SR-TC-0483",
+        "SR-TC-0484",
+        "SR-TC-0485",
+        "SR-TC-0486",
+        "SR-TC-0487",
+        "SR-TC-0488",
+        "SR-TC-0489",
+        "SR-TC-0490",
+        "SR-TC-0543",
+        "SR-TC-0544",
+        "SR-TC-0545"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_python_matrix.py::test_real_minor_runs_built_entrypoints_without_installation",
+        "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
+        "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0026",
+      "scenario_id": "SR-SCN-0026",
+      "test_case_ids": [
+        "SR-TC-0395",
+        "SR-TC-0396",
+        "SR-TC-0397",
+        "SR-TC-0398",
+        "SR-TC-0399",
+        "SR-TC-0400",
+        "SR-TC-0401",
+        "SR-TC-0402",
+        "SR-TC-0403",
+        "SR-TC-0404",
+        "SR-TC-0405",
+        "SR-TC-0406",
+        "SR-TC-0407",
+        "SR-TC-0408",
+        "SR-TC-0409",
+        "SR-TC-0410",
+        "SR-TC-0411",
+        "SR-TC-0412",
+        "SR-TC-0413",
+        "SR-TC-0414",
+        "SR-TC-0444",
+        "SR-TC-0445",
+        "SR-TC-0446",
+        "SR-TC-0447",
+        "SR-TC-0448",
+        "SR-TC-0449",
+        "SR-TC-0450",
+        "SR-TC-0451",
+        "SR-TC-0452",
+        "SR-TC-0546",
+        "SR-TC-0547",
+        "SR-TC-0548"
+      ],
+      "workflow_nodes": [
+        "tests/test_configuration_commands.py::test_live_validation_and_query_publish_the_same_effective_configuration_binding",
+        "tests/test_verification_coverage_right.py::test_release_coverage_uses_native_scope_and_stored_selection"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0027",
+      "scenario_id": "SR-SCN-0027",
+      "test_case_ids": [
+        "SR-TC-0549",
+        "SR-TC-0550",
+        "SR-TC-0551",
+        "SR-TC-0552",
+        "SR-TC-0553",
+        "SR-TC-0554",
+        "SR-TC-0555",
+        "SR-TC-0556",
+        "SR-TC-0557",
+        "SR-TC-0562",
+        "SR-TC-0564",
+        "SR-TC-0570"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_work_processes.py::test_all_readers_have_complete_payload_diagnostics_and_cache_parity_in_fresh_processes",
+        "tests/test_project_inspection.py::test_identical_relocated_models_have_equal_canonical_semantics"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0028",
+      "scenario_id": "SR-SCN-0028",
+      "test_case_ids": [
+        "SR-TC-0487",
+        "SR-TC-0488",
+        "SR-TC-0489",
+        "SR-TC-0490",
+        "SR-TC-0561",
+        "SR-TC-0562",
+        "SR-TC-0563",
+        "SR-TC-0568",
+        "SR-TC-0571",
+        "SR-TC-0599"
+      ],
+      "workflow_nodes": [
+        "tests/test_transport_opening.py::test_extract_publishes_exact_originals_and_native_project",
+        "tests/test_transport_opening.py::test_receipts_keep_native_historical_replay_after_project_move"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0029",
+      "scenario_id": "SR-SCN-0029",
+      "test_case_ids": [
+        "SR-TC-0558",
+        "SR-TC-0559",
+        "SR-TC-0560",
+        "SR-TC-0561",
+        "SR-TC-0569",
+        "SR-TC-0572",
+        "SR-TC-0592",
+        "SR-TC-0593",
+        "SR-TC-0598"
+      ],
+      "workflow_nodes": [
+        "tests/test_git_restart.py::test_complete_separate_checkout_accepts_new_intent_and_retains_old_root",
+        "tests/test_preflight_profiles.py::test_project_read_blocks_all_entry_routes_without_loading_or_mutating_pending_data"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0030",
+      "scenario_id": "SR-SCN-0030",
+      "test_case_ids": [
+        "SR-TC-0573",
+        "SR-TC-0574",
+        "SR-TC-0575",
+        "SR-TC-0576",
+        "SR-TC-0577",
+        "SR-TC-0578",
+        "SR-TC-0579",
+        "SR-TC-0580",
+        "SR-TC-0583",
+        "SR-TC-0584",
+        "SR-TC-0585",
+        "SR-TC-0586",
+        "SR-TC-0587",
+        "SR-TC-0592",
+        "SR-TC-0593",
+        "SR-TC-0596",
+        "SR-TC-0598"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_work_matrix.py::test_complete_native_data_and_diagnostics_survive_every_profile_window",
+        "tests/test_acceptance_write_matrix.py::test_real_kill_then_full_fresh_git_checkout_never_unlocks_original"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0031",
+      "scenario_id": "SR-SCN-0031",
+      "test_case_ids": [
+        "SR-TC-0582",
+        "SR-TC-0587",
+        "SR-TC-0588",
+        "SR-TC-0589",
+        "SR-TC-0590",
+        "SR-TC-0591",
+        "SR-TC-0596",
+        "SR-TC-0597",
+        "SR-TC-0599"
+      ],
+      "workflow_nodes": [
+        "tests/test_relation_cache_work.py::test_missing_and_deleted_cache_never_create_cache_or_recovery_state",
+        "tests/test_relation_cache_work.py::test_real_recorded_module_and_zipapp_use_same_cache_after_distribution_move"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0032",
+      "scenario_id": "SR-SCN-0032",
+      "test_case_ids": [
+        "SR-TC-0552",
+        "SR-TC-0560",
+        "SR-TC-0565",
+        "SR-TC-0566",
+        "SR-TC-0567",
+        "SR-TC-0570",
+        "SR-TC-0571",
+        "SR-TC-0581",
+        "SR-TC-0594",
+        "SR-TC-0595",
+        "SR-TC-0597",
+        "SR-TC-0600"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_work_processes.py::test_all_readers_have_complete_payload_diagnostics_and_cache_parity_in_fresh_processes",
+        "tests/test_environment_check.py::test_fresh_process_reports_environment_without_project_access_or_external_processes"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0033",
+      "scenario_id": "SR-SCN-0033",
+      "test_case_ids": [
+        "SR-TC-0601",
+        "SR-TC-0602",
+        "SR-TC-0603",
+        "SR-TC-0604",
+        "SR-TC-0605",
+        "SR-TC-0606",
+        "SR-TC-0607",
+        "SR-TC-0608",
+        "SR-TC-0609",
+        "SR-TC-0610",
+        "SR-TC-0611",
+        "SR-TC-0612",
+        "SR-TC-0613",
+        "SR-TC-0614",
+        "SR-TC-0619",
+        "SR-TC-0622",
+        "SR-TC-0623",
+        "SR-TC-0631",
+        "SR-TC-0633",
+        "SR-TC-0636"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_work_matrix.py::test_complete_native_data_and_diagnostics_survive_every_profile_window",
+        "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0034",
+      "scenario_id": "SR-SCN-0034",
+      "test_case_ids": [
+        "SR-TC-0608",
+        "SR-TC-0609",
+        "SR-TC-0610",
+        "SR-TC-0624",
+        "SR-TC-0625",
+        "SR-TC-0626",
+        "SR-TC-0627",
+        "SR-TC-0628",
+        "SR-TC-0629",
+        "SR-TC-0630",
+        "SR-TC-0631",
+        "SR-TC-0632"
+      ],
+      "workflow_nodes": [
+        "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them",
+        "tests/test_work_resume.py::test_real_built_distribution_resumes_in_new_process_and_new_compatible_paths"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0035",
+      "scenario_id": "SR-SCN-0035",
+      "test_case_ids": [
+        "SR-TC-0609",
+        "SR-TC-0615",
+        "SR-TC-0624",
+        "SR-TC-0625",
+        "SR-TC-0626",
+        "SR-TC-0627",
+        "SR-TC-0632",
+        "SR-TC-0635",
+        "SR-TC-0647"
+      ],
+      "workflow_nodes": [
+        "tests/test_work_prompt.py::test_cancelled_native_work_and_rebound_actor_remain_refused",
+        "tests/test_work_prompt.py::test_native_next_step_requires_original_inputs_and_fresh_authority"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0036",
+      "scenario_id": "SR-SCN-0036",
+      "test_case_ids": [
+        "SR-TC-0611",
+        "SR-TC-0616",
+        "SR-TC-0617",
+        "SR-TC-0618",
+        "SR-TC-0620",
+        "SR-TC-0621",
+        "SR-TC-0638"
+      ],
+      "workflow_nodes": [
+        "tests/test_work_publication.py::test_actual_changed_target_is_rechecked_before_writer_creation",
+        "tests/test_work_publication.py::test_lost_output_after_native_commit_replays_receipt_without_second_write"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0037",
+      "scenario_id": "SR-SCN-0037",
+      "test_case_ids": [
+        "SR-TC-0639",
+        "SR-TC-0640",
+        "SR-TC-0641",
+        "SR-TC-0642",
+        "SR-TC-0650"
+      ],
+      "workflow_nodes": [
+        "tests/test_migration_cli.py::test_public_migration_plan_apply_verify_and_restore_roundtrip",
+        "tests/test_migration_history.py::test_actual_writer_preserves_historical_report_and_baseline_verifier"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0038",
+      "scenario_id": "SR-SCN-0038",
+      "test_case_ids": [
+        "SR-TC-0637",
+        "SR-TC-0638",
+        "SR-TC-0643",
+        "SR-TC-0644",
+        "SR-TC-0645",
+        "SR-TC-0646",
+        "SR-TC-0647",
+        "SR-TC-0648",
+        "SR-TC-0649",
+        "SR-TC-0650"
+      ],
+      "workflow_nodes": [
+        "tests/test_merge_apply_cli.py::test_complete_public_merge_preserves_exact_target_for_all_sources_and_work_modes",
+        "tests/test_proposal_work.py::test_work_completion_does_not_replace_real_reviews_before_apply"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0039",
+      "scenario_id": "SR-SCN-0039",
+      "test_case_ids": [
+        "SR-TC-0651",
+        "SR-TC-0652",
+        "SR-TC-0653",
+        "SR-TC-0654",
+        "SR-TC-0655",
+        "SR-TC-0656",
+        "SR-TC-0657",
+        "SR-TC-0658",
+        "SR-TC-0659",
+        "SR-TC-0660",
+        "SR-TC-0661",
+        "SR-TC-0662",
+        "SR-TC-0663",
+        "SR-TC-0664",
+        "SR-TC-0665",
+        "SR-TC-0666",
+        "SR-TC-0667",
+        "SR-TC-0668",
+        "SR-TC-0669",
+        "SR-TC-0670",
+        "SR-TC-0671",
+        "SR-TC-0672",
+        "SR-TC-0673",
+        "SR-TC-0674"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_roundtrip.py::test_complete_multilingual_roundtrip_uses_the_same_native_values"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0040",
+      "scenario_id": "SR-SCN-0040",
+      "test_case_ids": [
+        "SR-TC-0658",
+        "SR-TC-0659",
+        "SR-TC-0660",
+        "SR-TC-0661",
+        "SR-TC-0662",
+        "SR-TC-0663",
+        "SR-TC-0664",
+        "SR-TC-0665",
+        "SR-TC-0666",
+        "SR-TC-0667",
+        "SR-TC-0668",
+        "SR-TC-0669"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_roundtrip.py::test_complete_multilingual_roundtrip_uses_the_same_native_values",
+        "tests/test_plan_python_matrix_right.py::test_distribution_request_uses_real_offered_language_runtime_without_changing_originals"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0041",
+      "scenario_id": "SR-SCN-0041",
+      "test_case_ids": [
+        "SR-TC-0698",
+        "SR-TC-0699",
+        "SR-TC-0700",
+        "SR-TC-0701",
+        "SR-TC-0702",
+        "SR-TC-0703",
+        "SR-TC-0704",
+        "SR-TC-0705",
+        "SR-TC-0706",
+        "SR-TC-0707",
+        "SR-TC-0708",
+        "SR-TC-0709",
+        "SR-TC-0710",
+        "SR-TC-0711",
+        "SR-TC-0712",
+        "SR-TC-0713",
+        "SR-TC-0714"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime",
+        "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors",
+        "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0042",
+      "scenario_id": "SR-SCN-0042",
+      "test_case_ids": [
+        "SR-TC-0706",
+        "SR-TC-0707",
+        "SR-TC-0708",
+        "SR-TC-0709",
+        "SR-TC-0710",
+        "SR-TC-0711",
+        "SR-TC-0712",
+        "SR-TC-0713"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_reference_matrix.py::test_original_backend_and_failures_on_each_supported_runtime",
+        "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0043",
+      "scenario_id": "SR-SCN-0043",
+      "test_case_ids": [
+        "SR-TC-0675",
+        "SR-TC-0676",
+        "SR-TC-0677",
+        "SR-TC-0678",
+        "SR-TC-0679",
+        "SR-TC-0680",
+        "SR-TC-0681",
+        "SR-TC-0682",
+        "SR-TC-0683",
+        "SR-TC-0684",
+        "SR-TC-0685",
+        "SR-TC-0686",
+        "SR-TC-0687",
+        "SR-TC-0688",
+        "SR-TC-0689",
+        "SR-TC-0690",
+        "SR-TC-0691",
+        "SR-TC-0692",
+        "SR-TC-0693",
+        "SR-TC-0694",
+        "SR-TC-0695",
+        "SR-TC-0696",
+        "SR-TC-0697"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_external_cli.py::test_independent_external_settings_change_makes_old_answers_stale",
+        "tests/test_analyzer_external_cli.py::test_real_foreign_file_roundtrip_uses_existing_validator_without_running_worker"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0044",
+      "scenario_id": "SR-SCN-0044",
+      "test_case_ids": [
+        "SR-TC-0700",
+        "SR-TC-0701",
+        "SR-TC-0702",
+        "SR-TC-0703",
+        "SR-TC-0704",
+        "SR-TC-0705"
+      ],
+      "workflow_nodes": [
+        "tests/test_acceptance_python_matrix.py::test_real_minor_runs_built_entrypoints_without_installation",
+        "tests/test_analyzer_core_matrix.py::test_core_preserves_the_request_without_the_optional_engine"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0045",
+      "scenario_id": "SR-SCN-0045",
+      "test_case_ids": [
+        "SR-TC-0715",
+        "SR-TC-0716",
+        "SR-TC-0717",
+        "SR-TC-0718",
+        "SR-TC-0719",
+        "SR-TC-0720",
+        "SR-TC-0721",
+        "SR-TC-0722"
+      ],
+      "workflow_nodes": [
+        "tests/test_analyzer_resume.py::test_real_analysis_survives_every_checkpoint_in_a_fresh_process",
+        "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0046",
+      "scenario_id": "SR-SCN-0046",
+      "test_case_ids": [
+        "SR-TC-0723",
+        "SR-TC-0724",
+        "SR-TC-0725",
+        "SR-TC-0726",
+        "SR-TC-0727",
+        "SR-TC-0728",
+        "SR-TC-0729",
+        "SR-TC-0730"
+      ],
+      "workflow_nodes": [
+        "tests/test_migration_cli.py::test_public_migration_plan_apply_verify_and_restore_roundtrip",
+        "tests/test_migration_history.py::test_actual_writer_preserves_historical_report_and_baseline_verifier",
+        "tests/test_requirement_exchange.py::test_requirement_exchange_preserves_explicit_content"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0047",
+      "scenario_id": "SR-SCN-0047",
+      "test_case_ids": [
+        "SR-TC-0743",
+        "SR-TC-0744",
+        "SR-TC-0746",
+        "SR-TC-0747",
+        "SR-TC-0756",
+        "SR-TC-0757",
+        "SR-TC-0758",
+        "SR-TC-0790"
+      ],
+      "workflow_nodes": [
+        "tests/test_native_plan_authoring.py::test_create_and_entry_add_publish_real_md_and_native_receipt",
+        "tests/test_plan_context.py::test_complete_two_plan_task_context_preserves_originals_and_stored_states"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0048",
+      "scenario_id": "SR-SCN-0048",
+      "test_case_ids": [
+        "SR-TC-0745",
+        "SR-TC-0748",
+        "SR-TC-0749",
+        "SR-TC-0763",
+        "SR-TC-0764"
+      ],
+      "workflow_nodes": [
+        "tests/test_native_plan_authoring.py::test_noop_and_check_uncheck_keep_parent_checkbox_separate",
+        "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0049",
+      "scenario_id": "SR-SCN-0049",
+      "test_case_ids": [
+        "SR-TC-0750",
+        "SR-TC-0751",
+        "SR-TC-0752",
+        "SR-TC-0753",
+        "SR-TC-0774"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges",
+        "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0050",
+      "scenario_id": "SR-SCN-0050",
+      "test_case_ids": [
+        "SR-TC-0754",
+        "SR-TC-0755",
+        "SR-TC-0760",
+        "SR-TC-0761",
+        "SR-TC-0762"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_impact.py::test_regular_requirement_authoring_reports_expected_then_actual_without_plan_writes",
+        "tests/test_plan_impact.py::test_two_plans_all_places_including_completed_commit_and_indirect_tasks"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0051",
+      "scenario_id": "SR-SCN-0051",
+      "test_case_ids": [
+        "SR-TC-0765",
+        "SR-TC-0766",
+        "SR-TC-0767",
+        "SR-TC-0768",
+        "SR-TC-0769"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_merge_apply.py::test_explicit_individual_choice_builds_the_exact_requested_target",
+        "tests/test_plan_merge_apply.py::test_mixed_spec_and_plan_changes_publish_once_with_original_receipts"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0052",
+      "scenario_id": "SR-SCN-0052",
+      "test_case_ids": [
+        "SR-TC-0770",
+        "SR-TC-0771",
+        "SR-TC-0773",
+        "SR-TC-0775",
+        "SR-TC-0776",
+        "SR-TC-0780"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_python_matrix_right.py::test_distribution_request_uses_real_offered_language_runtime_without_changing_originals",
+        "tests/test_plan_transport.py::test_actual_mixed_plan_roundtrip_then_explicit_local_review_and_atomic_apply"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0053",
+      "scenario_id": "SR-SCN-0053",
+      "test_case_ids": [
+        "SR-TC-0778",
+        "SR-TC-0781",
+        "SR-TC-0782",
+        "SR-TC-0783",
+        "SR-TC-0784",
+        "SR-TC-0785",
+        "SR-TC-0786",
+        "SR-TC-0787"
+      ],
+      "workflow_nodes": [
+        "tests/test_plan_python_matrix.py::test_native_plan_json_and_force_use_actual_isolated_distribution"
+      ]
+    },
+    {
+      "evidence_id": "SR-E2E-0054",
+      "scenario_id": "SR-SCN-0054",
+      "test_case_ids": [
+        "SR-TC-0759",
+        "SR-TC-0772",
+        "SR-TC-0777",
+        "SR-TC-0779",
+        "SR-TC-0788",
+        "SR-TC-0789"
+      ],
+      "workflow_nodes": [
+        "tests/test_final_review_preparation.py::test_package_retains_actual_distribution_native_sources_and_pending_reviews",
+        "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
+        "tests/test_release_candidates.py::test_delivered_artifacts_produce_original_result_and_validate_mixed_return"
+      ]
+    }
+  ],
+  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86"
+}
