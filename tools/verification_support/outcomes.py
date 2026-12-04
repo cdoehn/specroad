@@ -149,3 +149,14 @@ class RunLedger:
             "errors": list(result.errors),
             **({"cancelled_attempts": [dict(nodeid=n, worker=w, **v) for (n, w), v in self.cancelled.items()]} if self.cancelled else {}),
         }
+
+
+def technical_scope_status(run_status, *, observed, missing, failed):
+    """Technical observations of one bound run, independent of review or release."""
+    if run_status != 'current':
+        return 'open' if run_status == 'not_supplied' else run_status
+    if failed:
+        return 'failed'
+    if not observed:
+        return 'open'
+    return 'partial' if missing else 'passed'

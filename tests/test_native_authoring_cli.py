@@ -3,10 +3,10 @@ import json
 import pytest
 from specroad.cli.application import execute, execute_request
 from specroad.cli.commands import builtin_registry
-from specroad.cli.invocation_context import InvocationContextBuilder
+from support.scenario_authoring import run_as_author as run
 from specroad.cli.requests import CommandRequest
 from specroad.model.canonical import canonical_json_bytes as jcs
-from support.native_plan_authoring import setup, files, values, ALLOW, ACTOR, example
+from support.native_plan_authoring import setup, files, values, example
 from specroad.authoring.native_intents import COMMANDS
 from specroad.model.plan_command_ids import COMMANDS as PLAN_COMMANDS
 
@@ -32,11 +32,6 @@ def test_registered_raw_command_and_structured_dry_run_share_real_pipeline(tmp_p
     assert raw.exit_code==0, raw
     assert raw.result['command_id']==name and files(root)==before
     assert raw.result['outcome']['audit']['write_state']=='not_committed'
-
-
-def run(root,args,*,authority=ALLOW):
-    return execute([*args,'--actor-type','human','--actor-id','synthetic-author','--format','json'],cwd=root,
-                   context_builder=InvocationContextBuilder(publication_authority=authority)).result
 
 
 def test_raw_create_update_lifecycle_and_relation_effects_with_retry(tmp_path):

@@ -1,18 +1,14 @@
 """Current native observations for the two distributions and their distinct ABIs."""
 
+from .outcomes import technical_scope_status
+
 
 def observation(expected, actual, status):
     names = sorted(set(expected))
     seen = {name: actual[name] for name in names if status == 'current' and name in actual}
     missing = [name for name in names if name not in seen]
-    if status != 'current':
-        state = 'open' if status == 'not_supplied' else status
-    elif any(outcome != 'passed' for outcome in seen.values()):
-        state = 'failed'
-    elif not seen:
-        state = 'open'
-    else:
-        state = 'partial' if missing else 'passed'
+    state = technical_scope_status(status, observed=seen, missing=missing,
+                                   failed=any(outcome != 'passed' for outcome in seen.values()))
     return {'status': state, 'test_outcomes': seen, 'missing_test_ids': missing}
 
 

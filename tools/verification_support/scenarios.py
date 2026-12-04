@@ -2,6 +2,7 @@
 from collections import defaultdict
 from pathlib import Path
 
+from .outcomes import technical_scope_status
 from .common import CatalogError, json_bytes, read_object, sha256
 
 
@@ -75,24 +76,17 @@ def scenario_report(loaded, cases, status, actual, *, evidence_binding=None):
     for row, workflows, required in scopes:
         cases_in_scope = [original[name] for name in row['test_case_ids']]
         seen = required.intersection(actual) if status == 'current' else set()
-        failed = sorted(name for name in seen if actual[name] != 'passed')
+        failed = {name for name in seen if actual[name] != 'passed'}
         missing = required - seen
-        if status != 'current':
-            state = 'open' if status == 'not_supplied' else status
-        elif failed:
-            state = 'failed'
-        elif not seen:
-            state = 'open'
-        else:
-            state = 'partial' if missing else 'passed'
+        state = technical_scope_status(status, observed=seen, missing=missing, failed=failed)
         result.append({**row, 'technical_status': state,
             'required_tests': len(required), 'executed_tests': len(seen),
             'required_test_ids_sha256': sha256(json_bytes(sorted(required))),
             'workflow_test_ids_sha256': sha256(json_bytes(sorted(workflows))),
             'missing_workflow_test_ids': sorted(workflows - seen),
-            'failed_test_ids': failed,
+            'failed_test_ids': sorted(failed),
             'failed_case_ids': [c['test_case_id'] for c in cases_in_scope
-                                if set(failed).intersection(c['test_ids'])],
+                                if failed.intersection(c['test_ids'])],
             'missing_test_ids_sha256': sha256(json_bytes(sorted(missing))),
             'observed_outcomes_sha256': sha256(json_bytes({n: actual[n] for n in seen})) if seen else None,
             'incomplete_case_ids': [c['test_case_id'] for c in cases_in_scope

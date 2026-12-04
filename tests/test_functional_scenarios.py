@@ -5,18 +5,14 @@ from specroad.bundles import BundleContainer, prepare_project_bundle, verify_bun
 from specroad.cli.application import dispatch_result
 from specroad.model.paths import artifact_path
 from support.native_plan_authoring import files, setup
-from support.plan_coverage import requirement
 from support.records import record_value
-from test_native_authoring_cli import run
+from support.scenario_authoring import editable_requirement, run_as_author as run
 
 
 def test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement(tmp_path):
-    original = requirement(1)
-    root = setup(tmp_path/'project', with_plan=False,
-                 artifacts=[record_value('document'), original])
+    root, original, edit = editable_requirement(tmp_path/'project')
     path = artifact_path('requirement', original['id'], 'SR')
-    edit = ['artifact', 'update', original['id'], '--expected-revision', '1',
-            '--set', '/title="Published title"', '--request-id', 'scenario-edit']
+    edit = [*edit, '--request-id', 'scenario-edit']
     before = files(root)
     preview = run(root, [*edit, '--dry-run'])
     assert preview.exit_code == 0 and files(root) == before
@@ -38,11 +34,7 @@ def test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement(tmp_pat
 
 
 def test_denied_and_stale_edits_preserve_the_last_published_revision(tmp_path):
-    original = requirement(1)
-    root = setup(tmp_path/'project', with_plan=False,
-                 artifacts=[record_value('document'), original])
-    edit = ['artifact', 'update', original['id'], '--expected-revision', '1',
-            '--set', '/title="Published title"']
+    root, original, edit = editable_requirement(tmp_path/'project')
     before = files(root)
     denied = run(root, edit, authority=None)
     assert denied.exit_code == 7 and files(root) == before
