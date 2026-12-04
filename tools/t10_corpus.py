@@ -81,6 +81,10 @@ def native_group(directory, label, cases, python, distribution):
         report = package.reports[0].data
         rows = observations(report, by_key)
         result.update(grade(rows), cases=rows, engine=report['engine'], run_status=report['run_status'])
+        runtime = report['extensions'].get('specroad.engine_inventory', {}).get('runtime')
+        if isinstance(runtime, dict):
+            result['worker_runtime'] = {key: runtime.get(key) for key in
+                                        ('implementation', 'python_version', 'executable_sha256', 'machine', 'system')}
         result['passed'] = (result['passed'] and report['run_status'] == 'complete' and
                             report['analyzer']['descriptor']['analyzer_id'] == 'specroad.py3langid' and
                             report['engine']['model_sha256']['value'] == MODEL_SHA256)

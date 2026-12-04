@@ -62,7 +62,10 @@ def verify_package(path, *, expected_core_sha256=None):
     expected = set('adapter/'+str(p) for p in core)
     dependencies=[]
     for name,row in {'numpy':NUMPY[minor],'py3langid':LANGID}.items():
-        wheel='wheels/'+row['filename']; parts=wheel_files(files[wheel],name,row)
+        wheel = 'wheels/' + row['filename']
+        if wheel not in files:
+            raise ValueError('Missing offline wheel: ' + row['filename'])
+        parts = wheel_files(files[wheel], name, row)
         licenses=[]
         for member,data in sorted(parts.items()):
             if PurePosixPath(member).name.lower().startswith(('license','copying','notice')):

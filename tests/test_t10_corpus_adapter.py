@@ -67,6 +67,12 @@ def check_edition(tmp_path, offline_media, matrix_distribution, record_property,
     frozen = {r['id']:r for r in json.loads(frozen_file.read_bytes())['cases']}
     allowed = {'de', 'en', 'es', 'hi', 'id', 'ja', 'pt', 'ru', 'zh'}
     assert set(result['languages']) == allowed
+    assert receipt['worker_matches_package'] == dict.fromkeys(allowed, True)
+    measurement = receipt['resources']['package_measurement']
+    if measurement is not None:
+        assert measurement['reference_package_sha256'] == receipt['package_sha256']
+        assert measurement['build_sha256'] == receipt['core_build_sha256']
+        assert measurement['interpreter_sha256'] == receipt['interpreter_sha256']
     assert result['frozen_file_sha256'] == '663ece2b09ae0860caeaa78cb623dc7e8306ad6349f8bf64f9a90257f0e76aba'
     seen = set()
     for label, group in result['languages'].items():

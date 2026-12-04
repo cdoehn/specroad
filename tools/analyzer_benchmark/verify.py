@@ -52,6 +52,7 @@ def process_inventory(row, parent, worker):
 def verify_process_samples(samples, known, parent_pid, worker_pid):
     """Both measured roles need matching PID, start ticks and RSS observations."""
     seen = set()
+    peaks = {'parent': 0, 'worker': 0}
     for sample in samples:
         require(type(sample['start_ns']) is int and type(sample['end_ns']) is int
                 and sample['end_ns'] >= sample['start_ns'], 'invalid_rss_interval')
@@ -65,9 +66,11 @@ def verify_process_samples(samples, known, parent_pid, worker_pid):
                     and type(p['ppid']) is int and p['ppid'] == known[p['pid']]['ppid'],
                     'reused_or_mislabelled_pid')
             seen.add(p['pid'])
+            peaks[p['role']] = max(peaks[p['role']], number(p['rss_bytes']))
         require(number(sample['rss_bytes']) == sum(number(p['rss_bytes']) for p in processes),
                 'rss_sum_mismatch')
     require(seen == {parent_pid, worker_pid}, 'missing_parent_or_worker_rss')
+    return peaks
 
 
 def assess(records, *, expected_build):
@@ -130,7 +133,7 @@ def assess(records, *, expected_build):
                 and upper == number(row['rss_conservative_upper_bound_bytes']), 'resource_summary_mismatch')
         samples = [object_bytes(line) for line in gzip.decompress(records[prefix + 'rss-samples.jsonl.gz']).splitlines()]
         require(bool(samples) and len(samples) == row['rss_sample_count'], 'missing_rss_observations')
-        verify_process_samples(samples, known, parent['pid'], worker['pid'])
+        role_peaks = verify_process_samples(samples, known, parent['pid'], worker['pid'])
         peak = max(s['rss_bytes'] for s in samples)
         require(peak == row['sampled_simultaneous_rss_peak_bytes'] and peak <= upper, 'rss_peak_mismatch')
         require(row['environment'] and all(not e['swap'] and not e['competing_processes']
@@ -138,7 +141,7 @@ def assess(records, *, expected_build):
                 and e['thermal_throttle_counts'] == baseline['thermal_throttle_counts'] for e in row['environment']),
                 'unqualified_trial_environment')
         verify_trial(records, prefix, row, parent, worker, report, platform, outer, inner, samples)
-        measurements.append(dict(cpu=cpu, upper=upper, peak=peak, wall=number(row['wall_seconds'])))
+        measurements.append(dict(cpu=cpu, upper=upper, peak=peak, role_peaks=role_peaks, wall=number(row['wall_seconds'])))
     measured = measurements[1:]
     cpu_max = max(r['cpu'] for r in measured)
     upper_max = max(r['upper'] for r in measured)
@@ -149,6 +152,10 @@ def assess(records, *, expected_build):
     status = resource_status(cpu_max, peak_max, upper_max)
     return dict(status=status, build_sha256=expected_build, cpu_max_seconds=cpu_max,
                 wall_median_seconds=statistics.median(r['wall'] for r in measured),
+                reference_package_sha256=platform['package_sha256'], python_minor=package['python_minor'],
+                python_version=platform['python']['version'], interpreter_sha256=platform['python']['executable_sha256'],
+                parent_sampled_rss_max_bytes=max(r['role_peaks']['parent'] for r in measured),
+                worker_sampled_rss_max_bytes=max(r['role_peaks']['worker'] for r in measured),
                 sampled_simultaneous_rss_max_bytes=peak_max, rss_upper_bound_bytes=upper_max,
                 scope='historical_reference_adapter_measurement', release_approved=False,
                 human_corpus_review_completed=False)

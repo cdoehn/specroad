@@ -112,7 +112,8 @@
     "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
     "Keep native observations separate by interpreter, distribution, regression and primary verification. Stale or incomplete evidence cannot confirm a missing job.",
     "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations.",
-    "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member."
+    "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member.",
+    "Require the matching emitted package, actual ABI and exact observed engine. Missing wheels or substituted NumPy/model/identity cannot yield a language classification proof."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0722",
@@ -239,6 +240,12 @@
     "tests/test_analyzer_resume_right.py::test_short_subjects_abstain_without_dependency_and_keep_complete_coverage",
     "tests/test_analyzer_resume_right.py::test_v1_work_retains_its_original_unavailable_contract",
     "tests/test_multilingual_evidence.py::test_numeric_success_cannot_supply_a_missing_or_stale_real_worker",
+    "tests/test_offline_package_acceptance.py::test_corpus_observations_cannot_cross_engine_or_package_identity",
+    "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[incompatible-numpy]",
+    "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[missing-wheel]",
+    "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-abi]",
+    "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-core]",
+    "tests/test_offline_package_acceptance.py::test_invalid_offline_media_stops_before_classification[wrong-model]",
     "tests/test_plan_resource_work.py::test_analyzer_plan_request_preserves_long_native_description_through_work",
     "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.10]",
     "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",

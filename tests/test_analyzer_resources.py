@@ -36,6 +36,11 @@ def test_measured_full_adapter_stays_within_total_cpu_and_memory_limits(tmp_path
     assert result['cpu_max_seconds'] == 6.92
     assert result['cpu_max_seconds'] <= 120
     assert result['sampled_simultaneous_rss_max_bytes'] == 236290048
+    for role in ('parent', 'worker'):
+        assert 0 < result[role + '_sampled_rss_max_bytes'] <= result['sampled_simultaneous_rss_max_bytes']
+    platform = object_bytes(records['benchmark-platform.json'])
+    assert result['reference_package_sha256'] == platform['package_sha256']
+    assert result['interpreter_sha256'] == platform['python']['executable_sha256']
     assert result['rss_upper_bound_bytes'] == 381419520 <= 512 * 1024**2
     assert result['release_approved'] is result['human_corpus_review_completed'] is False
 
