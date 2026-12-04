@@ -8,7 +8,7 @@ from specroad.model.canonical import canonical_json_bytes
 from support.plan_language import PLAN, project
 from support.read_only import inventory
 from support.srx_numeric import vectors
-from support.srx_vectors import assert_case, numeric_case
+from support.srx_vectors import assert_numeric_vector
 
 
 def test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact(tmp_path):
@@ -19,7 +19,7 @@ def test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact(tmp
     selected = [PLAN, requirement['id']]
     first = request_from_project(tmp_path, **inputs, subject_ids=selected, analysis_id='first')
     for index, vector in enumerate(vectors()):
-        assert_case(numeric_case(vector, index))
+        assert_numeric_vector(vector, index)
     second = request_from_project(tmp_path, **inputs, subject_ids=selected, analysis_id='second')
     assert first.binding['request_id'] == 'first' and second.binding['request_id'] == 'second'
     assert first.binding['snapshot_sha256'] == second.binding['snapshot_sha256']
@@ -50,7 +50,7 @@ def test_decimal_context_does_not_change_u3_or_region_and_script_decisions():
     with changed_defaults() as current:
         before = context_state(current)
         for index, vector in enumerate(vectors()):
-            assert_case(numeric_case(vector, index))
+            assert_numeric_vector(vector, index)
         for declared, predicted, other, expected in (
                 ('en-IN', 'en', 'de', 'compatible'),
                 ('cmn-Hans-CN', 'zh', 'en', 'compatible_coarse'),

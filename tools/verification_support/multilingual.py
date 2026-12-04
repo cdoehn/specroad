@@ -1,15 +1,9 @@
 """The exact current-source scope of the language, number and Plan regressions."""
-from .analyzer_matrix import observation
+from .analyzer_matrix import PYTHON_MINORS, corpus_test_id, observation
 
 
 REGRESSIONS = tuple('R-%02d' % n for n in range(48, 88))
-CORPUS = {
-    minor: 'tests/test_t10_corpus_adapter.py::' + name
-    for minor, name in (
-        *[(f'3.{n}', f'test_frozen_edition_on_other_supported_minors[3.{n}]') for n in range(10, 14)],
-        ('3.14', 'test_real_default_worker_on_the_entire_frozen_edition'),
-    )
-}
+CORPUS = {minor: corpus_test_id(minor) for minor in PYTHON_MINORS}
 U3 = 'tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact'
 
 DECIMAL = 'tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions'

@@ -15,7 +15,7 @@ from specroad.srx import (SrxError, SrxNumericError, SrxProgram, EvaluationConte
                           evaluate, MISSING)
 from support.srx import roots, expression_document, literal, binary
 from support.srx_vectors import (load_corpus, validate_corpus, assert_case, observe_case,
-                                 numeric_case, semantic_observation, _object, _constant)
+                                 assert_numeric_vector, semantic_observation, _object, _constant)
 from support.srx_numeric import vectors
 from support.processes import run_python
 from support.portable import build_distribution
@@ -54,9 +54,8 @@ class SrxConformanceRightTests(unittest.TestCase):
 
     def test_numeric_corpus_adapter_preserves_all_original_decisions(self):
         for i,vector in enumerate(vectors()):
-            before=copy.deepcopy(vector)
-            with self.subTest(case=i):assert_case(numeric_case(vector,i))
-            self.assertEqual(vector,before)
+            with self.subTest(case=i):
+                assert_numeric_vector(vector, i)
 
     def test_annex_u_explicit_precision_and_expected_outcomes(self):
         # Independent normative numeric decisions; never parse documentation text.

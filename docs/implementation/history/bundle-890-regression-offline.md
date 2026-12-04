@@ -5,3 +5,5 @@ Das Result von Bundle 889 mit SHA-256 `7313d999485d79834f4b1c27a661870c788e2d862
 20.d.W prüft gemeinsam R-48 bis R-87 aus den aktuellen Katalogbindungen, alle U.3-Vektoren und die eingefrorene T.10-Ausgabe auf fünf Python-Versionen. Ein kleiner nativer Plan und ein Requirement prüfen Fachhashes und unabhängige Analysekennungen.
 
 20.d.R prüft die Score- und Zahlenentscheidungen bei geändertem Decimal-Kontext, die Grenzen der Regions- und Scriptzuordnung und getrennte Analyse-/Work-Identitäten vor und nach dem Snapshot. Im Bericht bleiben reale Bibliotheksläufe, deterministische Vektoren und ihre Beobachtungsstände einzeln erkennbar.
+
+20.d.C verwendet dieselben kleinen U.3-Oracles in der Konformitäts- und Integrationsprüfung. Der Bericht bezieht die stabilen Korpus-Testidentitäten aus derselben ABI-Zuordnung wie die Analyzermatrix.

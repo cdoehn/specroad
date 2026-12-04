@@ -67,3 +67,11 @@ def numeric_case(vector, number=0):
     return {'id':'SRX1-numeric-'+str(number),'operator':vector['op'],'category':'annex_u',
             'program':expression_document(binary(vector['op'],literal(vector['left']),literal(vector['right']))),
             'context':context,'expect':expected}
+
+
+def assert_numeric_vector(vector, index):
+    """Use the original Appendix U vector and keep its input intact."""
+    before = copy.deepcopy(vector)
+    result = assert_case(numeric_case(vector, index))
+    assert vector == before
+    return result
