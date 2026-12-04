@@ -9,6 +9,7 @@ from pathlib import Path
 from .catalog import load_catalog
 from .catalog_contract import validate_preflight_report
 from .analyzer_matrix import analyzer_matrix
+from .multilingual import multilingual_report
 from .scenarios import load_scenarios, scenario_report
 from .common import CatalogError, json_bytes, read_object, sha256
 from .acceptance_evidence import selected_run_status
@@ -86,6 +87,7 @@ This report is a development inventory, never a release authorization.
         'original_specification_accepted': False, 'release_approved': False,
         'release_gate': 'not_evaluated',
     }
+    result['multilingual_regression'] = multilingual_report(result['integration_matrix'], status)
     result['analyzer_matrix'] = analyzer_matrix(rows, result['integration_matrix'], status,
         report['test_outcomes'] if status == 'current' else {})
     result['scenario_matrix'] = scenario_report(scenarios, rows, status,

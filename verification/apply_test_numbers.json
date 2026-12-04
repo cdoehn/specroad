@@ -32132,6 +32132,7 @@
     "tests/test_functional_scenarios.py::test_preview_edit_reopen_bundle_and_retry_share_the_same_requirement",
     "tests/test_functional_scenarios.py::test_denied_and_stale_edits_preserve_the_last_published_revision",
     "tests/test_scenario_evidence.py::test_a_success_label_requires_native_evidence_and_every_selected_result",
-    "tests/test_scenario_evidence.py::test_partial_or_stale_observations_cannot_complete_a_scenario"
+    "tests/test_scenario_evidence.py::test_partial_or_stale_observations_cannot_complete_a_scenario",
+    "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact"
   ]
 }

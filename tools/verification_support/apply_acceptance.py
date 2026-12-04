@@ -10,6 +10,7 @@ from pathlib import Path
 from .acceptance import assemble_acceptance
 from .apply_gate import verify_commit_gate
 from .analyzer_matrix import analyzer_matrix
+from .multilingual import multilingual_report
 from .scenarios import load_scenarios, scenario_report
 from .common import CatalogError, read_object, sha256
 from .identity import source_identity
@@ -34,6 +35,10 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
             'collection_sha256': inventory['collection_sha256'],
             'selection_sha256': proof['selection_sha256'],
             'observations_sha256': proof['observations_sha256']})
+    multilingual = multilingual_report(integration, 'current')
+    if test_plan['commit_id'] in ('20.d.W', '20.d.R', '20.d.C') and (
+            multilingual is None or not multilingual['all_technical_checks_passed']):
+        raise CatalogError('20.d requires current R-48 through R-87, U.3 and the frozen corpus on every supported ABI')
     rows = []
     actual = observed['test_outcomes']
     for original in inventory['cases']:
@@ -88,6 +93,7 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'catalog_complete': inventory['catalog_complete'],
         'cases': rows, 'case_counts': dict(sorted(Counter(row['status'] for row in rows).items())),
         'integration_matrix': integration, 'scenario_matrix': scenarios,
+        'multilingual_regression': multilingual,
         'analyzer_matrix': analyzer_matrix(rows, integration, 'current', actual),
         'legacy_case_count': sum('legacy_acceptance' in row for row in rows),
         'full_suite_passed': None, 'original_specification_accepted': False,

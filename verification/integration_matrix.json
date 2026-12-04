@@ -10117,6 +10117,7 @@
         "test_srx_conformance_right.SrxConformanceRightTests.test_unknown_category_is_not_silently_unexecuted",
         "test_srx_conformance_right.SrxConformanceRightTests.test_unknown_expected_field_is_not_silently_ignored",
         "test_srx_conformance_right.SrxConformanceRightTests.test_unrecognized_reason_stays_an_explicit_generic_repair",
+        "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
         "tests/test_srx_arithmetic.py::test_arithmetic_inside_quantifier",
         "tests/test_srx_arithmetic.py::test_bad_policies_are_code_two[None]",
         "tests/test_srx_arithmetic.py::test_bad_policies_are_code_two[True]",
@@ -11082,7 +11083,8 @@
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[normative_force-approved]",
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[subject_key-0000000000000000000000000000000000000000000000000000000000000000]",
         "tests/test_analyzer_requests_right.py::test_subject_input_contract_is_verified_even_with_matching_outer_hash[value_sha256-0000000000000000000000000000000000000000000000000000000000000000]",
-        "tests/test_analyzer_requests_right.py::test_write_and_analysis_ids_cannot_cross_either_typed_boundary"
+        "tests/test_analyzer_requests_right.py::test_write_and_analysis_ids_cannot_cross_either_typed_boundary",
+        "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact"
       ]
     },
     {
@@ -12838,6 +12840,7 @@
         "tests/test_language_runtime_matrix.py::test_unbound_or_incomplete_matrix_is_rejected[relative_wheels]",
         "tests/test_language_runtime_matrix.py::test_unbound_or_incomplete_matrix_is_rejected[wrong_hash]",
         "tests/test_language_runtime_matrix.py::test_unbound_or_incomplete_matrix_is_rejected[wrong_version]",
+        "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact",
         "tests/test_plan_language.py::test_entry_selection_binds_one_whole_carrier_without_exporting_parent_subject",
         "tests/test_plan_language.py::test_explicit_fields_replace_defaults_for_every_selected_type",
         "tests/test_plan_language.py::test_native_context_and_independent_context_are_both_current",

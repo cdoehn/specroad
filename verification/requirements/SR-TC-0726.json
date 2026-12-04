@@ -7,8 +7,9 @@
     5
   ],
   "fixture_ids": [
+    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1",
     "SR-FIX-REQUIREMENT-EXCHANGE-v1",
-    "SR-FIX-ANALYZER-REFERENCE-RUNTIME-MATRIX-v1"
+    "SR-FIX-SRX-NUMERIC-v1"
   ],
   "implementation_status": "partial",
   "json_pointers": [],
@@ -98,7 +99,8 @@
     "Create complete native requirements through the real authoring writer; compare source-field and record hashes through presentation data, actual NDJSON bytes and verified bundles.",
     "Create an original full-data request from the recipient, run the real offline analyzer and import/show the separate original report bytes; assert no normative input changes.",
     "Feed actual CSV/ReqIF/ReqIFz decodings through native import planning and the real analyzer; retain explicit unmapped-field losses.",
-    "Change a complete-text tail, declared region or normative force: require stale external reports, retained original bytes and unchanged explicitly declared presentation inputs."
+    "Change a complete-text tail, declared region or normative force: require stale external reports, retained original bytes and unchanged explicitly declared presentation inputs.",
+    "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0726",
@@ -109,6 +111,7 @@
     "tests/test_analyzer_roundtrip_right.py::test_external_report_and_presentation_never_change_original_meaning_or_claim_region[tail]",
     "tests/test_analyzer_roundtrip_right.py::test_real_decoded_projection_reaches_import_plan_then_analyzer_without_source_fallback[csv]",
     "tests/test_analyzer_roundtrip_right.py::test_real_decoded_projection_reaches_import_plan_then_analyzer_without_source_fallback[reqif]",
-    "tests/test_analyzer_roundtrip_right.py::test_real_decoded_projection_reaches_import_plan_then_analyzer_without_source_fallback[reqifz]"
+    "tests/test_analyzer_roundtrip_right.py::test_real_decoded_projection_reaches_import_plan_then_analyzer_without_source_fallback[reqifz]",
+    "tests/test_multilingual_regression.py::test_analysis_identity_leaves_mixed_subject_hashes_and_u3_results_intact"
   ]
 }
