@@ -16,7 +16,7 @@ def _is_tty(stream):
 def _supports_symbols(stream):
     encoding = getattr(stream, "encoding", None) or "utf-8"
     try:
-        "✓↻│─◌×".encode(encoding)
+        "✓↻│─◌×├└".encode(encoding)
     except (UnicodeError, LookupError):
         return False
     return True
@@ -46,13 +46,25 @@ def _safe(value):
                    else "?" for char in str(value))
 
 
+_COLORS = {
+    "title": "1;36", "success": "1;32", "warning": "1;33", "error": "1;31",
+    "muted": "2", "phase": "36",
+    "help_heading": "1;38;2;255;204;136", "help_command": "1;38;2;244;183;206",
+    "help_option": "1;38;2;195;203;255", "help_literal": "38;2;165;229;224",
+    "help_rule": "38;2;168;132;155", "help_note": "38;2;208;177;194",
+}
+
+
 class TerminalWriter:
     def __init__(self, policy: DisplayPolicy):
         self.policy = policy
 
     def _paint(self, text, style):
-        colors = {"title": "1;36", "success": "1;32", "warning": "1;33", "error": "1;31", "muted": "2", "phase": "36"}
-        return "\033[" + colors[style] + "m" + text + "\033[0m" if self.policy.color else text
+        return "\033[" + _COLORS[style] + "m" + text + "\033[0m" if self.policy.color and style and text else text
+
+    def styled_line(self, stream, parts):
+        stream.write("".join(self._paint(_safe(text), style) for text, style in parts) + "\n")
+        stream.flush()
 
     def literal(self, stream, text):
         """Keep a shell example on one physical line for copy/paste."""

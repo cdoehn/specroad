@@ -1,5 +1,7 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 893 — Design 15 für die gesamte CLI-Hilfe](bundle-893-cli-hilfe.md)
+
 - [Bundle 812 — Fachliche Force-Ausführung](bundle-812-force-domains.md)
 
 - [Bundle 808 — Statusbeobachtung und Fixture-Ende](bundle-808-worker-fixture-correction.md)

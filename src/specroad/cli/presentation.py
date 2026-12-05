@@ -7,6 +7,23 @@ from .terminal import DisplayPolicy, TerminalWriter
 from .help_display import render_help
 
 
+def _detail_rows(values, indent=""):
+    pairs = values.items() if isinstance(values, dict) else enumerate(values, start=1)
+    for key, value in pairs:
+        label = str(key).replace("_", " ")
+        if isinstance(value, (dict, list)) and value:
+            yield indent, label
+            yield from _detail_rows(value, indent + "  ")
+        else:
+            if value is None or value == [] or value == {}:
+                text = "none"
+            elif isinstance(value, bool):
+                text = "yes" if value else "no"
+            else:
+                text = str(value)
+            yield indent, label + ": " + text
+
+
 class PrettyRenderer:
     """Narrow, append-only phases, progress, diagnostics and final summaries.
 
@@ -54,10 +71,12 @@ class PrettyRenderer:
                        and outcome.failure is not FailureKind.POLICY
                        and payload is None and outcome.result_ref is None)
         stream = self.err if operational else self.out
+        is_help = outcome.command == "help" and isinstance(payload, dict) and "topic" in payload
         if not self.quiet:
-            self._line(stream, "SpecRoad  /  " + outcome.command, style="title")
-            self._line(stream, ("─" if self.unicode else "-") * self.width, style="muted")
-        if outcome.command == "help" and isinstance(payload, dict) and "topic" in payload:
+            self._line(stream, "SpecRoad  /  " + outcome.command, style="help_heading" if is_help else "title")
+            length = min(88, self.width) if is_help else self.width
+            self._line(stream, ("─" if self.unicode else "-") * length, style="help_rule" if is_help else "muted")
+        if is_help:
             render_help(self._terminal, stream, payload)
         elif payload is not None:
             self._line(stream, json.dumps(payload, ensure_ascii=True, indent=2, allow_nan=False))
@@ -72,8 +91,15 @@ class PrettyRenderer:
         if document['diagnostics']:
             self._line(stream, "Diagnostics", style="title")
             self._line(stream, json.dumps(document['diagnostics'], ensure_ascii=True, indent=2, allow_nan=False))
-        self._line(stream, "Summary", style="title")
-        self._line(stream, json.dumps(document['summary'], ensure_ascii=True, indent=2, allow_nan=False))
+        # The machine envelope retains every field. Show meaningful additional
+        # state directly to the operator, including force and validation evidence.
+        summary = document["summary"]
+        if (summary.keys() - {"complete", "validation_status", "force"}
+                or not outcome.complete or outcome.validation_status != "unknown"
+                or outcome.force["requested"] or outcome.force["used"]):
+            self._line(stream, "Details", style="title")
+            for indent, line in _detail_rows(summary):
+                self._line(stream, line, prefix=indent)
         if outcome.partial_scope is not None:
             self._line(stream, "Explicit partial scope: " + outcome.partial_scope, style="warning")
         if outcome.continuation is not None:

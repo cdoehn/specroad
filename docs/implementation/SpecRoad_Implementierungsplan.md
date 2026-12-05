@@ -704,15 +704,17 @@ Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit
 
 [Bundle 891](history/bundle-891-cli-hilfe.md) bereitet die öffentliche CLI-Hilfe in 20.l.W vor. Nach dem eigenen erfolgreichen Apply-Gate folgt 20.l.R mit menschlicher Durchsicht am lauffähigen Build.
 
+[Bundle 893](history/bundle-893-cli-hilfe.md) übernimmt Design 15 für die gesamte öffentliche CLI-Hilfe als OFF-PLAN-Änderung.
+
 ```yaml
-plan_revision: 681
+plan_revision: 682
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 994
 last_completed_plan_commit: 20.l.W
 next_plan_commit: 20.l.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 892
+last_completed_numbered_bundle: 895
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

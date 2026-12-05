@@ -10,6 +10,10 @@ Die [Projektregeln für Entwicklung und Nachweise](DEVELOPMENT.md) beschreiben
 den Arbeitsablauf und die Pflege des aufgeteilten Plans. Der Planeinstieg führt
 zu den einzelnen Meilensteinen, gemeinsamen Regeln und erhaltenen Nachweisen.
 
+## Befehlshilfe
+
+Die [Offline-Hilfe](docs/help/SpecRoad-Hilfe.html) zeigt alle öffentlichen Befehle und Unterbefehle in Pretty, No-Color und JSON. Die HTML-Datei lässt sich auch auf dem Smartphone öffnen. Im Terminal führt `specroad --help` zu denselben Befehlen.
+
 ## Offene menschliche Reviews
 
 Für den T.10-Sprachkorpus zeigt die [Reviewübersicht](reviews/README.md) die

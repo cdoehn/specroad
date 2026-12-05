@@ -1,9 +1,21 @@
-"""Terminal view of the same semantic help document delivered as JSON."""
+"""Human help lines shared by color and plain terminals."""
 
+from dataclasses import dataclass
+from itertools import groupby
+import re
 from shlex import join
+from textwrap import TextWrapper
 
 
-def _parameter(writer, stream, name, row):
+@dataclass(frozen=True)
+class HelpLine:
+    text: str = ""
+    role: str = "body"
+    prefix: str = ""
+    continuation: str | None = None
+
+
+def _parameter(name, row):
     traits = ["required" if row["required"] else "optional"]
     if row.get("repeatable"):
         traits.append("repeatable")
@@ -13,55 +25,117 @@ def _parameter(writer, stream, name, row):
         traits.append("text")
     if row.get("excludes"):
         traits.append("excludes " + ", ".join(row["excludes"]))
-    writer.line(stream, name + " (" + ", ".join(traits) + ")", style="phase")
-    writer.line(stream, row["description"], prefix="  ")
+    return HelpLine(name + " (" + ", ".join(traits) + ")", "parameter")
 
 
-def _operation(writer, stream, operation):
+def _operation(operation):
     for line in (*operation["prerequisites"], *operation["effects"], operation["output"]):
-        writer.line(stream, line)
-    writer.line(stream, "Formats: " + ", ".join(operation["formats"]) + ". Result: " + operation["result_schema"] + ".")
+        yield HelpLine(line)
+    yield HelpLine("Formats: " + ", ".join(operation["formats"]) + ". Result: " + operation["result_schema"] + ".")
     for code, meaning in operation["exit_codes"].items():
-        writer.line(stream, code + "  " + meaning)
+        yield HelpLine(meaning, "exit", code + "  ", " " * (len(code) + 2))
 
 
-def render_help(writer, stream, page):
-    def heading(title):
-        writer.line(stream)
-        writer.line(stream, title, style="title")
-
-    topic = page["topic"]
-    writer.line(stream, page["scope"])
-    heading("Usage")
-    writer.literal(stream, page["usage"])
-    if topic["aliases"]:
-        writer.line(stream, "Aliases: " + ", ".join(join(a) for a in topic["aliases"]))
-    if topic["children"]:
-        heading("Commands")
-        for child in topic["children"]:
+def _command_lines(children):
+    for letter, group in groupby(children, key=lambda child: child["words"][-1][0].upper()):
+        entries = list(group)
+        yield HelpLine(letter, "letter")
+        for index, child in enumerate(entries):
             name = child["words"][-1]
             if child["words"] != child["canonical"]:
                 name += " (" + join(child["canonical"]) + ")"
-            writer.line(stream, name, style="phase")
-            writer.line(stream, child["purpose"], prefix="  ")
+            last = index == len(entries) - 1
+            branch = "└─ " if last else "├─ "
+            stem = "   " if last else "│  "
+            yield HelpLine(name, "command", branch, stem)
+            yield HelpLine(child["purpose"], prefix=stem + "  ")
+
+
+def help_lines(page):
+    topic = page["topic"]
+    yield HelpLine(page["scope"])
+    yield HelpLine("Usage", "heading")
+    yield HelpLine(page["usage"], "shell")
+    if topic["aliases"]:
+        yield HelpLine("Aliases: " + ", ".join(join(a) for a in topic["aliases"]), "syntax")
+    if topic["children"]:
+        yield HelpLine("Commands", "heading")
+        yield from _command_lines(topic["children"])
     if topic["parameters"]:
-        heading("Arguments")
+        yield HelpLine("Arguments", "heading")
         for row in topic["parameters"]:
-            _parameter(writer, stream, row["name"], row)
-    heading("Options")
+            yield _parameter(row["name"], row)
+            yield HelpLine(row["description"], prefix="  ")
+    yield HelpLine("Options", "heading")
     for row in page["options"]:
-        _parameter(writer, stream, row["flag"], row)
-    heading("Prerequisites, effects and results")
-    _operation(writer, stream, topic["operation"])
+        yield _parameter(row["flag"], row)
+        yield HelpLine(row["description"], prefix="  ")
+    yield HelpLine("Prerequisites, effects and results", "heading")
+    yield from _operation(topic["operation"])
     for variant in topic["variants"]:
-        heading(variant["selector"])
+        yield HelpLine(variant["selector"], "heading")
         if variant["required_options"]:
-            writer.line(stream, "Required: " + ", ".join(variant["required_options"]))
-        _operation(writer, stream, variant)
+            yield HelpLine("Required: " + ", ".join(variant["required_options"]), "syntax")
+        yield from _operation(variant)
     if topic["notes"]:
-        heading("Working with this command" if topic["kind"] == "command" else "Getting started")
+        yield HelpLine("Working with this command" if topic["kind"] == "command" else "Getting started", "heading")
         for note in topic["notes"]:
-            writer.line(stream, note)
-    heading("Examples")
+            yield HelpLine(note, "syntax")
+    yield HelpLine("Examples", "heading")
     for example in page["examples"]:
-        writer.literal(stream, example)
+        yield HelpLine(example, "shell")
+
+
+_SYNTAX = re.compile(r"--?[A-Za-z0-9][A-Za-z0-9-]*|\b(?:specroad(?:\.pyz)?|python3|pretty|json)\b")
+_ASCII_TREE = str.maketrans({"├": "+", "└": "\x60", "│": "|", "─": "-"})
+
+
+def _styled_text(row, text, first):
+    if row.role in ("shell", "syntax"):
+        end = 0
+        for match in _SYNTAX.finditer(text):
+            yield text[end:match.start()], None
+            token = match.group()
+            yield token, "help_option" if token.startswith("-") else "help_literal"
+            end = match.end()
+        yield text[end:], None
+    elif row.role in ("command", "parameter"):
+        if first:
+            name, gap, rest = text.partition(" ")
+            yield name, "help_option" if name.startswith("-") else "help_command"
+            yield gap + rest, "help_note"
+        else:
+            yield text, "help_note"
+    else:
+        yield text, None
+
+
+def render_help(writer, stream, page):
+    width = writer.policy.width
+    unicode = writer.policy.unicode
+    previous = None
+    for row in help_lines(page):
+        if row.role == "heading":
+            writer.line(stream)
+            length = min(42, width - len(row.text) - 2)
+            rule = "  " + ("─" if unicode else "-") * length if length > 2 else ""
+            writer.styled_line(stream, ((row.text, "help_heading"), (rule, "help_rule")))
+        elif row.role == "letter":
+            if previous != "heading":
+                writer.line(stream)
+            writer.styled_line(stream, ((row.text, "help_heading"),))
+        elif row.role == "shell":
+            # Keep each shell invocation on a single copyable logical line.
+            writer.styled_line(stream, _styled_text(row, row.text, True))
+        else:
+            first = row.prefix
+            rest = first if row.continuation is None else row.continuation
+            wrap = TextWrapper(width=width, initial_indent=first, subsequent_indent=rest,
+                               break_long_words=False, break_on_hyphens=False)
+            for index, line in enumerate(wrap.wrap(row.text) or [first]):
+                prefix = first if index == 0 else rest
+                content = line[len(prefix):]
+                marker = prefix if unicode else prefix.translate(_ASCII_TREE)
+                style = "help_literal" if row.role == "exit" else "help_rule"
+                writer.styled_line(stream, ((marker, style), *_styled_text(row, content, index == 0)))
+        previous = row.role

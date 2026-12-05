@@ -1,9 +1,11 @@
 """Bootstrap dispatch and machine contracts; human help design is reviewed on the built distribution."""
 
+from io import StringIO
 from shlex import split
 
 import pytest
 
+from specroad.cli import main
 from specroad.cli.application import execute, execute_request
 from specroad.cli.commands import builtin_registry
 from specroad.cli.contracts import CommandUsageError
@@ -12,12 +14,21 @@ from specroad.cli.self_description import describe_command
 from support.read_only import no_write_attempts
 
 
+class HelpTerminal(StringIO):
+    def isatty(self):
+        return True
+
+
 @pytest.fixture(scope="module")
 def registry():
     return builtin_registry()
 
 
-def test_catalog_paths_aliases_and_children_share_one_bootstrap_contract(registry, tmp_path):
+def test_catalog_paths_aliases_and_children_share_one_bootstrap_contract(registry, tmp_path, monkeypatch):
+    # All public help invocations reuse one real registry and an empty working directory.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr("specroad.cli.application.builtin_registry", lambda: registry)
     commands = {cmd.words: cmd for cmd in registry.commands if cmd.command_id != "help"}
     paths = {(): ()}
     for words, command in commands.items():
@@ -33,6 +44,8 @@ def test_catalog_paths_aliases_and_children_share_one_bootstrap_contract(registr
                 invocation = registry.parse(("--format=json", *path, marker))
                 assert invocation.command is help_command
                 assert tuple(invocation.arguments.get("path", ())) == canonical
+            for flags in ([], ["--no-color"]):
+                assert main([*path, "--help", *flags], stdout=HelpTerminal(), stderr=HelpTerminal()) == 0
             if canonical in pages:
                 continue
             actual = execute((*canonical, "--help", "--format", "json"), registry=registry, cwd=tmp_path).result
