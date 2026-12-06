@@ -1,24 +1,16 @@
 """Export a complete implementation plan from its admitted native carrier."""
-from pathlib import PurePosixPath
 
 from ..model.canonical import canonical_json_bytes
 from .._metadata import __version__
 from ..model.errors import ModelError
+from .._plan_formats import OFFICE_FILTERS, plan_heading
 from ._read_model import require_read_model
 from ._render_formats import Emitter
 from ._render_text import _value
 
 
-PLAN_FORMATS = ('html', 'markdown', 'json', 'csv', 'pdf', 'docx')
-MEDIA_TYPES = {'html': 'text/html', 'markdown': 'text/markdown', 'json': 'application/json', 'csv': 'text/csv',
-    'pdf': 'application/pdf', 'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
-
-
-def plan_format(explicit, output):
-    if explicit is not None:
-        return explicit
-    suffix = PurePosixPath(output).suffix.lower()[1:] if output else ''
-    return 'markdown' if suffix == 'md' else suffix if suffix in PLAN_FORMATS else 'html'
+DETAIL_FIELDS = ('notes', 'acceptance_criteria', 'expected_scope', 'prerequisites',
+                 'requirement_bindings', 'coverage_claims', 'relations')
 
 
 def _description(emitter, value, path):
@@ -68,11 +60,15 @@ def render_plan(model, plan_id, output_format):
         return data, _csv(data)
     if output_format == 'json':
         return data, canonical_json_bytes(data)
-    if output_format in ('pdf', 'docx'):
+    if output_format in OFFICE_FILTERS:
         # The external adapter runs only after output admission on a full project.
         return data, None
     if output_format != 'html':
         raise ModelError('unsupported_plan_export_format')
+    return data, _html(records, metadata)
+
+
+def _html(records, metadata):
     emitter = Emitter('html')
     body = [emitter.paragraph('GENERATED — DO NOT EDIT')]
     opened = []
@@ -82,26 +78,20 @@ def render_plan(model, plan_id, output_format):
             opened.pop()
         opened.append(record['id'])
         body.append('<section>\n')
-        label = '[' + record['display_id'] + '] ' + record['title']
-        if 'implemented' in record:
-            label = ('☑ ' if record['implemented'] else '☐ ') + label
-        body.append(emitter.heading(label, len(opened), record['id']))
+        body.append(emitter.heading(plan_heading(record, '☑', '☐'), len(opened), record['id']))
         if record.get('description'):
-            body.append(_description(emitter, record['description'], source.path))
-        for field in ('notes', 'acceptance_criteria', 'expected_scope', 'prerequisites',
-                      'requirement_bindings', 'coverage_claims', 'relations'):
+            body.append(_description(emitter, record['description'], metadata['source']))
+        displayed = {'display_id', 'title', 'description'}
+        for field in DETAIL_FIELDS:
             if record.get(field):
+                displayed.add(field)
                 body.append(emitter.heading(field.replace('_', ' ').capitalize(), len(opened) + 1))
                 items = record[field] if isinstance(record[field], list) else [record[field]]
                 body.extend(emitter.paragraph(_value(item)) for item in items)
-        displayed = {'display_id', 'title', 'description', 'notes', 'acceptance_criteria',
-                     'expected_scope', 'prerequisites', 'requirement_bindings', 'coverage_claims', 'relations'}
         body.append('<details><summary>Plan metadata</summary>\n')
-        for key in sorted(record):
-            if key in displayed and (key in {'display_id', 'title', 'description'} or record.get(key)):
-                continue
+        for key in sorted(record.keys() - displayed):
             body.append(emitter.paragraph(key + ': ' + _value(record[key])))
         body.append('</details>\n')
     body.extend('</section>\n' for _ in opened)
     body.extend(emitter.paragraph(k + ': ' + _value(v)) for k, v in metadata.items())
-    return data, emitter.finish(records[0]['title'], ''.join(body), plan=True)
+    return emitter.finish(records[0]['title'], ''.join(body), plan=True)

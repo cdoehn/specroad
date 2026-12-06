@@ -1,6 +1,7 @@
 """Registered readers backed by the native document and validation kernels."""
 from dataclasses import replace
 
+from .._plan_formats import PLAN_FORMATS
 from .registry import CommandClass, CommandSpec, EffectScope, OptionSpec, PreflightProfile
 from .contracts import CommandProtocol, PositionalSpec, WorkContract
 from .options import global_options
@@ -35,7 +36,7 @@ def read_commands():
           OptionSpec('--document', takes_value=True),
           OptionSpec('--plan', takes_value=True, excludes=('--view', '--document')),
           OptionSpec('--output', takes_value=True), OptionSpec('--output-root', takes_value=True),
-          OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html', 'json', 'csv', 'pdf', 'docx'))),
+          OptionSpec('--output-format', takes_value=True, choices=PLAN_FORMATS)),
          {'arguments': {'id': 'SR-DOC-' + '0' * 26}}),
         ('view.render', ('view', 'render'), (), (PositionalSpec('id'),),
          (OptionSpec('--configuration', takes_value=True),

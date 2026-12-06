@@ -31,7 +31,7 @@ def write_view_export(model, view_id, *, source, path, output_format='json',
 
 
 def write_plan_export(snapshot, data, raw, output_format, path, output_root):
-    from .plan_rendering import MEDIA_TYPES
+    from .._plan_formats import MEDIA_TYPES
     from ..model.paths import project_path
     from ..query.show import _preflight
     source = snapshot.source

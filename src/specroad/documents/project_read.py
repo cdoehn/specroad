@@ -26,12 +26,12 @@ def document_read_steps(root, operation, identifier=None, **options):
         if (output is not None and (plan is None or operation != 'render')
                 or output_root is not None and output is None):
             raise OperationFailure(FailureKind.USAGE, 'Plan file publication requires a plan and output file.')
-        from .plan_rendering import PLAN_FORMATS, plan_format
+        from .._plan_formats import DOCUMENT_FORMATS, OFFICE_FILTERS, PLAN_FORMATS, plan_format
         if plan is not None:
             output_format = plan_format(options.get('output_format'), output)
-            if output_format not in PLAN_FORMATS or output_format in ('pdf', 'docx') and output is None:
+            if output_format not in PLAN_FORMATS or output_format in OFFICE_FILTERS and output is None:
                 raise OperationFailure(FailureKind.USAGE, 'Choose a plan format and a file target for PDF or DOCX.')
-        elif operation == 'render' and options.get('output_format', 'markdown') not in ('markdown', 'html'):
+        elif operation == 'render' and options.get('output_format', 'markdown') not in DOCUMENT_FORMATS:
             raise OperationFailure(FailureKind.USAGE, 'Document and built-in view rendering supports Markdown and HTML.')
         partial = partial_read_snapshot(root)
         if partial is None:

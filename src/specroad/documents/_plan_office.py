@@ -9,10 +9,10 @@ from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 from ..cli.results import FailureKind, OperationFailure
+from .._plan_formats import OFFICE_FILTERS, plan_heading
 from ._render_text import _value
 
 OFFICE_BINARY = Path('/usr/bin/libreoffice')
-FILTERS = {'pdf': 'pdf:writer_pdf_Export', 'docx': 'docx:Office Open XML Text'}
 NS = 'urn:oasis:names:tc:opendocument:xmlns:'
 OFFICE = 'office:'
 TEXT = 'text:'
@@ -46,10 +46,7 @@ def _flat_document(data):
     for item in data['records']:
         level = 1 + depths.get(item.get('parent_id'), 0)
         depths[item['id']] = level
-        label = '[' + item['display_id'] + '] ' + item['title']
-        if 'implemented' in item:
-            label = ('[x] ' if item['implemented'] else '[ ] ') + label
-        _text(body, 'h', label, {TEXT + 'outline-level': str(min(level, 10))})
+        _text(body, 'h', plan_heading(item, '[x]', '[ ]'), {TEXT + 'outline-level': str(min(level, 10))})
         if item.get('description'):
             _text(body, 'p', item['description'])
         for key in sorted(item.keys() - {'title', 'description', 'display_id'}):
@@ -71,7 +68,7 @@ def office_bytes(data, output_format, project_root):
         source.write_bytes(_flat_document(data))
         command = [str(OFFICE_BINARY), '-env:UserInstallation=' + (work/'profile').as_uri(),
                    '--headless', '--nologo', '--nodefault', '--norestore', '--convert-to',
-                   FILTERS[output_format], '--outdir', temporary, str(source)]
+                   OFFICE_FILTERS[output_format], '--outdir', temporary, str(source)]
         env = {'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'TMPDIR': temporary,
                'XDG_CACHE_HOME': str(work/'cache'), 'XDG_CONFIG_HOME': str(work/'config'),
                'SAL_USE_VCLPLUGIN': 'svp'}
