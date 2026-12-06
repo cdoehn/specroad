@@ -96,7 +96,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "904b20e9c0d6725e0eb18ec671eb6c322040f0167da31b9ae573abd1c33a5413",
+  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
   "steps": [
     "Read a full data-carrying request and all chosen reports without project access, preserving distinct runs and original transport bytes.",
     "Check separate request identity/snapshot and independently expected worker provenance; compare observations and hash values against independent oracles.",

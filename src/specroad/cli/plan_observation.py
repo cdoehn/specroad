@@ -26,7 +26,8 @@ def plan_observation_command(invocation):
             from ..query.plan_impact import _read_plan_impacts
             observation = _read_plan_impacts(source, invocation.arguments['target'])
         elif command == 'plan.progress':
-            observation = _read_plan_progress(source, invocation.arguments['target'])
+            observation = _read_plan_progress(source, invocation.arguments['target'],
+                                              summary_only=invocation.options.get('--summary', False))
         else:
             observation = _read_plan_coverage(source, [invocation.arguments['target']],
                 configuration_id=invocation.options.get('--configuration'))
@@ -50,7 +51,8 @@ def plan_read_commands():
         positionals=(PositionalSpec('target'),), options=(OptionSpec('--project', takes_value=True),
             OptionSpec('--format', takes_value=True, choices=('pretty','json')),
             OptionSpec('--quiet'), OptionSpec('--no-color'), OptionSpec('--work-dir',takes_value=True), *_read_runtime_options()) +
-            ((OptionSpec('--configuration', takes_value=True),) if command == 'plan.coverage' else ()),
+            {'plan.progress': (OptionSpec('--summary'),),
+             'plan.coverage': (OptionSpec('--configuration', takes_value=True),)}.get(command, ()),
         protocol=CommandProtocol('plan-observation-command-v1', {'command_id':command,
             'arguments':{'target':'SR-IPLAN-'+'0'*26}, 'options':{'--format':'json'}},
             handler_exit_codes=(0,2,3,4,5,6,7,8), diagnostic_codes=(

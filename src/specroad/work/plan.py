@@ -23,7 +23,7 @@ from ._plan_transition import _insert
 def prepare(invocation, *, selection=None, options=None):
     command = invocation.command.command_id
     flags = {k:v for k,v in (options or dict(invocation.options)).items()
-             if k in ('--input','--offset','--limit','--configuration')}
+             if k in ('--input','--offset','--limit','--configuration','--summary')}
     request = CommandRequest(command, arguments=dict(invocation.arguments), options=flags)
     binding = _command(invocation.registry, request)
     control = describe(invocation.resolved.project_root, command,

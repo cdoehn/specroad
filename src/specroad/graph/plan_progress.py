@@ -8,7 +8,7 @@ from .plan_bindings import requirement_contexts, binding_reason
 from ._plan_progress_counts import summary
 
 
-def plan_progress(values, target):
+def plan_progress(values, target, *, summary_only=False):
     """Observe supplied values only; readiness/review never set stored checkboxes."""
     if (type(values) not in (list, tuple) or any(type(v) is not dict for v in values)
             or type(target) is not str):
@@ -19,6 +19,12 @@ def plan_progress(values, target):
     if target not in index:
         raise ModelError('plan_progress_target_missing')
     result, visited = summary(index, target)
+    readiness = plan_readiness(list(index.values()), target)
+    if summary_only:
+        blockers = sorted({(row['artifact_id'], row['reason']) for row in readiness['blockers']})
+        return dict(format_version='plan-progress-summary-v1', target_id=target,
+                    completed_required=result['completed_required'], total_required=result['total_required'],
+                    blockers=[dict(artifact_id=identity, reason=reason) for identity, reason in blockers])
     summaries = [summary(index, node)[0] for node in visited]
     result['entries'] = summaries
     result['diagnostics'] = [row for item in summaries for row in item['diagnostics']]
@@ -39,7 +45,7 @@ def plan_progress(values, target):
                 reviews.append(dict(plan_id=node, claim_id=claim['claim_id'],
                     requirement_id=claim['requirement_id'], reason=reason))
     return {**result, 'format_version':'plan-progress-v1',
-        'readiness':plan_readiness(list(index.values()), target),
+        'readiness':readiness,
         'review_needed':bool(reviews), 'review_reasons':reviews,
         'validation_scope':'supplied_plan_checkbox_progress', 'approval_granted':False,
         'write_authorized':False, 'git_status_evaluated':False}

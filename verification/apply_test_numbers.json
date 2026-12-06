@@ -32171,6 +32171,7 @@
     "tests/test_project_inspection.py::test_full_cli_uses_native_services_on_the_document_export_model",
     "tests/test_project_inspection.py::test_cli_names_missing_source_provider_and_preserves_known_facts",
     "tests/test_project_inspection.py::test_cli_rechecks_source_bytes_after_native_provider_returns",
-    "tests/test_project_inspection.py::test_full_cli_reports_real_primary_document_conflict"
+    "tests/test_project_inspection.py::test_full_cli_reports_real_primary_document_conflict",
+    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress"
   ]
 }

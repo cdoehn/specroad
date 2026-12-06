@@ -52,7 +52,7 @@ def evaluate(control, files, projections, *, prepare=False):
         target = control['arguments']['target']
         if command == 'plan.progress':
             from ..graph.plan_progress import plan_progress
-            observation = plan_progress(values, target)
+            observation = plan_progress(values, target, summary_only=options.get('--summary', False))
             scope = 'current_project_plan_checkbox_progress'
         elif command == 'plan.coverage':
             from ..graph.plan_coverage import plan_coverage
@@ -69,8 +69,10 @@ def evaluate(control, files, projections, *, prepare=False):
             observation['plan_impacts'] = [r for r in observation['plan_impacts'] if r[field] == target]
             observation['plan_impact']['target'] = target
             scope = 'current_project_plan_impact'
-        observation.update(validation_scope=scope, sources=[dict(path=p,sha256=sha256(raw).hexdigest())
-            for p,raw in sorted(files.items()) if p in control['model_paths']])
+        observation['validation_scope'] = scope
+        if not options.get('--summary'):
+            observation['sources'] = [dict(path=p, sha256=sha256(raw).hexdigest())
+                for p, raw in sorted(files.items()) if p in control['model_paths']]
         payload = dict(format_version='plan-observation-command-v1', command_id=command, observation=observation)
     return document(control,files,payload)
 

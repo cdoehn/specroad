@@ -33,7 +33,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "904b20e9c0d6725e0eb18ec671eb6c322040f0167da31b9ae573abd1c33a5413",
+  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
   "steps": [
     "Execute all original and newly bound cases in the separate Apply gate. Compare independently specified counts, identities, current context, failure boundaries and unchanged source bytes."
   ],
@@ -54,6 +54,7 @@
     "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[3-0-1-None]",
     "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
     "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
-    "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking"
+    "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress"
   ]
 }

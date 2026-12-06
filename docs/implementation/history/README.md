@@ -1,5 +1,7 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 898 — Kurzabfrage für Planfortschritt und Blocker](bundle-898-plan-progress-summary.md)
+
 - [Bundle 897 — Native Prüfdienste für die Projektinspektion](bundle-897-project-inspect.md)
 
 - [Bundle 896 — Dateiexport für Implementierungspläne](bundle-896-plan-html.md)

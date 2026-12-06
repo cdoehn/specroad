@@ -17,7 +17,9 @@ def _command(registry, request, *, normative=False, transport=False, planning=Fa
     _text(request.command_id)
     plan_read = request.command_id in ('plan.context','plan.progress','plan.coverage','plan.impact')
     if plan_read:
-        allowed = {'--input','--offset','--limit'} if request.command_id == 'plan.context' else ({'--configuration'} if request.command_id == 'plan.coverage' else set())
+        allowed = {'plan.context': {'--input', '--offset', '--limit'},
+                   'plan.coverage': {'--configuration'},
+                   'plan.progress': {'--summary'}}.get(request.command_id, set())
         _require(set(request.options) <= allowed)
     def options(value):
         return {k: list(v) if transport and k == '--profile' and type(v) is tuple else v

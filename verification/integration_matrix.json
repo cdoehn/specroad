@@ -12379,6 +12379,7 @@
       "test_files": [
         "tests/test_plan_progress.py",
         "tests/test_plan_progress_right.py",
+        "tests/test_plan_progress_summary.py",
         "tests/test_plan_readiness.py",
         "tests/test_plan_readiness_right.py"
       ],
@@ -12398,6 +12399,7 @@
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
         "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
         "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+        "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
         "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
         "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
         "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",
@@ -14069,7 +14071,8 @@
         "tests/test_plan_markdown.py",
         "tests/test_plan_markdown_right.py",
         "tests/test_plan_progress.py",
-        "tests/test_plan_progress_right.py"
+        "tests/test_plan_progress_right.py",
+        "tests/test_plan_progress_summary.py"
       ],
       "test_ids": [
         "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry",
@@ -14230,7 +14233,8 @@
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[3-0-1-None]",
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
         "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
-        "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking"
+        "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+        "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress"
       ]
     },
     {
@@ -14259,6 +14263,7 @@
         "tests/test_plan_graph_right.py",
         "tests/test_plan_progress.py",
         "tests/test_plan_progress_right.py",
+        "tests/test_plan_progress_summary.py",
         "tests/test_plan_readiness.py",
         "tests/test_plan_readiness_right.py",
         "tests/test_release_baseline.py",
@@ -14871,6 +14876,7 @@
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
         "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
         "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+        "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
         "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
         "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
         "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",
@@ -16028,6 +16034,7 @@
         "tests/test_plan_model_right.py",
         "tests/test_plan_progress.py",
         "tests/test_plan_progress_right.py",
+        "tests/test_plan_progress_summary.py",
         "tests/test_plan_proposals.py",
         "tests/test_plan_proposals_right.py",
         "tests/test_plan_transport.py",
@@ -18664,6 +18671,7 @@
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
         "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
         "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+        "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
         "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[mixed]",
         "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[plan]",
         "tests/test_plan_proposals.py::test_native_proposal_cycle_has_one_joint_publication_and_no_implicit_approval[spec]",
@@ -20662,6 +20670,7 @@
         "tests/test_plan_model_right.py",
         "tests/test_plan_progress.py",
         "tests/test_plan_progress_right.py",
+        "tests/test_plan_progress_summary.py",
         "tests/test_plan_proposal_lint.py",
         "tests/test_plan_proposals.py",
         "tests/test_plan_proposals_right.py",
@@ -22264,6 +22273,7 @@
         "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
         "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
         "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
+        "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
         "tests/test_plan_proposal_lint.py::test_duplicate_owner_is_rejected_even_with_identical_carrier_binding",
         "tests/test_plan_proposal_lint.py::test_lint_checks_all_owners_of_one_carrier_without_approving_them",
         "tests/test_plan_proposal_lint.py::test_lint_retains_derived_requirement_edges_when_rebuilding_sources",
@@ -22550,5 +22560,5 @@
     }
   ],
   "format_version": 1,
-  "specification_sha256": "904b20e9c0d6725e0eb18ec671eb6c322040f0167da31b9ae573abd1c33a5413"
+  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8"
 }

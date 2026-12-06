@@ -7,7 +7,7 @@ from ..model.errors import ModelError
 from .show import _preflight
 
 
-def observe_plan(source, evaluate, *, validation_scope, with_records=False):
+def observe_plan(source, evaluate, *, validation_scope, with_records=False, include_sources=True):
     _preflight(source)
     names = current_model_paths(source)
     values, originals = [], {}
@@ -42,5 +42,7 @@ def observe_plan(source, evaluate, *, validation_scope, with_records=False):
     if current_model_paths(source) != names:
         raise ModelError('plan_observation_inventory_changed')
     source.check_current()
-    return {**result, 'validation_scope':validation_scope,
-        'sources':[dict(path=p, sha256=sha256(raw).hexdigest()) for p, raw in originals.items()]}
+    observation = {**result, 'validation_scope': validation_scope}
+    if include_sources:
+        observation['sources'] = [dict(path=p, sha256=sha256(raw).hexdigest()) for p, raw in originals.items()]
+    return observation

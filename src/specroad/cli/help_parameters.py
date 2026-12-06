@@ -38,6 +38,7 @@ OPTIONS = {
     "project": "Use this project root. Project commands normally discover it from the working directory.",
     "profile": "Select an applicable project or operating profile.",
     "configuration": "Select the configuration identity used to evaluate the project scope.",
+    "summary": "Show required checkbox counts and blockers for the selected plan or entry.",
     "strict": "Apply the command's strict diagnostic policy.",
     "fail-on": "Choose the diagnostic severity at which the command reports a failed policy.",
     "dry-run": "Prepare and check the requested operation before publication.",

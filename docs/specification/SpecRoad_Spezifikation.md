@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.124
+## Version 0.2.125
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.124` |
+| Dokumentversion | `0.2.125` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 6. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.124 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.125 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8540,6 +8540,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.125 | 2026-12-06 | Kompakter Planfortschritt | Kurzausgabe mit Pflichtzählern und eindeutigen Blockern nach X.6. |
 | 0.2.124 | 2026-12-06 | Native Projektinspektion | Prüfdienste, Prüfumfang und Dienstkennungen nach 11.5.1. |
 | 0.2.123 | 2026-12-06 | Nutzerauftrag Planexport | Native Pläne als HTML, Markdown, JSON und CSV sowie mit optionalem Adapter als PDF und DOCX ausgeben (X.10.2). |
 | 0.2.122 | 2026-12-03 | Nutzerentscheidung 19.t | Neun erkennbare Grundsprachen und „Sprache nicht erkannt“ nach T.7. Wiederholung auf denselben 225 geprüften Beispielen nach T.10. |
@@ -13595,6 +13596,16 @@ abgeleiteten Wert ergibt `SRV203`, keine automatische Änderung. Fortschritt
 ist `100 * completed_required / total_required`, bei Nenner null `percent=null`
 mit Grund; keine künstlichen 100 Prozent. Gezählt werden Punkte, nicht Stunden.
 Prüfbedarf und Bereitschaft werden daneben mit Gründen ausgegeben.
+
+Der Aufruf `plan progress <ID> --summary --format json` liefert für einen Plan
+oder Eintrag im regulären Ergebnis unter `result.observation` die Zielkennung
+`target_id`, dieselben Zähler `completed_required` und `total_required` wie die
+Vollausgabe sowie `blockers` aus der Voraussetzungsprüfung des Ziels nach X.5.
+Jede Kombination aus `artifact_id` und `reason` erscheint genau einmal, nach
+diesen beiden Feldern sortiert. Ein startbereites Ziel liefert eine leere Liste.
+Quelllisten, Eintragsdetails und einzelne Abhängigkeitspfade gehören zur
+Vollausgabe. Die Kurzabfrage wahrt die Quellenprüfung und den Fehlervertrag
+der Vollausgabe. Die Auswahl gilt auch beim Fortsetzen eines Work-Auftrags.
 
 ## X.7 Planumfang, Teilbeiträge und Anforderungsabdeckung
 
