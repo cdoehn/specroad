@@ -49,7 +49,7 @@ def test_pure_progress_does_not_rewrite_a_manually_contradictory_parent(tmp_path
 
 def test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged(tmp_path):
     from specroad.cli.application import execute, execute_request
-    setup(tmp_path, with_plan=False)
+    setup(tmp_path, with_plan=False, bundled=False, artifacts=[])
     carrier(tmp_path, 10, [{'n':1, 'implemented':True}, {'n':2}])
     before = inventory(tmp_path)
     with no_write_attempts():
@@ -61,5 +61,10 @@ def test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged(tm
     assert raw.project['project_id'] == 'sample'
     assert raw.project['project_root'] == str(tmp_path.resolve())
     assert raw.result == structured.result
-    assert raw.result['observation']['percent'] == 50
+    report = raw.as_dict()['result']['observation']
+    assert report['format_version'] == 'plan-progress-v1'
+    assert report['percent'] == 50
+    assert {item['target_id'] for item in report['entries']} == {
+        aid('IPLAN', 10), aid('PENTRY', 1), aid('PENTRY', 2)}
+    assert report['sources'] and report['readiness']['ready']
     assert inventory(tmp_path) == before

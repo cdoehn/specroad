@@ -11,7 +11,7 @@ from ..storage.json_syntax import parse_json_object as parsed
 from ..qualification.errors import require
 from ..migration.plan_values import b64
 from .manifest import _create_manifest, partition_work_manifest, complete_work_manifest
-from ._request_binding import _command
+from ._request_binding import PLAN_READ_OPTIONS, _command
 from .resume import _runtime_build
 from .control import _initial
 from ._completion import read_completion
@@ -23,7 +23,7 @@ from ._plan_transition import _insert
 def prepare(invocation, *, selection=None, options=None):
     command = invocation.command.command_id
     flags = {k:v for k,v in (options or dict(invocation.options)).items()
-             if k in ('--input','--offset','--limit','--configuration','--summary')}
+             if k in PLAN_READ_OPTIONS[command]}
     request = CommandRequest(command, arguments=dict(invocation.arguments), options=flags)
     binding = _command(invocation.registry, request)
     control = describe(invocation.resolved.project_root, command,

@@ -1,9 +1,7 @@
 """Checkbox progress over owned plan projections, with no Git or mutation."""
 from ..model.errors import ModelError
 from .plan_sources import projection_records
-from .plan_readiness import plan_readiness
-
-
+from .plan_readiness import readiness_for_index
 from .plan_bindings import requirement_contexts, binding_reason
 from ._plan_progress_counts import summary
 
@@ -19,7 +17,7 @@ def plan_progress(values, target, *, summary_only=False):
     if target not in index:
         raise ModelError('plan_progress_target_missing')
     result, visited = summary(index, target)
-    readiness = plan_readiness(list(index.values()), target, distinct_blockers=summary_only)
+    readiness = readiness_for_index(index, target, distinct_blockers=summary_only)
     if summary_only:
         return dict(format_version='plan-progress-summary-v1', target_id=target,
                     completed_required=result['completed_required'], total_required=result['total_required'],

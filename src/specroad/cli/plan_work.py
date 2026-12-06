@@ -35,7 +35,7 @@ def _deliver(invocation, manifest, store):
     payload = document['result']
     command = invocation.command.command_id
     details = {k:v for k,v in document['summary'].items() if k not in ('complete','failure_kind','validation_status','force')}
-    if payload.get('observation', {}).get('format_version') == 'plan-progress-summary-v1':
+    if payload is not None and payload.get('observation', {}).get('format_version') == 'plan-progress-summary-v1':
         evidence = details['input_snapshot']
         details['input_snapshot'] = dict(format_version='plan-work-snapshot-summary-v1',
             snapshot_sha256=evidence['snapshot_sha256'], file_count=len(evidence['files']),

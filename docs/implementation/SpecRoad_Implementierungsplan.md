@@ -720,7 +720,7 @@ last_completed_plan_commit: 20.l.W
 next_plan_commit: 20.l.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 897
+last_completed_numbered_bundle: 898
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending

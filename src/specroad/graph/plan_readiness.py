@@ -29,17 +29,21 @@ def plan_readiness(values, target, *, distinct_blockers=False):
     selected = [v for v in values if v.get('artifact_type') in ('implementation_plan', 'plan_entry')]
     try:
         records = projection_records(selected)
-        # Only prerequisites, not requirement coverage, belong to this reader.
-        index = {r.identity.id:r.data for r in records}
-        invalid = _invalid_graph(index)
-        if invalid:
-            return _result(target, invalid, invalid=True, stored=index.get(target, {}).get('implemented'),
-                           distinct_blockers=distinct_blockers)
-        if target not in index:
-            raise ModelError('plan_readiness_target_missing')
+        index = {record.identity.id: record.data for record in records}
+        return readiness_for_index(index, target, distinct_blockers=distinct_blockers)
     except ModelError as error:
         return _result(target, [dict(reason=error.reason, artifact_id=target,
             path=[target], relation_ids=[])], invalid=True, distinct_blockers=distinct_blockers)
+
+
+def readiness_for_index(index, target, *, distinct_blockers=False):
+    """Evaluate prerequisites on the same validated plan records used for progress."""
+    invalid = _invalid_graph(index)
+    if invalid:
+        return _result(target, invalid, invalid=True, stored=index.get(target, {}).get('implemented'),
+                       distinct_blockers=distinct_blockers)
+    if target not in index:
+        raise ModelError('plan_readiness_target_missing')
     work = _work(index)
     blockers = []
     visited = set()

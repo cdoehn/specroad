@@ -6,21 +6,25 @@ from ..cli.requests import CommandRequest
 from ._data_contract import WorkManifestError, _require, _text, _copy, _object, _hash
 
 
+PLAN_READ_OPTIONS = {
+    'plan.context': ('--input', '--offset', '--limit'),
+    'plan.progress': ('--summary',),
+    'plan.coverage': ('--configuration',),
+    'plan.impact': (),
+}
+
+
 def _command(registry, request, *, normative=False, transport=False, planning=False):
     _require(type(registry) is CommandRegistry and type(request) is CommandRequest)
     # Read-only requests accept no guessed option projection. Transport
     # uses its own closed parser and explicit option projection.
     _require(all(type(v) is bool for v in (normative, transport, planning))
              and sum((normative, transport, planning)) <= 1
-             and (normative or transport or not request.options or request.command_id in
-                 ('plan.context','plan.progress','plan.coverage','plan.impact')))
+             and (normative or transport or not request.options or request.command_id in PLAN_READ_OPTIONS))
     _text(request.command_id)
-    plan_read = request.command_id in ('plan.context','plan.progress','plan.coverage','plan.impact')
+    plan_read = request.command_id in PLAN_READ_OPTIONS
     if plan_read:
-        allowed = {'plan.context': {'--input', '--offset', '--limit'},
-                   'plan.coverage': {'--configuration'},
-                   'plan.progress': {'--summary'}}.get(request.command_id, set())
-        _require(set(request.options) <= allowed)
+        _require(set(request.options).issubset(PLAN_READ_OPTIONS[request.command_id]))
     def options(value):
         return {k: list(v) if transport and k == '--profile' and type(v) is tuple else v
                 for k, v in value.items()}

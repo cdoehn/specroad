@@ -64,8 +64,11 @@ NOTES = {
     "plan.update": ('Example fields.json for a title change: {"title":"Revised plan"}.',),
     "plan.entry.update": ('Example fields.json for a title change: {"title":"Verify export"}.',),
     "plan.entry.move": ("Choose the target plan and parent by identity. Position 0 inserts the entry first.",),
-    "plan.progress": ("Explicit parent checks, progress derived from required leaves and optional subtrees "
-                      "are reported separately. An empty stage provides no completion evidence.",),
+    "plan.progress": ("The full report includes explicit parent checks, required and optional leaves, "
+                      "review findings and prerequisite paths. An empty stage provides no completion evidence.",
+                      "Use --summary for one plan or entry. In JSON, result.observation contains its target ID, "
+                      "completed and total required leaves, and one blocker per artifact ID and reason. "
+                      "A ready target has an empty blockers list."),
     "plan.entry.check": ("Check the entry's named prerequisites. Numbering alone establishes no dependency.",),
     "plan.coverage": ("Select the intended requirements in the plan scope. A zero denominator yields a null ratio. "
                       "Partial contributions, alternatives and stale evidence have distinct meanings.",),
@@ -97,6 +100,8 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",
+                      "specroad plan progress SR-PENTRY-00000000000000000000000002 --format json"),
     "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),
     "help": ("specroad --help", "specroad plan --help", "specroad version --format json"),
     "query": ("specroad query --project project --type requirement --owner team-a --limit 100 --format json",
