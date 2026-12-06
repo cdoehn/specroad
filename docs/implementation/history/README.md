@@ -1,5 +1,7 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 897 — Native Prüfdienste für die Projektinspektion](bundle-897-project-inspect.md)
+
 - [Bundle 896 — Dateiexport für Implementierungspläne](bundle-896-plan-html.md)
 
 - [Bundle 893 — Design 15 für die gesamte CLI-Hilfe](bundle-893-cli-hilfe.md)

@@ -80,7 +80,7 @@ def test_primary_documents_and_counts_remain_known_when_a_required_service_is_mi
     primary = record_value('document', document_role='primary_specification')
     supporting = record_value('document', id='SR-DOC-' + '1' * 26, document_role='supporting')
     root = tmp_path / 'project'; model = inspection_project(root, artifacts=[supporting, primary, domain_value('goal')])
-    result = inspect_project(root); semantic = result.as_dict()['result']['semantic']
+    result = inspect_project(root, gates=()); semantic = result.as_dict()['result']['semantic']
     assert result.exit_code == 5 and not result.complete
     assert semantic['primary_documents'] == [{'id': primary['id'], 'title': primary['title']}]
     assert list(semantic['artifact_counts']) == ['document', 'goal']
@@ -96,12 +96,13 @@ def test_actual_initialized_project_binds_distributed_profiles_and_language_pack
     assert result.exit_code == 0
     root = tmp_path / 'project'; before = inventory(root)
     observed = inspect_project(root); semantic = observed.as_dict()['result']['semantic']
-    assert observed.exit_code == 5 and not observed.complete, observed.as_dict()
+    assert observed.exit_code == 0 and observed.complete, observed.as_dict()
     assert semantic['active_profiles'] == [{'profile_id': 'core', 'version': '0.2.0'},
                                           {'profile_id': 'software-de', 'version': '0.2.0'}]
     assert semantic['project_id'] == result.as_dict()['result']['project_id']
     assert semantic['primary_documents'][0]['id'] == result.as_dict()['result']['primary_document_id']
-    assert semantic['artifact_counts'] == {'document': 1} and semantic['diagnostic_summary'] is None
+    assert semantic['artifact_counts'] == {'document': 1}
+    assert semantic['diagnostic_summary'] == {'error': 0, 'warning': 0, 'info': 0}
     assert semantic['migration_needed'] is False and len(semantic['model_root_sha256']) == 64
     assert inventory(root) == before
 
@@ -204,3 +205,24 @@ def test_returned_values_are_detached_and_unknown_result_versions_fail(tmp_path)
     with pytest.raises(ModelError): catalog.validate('project-inspect-v1', data)
     command = builtin_registry().resolve('project.inspect')
     assert command.requires_project and command.effect_scope.value == 'none'
+
+
+def test_full_cli_uses_native_services_on_the_document_export_model(tmp_path):
+    root = tmp_path / 'project'
+    primary = record_value('document')
+    inspection_project(root, artifacts=[primary, record_value('test'), record_value('source')])
+    args = ['--project', str(root), '--format', 'json']
+    before = inventory(root)
+    with no_write_attempts():
+        strict = dispatch_result(['validate', '--strict', *args])
+        inspected = dispatch_result(['project', 'inspect', *args])
+        exported = dispatch_result(['render', primary['id'], *args])
+    assert strict.exit_code == inspected.exit_code == exported.exit_code == 0
+    data = inspected.as_dict()
+    semantic = data['result']['semantic']
+    assert data['summary']['complete'] and data['summary']['diagnostic_checks_complete']
+    assert data['result']['runtime']['consistency_state'] == 'consistent'
+    assert semantic['diagnostic_summary'] == {'error': 0, 'warning': 0, 'info': 0}
+    assert semantic['model_root_sha256'] == exported.as_dict()['result']['data']['model_root_sha256']
+    assert semantic['artifact_counts'] == {'document': 1, 'source': 1, 'test': 1}
+    assert inventory(root) == before

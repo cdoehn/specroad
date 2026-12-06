@@ -86,7 +86,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "1204f603ba130aa7e43b1bed398f64a7ed7a2ac1846eebf6a15879188b42180a",
+  "specification_sha256": "904b20e9c0d6725e0eb18ec671eb6c322040f0167da31b9ae573abd1c33a5413",
   "steps": [
     "Create configured/unconfigured document and release containers; compare exact payloads, independent native hashes and read-only flags; publish with source rechecks and refuse invalid selection, metadata or output boundaries."
   ],

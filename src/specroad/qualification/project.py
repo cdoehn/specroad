@@ -64,9 +64,15 @@ def project_validation_inputs(files, *, services=None):
     Unavailable specialist/history providers fail closed; a plan never waives
     a current review, source observation or approval invariant.
     """
+    model, root = project_bytes(files)
+    gates, approvals = model_validation_inputs(model, files, services=services)
+    return model, root, gates, approvals
+
+
+def model_validation_inputs(model, files, *, services=None):
+    """Prepare native gates for this model, its effective profile and observed original bytes."""
     from .services import native_services
     services = native_services(services)
-    model, root = project_bytes(files)
     from ..validation.resource_semantics import check_normative_resources
     check_normative_resources(model)
     archives = {p: b for p, b in files.items() if classify_path(p, model.configuration) is PathClass.ARCHIVE_OBJECT}
@@ -164,7 +170,7 @@ def project_validation_inputs(files, *, services=None):
     gates += task_gate(model, services)
     from .force_provenance import provenance_gate
     gates += provenance_gate(model, independently_approved=approvals.keys())
-    return model, root, gates, tuple(pair[0] for pair in approvals.values())
+    return gates, tuple(pair[0] for pair in approvals.values())
 
 
 def project_validation_report(files, *, services=None):

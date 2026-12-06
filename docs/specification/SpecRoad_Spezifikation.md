@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.123
+## Version 0.2.124
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.123` |
+| Dokumentversion | `0.2.124` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 6. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.123 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.124 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -5388,6 +5388,13 @@ semantische Projektselbstbeschreibung. Bei Sperre bleiben nicht belastbare
 semantische Felder `null`; der Aufruf liefert die Betriebsdiagnose nach N.3.
 `project inspect` repariert oder verändert dafür weder Projekt noch Marker.
 
+Die Inspektion eines vollständigen Projekts verwendet die nativen Prüfdienste
+von `validate` für die beobachteten Originalbytes und die wirksame Profilwahl.
+Fehlt ein erforderlicher Dienst, kennzeichnet die Inspektion die Prüfung als
+unvollständig. Die Diagnose benennt den Dienst in der lesbaren Ausgabe und
+mit einer stabilen Kennung im JSON-Ergebnis. Die Diagnosesumme bleibt dann
+`null`. Bei einem partiellen Projekt gilt der nachgewiesene Umfang des Bundles.
+
 Die Determinismusgarantie gilt für die RFC-8785-Bytes von `{format_version,semantic}` bei identischem konsistentem Modell, identischen fachlichen Optionen, Profilen und Toolversion. Für `runtime`, den betrieblichen Teil des Envelope-`project`-Objekts, äußere Pfade, Status-/Diagnoseangaben zur Laufzeit und Messwerte wird keine Gleichheit allein aus der Modellsemantik versprochen. Vollständige JSON-Gleichheit setzt zusätzlich identische betriebliche Eingaben und identischen Lieferweg voraus. Hashes, Golden Tests und Vergleiche müssen genau diese Projektion benutzen; keine Implementierung darf dafür Projektroot, offenen Write oder Lock verschweigen.
 
 Bei `capabilities`, `schema list`, `schema show` und `command describe` bleibt der vollständige fachliche Selbstbeschreibungs-Payload der identischen Distribution und der identischen semantischen Optionen deterministisch. Der Standard-Envelope 2.0.0 wird durch das hier erstmals vollständig festgelegte befehlsspezifische Resultat nicht neu definiert; unbekannte Resultatversionen sind explizit abzulehnen.
@@ -8533,6 +8540,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.124 | 2026-12-06 | Native Projektinspektion | Prüfdienste, Prüfumfang und Dienstkennungen nach 11.5.1. |
 | 0.2.123 | 2026-12-06 | Nutzerauftrag Planexport | Native Pläne als HTML, Markdown, JSON und CSV sowie mit optionalem Adapter als PDF und DOCX ausgeben (X.10.2). |
 | 0.2.122 | 2026-12-03 | Nutzerentscheidung 19.t | Neun erkennbare Grundsprachen und „Sprache nicht erkannt“ nach T.7. Wiederholung auf denselben 225 geprüften Beispielen nach T.10. |
 | 0.2.121 | 2026-12-03 | Nutzerentscheidung 19.t | Dokumentierte KI-Einzelprüfung der Korpustexte und bestandsgebundene Lizenzentscheidung des Projektinhabers nach 2.5.7 und T.10. |

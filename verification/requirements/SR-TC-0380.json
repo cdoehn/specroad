@@ -100,7 +100,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "1204f603ba130aa7e43b1bed398f64a7ed7a2ac1846eebf6a15879188b42180a",
+  "specification_sha256": "904b20e9c0d6725e0eb18ec671eb6c322040f0167da31b9ae573abd1c33a5413",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence."
@@ -123,6 +123,7 @@
     "tests/test_project_inspection.py::test_failed_lock_observation_is_unknown_never_an_absent_lock",
     "tests/test_project_inspection.py::test_final_read_detects_input_changes_and_discards_stale_semantics[bytes]",
     "tests/test_project_inspection.py::test_final_read_detects_input_changes_and_discards_stale_semantics[inventory]",
+    "tests/test_project_inspection.py::test_full_cli_uses_native_services_on_the_document_export_model",
     "tests/test_project_inspection.py::test_identical_relocated_models_have_equal_canonical_semantics",
     "tests/test_project_inspection.py::test_inspection_has_no_write_process_stdin_entropy_or_lock_acquisition",
     "tests/test_project_inspection.py::test_primary_documents_and_counts_remain_known_when_a_required_service_is_missing",

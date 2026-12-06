@@ -69,8 +69,8 @@ def _blocked_result(payload):
         'Project inspection is blocked by operational state.', rationale=state),))
 
 
-def inspect_project(root, *, profiles=None, gates=()):
-    """Describe actual files. Trusted host gates are explicit, never project code.
+def inspect_project(root, *, profiles=None, gates=None, services=None):
+    """Inspect actual files using native services or the explicit host gate set.
 
     A completed description may contain semantic findings; it is not approval.
     If required checks cannot finish, known model facts remain observable but
@@ -84,9 +84,10 @@ def inspect_project(root, *, profiles=None, gates=()):
                 any(type(key) is not str for key in profiles)):
             raise ModelError('inspection_profile_sequence_required')
         profiles = None if profiles is None else tuple(profiles)
-        if type(gates) not in (tuple, list) or any(type(g) is not ModelGate for g in gates):
-            raise ModelError('inspection_gate_sequence_required')
-        gates = tuple(gates)
+        if gates is not None:
+            if type(gates) not in (tuple, list) or any(type(g) is not ModelGate for g in gates):
+                raise ModelError('inspection_gate_sequence_required')
+            gates = tuple(gates)
         boundary = ProjectBoundary(root)
         from ..bundles._partial_read import _marker
         _marker(boundary)
@@ -99,19 +100,26 @@ def inspect_project(root, *, profiles=None, gates=()):
         from ..bundles._read_context import PartialReadContext
         from ..documents._read_model import PartialDocumentModel
         partial = partial_read_snapshot(boundary.root)
+        approvals = ()
         if partial is not None:
             if profiles is not None and tuple(profiles) != tuple(partial.payload_model.profile.profile_chain):
                 raise ModelError('inspection_partial_profile_selection_mismatch')
             snapshot = partial
             model = PartialDocumentModel(partial)
         else:
-            snapshot = InspectionSnapshot(boundary.root, profiles, include_plan_sources=True)
+            snapshot = InspectionSnapshot(boundary.root, profiles, include_archive_objects=gates is None,
+                                          include_plan_sources=True)
             if snapshot.source.boundary._root_identity != boundary._root_identity:
                 raise InspectionChanged('inspection_root_changed')
             model = snapshot.model
+            if gates is None:
+                from ..qualification.project import model_validation_inputs
+                gates, approvals = model_validation_inputs(
+                    model, {**snapshot.raw, **snapshot.receipts.payloads}, services=services)
         report = validate_model(model.documents, profile=model.profile,
             resources=validation_resources(model) if partial is None else None,
-            gates=gates, partial=partial, plan_sources=model.plan_sources)
+            gates=gates or (), partial=partial, plan_sources=model.plan_sources,
+            approval_contexts=approvals, legacy=model.legacy_manifest if partial is None else None)
         assessment = assess_validation(report, documents=model.validation_documents)
         semantic = semantic_description(model, report, assessment)
         snapshot.verify_current()
@@ -152,4 +160,4 @@ def inspect_project(root, *, profiles=None, gates=()):
 
 def inspect_command(invocation):
     return inspect_project(invocation.resolved.project_root,
-                           profiles=invocation.resolved.values['profiles'])
+                           profiles=invocation.resolved.values['profiles'], services=invocation.restore_services)
