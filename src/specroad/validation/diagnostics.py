@@ -88,10 +88,14 @@ def _project_diagnostic(stage, item, sources, source_ids):
         error = ModelError(reason, path=path, pointer=item.get("pointer"),
             position=item.get("position"), line=item.get("line"), column=item.get("column"))
         location = from_model_error(error, source=sources.get(path), code=code).location
+    rule_id = item.get("rule_id")
+    message = item.get("message", "Model validation reported a finding.")
+    if reason == "validation_required_gate_unavailable" and item.get("gate_id"):
+        rule_id = item["gate_id"]
+        message = f"Required validation service '{rule_id}' is unavailable."
     return Diagnostic(code, item.get("severity", "error"),
         item.get("category", "parse" if stage == "parsing" else "model"),
-        item.get("message", "Model validation reported a finding."), origin=origin,
-        rule_id=item.get("rule_id"), artifact_id=item.get("artifact_id") or source_ids.get(path), path=path,
+        message, origin=origin, rule_id=rule_id, artifact_id=item.get("artifact_id") or source_ids.get(path), path=path,
         location=location, rationale=item.get("rationale", reason),
         remediation=item.get("remediation"), related_ids=item.get("related_ids", (*item.get("artifact_ids", ()),
             *item.get("relation_ids", ()))))

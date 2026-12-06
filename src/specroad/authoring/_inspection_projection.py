@@ -7,7 +7,7 @@ from ..changes.target_model import _default_scope
 from ..documents._read_model import read_root
 
 
-def semantic_description(model, report, assessment):
+def semantic_description(model, diagnostic_summary):
     artifacts = model.artifacts
     counts = {}
     for artifact in artifacts:
@@ -19,8 +19,7 @@ def semantic_description(model, report, assessment):
         'active_profiles': [{k: p[k] for k in ('profile_id', 'version')}
                             for p in model.profile.data['profiles']],
         'artifact_counts': dict(sorted(counts.items())), 'migration_needed': False,
-        'diagnostic_summary': assessment.summary['diagnostics_by_severity']
-                              if report.data['checks_complete'] else None,
+        'diagnostic_summary': diagnostic_summary,
         'primary_documents': sorted(({'id': a['id'], 'title': a['title']} for a in artifacts
             if a['artifact_type'] == 'document' and a.get('document_role') == 'primary_specification'),
             key=lambda a: a['id'])}

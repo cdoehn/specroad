@@ -226,3 +226,66 @@ def test_full_cli_uses_native_services_on_the_document_export_model(tmp_path):
     assert semantic['model_root_sha256'] == exported.as_dict()['result']['data']['model_root_sha256']
     assert semantic['artifact_counts'] == {'document': 1, 'source': 1, 'test': 1}
     assert inventory(root) == before
+
+
+def test_full_cli_reports_real_primary_document_conflict(tmp_path):
+    root = tmp_path / 'project'
+    first = record_value('document')
+    second = record_value('document', id='SR-DOC-' + '1' * 26)
+    inspection_project(root, artifacts=[first, second])
+    inspected = dispatch_result(['project', 'inspect', '--project', str(root)])
+    data = inspected.as_dict()
+    assert inspected.complete and data['summary']['diagnostic_checks_complete']
+    assert data['result']['semantic']['diagnostic_summary'] == {'error': 1, 'warning': 0, 'info': 0}
+    assert [d.rationale for d in inspected.diagnostics] == ['document_primary_multiple']
+
+
+def test_cli_names_missing_source_provider_and_preserves_known_facts(tmp_path):
+    from hashlib import sha256
+    from specroad.cli.invocation_context import InvocationContextBuilder
+    from specroad.qualification.services import QualificationServices
+    raw = b'original source'
+    source = record_value('source', content_sha256=sha256(raw).hexdigest())
+    root = tmp_path / 'project'
+    inspection_project(root, artifacts=[source])
+    args = ['project', 'inspect', '--project', str(root), '--format', 'json']
+    before = inventory(root)
+    with no_write_attempts():
+        missing = dispatch_result(args)
+        hosts = InvocationContextBuilder(restore_services=QualificationServices(
+            source_content=lambda model, record: raw))
+        present = dispatch_result(args, context_builder=hosts)
+    first, second = missing.as_dict(), present.as_dict()
+    assert missing.exit_code == 5 and not missing.complete
+    assert not first['summary']['diagnostic_checks_complete']
+    assert first['result']['runtime']['consistency_state'] == 'consistent'
+    assert first['result']['semantic']['diagnostic_summary'] is None
+    assert [(d.code, d.rule_id, d.rationale) for d in missing.diagnostics] == [
+        ('VALIDATION_UNAVAILABLE', 'source_content', 'restore_source_content_provider_required')]
+    assert present.exit_code == 0 and present.complete
+    assert second['result']['semantic']['diagnostic_summary'] == {'error': 0, 'warning': 0, 'info': 0}
+    assert first['result']['semantic']['model_root_sha256'] == second['result']['semantic']['model_root_sha256']
+    assert first['result']['semantic']['artifact_counts'] == {'source': 1}
+    assert inventory(root) == before
+
+
+def test_cli_rechecks_source_bytes_after_native_provider_returns(tmp_path):
+    from hashlib import sha256
+    from specroad.cli.invocation_context import InvocationContextBuilder
+    from specroad.qualification.services import QualificationServices
+    raw = b'observed source'
+    source = record_value('source', content_sha256=sha256(raw).hexdigest())
+    root = tmp_path / 'project'
+    model = inspection_project(root, artifacts=[source])
+
+    def change_source(snapshot, record):
+        assert record.data['id'] == source['id']
+        source['title'] = 'Changed during inspection'
+        put(root, model.documents[0].path, canonical_json_bytes(source))
+        return raw
+
+    hosts = InvocationContextBuilder(restore_services=QualificationServices(source_content=change_source))
+    result = dispatch_result(['project', 'inspect', '--project', str(root)], context_builder=hosts)
+    assert result.exit_code == 6 and not result.complete
+    assert set(result.as_dict()['result']['semantic'].values()) == {None}
+    assert result.as_dict()['result']['runtime']['consistency_state'] == 'unknown'

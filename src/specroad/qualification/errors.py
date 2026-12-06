@@ -18,6 +18,14 @@ class QualificationError(ModelError):
                 'recovery_required': self.recovery_required}
 
 
+class MissingInputProvider(QualificationError):
+    """Distinguish a missing host input from an invalid supplied observation."""
+
+    def __init__(self, provider_id, *, path=None, reason=None):
+        super().__init__(reason or f'restore_{provider_id}_provider_required', path=path)
+        self.provider_id = provider_id
+
+
 def require(condition, reason, *, path=None, exit_code=3):
     if not condition:
         raise QualificationError(reason, path=path, exit_code=exit_code)

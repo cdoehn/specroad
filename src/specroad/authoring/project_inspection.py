@@ -69,6 +69,30 @@ def _blocked_result(payload):
         'Project inspection is blocked by operational state.', rationale=state),))
 
 
+def _checks(snapshot, model, partial, gates, services):
+    approvals = ()
+    if partial is None and gates is None:
+        from ..qualification.errors import MissingInputProvider
+        from ..qualification.project import model_validation_inputs
+        try:
+            gates, approvals = model_validation_inputs(
+                model, {**snapshot.raw, **snapshot.receipts.payloads}, services=services)
+        except MissingInputProvider as error:
+            diagnostic = Diagnostic('VALIDATION_UNAVAILABLE', 'error', 'validation',
+                f"Required validation input '{error.provider_id}' is unavailable.",
+                rule_id=error.provider_id, path=error.path, rationale=error.reason)
+            return None, (diagnostic,), FailureKind.ENVIRONMENT.value, False
+    report = validate_model(model.documents, profile=model.profile,
+        resources=validation_resources(model) if partial is None else None,
+        gates=gates or (), partial=partial, plan_sources=model.plan_sources,
+        approval_contexts=approvals, legacy=model.legacy_manifest if partial is None else None)
+    assessment = assess_validation(report, documents=model.validation_documents)
+    complete = report.data['checks_complete']
+    counts = assessment.summary['diagnostics_by_severity'] if complete else None
+    code = assessment.exit_code if assessment.exit_code >= 2 else 0
+    return counts, assessment.diagnostics, code, complete
+
+
 def inspect_project(root, *, profiles=None, gates=None, services=None):
     """Inspect actual files using native services or the explicit host gate set.
 
@@ -100,7 +124,6 @@ def inspect_project(root, *, profiles=None, gates=None, services=None):
         from ..bundles._read_context import PartialReadContext
         from ..documents._read_model import PartialDocumentModel
         partial = partial_read_snapshot(boundary.root)
-        approvals = ()
         if partial is not None:
             if profiles is not None and tuple(profiles) != tuple(partial.payload_model.profile.profile_chain):
                 raise ModelError('inspection_partial_profile_selection_mismatch')
@@ -112,16 +135,8 @@ def inspect_project(root, *, profiles=None, gates=None, services=None):
             if snapshot.source.boundary._root_identity != boundary._root_identity:
                 raise InspectionChanged('inspection_root_changed')
             model = snapshot.model
-            if gates is None:
-                from ..qualification.project import model_validation_inputs
-                gates, approvals = model_validation_inputs(
-                    model, {**snapshot.raw, **snapshot.receipts.payloads}, services=services)
-        report = validate_model(model.documents, profile=model.profile,
-            resources=validation_resources(model) if partial is None else None,
-            gates=gates or (), partial=partial, plan_sources=model.plan_sources,
-            approval_contexts=approvals, legacy=model.legacy_manifest if partial is None else None)
-        assessment = assess_validation(report, documents=model.validation_documents)
-        semantic = semantic_description(model, report, assessment)
+        counts, diagnostics, code, complete = _checks(snapshot, model, partial, gates, services)
+        semantic = semantic_description(model, counts)
         snapshot.verify_current()
         payload['runtime'] = final = _runtime(boundary, model.configuration.project_id)
         if final['consistency_state'] != 'consistent':
@@ -132,9 +147,8 @@ def inspect_project(root, *, profiles=None, gates=None, services=None):
         # Recheck the inputs once more without claiming a writer-lock snapshot.
         snapshot.verify_current()
         payload['semantic'] = semantic
-        code = assessment.exit_code if assessment.exit_code >= 2 else 0
-        return _result(payload, code=code, diagnostics=assessment.diagnostics,
-                       diagnostic_checks_complete=report.data['checks_complete'],
+        return _result(payload, code=code, diagnostics=diagnostics,
+                       diagnostic_checks_complete=complete,
                        **({} if partial is None else PartialReadContext(partial).details))
     except (BundleError, OperationFailure, SrxError) as error:
         from ..query._read_errors import read_failure

@@ -6,7 +6,14 @@ from ..validation.approval import assess_requirement_approval
 from ..validation.approval_values import ApprovalContext
 from .services import RequirementReviewInputs
 from ..storage.json_syntax import parse_json_object
-from .errors import require
+from .errors import MissingInputProvider, require
+
+
+def _provider(services, name, *, path=None, reason=None):
+    provider = getattr(services, name)
+    if provider is None:
+        raise MissingInputProvider(name, path=path, reason=reason)
+    return provider
 
 
 def approval_checks(model, services):
@@ -16,9 +23,8 @@ def approval_checks(model, services):
         if artifact['artifact_type'] != 'requirement' or artifact['maturity'] != 'approved':
             continue
         identity = artifact['id']
-        require(services.requirement_review is not None,
-                'restore_requirement_review_provider_required', path=identity)
-        inputs = services.requirement_review(model.snapshot(), identity)
+        review = _provider(services, 'requirement_review', path=identity)
+        inputs = review(model.snapshot(), identity)
         require(type(inputs) is RequirementReviewInputs,
                 'restore_native_approval_inputs_required', path=identity)
         supplied = inputs.context.data
@@ -63,9 +69,9 @@ def proposal_checks(model, services):
         if is_original(model, document) or parse_json_object(document.content)['artifact_type'] != 'proposal':
             continue
         original = ProposalOriginal(document.content, path=document.path)
-        require(services.proposal_inputs is not None,
-                'restore_proposal_original_contexts_required', path=document.path)
-        inputs = services.proposal_inputs(model.snapshot(), original)
+        originals = _provider(services, 'proposal_inputs', path=document.path,
+                              reason='restore_proposal_original_contexts_required')
+        inputs = originals(model.snapshot(), original)
         require(type(inputs) is ProposalInputs, 'restore_native_proposal_inputs_required', path=document.path)
         results[original.binding.proposal_id] = assess_proposal(original, inputs, model, services=services)
     return results
@@ -92,8 +98,8 @@ def task_gate(model, services):
     if not any(a['artifact_type'] == 'task' and a['implementation_status'] == 'implemented'
                for a in model.artifacts):
         return ()
-    require(services.task_done is not None, 'restore_task_done_provider_required')
-    return (task_done_read_gate(model, services.task_done(model.snapshot())),)
+    task_done = _provider(services, 'task_done')
+    return (task_done_read_gate(model, task_done(model.snapshot())),)
 
 
 def external_checks(model, services, subjects):
@@ -115,9 +121,8 @@ def external_checks(model, services, subjects):
                 require(value['maturity'] != 'approved',
                         'restore_source_content_binding_required', path=identity)
                 continue
-            require(services.source_content is not None,
-                    'restore_source_content_provider_required', path=identity)
-            raw = services.source_content(model.snapshot(), record)
+            content = _provider(services, 'source_content', path=identity)
+            raw = content(model.snapshot(), record)
             require(type(raw) is bytes, 'restore_source_content_bytes_required', path=identity)
             if 'content_sha256' in value:
                 require(sha256(raw).hexdigest() == value['content_sha256'],
@@ -131,7 +136,7 @@ def external_checks(model, services, subjects):
             # record/model readers. A URI is data and never triggers a fetch.
             continue
         record = RecordArtifact(document.content, expected_type='code_ref', path=document.path)
-        require(services.code_source is not None, 'restore_code_source_provider_required', path=identity)
-        source = services.code_source(model.snapshot(), record)
+        code_source = _provider(services, 'code_source', path=identity)
+        source = code_source(model.snapshot(), record)
         observation = assess_code_reference(source, record)
         require(observation.data['state'] == 'current', 'restore_code_reference_not_current', path=identity)
