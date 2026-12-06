@@ -1,5 +1,7 @@
 """Follow native HTML fragments through the public plan export."""
 from collections import Counter
+from hashlib import sha256
+import json
 from html.parser import HTMLParser
 
 from specroad.cli.application import dispatch_result
@@ -77,3 +79,42 @@ def test_local_prerequisite_links_to_a_later_heading_by_entry_identity(tmp_path)
     nav = Navigation(result['rendered']['utf8'])
     assert nav.links == [(nav.anchor_for('BUILD'), '#' + nav.anchor_for('SETUP'), 'SETUP')]
     assert result['data']['records'][1]['prerequisites'] == [target]
+
+
+def test_standalone_file_resolves_local_targets_and_keeps_foreign_reference_qualified(tmp_path):
+    root = tmp_path / 'project'
+    setup(root, with_plan=False, bundled=False, artifacts=[])
+    label = 'QA <ok> & β'
+    incoming = [ref(70, 10, 3), ref(71, 11, 4), ref(72, 10, 1)]
+    foreign = ref(73, 11, 4)
+    path = carrier(root, 10, [{'n': 1, 'label': label},
+                              {'n': 2, 'label': 'BUILD', 'prerequisites': incoming},
+                              {'n': 3, 'label': 'PACK'}], prerequisites=[foreign])
+    carrier(root, 11, [{'n': 4, 'label': label}])
+    original = (root / path).read_bytes()
+    receipt = render(root, '--output', 'plan.html')['data']['publication']
+    html = (root / receipt['path']).read_bytes()
+    assert sha256(html).hexdigest() == receipt['sha256']
+    nav = Navigation(html.decode('utf-8'))
+    owner = nav.anchor_for('BUILD')
+    assert nav.links == [(owner, '#' + nav.anchor_for('PACK'), 'PACK'),
+                         (owner, '#' + nav.anchor_for(label), label)]
+    qualified = foreign['plan_id'] + ' / ' + foreign['entry_id']
+    assert [key for key, text in nav.paragraphs if text == qualified] == [nav.anchor_for('P10'), owner]
+    stored = [json.loads(text.removeprefix('prerequisites: ')) for key, text in nav.paragraphs
+              if key == owner and text.startswith('prerequisites: ')]
+    assert stored == [incoming]
+    assert (root / path).read_bytes() == original
+
+
+def test_unresolved_or_wrongly_qualified_identity_stays_text(tmp_path):
+    setup(tmp_path, with_plan=False, bundled=False, artifacts=[])
+    missing = ref(70, 10, 99)
+    wrong_owner = ref(71, 11, 1)
+    carrier(tmp_path, 10, [{'n': 1, 'label': 'READY'},
+                           {'n': 2, 'label': 'BUILD', 'prerequisites': [missing, wrong_owner]}])
+    nav = Navigation(render(tmp_path)['rendered']['utf8'])
+    assert nav.links == []
+    owner = nav.anchor_for('BUILD')
+    for target in (missing, wrong_owner):
+        assert (owner, target['plan_id'] + ' / ' + target['entry_id']) in nav.paragraphs

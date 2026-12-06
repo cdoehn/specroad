@@ -91,7 +91,7 @@ def _html(records, metadata):
                     for ref in items:
                         target = entries.get((ref['plan_id'], ref['entry_id']))
                         if target is None:
-                            body.append(emitter.paragraph(_value(ref)))
+                            body.append(emitter.paragraph(ref['plan_id'] + ' / ' + ref['entry_id']))
                         else:
                             body.append('<p><a href="#' + _anchor(target['id']) + '">' +
                                         emitter.text(target['display_id']) + '</a></p>\n')

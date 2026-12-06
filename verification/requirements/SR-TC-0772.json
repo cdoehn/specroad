@@ -776,6 +776,8 @@
     "tests/test_plan_language_work_right.py::test_unavailable_run_with_two_long_plan_fields_keeps_both_units_open",
     "tests/test_plan_language_work_right.py::test_v3_requires_plan_selection_and_does_not_reinterpret_requirement_defaults",
     "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity",
+    "tests/test_plan_prerequisite_links.py::test_standalone_file_resolves_local_targets_and_keeps_foreign_reference_qualified",
+    "tests/test_plan_prerequisite_links.py::test_unresolved_or_wrongly_qualified_identity_stays_text",
     "tests/test_plan_progress.py::test_empty_heading_is_not_a_completed_work_item",
     "tests/test_plan_progress.py::test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged",
     "tests/test_plan_progress.py::test_pure_progress_does_not_rewrite_a_manually_contradictory_parent",

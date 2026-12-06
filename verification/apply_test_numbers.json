@@ -32177,6 +32177,8 @@
     "tests/test_plan_progress_summary.py::test_ready_and_blocked_entries_preserve_each_distinct_blocker",
     "tests/test_plan_progress_summary.py::test_unknown_target_keeps_the_native_error_in_both_projections",
     "tests/test_plan_resource_work.py::test_compact_progress_keeps_selection_and_snapshot_across_resume",
-    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity"
+    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity",
+    "tests/test_plan_prerequisite_links.py::test_standalone_file_resolves_local_targets_and_keeps_foreign_reference_qualified",
+    "tests/test_plan_prerequisite_links.py::test_unresolved_or_wrongly_qualified_identity_stays_text"
   ]
 }
