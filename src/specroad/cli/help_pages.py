@@ -106,6 +106,8 @@ def _usage(path, command, options, parameters):
 
 def _variant_label(command):
     name = command.command_id
+    if name == 'render':
+        return '--plan with --output'
     if name == "format":
         return "--check"
     if name.startswith("analyzer."):

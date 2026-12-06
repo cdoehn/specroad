@@ -16,8 +16,23 @@ from ._read_model import PartialDocumentModel
 def document_read_steps(root, operation, identifier=None, **options):
     details = read_details()
     try:
-        if operation == 'render' and ((identifier is None) == (options.get('view') is None)):
-            raise OperationFailure(FailureKind.USAGE, 'Render requires either a document ID or a built-in view.')
+        plan = options.pop('plan', None)
+        output = options.pop('output', None)
+        output_root = options.pop('output_root', None)
+        if plan is not None and operation != 'render':
+            raise OperationFailure(FailureKind.USAGE, 'Plan selection belongs to render.')
+        if operation == 'render' and sum(v is not None for v in (identifier, options.get('view'), plan)) != 1:
+            raise OperationFailure(FailureKind.USAGE, 'Select one document, built-in view, or implementation plan.')
+        if (output is not None and (plan is None or operation != 'render')
+                or output_root is not None and output is None):
+            raise OperationFailure(FailureKind.USAGE, 'Plan file publication requires a plan and output file.')
+        from .plan_rendering import PLAN_FORMATS, plan_format
+        if plan is not None:
+            output_format = plan_format(options.get('output_format'), output)
+            if output_format not in PLAN_FORMATS or output_format in ('pdf', 'docx') and output is None:
+                raise OperationFailure(FailureKind.USAGE, 'Choose a plan format and a file target for PDF or DOCX.')
+        elif operation == 'render' and options.get('output_format', 'markdown') not in ('markdown', 'html'):
+            raise OperationFailure(FailureKind.USAGE, 'Document and built-in view rendering supports Markdown and HTML.')
         partial = partial_read_snapshot(root)
         if partial is None:
             from ..authoring._inspection_snapshot import InspectionSnapshot
@@ -28,6 +43,8 @@ def document_read_steps(root, operation, identifier=None, **options):
                 snapshot.source.configuration_bytes, MetadataPhases())
             model = snapshot.model
         else:
+            if output is not None:
+                raise OperationFailure(FailureKind.USAGE, 'A verified partial project supports inline render only.')
             snapshot, model = partial, PartialDocumentModel(partial)
         yield 'loaded'
         content = None
@@ -36,7 +53,10 @@ def document_read_steps(root, operation, identifier=None, **options):
             from .rendering import render_document
             from .builtin_views import resolve_builtin_view, render_builtin_view
             view = options.pop('view', None)
-            if view is None:
+            if plan is not None:
+                from .plan_rendering import render_plan
+                data, content = render_plan(model, plan, output_format)
+            elif view is None:
                 data = compose_document(model, identifier).data
                 content = render_document(model, identifier, **options)
             else:
@@ -60,7 +80,7 @@ def document_read_steps(root, operation, identifier=None, **options):
         else:
             raise ModelError('document_read_operation_invalid')
         payload = {'format_version': 'document-read-v1', 'operation': operation, 'data': data,
-            'rendered': None if content is None else {'utf8': content.decode('utf-8'),
+            'rendered': None if content is None or output is not None else {'utf8': content.decode('utf-8'),
                 'size': len(content), 'sha256': sha256(content).hexdigest()},
             'generated': True, 'normative': False, 'write_authorized': False,
             'approval_granted': False, 'full_semantic_validation': False}
@@ -72,6 +92,11 @@ def document_read_steps(root, operation, identifier=None, **options):
             snapshot.source.configuration_bytes, MetadataPhases())
         from ..cli.result_schemas import validate_result_document
         validate_result_document('document-read-v1', payload)
+        if output is not None:
+            from ._export_output import write_plan_export
+            publication = write_plan_export(snapshot, data, content, output_format, output, output_root)
+            payload['data'] = {'plan_id': plan, 'source': data['source'],
+                               'source_sha256': data['source_sha256'], 'publication': publication}
         return CommandResult(operation, result=payload, details=details,
             project={'project_root': str(snapshot.source.boundary.root),
                      'project_id': model.configuration.project_id})
@@ -112,6 +137,9 @@ def document_read_command(invocation):
                     raise CommandUsageError('Render accepts one document selection.')
                 identifier = document
             values['view'] = options.get('--view')
+            if '--plan' in options:
+                values.update(plan=options['--plan'], output_format=options.get('--output-format'),
+                              output=options.get('--output'), output_root=options.get('--output-root'))
         else:
             values['configuration_id'] = options.get('--configuration')
     return complete_read_steps(document_read_steps(invocation.resolved.project_root,

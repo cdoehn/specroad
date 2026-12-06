@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.122
+## Version 0.2.123
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.122` |
+| Dokumentversion | `0.2.123` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 3. Dezember 2026 |
+| Stand | 6. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.122 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.123 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8496,7 +8496,7 @@ kein Produkt-, Vollsuite- oder Release-Erfolgsnachweis durch die Definition.
 | SR-ISSUE-0009 | Externe ALM-/API-Adapter | GitHub, GitLab, Jira, OpenAPI und ähnliche Adapter sind nicht Bestandteil des Core; offene Dateiformate sind vorhanden. |
 | SR-ISSUE-0010 | Formale Backends | LTL, TLA+ und andere formale Sprachen bleiben nachgelagert. |
 | SR-ISSUE-0011 | Weitere Abnahmeplattformen | Windows- und macOS-Abnahmeziele werden gesondert entschieden; Formate bleiben plattformneutral. |
-| SR-ISSUE-0012 | PDF- und DOCX-Ausgabe | Der Core erzeugt Markdown und selbstenthaltenes HTML; native PDF-/DOCX-Erzeugung bleibt ein späterer Exportadapter. |
+| SR-ISSUE-0012 | PDF- und DOCX-Ausgabe | Der Core erzeugt Markdown und selbstenthaltenes HTML; für native Pläne steht der optionale externe PDF-/DOCX-Adapter nach X.10.2 zur Verfügung. Ein integrierter Core-Renderer bleibt außerhalb des Scopes. |
 | SR-ISSUE-0013 | Sprachspezifische Code-Resolver | Der Core ist hash- und pfadbasiert; AST-/LSP-Resolver bleiben optionale spätere Adapter. |
 | SR-ISSUE-0014 | Kryptografische Signaturen | Hashes und unveränderbare Receipts sind enthalten; organisatorische Signaturen und PKI sind nicht Teil von 0.2. |
 | SR-ISSUE-0015 | Multi-Repository und Serverbetrieb | Bewusst außerhalb des vereinbarten Single-Repository- und Single-User-Scopes. |
@@ -8533,6 +8533,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.123 | 2026-12-06 | Nutzerauftrag Planexport | Native Pläne als HTML, Markdown, JSON und CSV sowie mit optionalem Adapter als PDF und DOCX ausgeben (X.10.2). |
 | 0.2.122 | 2026-12-03 | Nutzerentscheidung 19.t | Neun erkennbare Grundsprachen und „Sprache nicht erkannt“ nach T.7. Wiederholung auf denselben 225 geprüften Beispielen nach T.10. |
 | 0.2.121 | 2026-12-03 | Nutzerentscheidung 19.t | Dokumentierte KI-Einzelprüfung der Korpustexte und bestandsgebundene Lizenzentscheidung des Projektinhabers nach 2.5.7 und T.10. |
 | 0.2.120 | 2026-12-03 | OFF-PLAN-Nutzerauftrag | Vollständige, farbige und direkt aufrufbare CLI-Hilfe als Bedienreferenz auf jeder Befehlsebene nach 11.1.1. |
@@ -14025,6 +14026,33 @@ Modellhash müssen vollständig übereinstimmen. Bestehende v1-Aufträge ohne Pl
 bleiben byte- und bedeutungsgleich; keine stille Umdeutung oder Nachladung.
 Ein gespeichertes Arbeitsergebnis ersetzt weder aktuelle Quellenprüfung noch
 menschliche Abnahme. Gemeinsame große Work-Endintegration bleibt in 21.u/w/x.
+
+**Export eines vollständigen Implementierungsplans.** `specroad render
+--plan <Plan-ID>` liest genau den nativen Markdownträger des gewählten Plans.
+HTML ist das Standardformat. Markdown gibt die ursprünglichen Bytes samt Metadaten aus. JSON enthält die vollständigen strukturierten Projektionen und ihre Quellbindung. CSV liefert eine Zeile je Planobjekt mit Schlüsselspalten und der vollständigen Originalprojektion in `record_json`. Das Ergebnis enthält den
+Plan mit allen Einträgen in Quellreihenfolge und Hierarchie, den gespeicherten
+Checkboxen, Beschreibungen, Abnahmekriterien, Bindungen und übrigen
+Projektionsfeldern. Es bezeichnet die Originalquelle und ihren Byte-SHA-256.
+Die Darstellung muss offline lesbar sein. Sie darf weder Ressourcen nachladen
+noch Plantext ausführen. Unbekannte IDs, Eintrags-IDs und mehrdeutige
+Selektoren ergeben einen Fehler.
+
+Ohne Dateiziel enthält das Leseergebnis die UTF-8-Ausgabe. Mit `--output
+plan.html` legt der Befehl eine neue Datei unter dem konfigurierten
+Generierungsverzeichnis an. Ein relativer Pfad mit Verzeichnisteilen muss
+unter diesem Verzeichnis liegen. Mit `--output-root` kann ein bestehendes,
+getrenntes externes Verzeichnis für einen relativen Zielpfad gewählt werden.
+Ohne explizites `--output-format` wählt die Endung `.html`, `.md`,
+`.markdown`, `.json`, `.csv`, `.pdf` oder `.docx` das Dateiformat. PDF und DOCX
+erfordern ein Dateiziel und den optionalen lokalen LibreOffice-Writer-Adapter.
+Er erhält ausschließlich vom Export strukturierte Textdaten, arbeitet mit
+privatem temporärem Profil und meldet eine fehlende Laufzeit oder unvollständige
+Ausgabe mit Exit 5. Der Core behält seine installationsfreie Textausgabe.
+Die Dateipublikation prüft den aktuellen Quellstand und legt die vollständigen
+Bytes atomar an. Ein vorhandenes Ziel bleibt erhalten. Der Ergebnisbeleg
+enthält den Pfad, die Länge und den SHA-256 der geschriebenen Bytes. Verifizierte
+partielle Projekte dürfen ihren enthaltenen Plan inline lesen. Dieser Export
+ändert keine Quellen, Fortschrittswerte oder Freigaben.
 
 ### X.10.3 Planträger in Baselines und explizite Release-Planprüfung
 

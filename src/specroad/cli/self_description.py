@@ -51,6 +51,8 @@ def command_exit_codes(command):
 
 def variant_condition(variant):
     name = variant.command_id
+    if name == 'render':
+        return {'required': ['--plan', '--output']}
     if name.startswith("analyzer."):
         required = {"required": ["--project"]}
         if name == "analyzer.run":

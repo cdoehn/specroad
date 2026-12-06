@@ -1,10 +1,5 @@
-"""Create one generated view file using the existing native atomic writer.
-
-An existing generated directory or explicitly bound external directory on native
-Linux storage. No directory creation, overwrite, lock, journal or receipt.
-Interrupted private preparation files remain inspectable;
-failure after publication may leave the complete target and never claims success.
-"""
+"""Create one complete generated plan or view file using the native atomic writer."""
+from contextlib import ExitStack
 from hashlib import sha256
 import os
 import secrets
@@ -30,21 +25,53 @@ def write_view_export(model, view_id, *, source, path, output_format='json',
     path, parts = _target_path(path, source, output_root)
     boundary = _output_boundary(output_root, source)
 
+    raw = export_view(model, view_id, output_format=output_format, configuration_id=configuration_id)
+    return _publish(raw, source, path, parts, boundary, output_root,
+                    lambda: _check_source(model, source), kind='view-export-publication-v1')
+
+
+def write_plan_export(snapshot, data, raw, output_format, path, output_root):
+    from .plan_rendering import MEDIA_TYPES
+    from ..model.paths import project_path
+    from ..query.show import _preflight
+    source = snapshot.source
+    path = project_path(path)
+    if output_root is None and '/' not in path:
+        path = source.configuration.generated_path + '/' + path
+    path, parts = _target_path(path, source, output_root)
+    boundary = _output_boundary(output_root, source)
+
+    def verify():
+        snapshot.verify_current()
+        _preflight(source)
+
+    verify()
+    if raw is None:
+        from ._plan_office import office_bytes
+        raw = office_bytes(data, output_format, source.boundary.root)
+    publication = _publish(raw, source, path, parts, boundary, output_root, verify,
+                           kind='plan-export-publication-v1', create_directories=output_root is None)
+    return {**publication, 'format': output_format, 'media_type': MEDIA_TYPES[output_format]}
+
+
+def _publish(raw, source, path, parts, boundary, output_root, verify, *, kind, create_directories=False):
     def check_location():
-        _check_source(model, source)
+        verify()
         boundary._check_root()
         if output_root is not None:
             _check_external(boundary, source)
 
-    # Complete admission and serialization precede even private output creation.
-    raw = export_view(model, view_id, output_format=output_format, configuration_id=configuration_id)
     digest = sha256(raw).hexdigest()
-    with LockFiles(boundary.root) as files:
+    with ExitStack() as stack:
+        files = stack.enter_context(LockFiles(boundary.root))
         if files.boundary._root_identity != boundary._root_identity:
             raise ViewExportError('view_export_directory_changed', path=path, exit_code=6)
-        # Only the existing descriptor traversal is used. acquire() and all
-        # operational/lock-file methods are deliberately outside this path.
-        with files.directory(parts[:-1]) as directory:
+        if create_directories:
+            from ..changes.normal_access import normal_read_mutex
+            files.acquire()
+            stack.enter_context(normal_read_mutex(files))
+            check_location()
+        with files.directory(parts[:-1], create=create_directories) as directory:
             if directory is None:
                 raise ViewExportError('view_export_directory_required', path=path, exit_code=5)
 
@@ -74,7 +101,7 @@ def write_view_export(model, view_id, *, source, path, output_format='json',
             except FileExistsError as error:
                 raise ViewExportError('view_export_target_exists', path=path, exit_code=6) from error
             check_directory()
-    return {'format_version': 1, 'kind': 'view-export-publication-v1',
+    return {'format_version': 1, 'kind': kind,
         'path': path if output_root is None else str(boundary.root / path),
         'size': len(raw), 'sha256': digest, 'generated': True,
         'normative': False, 'source_validation_scope': 'supplied_snapshot',

@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
+  "specification_sha256": "1204f603ba130aa7e43b1bed398f64a7ed7a2ac1846eebf6a15879188b42180a",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
@@ -101,6 +101,12 @@
     "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-document]",
     "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-document]",
     "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-document]",
-    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]"
+    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]",
+    "tests/test_plan_html_export.py::test_optional_office_adapter_converts_one_short_plan_or_reports_the_missing_runtime[docx]",
+    "tests/test_plan_html_export.py::test_optional_office_adapter_converts_one_short_plan_or_reports_the_missing_runtime[pdf]",
+    "tests/test_plan_html_export.py::test_plan_file_contains_exactly_the_inline_bytes_and_cannot_replace_an_existing_file",
+    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[csv]",
+    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[json]",
+    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[md]"
   ]
 }

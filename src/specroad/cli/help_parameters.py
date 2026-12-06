@@ -277,6 +277,14 @@ FIELD_MEANINGS = {
 
 
 def option_note(command_id, flag):
+    if command_id == "render" and flag == "--output-format":
+        return "Documents and views use Markdown or HTML. Plans also support JSON and CSV, plus PDF and DOCX with LibreOffice Writer."
+    if command_id == "render" and flag == "--plan":
+        return "Native implementation plan ID to export in original outline order."
+    if command_id == "render" and flag == "--output":
+        return "Create one new file. Its suffix selects the plan format unless --output-format is explicit."
+    if command_id == "render" and flag == "--output-root":
+        return "Existing absolute directory outside projects for the relative --output path."
     name = flag.removeprefix("--")
     field = name.replace("-", "_")
     if command_id == "artifact.create" and field in FIELD_MEANINGS:

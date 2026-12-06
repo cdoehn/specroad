@@ -1,4 +1,6 @@
 """Registered readers backed by the native document and validation kernels."""
+from dataclasses import replace
+
 from .registry import CommandClass, CommandSpec, EffectScope, OptionSpec, PreflightProfile
 from .contracts import CommandProtocol, PositionalSpec, WorkContract
 from .options import global_options
@@ -14,6 +16,15 @@ def _validate(invocation):
     return validate_command(invocation)
 
 
+def plan_output_contract(command):
+    required = {'--plan', '--output'}
+    return replace(command, command_class=CommandClass.GENERATED_OUTPUT,
+        effect_scope=EffectScope.EXTERNAL_OUTPUT,
+        options=tuple(replace(o, required=True) if o.flag in required else o for o in command.options),
+        protocol=replace(command.protocol, example={'command_id': 'render', 'options': {
+            '--plan': 'SR-IPLAN-' + '0' * 26, '--output': 'plan.html'}}))
+
+
 def read_commands():
     common = (OptionSpec('--project', takes_value=True),
         OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
@@ -22,7 +33,9 @@ def read_commands():
         ('render', ('render',), (('document', 'render'),), (PositionalSpec('id', required=False),),
          (OptionSpec('--view', takes_value=True, choices=('specification', 'traceability', 'roadmap', 'verification')),
           OptionSpec('--document', takes_value=True),
-          OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html'))),
+          OptionSpec('--plan', takes_value=True, excludes=('--view', '--document')),
+          OptionSpec('--output', takes_value=True), OptionSpec('--output-root', takes_value=True),
+          OptionSpec('--output-format', takes_value=True, choices=('markdown', 'html', 'json', 'csv', 'pdf', 'docx'))),
          {'arguments': {'id': 'SR-DOC-' + '0' * 26}}),
         ('view.render', ('view', 'render'), (), (PositionalSpec('id'),),
          (OptionSpec('--configuration', takes_value=True),

@@ -95,7 +95,9 @@ class Emitter(ProseEmitter, TableEmitter):
             if 'content_language' in node:
                 part = self.language_block(part, node['content_language'])
             body.append(part)
-        text = ''.join(body)
+        return self.finish(title, ''.join(body))
+
+    def finish(self, title, text):
         if self.html:
             text = ('<!doctype html>\n<html><head><meta charset="utf-8">'
                     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'

@@ -106,7 +106,7 @@ PURPOSE = {
     "relation.status": "Show the current state and review bindings of relations.",
     "release": "Inspect a release's verification and readiness findings.",
     "release.readiness": "Evaluate the readiness of the selected release and list outstanding findings.",
-    "render": "Render a selected document or supported view from its bound project.",
+    "render": "Render a document, built-in view, or complete implementation plan.",
     "roadmap": "Explain the relationship between goals, milestones and their supporting work.",
     "roadmap.explain": "Trace the roadmap rationale for the selected identity.",
     "schema": "Inspect the local machine-readable schemas published by the build.",

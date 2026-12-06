@@ -45,7 +45,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
+  "specification_sha256": "1204f603ba130aa7e43b1bed398f64a7ed7a2ac1846eebf6a15879188b42180a",
   "steps": [
     "Complete native Plan read commands, actual byte/lexical/graph checkpoints, independent original-byte and scope oracles, full Merge/Analyzer inputs, global closing checks and no project writes.",
     "Compare complete resumed and direct results, exact original hashes, full declared task prefix and read-only side effects."

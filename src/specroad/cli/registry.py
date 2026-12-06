@@ -54,6 +54,10 @@ class CommandRegistry:
                     requires_project=True, configuration_schema_required=True,
                     preflight_profile=PreflightProfile.PROJECT_READ,
                     protocol=replace(command.protocol, example=example))
+        self._plan_output = None
+        if 'render' in by_id and any(o.flag == '--plan' for o in by_id['render'].options):
+            from .document_commands import plan_output_contract
+            self._plan_output = plan_output_contract(by_id['render'])
         self._format_check = None
         if 'format' in by_id:
             from .format_command import check_contract
@@ -63,6 +67,13 @@ class CommandRegistry:
                 self.bind_request(command.protocol.example)
 
     def _bound_variant(self, command, options):
+        if command.command_id == 'render' and self._plan_output is not None:
+            if '--output-root' in options and '--output' not in options:
+                raise CommandUsageError('An output root requires an output file')
+            if '--output' in options:
+                if '--plan' not in options:
+                    raise CommandUsageError('A render output file requires a plan')
+                return self._plan_output
         if command.command_id == 'format' and self._format_check is not None:
             from .format_command import select_check
             if select_check(options):
@@ -92,6 +103,8 @@ class CommandRegistry:
         return command
 
     def variants(self, command):
+        if command.command_id == 'render' and self._plan_output is not None:
+            return (self._plan_output,)
         if command.command_id == 'format' and self._format_check is not None:
             return (self._format_check,)
         if command.command_id in self._analyzer_project:

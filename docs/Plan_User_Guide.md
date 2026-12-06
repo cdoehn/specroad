@@ -22,6 +22,43 @@ bearbeitbare Plandatei. Stabile `SR-IPLAN-*`-/`SR-PENTRY-*`-IDs bleiben bei
 Umnummerierung, Umbenennung und Verschieben erhalten. Ein sichtbares Häkchen
 ist eine gespeicherte Aussage; es wird nicht aus Git-Commits abgeleitet.
 
+## Plan als HTML öffnen
+
+Mit der stabilen Plan-ID lässt sich ein vollständiger Plan als einzelne
+HTML-Datei speichern. Ein Dateiname ohne Verzeichnis legt die Datei im
+konfigurierten Generierungsverzeichnis ab (standardmäßig `generated/`).
+
+```sh
+specroad render --plan "$PLAN_ID" --output plan.html
+```
+
+Die HTML-Datei lässt sich direkt im Browser öffnen und offline weitergeben.
+Der Dateiname wählt das Format. Mit `--output-format` kann man es explizit
+angeben.
+
+| Dateiendung | Inhalt |
+|---|---|
+| `.html` | Eigenständige Browseransicht des vollständigen Plans |
+| `.md`, `.markdown` | Bytegenaue Kopie der nativen Markdownquelle |
+| `.json` | Strukturierte Projektionen in Quellreihenfolge mit Originalhash |
+| `.csv` | Eine Zeile pro Planobjekt, mit Parent-ID, Checkbox und vollständigen Originalfeldern in `record_json` |
+| `.pdf` | Druckfertige Datei über lokal installiertes LibreOffice Writer |
+| `.docx` | Bearbeitbare Office-Kopie über denselben optionalen Adapter |
+
+```sh
+specroad render --plan "$PLAN_ID" --output plan.pdf
+specroad render --plan "$PLAN_ID" --output plan.md
+```
+
+Der Office-Adapter nutzt unter Linux `/usr/bin/libreoffice` mit privatem Profil.
+Ist Writer nicht installiert, kann man die HTML-Datei im Browser öffnen und
+über **Drucken → Als PDF speichern** ausgeben.
+Für einen Export in ein bestehendes Verzeichnis außerhalb des Projekts
+`--output-root "$EXPORTVERZEICHNIS"` ergänzen. Ein vorhandenes Ziel wird
+abgewiesen. Mit `--format json` liefert die CLI den maschinenlesbaren
+Dateibeleg. Ohne `--output` stehen die HTML-Bytes im Ergebnisfeld
+`result.rendered.utf8`. Die Markdown-Datei bleibt die bearbeitbare Quelle.
+
 Für ein vorhandenes 0.2-Projekt zuerst den expliziten nativen Migrationsweg
 zur Planfähigkeit prüfen; `schema_version` nicht als Ersatz für die Migration
 von Hand umschreiben. Neue Pläne nicht durch einen kopierten alten ID-Block

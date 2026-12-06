@@ -37,7 +37,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d47b58818bec3606f00260df8c033a9bf7f644d7f7130a6ee19b9e8371422a86",
+  "specification_sha256": "1204f603ba130aa7e43b1bed398f64a7ed7a2ac1846eebf6a15879188b42180a",
   "steps": [
     "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
@@ -692,6 +692,7 @@
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
     "tests/test_plan_graph_right.py::test_target_snapshot_rebuilds_plan_records_from_bytes_after_projection_tampering",
+    "tests/test_plan_html_export.py::test_plan_export_binds_the_original_order_hierarchy_and_stored_checkboxes",
     "tests/test_plan_impact.py::test_cli_impact_and_rebind_use_real_request_contract",
     "tests/test_plan_impact.py::test_current_bindings_empty_and_manual_hash_change_is_observed_without_writes",
     "tests/test_plan_impact.py::test_incomplete_inventory_is_not_empty_complete_success",

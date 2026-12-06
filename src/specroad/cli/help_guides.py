@@ -1,6 +1,9 @@
 """Operating examples that supplement the registry's bound request examples."""
 
 NOTES = {
+    "render": ("Select one document, built-in view, or plan. A plan uses HTML by default. "
+               "A bare --output filename belongs to the generated directory. PDF and DOCX require a file and LibreOffice Writer. "
+               "A verified partial plan can be read inline.",),
     "help": (
         "Run specroad, python3 -m specroad, or python3 specroad.pyz with the same arguments. "
         "Use --help or -h after any group or command, even outside a project.",
@@ -94,6 +97,7 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),
     "help": ("specroad --help", "specroad plan --help", "specroad version --format json"),
     "query": ("specroad query --project project --type requirement --owner team-a --limit 100 --format json",
               "specroad query --project project --filter filter.json --select /title --sort title:desc"),
