@@ -40,14 +40,18 @@ class Emitter(ProseEmitter, TableEmitter):
             return marker + '<' + tag + '>' + text + '</' + tag + '>\n'
         return (marker + '\n\n' if marker else '') + '#' * level + ' ' + text + '\n\n'
 
+    def reference(self, identifier, label):
+        target = '#' + _anchor(identifier)
+        text = self.text(label)
+        if self.html:
+            return f'<p><a href="{target}">{text}</a></p>\n'
+        return f'[{text}]({target})\n\n'
+
     def record(self, record, mode, level=3, presentation=None):
         identifier = record['id']
         title = identifier + ' — ' + record['title']
         if mode == 'link':
-            label = self.text(title)
-            target = '#' + _anchor(identifier)
-            return ('<p><a href="' + target + '">' + label + '</a></p>\n' if self.html
-                    else '[' + label + '](' + target + ')\n\n')
+            return self.reference(identifier, title)
         result = self.heading(title, level, identifier)
         separate = set()
         if presentation is not None:

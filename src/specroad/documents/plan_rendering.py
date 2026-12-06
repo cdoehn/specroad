@@ -6,7 +6,7 @@ from ..model.errors import ModelError
 from .._plan_formats import OFFICE_FILTERS, plan_heading
 from ._read_model import require_read_model
 from ._render_formats import Emitter
-from ._render_text import _anchor, _value
+from ._render_text import _value
 
 
 DETAIL_FIELDS = ('notes', 'acceptance_criteria', 'expected_scope', 'prerequisites',
@@ -68,9 +68,18 @@ def render_plan(model, plan_id, output_format):
     return data, _html(records, metadata)
 
 
+def _prerequisite(emitter, ref, local_entries):
+    identity = ref['plan_id'], ref['entry_id']
+    display_id = local_entries.get(identity)
+    if display_id is None:
+        return emitter.paragraph(' / '.join(identity))
+    return emitter.reference(ref['entry_id'], display_id)
+
+
 def _html(records, metadata):
     emitter = Emitter('html')
-    entries = {(r['plan_id'], r['id']): r for r in records if r['artifact_type'] == 'plan_entry'}
+    local_entries = {(entry['plan_id'], entry['id']): entry['display_id']
+                     for entry in records if entry['artifact_type'] == 'plan_entry'}
     body = [emitter.paragraph('GENERATED — DO NOT EDIT')]
     opened = []
     for record in records:
@@ -88,13 +97,7 @@ def _html(records, metadata):
                 body.append(emitter.heading(field.replace('_', ' ').capitalize(), len(opened) + 1))
                 items = record[field] if isinstance(record[field], list) else [record[field]]
                 if field == 'prerequisites':
-                    for ref in items:
-                        target = entries.get((ref['plan_id'], ref['entry_id']))
-                        if target is None:
-                            body.append(emitter.paragraph(ref['plan_id'] + ' / ' + ref['entry_id']))
-                        else:
-                            body.append('<p><a href="#' + _anchor(target['id']) + '">' +
-                                        emitter.text(target['display_id']) + '</a></p>\n')
+                    body.extend(_prerequisite(emitter, ref, local_entries) for ref in items)
                 else:
                     displayed.add(field)
                     body.extend(emitter.paragraph(_value(item)) for item in items)
