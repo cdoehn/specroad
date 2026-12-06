@@ -32161,6 +32161,12 @@
     "tests/test_plan_html_export.py::test_plan_file_contains_exactly_the_inline_bytes_and_cannot_replace_an_existing_file",
     "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[csv]",
     "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[json]",
-    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[md]"
+    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[md]",
+    "tests/test_plan_html_export.py::test_explicit_partial_member_can_be_read_but_no_file_can_be_published",
+    "tests/test_plan_html_export.py::test_external_markdown_and_stale_html_leave_existing_sources_intact",
+    "tests/test_plan_html_export.py::test_free_plan_prose_is_preserved_and_inline_render_needs_no_external_asset[**Gr\\xf6\\xdfe** and `literal`.]",
+    "tests/test_plan_html_export.py::test_free_plan_prose_is_preserved_and_inline_render_needs_no_external_asset[See [note](meeting-notes.txt).]",
+    "tests/test_plan_html_export.py::test_free_plan_prose_is_preserved_and_inline_render_needs_no_external_asset[Spare <part> & cap.]",
+    "tests/test_plan_html_export.py::test_unavailable_office_and_occupied_destination_do_not_create_output"
   ]
 }

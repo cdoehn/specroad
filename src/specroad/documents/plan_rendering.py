@@ -21,6 +21,23 @@ def plan_format(explicit, output):
     return 'markdown' if suffix == 'md' else suffix if suffix in PLAN_FORMATS else 'html'
 
 
+def _description(emitter, value, path):
+    from .prose import ProseError, _parse_markdown
+    try:
+        _, document = _parse_markdown(value, path=path)
+    except ProseError:
+        return emitter.paragraph(value)
+    # Plans have no attachment-resolution contract for free Markdown. Preserve
+    # the complete original text when an element would require a resource.
+    pending = [document]
+    while pending:
+        node = pending.pop()
+        if node['type'] in ('image', 'link'):
+            return emitter.paragraph(value)
+        pending.extend(node.get('children', ()))
+    return emitter.prose(document)
+
+
 def _csv(data):
     from io import BytesIO
     from ..storage._csv_syntax import row_bytes
@@ -70,7 +87,7 @@ def render_plan(model, plan_id, output_format):
             label = ('☑ ' if record['implemented'] else '☐ ') + label
         body.append(emitter.heading(label, len(opened), record['id']))
         if record.get('description'):
-            body.append(emitter.paragraph(record['description']))
+            body.append(_description(emitter, record['description'], source.path))
         for field in ('notes', 'acceptance_criteria', 'expected_scope', 'prerequisites',
                       'requirement_bindings', 'coverage_claims', 'relations'):
             if record.get(field):
@@ -80,9 +97,11 @@ def render_plan(model, plan_id, output_format):
         displayed = {'display_id', 'title', 'description', 'notes', 'acceptance_criteria',
                      'expected_scope', 'prerequisites', 'requirement_bindings', 'coverage_claims', 'relations'}
         body.append('<details><summary>Plan metadata</summary>\n')
-        for key in sorted(record.keys() - displayed):
+        for key in sorted(record):
+            if key in displayed and (key in {'display_id', 'title', 'description'} or record.get(key)):
+                continue
             body.append(emitter.paragraph(key + ': ' + _value(record[key])))
         body.append('</details>\n')
     body.extend('</section>\n' for _ in opened)
     body.extend(emitter.paragraph(k + ': ' + _value(v)) for k, v in metadata.items())
-    return data, emitter.finish(records[0]['title'], ''.join(body))
+    return data, emitter.finish(records[0]['title'], ''.join(body), plan=True)

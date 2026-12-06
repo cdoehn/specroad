@@ -97,14 +97,20 @@ class Emitter(ProseEmitter, TableEmitter):
             body.append(part)
         return self.finish(title, ''.join(body))
 
-    def finish(self, title, text):
+    def finish(self, title, text, *, plan=False):
         if self.html:
+            mobile = '<meta name="viewport" content="width=device-width, initial-scale=1">' if plan else ''
+            plan_style = ('body{max-width:70rem;line-height:1.55;overflow-wrap:anywhere}'
+                          'section>section{padding-inline-start:min(2vw,1.15rem);border-inline-start:1px solid #aaa}'
+                          'details{font-size:.9em}summary{cursor:pointer}'
+                          '@media print{section>section{padding-inline-start:.5em}h1,h2,h3{break-after:avoid}}'
+                          if plan else '')
             text = ('<!doctype html>\n<html><head><meta charset="utf-8">'
                     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
-                    '<title>' + _attribute(title) + '</title>'
+                    + mobile + '<title>' + _attribute(title) + '</title>'
                     '<style>body{font-family:sans-serif;max-width:80em;margin:2em auto;padding:0 1em}'
                     'table{border-collapse:collapse}td,th{border:1px solid;padding:.4em;vertical-align:top}'
                     'pre,p,td{white-space:pre-wrap}img{max-width:100%}aside{border-left:.3em solid;padding:1em}'
-                    '.specroad-page-break{break-after:page;page-break-after:always}</style>'
+                    '.specroad-page-break{break-after:page;page-break-after:always}' + plan_style + '</style>'
                     '</head><body>\n' + text + '</body></html>\n')
         return text.encode('utf-8')

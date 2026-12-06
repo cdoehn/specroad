@@ -47,11 +47,29 @@ def write_plan_export(snapshot, data, raw, output_format, path, output_root):
 
     verify()
     if raw is None:
+        # Refuse a taken or inaccessible target before starting an office process.
+        # The publication path checks the same destination again before linking.
+        with LockFiles(boundary.root) as files:
+            if files.boundary._root_identity != boundary._root_identity:
+                raise ViewExportError('view_export_directory_changed', path=path, exit_code=6)
+            with files.directory(parts[:-1]) as directory:
+                if directory is not None:
+                    _require_absent(directory, parts[-1], path)
+                elif output_root is not None:
+                    raise ViewExportError('view_export_directory_required', path=path, exit_code=5)
         from ._plan_office import office_bytes
         raw = office_bytes(data, output_format, source.boundary.root)
     publication = _publish(raw, source, path, parts, boundary, output_root, verify,
                            kind='plan-export-publication-v1', create_directories=output_root is None)
     return {**publication, 'format': output_format, 'media_type': MEDIA_TYPES[output_format]}
+
+
+def _require_absent(directory, name, path):
+    try:
+        os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise ViewExportError('view_export_target_exists', path=path, exit_code=6)
 
 
 def _publish(raw, source, path, parts, boundary, output_root, verify, *, kind, create_directories=False):
@@ -84,11 +102,7 @@ def _publish(raw, source, path, parts, boundary, output_root, verify, *, kind, c
 
             def check_target():
                 check_directory()
-                try:
-                    os.stat(parts[-1], dir_fd=directory, follow_symlinks=False)
-                except FileNotFoundError:
-                    return
-                raise ViewExportError('view_export_target_exists', path=path, exit_code=6)
+                _require_absent(directory, parts[-1], path)
 
             check_target()
             pending = '.view-export-' + secrets.token_hex(16) + '.tmp'

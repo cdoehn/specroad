@@ -116,3 +116,73 @@ def test_optional_office_adapter_converts_one_short_plan_or_reports_the_missing_
                 document = ET.fromstring(package.read('word/document.xml'))
                 assert PLAN in ''.join(document.itertext())
     assert (root/PATH).read_bytes() == original
+
+
+def test_external_markdown_and_stale_html_leave_existing_sources_intact(tmp_path):
+    from specroad.documents.project_read import document_read_steps
+    from specroad.query.read_work import complete_read_steps
+    root = project(tmp_path/'project')
+    external = tmp_path/'output'
+    external.mkdir()
+    raw = (root/PATH).read_bytes()
+    args = ('--plan', PLAN, '--output-root', str(external))
+    result = render(root, *args, '--output', 'copy.md')
+    assert result.exit_code == 0 and (external/'copy.md').read_bytes() == raw
+    assert not (root/'generated').exists()
+    steps = document_read_steps(root, 'render', plan=PLAN, output_root=str(external), output='copy.html')
+    assert next(steps) == 'loaded' and next(steps) == 'evaluated'
+    changed = raw.replace(b'Original plan prose.', b'Updated plan prose.', 1)
+    (root/PATH).write_bytes(changed)
+    assert complete_read_steps(steps).exit_code == 6 and not (external/'copy.html').exists()
+    assert (root/PATH).read_bytes() == changed and (external/'copy.md').read_bytes() == raw
+
+
+def test_unavailable_office_and_occupied_destination_do_not_create_output(tmp_path, monkeypatch):
+    from specroad.documents import _plan_office
+    monkeypatch.setattr(_plan_office, 'OFFICE_BINARY', tmp_path/'absent')
+    root = project(tmp_path/'project', carrier(rows=[]))
+    assert render(root, '--plan', PLAN, '--output', 'plan.pdf').exit_code == 5
+    assert not (root/'generated').exists()
+    other = tmp_path/'kept.pdf'
+    other.write_bytes(b'keep these bytes')
+    (root/'generated').mkdir()
+    (root/'generated'/'plan.pdf').symlink_to(other)
+    assert render(root, '--plan', PLAN, '--output', 'plan.pdf').exit_code == 6
+    assert other.read_bytes() == b'keep these bytes' and (root/'generated'/'plan.pdf').is_symlink()
+
+
+def test_explicit_partial_member_can_be_read_but_no_file_can_be_published(tmp_path):
+    from specroad.bundles import prepare_partial_bundle
+    from specroad.bundles.extraction import extract_bundle
+    from support.plan_bundles import project as bundle_project, selection
+    from support.plan_sources import PLAN as selected
+    origin = tmp_path/'origin'
+    model = bundle_project(origin, partial=True)
+    bundle = prepare_partial_bundle(origin, selection())
+    root = tmp_path/'partial'
+    extract_bundle(bundle.source_bytes, root, expected_sha256=bundle.sha256)
+    src = next(s for s in model.plan_sources if s.sections[0].artifact.data['id'] == selected)
+    other = next(s for s in model.plan_sources if s.path != src.path)
+    result = render(root, '--plan', selected, '--output-format', 'markdown')
+    assert result.exit_code == 0 and result.as_dict()['status'] == 'partial'
+    assert result.as_dict()['result']['rendered']['utf8'].encode() == src.source_bytes
+    assert render(root, '--plan', other.sections[0].artifact.data['id']).exit_code == 3
+    external = tmp_path/'external'
+    external.mkdir()
+    assert render(root, '--plan', selected, '--output-root', str(external), '--output', 'copy.md').exit_code != 0
+    assert not (external/'copy.md').exists()
+
+
+@pytest.mark.parametrize('body', ['**Größe** and `literal`.', 'See [note](meeting-notes.txt).', 'Spare <part> & cap.'])
+def test_free_plan_prose_is_preserved_and_inline_render_needs_no_external_asset(tmp_path, body):
+    raw = carrier(rows=[]).replace(b'Original plan prose.', body.encode())
+    root = project(tmp_path/'project', raw)
+    from support.read_only import inventory, no_write_attempts
+    before = inventory(root)
+    with no_write_attempts():
+        result = render(root, '--plan', PLAN)
+    assert result.exit_code == 0
+    data = result.as_dict()['result']
+    assert data['data']['records'][0]['description'].strip() == body
+    assert data['rendered']['sha256'] == sha256(data['rendered']['utf8'].encode()).hexdigest()
+    assert inventory(root) == before
