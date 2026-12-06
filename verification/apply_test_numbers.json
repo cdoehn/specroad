@@ -32176,6 +32176,7 @@
     "tests/test_plan_progress_summary.py::test_compact_cli_still_detects_replaced_plan_source",
     "tests/test_plan_progress_summary.py::test_ready_and_blocked_entries_preserve_each_distinct_blocker",
     "tests/test_plan_progress_summary.py::test_unknown_target_keeps_the_native_error_in_both_projections",
-    "tests/test_plan_resource_work.py::test_compact_progress_keeps_selection_and_snapshot_across_resume"
+    "tests/test_plan_resource_work.py::test_compact_progress_keeps_selection_and_snapshot_across_resume",
+    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity"
   ]
 }

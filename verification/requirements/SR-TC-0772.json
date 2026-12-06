@@ -37,7 +37,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
+  "specification_sha256": "27eb9d8210ead72e12433e2bc8c67f0cbb7a716eac7dd91c92495dbc2b39de2a",
   "steps": [
     "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
@@ -775,6 +775,7 @@
     "tests/test_plan_language_work_right.py::test_unavailable_run_keeps_all_plan_subjects_and_never_repeats_finished_units",
     "tests/test_plan_language_work_right.py::test_unavailable_run_with_two_long_plan_fields_keeps_both_units_open",
     "tests/test_plan_language_work_right.py::test_v3_requires_plan_selection_and_does_not_reinterpret_requirement_defaults",
+    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity",
     "tests/test_plan_progress.py::test_empty_heading_is_not_a_completed_work_item",
     "tests/test_plan_progress.py::test_plan_progress_raw_and_structured_commands_keep_the_project_unchanged",
     "tests/test_plan_progress.py::test_pure_progress_does_not_rewrite_a_manually_contradictory_parent",

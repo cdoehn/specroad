@@ -1,5 +1,7 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 899 — Voraussetzungen im HTML-Planexport](bundle-899-plan-prerequisite-links.md)
+
 - [Bundle 898 — Kurzabfrage für Planfortschritt und Blocker](bundle-898-plan-progress-summary.md)
 
 - [Bundle 897 — Native Prüfdienste für die Projektinspektion](bundle-897-project-inspect.md)

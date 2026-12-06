@@ -32,13 +32,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
+  "specification_sha256": "27eb9d8210ead72e12433e2bc8c67f0cbb7a716eac7dd91c92495dbc2b39de2a",
   "steps": [
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0750",
   "test_ids": [
+    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity",
     "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
     "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
     "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",

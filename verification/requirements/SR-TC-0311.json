@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
+  "specification_sha256": "27eb9d8210ead72e12433e2bc8c67f0cbb7a716eac7dd91c92495dbc2b39de2a",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
@@ -109,6 +109,7 @@
     "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[csv]",
     "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[json]",
     "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[md]",
-    "tests/test_plan_html_export.py::test_unavailable_office_and_occupied_destination_do_not_create_output"
+    "tests/test_plan_html_export.py::test_unavailable_office_and_occupied_destination_do_not_create_output",
+    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity"
   ]
 }

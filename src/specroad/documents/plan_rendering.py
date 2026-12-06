@@ -6,7 +6,7 @@ from ..model.errors import ModelError
 from .._plan_formats import OFFICE_FILTERS, plan_heading
 from ._read_model import require_read_model
 from ._render_formats import Emitter
-from ._render_text import _value
+from ._render_text import _anchor, _value
 
 
 DETAIL_FIELDS = ('notes', 'acceptance_criteria', 'expected_scope', 'prerequisites',
@@ -70,6 +70,7 @@ def render_plan(model, plan_id, output_format):
 
 def _html(records, metadata):
     emitter = Emitter('html')
+    entries = {(r['plan_id'], r['id']): r for r in records if r['artifact_type'] == 'plan_entry'}
     body = [emitter.paragraph('GENERATED — DO NOT EDIT')]
     opened = []
     for record in records:
@@ -84,10 +85,19 @@ def _html(records, metadata):
         displayed = {'display_id', 'title', 'description'}
         for field in DETAIL_FIELDS:
             if record.get(field):
-                displayed.add(field)
                 body.append(emitter.heading(field.replace('_', ' ').capitalize(), len(opened) + 1))
                 items = record[field] if isinstance(record[field], list) else [record[field]]
-                body.extend(emitter.paragraph(_value(item)) for item in items)
+                if field == 'prerequisites':
+                    for ref in items:
+                        target = entries.get((ref['plan_id'], ref['entry_id']))
+                        if target is None:
+                            body.append(emitter.paragraph(_value(ref)))
+                        else:
+                            body.append('<p><a href="#' + _anchor(target['id']) + '">' +
+                                        emitter.text(target['display_id']) + '</a></p>\n')
+                else:
+                    displayed.add(field)
+                    body.extend(emitter.paragraph(_value(item)) for item in items)
         body.append('<details><summary>Plan metadata</summary>\n')
         for key in sorted(record.keys() - displayed):
             body.append(emitter.paragraph(key + ': ' + _value(record[key])))

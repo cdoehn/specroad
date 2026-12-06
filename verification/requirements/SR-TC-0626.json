@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a69870ebbf7028eb87d211f8e0e6fd44bd60b18e899ad229c93841720dfbc8e8",
+  "specification_sha256": "27eb9d8210ead72e12433e2bc8c67f0cbb7a716eac7dd91c92495dbc2b39de2a",
   "steps": [
     "Create and independently publish real supported Work; inspect continuation under write/process/network traps and compare complete retained byte inventories.",
     "Execute the selected known host operation separately with its real explicit inputs, then inspect the next persisted state.",

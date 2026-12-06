@@ -1,7 +1,7 @@
 # SpecRoad – vollständiger W/R/C-Implementierungsplan
 
 **Status:** aktive Implementierung; verbindlicher Fortschritt im folgenden Fortschrittsblock.  
-**Planrevision:** 671 · **Stand:** 6. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.125
+**Planrevision:** 672 · **Stand:** 6. Dezember 2026 · **Zielrelease:** 0.2.0 · **Spezifikationsstand:** 0.2.126
 
 Dieser Plan konkretisiert die vom Nutzer bestätigten **21 Meilensteine in 333 Schritte und 999 einzeln beschriebene W/R/C-Commits**. Bei seiner Anlage enthielt er keine abgeschlossene Produktimplementierung; der folgende Fortschrittsblock wird commitweise nach erfolgreicher Verhaltensabnahme aktualisiert. Die ursprünglichen Positionen bleiben erhalten; ausdrücklich geänderte Ausführungsfolgen stehen im Fortschrittsblock und in den betroffenen Voraussetzungen; die früher genehmigte lesende Voraussetzung RESTORE-PROPOSAL-PREREQUISITE wurde nach der damaligen Spezifikation innerhalb von 15.l.R vorgezogen und bleibt als normaler Prüfkern erhalten. Jeder Schritt behält seinen konkreten Arbeitsumfang und seine eigene Verhaltensabnahme.
 
@@ -702,6 +702,8 @@ Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit
 
 [Bundle 890](history/bundle-890-regression-offline.md) setzt nach dem bestätigten 20.b.C mit 20.d und 20.k fort. Jeder Planstand setzt sein eigenes erfolgreiches Apply-Gate voraus.
 
+[Bundle 899](history/bundle-899-plan-prerequisite-links.md) verlinkt Voraussetzungen innerhalb des exportierten HTML-Plans.
+
 [Bundle 898](history/bundle-898-plan-progress-summary.md) ergänzt die Kurzabfrage für Planfortschritt und Blocker.
 
 [Bundle 897](history/bundle-897-project-inspect.md) verbindet die Projektinspektion mit den nativen Prüfdiensten.
@@ -713,7 +715,7 @@ Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit
 [Bundle 893](history/bundle-893-cli-hilfe.md) übernimmt Design 15 für die gesamte öffentliche CLI-Hilfe als OFF-PLAN-Änderung.
 
 ```yaml
-plan_revision: 684
+plan_revision: 685
 implementation_plan_commits_total: 999
 implementation_plan_commits_completed: 994
 last_completed_plan_commit: 20.l.W

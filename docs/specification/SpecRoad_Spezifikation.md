@@ -1,15 +1,15 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.125
+## Version 0.2.126
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.125` |
+| Dokumentversion | `0.2.126` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
 | Stand | 6. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.125 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.126 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
 | Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
@@ -8540,6 +8540,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.126 | 2026-12-06 | Voraussetzungen im HTML-Planexport | Planinterne Sprungziele und qualifizierte Verweise nach X.10.2. |
 | 0.2.125 | 2026-12-06 | Kompakter Planfortschritt | Kurzausgabe mit Pflichtzählern und eindeutigen Blockern nach X.6. |
 | 0.2.124 | 2026-12-06 | Native Projektinspektion | Prüfdienste, Prüfumfang und Dienstkennungen nach 11.5.1. |
 | 0.2.123 | 2026-12-06 | Nutzerauftrag Planexport | Native Pläne als HTML, Markdown, JSON und CSV sowie mit optionalem Adapter als PDF und DOCX ausgeben (X.10.2). |
@@ -14055,6 +14056,13 @@ Projektionsfeldern. Es bezeichnet die Originalquelle und ihren Byte-SHA-256.
 Die Darstellung muss offline lesbar sein. Sie darf weder Ressourcen nachladen
 noch Plantext ausführen. Unbekannte IDs, Eintrags-IDs und mehrdeutige
 Selektoren ergeben einen Fehler.
+
+Im HTML-Export verweisen strukturierte Voraussetzungen eines Plans oder Eintrags
+auf den Überschriftsanker des Zieleintrags, wenn die Kombination aus `plan_id`
+und `entry_id` im exportierten Plan enthalten ist. Der Linktext ist die
+`display_id` des Ziels. Alle übrigen Ziele erscheinen als Text mit Plan- und
+Eintragskennung. Die Reihenfolge und die vollständigen Beziehungsdaten der
+Quelle bleiben erhalten.
 
 Ohne Dateiziel enthält das Leseergebnis die UTF-8-Ausgabe. Mit `--output
 plan.html` legt der Befehl eine neue Datei unter dem konfigurierten
