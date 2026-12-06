@@ -5,7 +5,6 @@ detect changes but do not promise atomicity against noncooperating writers.
 Missing specialist validation services remain incomplete, never green stubs.
 """
 from ..changes.locking import inspect_project_lock
-from ..changes._target_materialization import validation_resources
 from ..cli.result_schemas import validate_result_document
 from ..cli.results import CommandResult, FailureKind, OperationFailure
 from ..bundles.errors import BundleError
@@ -69,23 +68,28 @@ def _blocked_result(payload):
         'Project inspection is blocked by operational state.', rationale=state),))
 
 
-def _checks(snapshot, model, partial, gates, services):
+def _inspection_report(snapshot, model, partial, gates, services):
+    if partial is not None:
+        return validate_model(model.documents, profile=model.profile, partial=partial,
+                              gates=gates or (), plan_sources=model.plan_sources)
+
+    from ..qualification.project import full_model_validation_options, model_validation_inputs
     approvals = ()
-    if partial is None and gates is None:
-        from ..qualification.errors import MissingInputProvider
-        from ..qualification.project import model_validation_inputs
-        try:
-            gates, approvals = model_validation_inputs(
-                model, {**snapshot.raw, **snapshot.receipts.payloads}, services=services)
-        except MissingInputProvider as error:
-            diagnostic = Diagnostic('VALIDATION_UNAVAILABLE', 'error', 'validation',
-                f"Required validation input '{error.provider_id}' is unavailable.",
-                rule_id=error.provider_id, path=error.path, rationale=error.reason)
-            return None, (diagnostic,), FailureKind.ENVIRONMENT.value, False
-    report = validate_model(model.documents, profile=model.profile,
-        resources=validation_resources(model) if partial is None else None,
-        gates=gates or (), partial=partial, plan_sources=model.plan_sources,
-        approval_contexts=approvals, legacy=model.legacy_manifest if partial is None else None)
+    if gates is None:
+        gates, approvals = model_validation_inputs(
+            model, {**snapshot.raw, **snapshot.receipts.payloads}, services=services)
+    return validate_model(model.documents, **full_model_validation_options(model, gates, approvals))
+
+
+def _checks(snapshot, model, partial, gates, services):
+    from ..qualification.errors import MissingInputProvider
+    try:
+        report = _inspection_report(snapshot, model, partial, gates, services)
+    except MissingInputProvider as error:
+        diagnostic = Diagnostic('VALIDATION_UNAVAILABLE', 'error', 'validation',
+            f"Required validation input '{error.provider_id}' is unavailable.",
+            rule_id=error.provider_id, path=error.path, rationale=error.reason)
+        return None, (diagnostic,), FailureKind.ENVIRONMENT.value, False
     assessment = assess_validation(report, documents=model.validation_documents)
     complete = report.data['checks_complete']
     counts = assessment.summary['diagnostics_by_severity'] if complete else None

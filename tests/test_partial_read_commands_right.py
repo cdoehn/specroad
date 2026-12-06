@@ -178,7 +178,7 @@ def test_document_and_diagram_use_native_members(tmp_path, operation):
 @pytest.mark.parametrize('kind', ['document', 'release'])
 @pytest.mark.parametrize('operation', ['validate', 'project.inspect'])
 def test_validation_and_inspection_do_not_claim_missing_gates(tmp_path, kind, operation):
-    root, _, _, members, hidden = extracted(tmp_path, kind)
+    root, bundle, _, members, hidden = extracted(tmp_path, kind)
     with no_write_attempts(): result = dispatch_result([
         *(['validate', '--partial'] if operation == 'validate' else ['project', 'inspect']),
         '--project', str(root)])
@@ -190,7 +190,11 @@ def test_validation_and_inspection_do_not_claim_missing_gates(tmp_path, kind, op
         assert data['checks_complete'] is False
     else:
         assert sum(data['semantic']['artifact_counts'].values()) == len(members)
+        assert data['semantic']['model_root_sha256'] == bundle.manifest['bundle_model_root_sha256']
         assert data['semantic']['diagnostic_summary'] is None
+        unavailable = [d for d in result.diagnostics if d.rationale == 'validation_required_gate_unavailable']
+        assert unavailable and all(d.rule_id for d in unavailable)
+        assert not result.as_dict()['summary']['diagnostic_checks_complete']
     assert result.as_dict()['summary']['project_complete'] is False
 
 

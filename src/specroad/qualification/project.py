@@ -92,7 +92,7 @@ def model_validation_inputs(model, files, *, services=None):
     from .specialists import (approval_checks, review_checks, configuration_checks,
                               task_gate, external_checks, proposal_checks)
     approvals = approval_checks(model, services)
-    reviews = review_checks(model)
+    review_checks(model)
     proposals = proposal_checks(model, services)
     # Current external observations have native conflict, safety and I/O
     # classes. Run them outside the generic diagnostic gate, which otherwise
@@ -106,7 +106,7 @@ def model_validation_inputs(model, files, *, services=None):
         return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
 
     def documents(context):
-        primary = assess_document_roles(model).require_primary_document()
+        assess_document_roles(model).require_primary_document()
         structure = assess_document_structure(model)
         for item in model.artifacts:
             if item['artifact_type'] == 'document':
@@ -173,12 +173,17 @@ def model_validation_inputs(model, files, *, services=None):
     return gates, tuple(pair[0] for pair in approvals.values())
 
 
+def full_model_validation_options(model, gates, approvals):
+    """Use one full snapshot for the profile, resources, approvals, history and plans."""
+    return dict(profile=model.profile, resources=validation_resources(model), gates=gates,
+                approval_contexts=approvals, legacy=model.legacy_manifest,
+                plan_sources=model.plan_sources)
+
+
 def project_validation_report(files, *, services=None):
     model, root, gates, approvals = project_validation_inputs(files, services=services)
-    report = validate_model(model.documents, profile=model.profile, resources=validation_resources(model),
-                            gates=gates, document_role_scope='full_project',
-                            approval_contexts=approvals,
-                            legacy=model.legacy_manifest, plan_sources=model.plan_sources)
+    report = validate_model(model.documents, document_role_scope='full_project',
+                            **full_model_validation_options(model, gates, approvals))
     return model, root, report
 
 

@@ -239,7 +239,10 @@ def test_closed_release_subset_preserves_native_validation_inspection_contract(t
         assert value['result']['checks_complete']
         assert value['result']['source_report']['identified_ids'] == [member['id']]
     else:
-        assert value['result']['semantic']['artifact_counts']['release'] == 1
+        assert value['result']['semantic']['artifact_counts'] == {'release': 1}
+        assert value['result']['semantic']['model_root_sha256'] == bundle.manifest['bundle_model_root_sha256']
+        assert value['summary']['diagnostic_checks_complete']
+        assert value['summary']['origin_root_verified'] is False
 
 
 @pytest.mark.parametrize('operation', ['query', 'trace', 'why', 'impact', 'project.inspect'])

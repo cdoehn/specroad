@@ -3,7 +3,6 @@
 No project discovery, preflight, file access, lock acquisition or repair. The
 calling inspection retains responsibility for freshness and runtime blockers.
 """
-from ..changes.target_model import _default_scope
 from ..documents._read_model import read_root
 
 

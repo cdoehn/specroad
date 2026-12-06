@@ -45,8 +45,7 @@ def validate_command(invocation):
         return validate_partial_project(root, selected_ids=selected, configuration_id=invocation.options.get('--configuration'), **policy)
     try:
         from ..authoring.project_sources import AuthoringSources
-        from ..qualification.project import project_validation_inputs
-        from ..changes._target_materialization import validation_resources
+        from ..qualification.project import full_model_validation_options, project_validation_inputs
         from ..runtime.preflight import require_project_read_preflight
         from ..storage.preflight_metadata import MetadataPhases
         sources = AuthoringSources(root)
@@ -61,12 +60,10 @@ def validate_command(invocation):
             model, _, gates, approvals = project_validation_inputs(
                 {**sources.snapshot.raw, **sources.receipts.payloads},
                 services=invocation.restore_services)
-        report = validate_model(model.documents, profile=model.profile, selected_ids=selected,
+        report = validate_model(model.documents, selected_ids=selected,
                                 allow_empty_selection=changed is not None,
                                 configuration_id=invocation.options.get('--configuration'),
-                                resources=validation_resources(model), gates=gates,
-                                approval_contexts=approvals, legacy=model.legacy_manifest,
-                                plan_sources=model.plan_sources)
+                                **full_model_validation_options(model, gates, approvals))
         assessment = assess_validation(report, documents=model.validation_documents, **policy)
         for comparison in comparisons:
             comparison.verify_before_result()
