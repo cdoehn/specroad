@@ -19,12 +19,11 @@ def plan_progress(values, target, *, summary_only=False):
     if target not in index:
         raise ModelError('plan_progress_target_missing')
     result, visited = summary(index, target)
-    readiness = plan_readiness(list(index.values()), target)
+    readiness = plan_readiness(list(index.values()), target, distinct_blockers=summary_only)
     if summary_only:
-        blockers = sorted({(row['artifact_id'], row['reason']) for row in readiness['blockers']})
         return dict(format_version='plan-progress-summary-v1', target_id=target,
                     completed_required=result['completed_required'], total_required=result['total_required'],
-                    blockers=[dict(artifact_id=identity, reason=reason) for identity, reason in blockers])
+                    blockers=readiness['blockers'])
     summaries = [summary(index, node)[0] for node in visited]
     result['entries'] = summaries
     result['diagnostics'] = [row for item in summaries for row in item['diagnostics']]

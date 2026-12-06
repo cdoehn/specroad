@@ -32172,6 +32172,10 @@
     "tests/test_project_inspection.py::test_cli_names_missing_source_provider_and_preserves_known_facts",
     "tests/test_project_inspection.py::test_cli_rechecks_source_bytes_after_native_provider_returns",
     "tests/test_project_inspection.py::test_full_cli_reports_real_primary_document_conflict",
-    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress"
+    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
+    "tests/test_plan_progress_summary.py::test_compact_cli_still_detects_replaced_plan_source",
+    "tests/test_plan_progress_summary.py::test_ready_and_blocked_entries_preserve_each_distinct_blocker",
+    "tests/test_plan_progress_summary.py::test_unknown_target_keeps_the_native_error_in_both_projections",
+    "tests/test_plan_resource_work.py::test_compact_progress_keeps_selection_and_snapshot_across_resume"
   ]
 }

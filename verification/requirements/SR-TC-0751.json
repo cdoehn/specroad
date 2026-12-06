@@ -39,6 +39,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0751",
   "test_ids": [
+    "tests/test_plan_progress_summary.py::test_ready_and_blocked_entries_preserve_each_distinct_blocker",
     "tests/test_plan_readiness.py::test_all_three_incomplete_explicit_targets_are_explained_and_block_native_check",
     "tests/test_plan_readiness.py::test_invalid_forced_style_graph_cannot_report_ready",
     "tests/test_plan_readiness.py::test_manually_checked_contradiction_stays_visible_without_reset",

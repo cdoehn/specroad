@@ -55,6 +55,10 @@
     "tests/test_plan_progress_right.py::test_optional_ancestor_controls_every_selected_subtree[5-1-0-100]",
     "tests/test_plan_progress_right.py::test_reader_rejects_carrier_replacement_during_observation",
     "tests/test_plan_progress_right.py::test_stale_requirement_and_missing_targets_need_review_without_unchecking",
-    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress"
+    "tests/test_plan_progress_summary.py::test_compact_cli_still_detects_replaced_plan_source",
+    "tests/test_plan_progress_summary.py::test_partial_completion_has_the_same_required_counts_as_full_progress",
+    "tests/test_plan_progress_summary.py::test_ready_and_blocked_entries_preserve_each_distinct_blocker",
+    "tests/test_plan_progress_summary.py::test_unknown_target_keeps_the_native_error_in_both_projections",
+    "tests/test_plan_resource_work.py::test_compact_progress_keeps_selection_and_snapshot_across_resume"
   ]
 }

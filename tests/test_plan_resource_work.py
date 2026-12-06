@@ -237,3 +237,27 @@ def test_analyzer_plan_request_preserves_long_native_description_through_work(tm
     subjects=[r for r in actual['subjects'] if r['artifact_id']==PLAN and r['field_pointer']=='/description']
     assert len(subjects)==1 and subjects[0]['value']==description
     assert inventory(root)==before
+
+
+def test_compact_progress_keeps_selection_and_snapshot_across_resume(tmp_path):
+    from specroad.work.plan import outcome
+    root, work = tmp_path / 'project', tmp_path / 'work'
+    _, pairs = data(root, count=1, plans=1)
+    target = pairs[0][0]['id']
+    before = inventory(root)
+    expected = read_plan_progress(root, target, summary_only=True)
+    first = start(root, work, 'progress', [target, '--summary'])
+    assert first.exit_code == 8 and first.result is None
+    assert current(work).as_dict()['normalized_arguments']['options'] == {'--summary': True}
+    finished = finish(work, tmp_path)
+    assert payload(finished)['data']['observation'] == expected
+    assert expected['completed_required'] == expected['total_required'] == 1
+    assert expected['blockers'] == [] and 'sources' not in expected
+    recorded_document, code = outcome(current(work))
+    assert code == 0
+    original = recorded_document['summary']['input_snapshot']
+    proof = thaw(finished.details['input_snapshot'])
+    assert proof == dict(format_version='plan-work-snapshot-summary-v1',
+        snapshot_sha256=sha256(jcs({'files': original['files']})).hexdigest(),
+        file_count=len(original['files']), live_project_revalidated=False, project_writes_performed=False)
+    assert inventory(root) == before
