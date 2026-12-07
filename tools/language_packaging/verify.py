@@ -13,6 +13,8 @@ from core_build_metadata import build_record_source
 from build_core import ARCHIVE_MAIN
 from .build import encoded, regular_bytes, wheel_files
 from .gnu_sources import companion_descriptor, notices
+from .wheels import wheel_notices
+from core_build_metadata import check_core_licenses
 from .inventory import NUMPY, LANGID, MODEL_PATH, MODEL_SHA256
 
 
@@ -66,11 +68,7 @@ def verify_package(path, *, expected_core_sha256=None):
         raise ValueError('Unexpected Core identity')
     expected = set('adapter/'+str(p) for p in core)
     if manifest['format_version'] == 2:
-        root = Path(__file__).resolve().parents[2]
-        if (core.get(Path('specroad/LICENSE')) != (root / 'LICENSE').read_bytes()
-                or core.get(Path('specroad/IANA-CC0.txt')) != (root / 'src/specroad/IANA-CC0.txt').read_bytes()
-                or core.get(Path('specroad/NOTICE.txt')) != (root / 'src/specroad/NOTICE.txt').read_bytes()):
-            raise ValueError('Core license bytes differ')
+        check_core_licenses(lambda name: core.get(Path(name)))
         for name, notice_bytes in notices().items():
             notice_path = 'licenses/gnu-runtime/' + name
             if files.get(notice_path) != notice_bytes:
@@ -84,16 +82,13 @@ def verify_package(path, *, expected_core_sha256=None):
         if wheel not in files:
             raise ValueError('Missing offline wheel: ' + row['filename'])
         parts = wheel_files(files[wheel], name, row)
-        licenses=[]
-        for member,data in sorted(parts.items()):
-            if PurePosixPath(member).name.lower().startswith(('license','copying','notice')):
-                target='licenses/'+name+'/'+member
-                if files.get(target) != data: raise ValueError('License bytes differ')
-                licenses.append(target)
-        if not licenses: raise ValueError('Missing license')
-        expected.update([wheel,*licenses])
+        license_files = wheel_notices(name, parts)
+        if any(files.get(path) != data for path, data in license_files.items()):
+            raise ValueError('License bytes differ')
+        expected.update(license_files)
+        expected.add(wheel)
         dependencies.append(dict(name=name,version=row['version'],wheel=wheel,
-                                 sha256=row['sha256'],licenses=licenses))
+                                 sha256=row['sha256'],licenses=list(license_files)))
     model='model/model.npz.xz';expected.add(model)
     if (set(files) != expected or manifest['dependencies'] != dependencies
             or manifest['model'] != dict(path=model,sha256=MODEL_SHA256,upstream_path=MODEL_PATH)

@@ -32,7 +32,6 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         path = prepare(args.output_directory, args.source_rpms)
-        gnu.verify_companion(path)
         print(path)
     except (OSError, ValueError, BadZipFile) as error:
         parser.exit(2, f'Source archive unavailable: {error}\n')

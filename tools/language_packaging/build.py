@@ -1,11 +1,12 @@
 """Language add-on composition reuses the unchanged Core build identity."""
 import ast
 from hashlib import sha256
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import tempfile
 from build_core import build_core
 from .gnu_sources import companion_descriptor, notices
 from .inventory import NUMPY, MODEL_PATH, MODEL_SHA256
+from .wheels import wheel_notices
 from .wheels import read_wheels as read_wheels, regular_bytes as regular_bytes, wheel_files as wheel_files
 from .archive import encoded as encoded, publish_archive as publish_archive
 
@@ -30,16 +31,10 @@ def compose_package(core, rows, wheels, python_minor):
         raw, files = wheels[name]
         target = 'wheels/' + row['filename']
         payload[target] = raw
-        licenses = []
-        for path, data in sorted(files.items()):
-            if PurePosixPath(path).name.lower().startswith(('license', 'copying', 'notice')):
-                license_path = 'licenses/' + name + '/' + path
-                payload[license_path] = data
-                licenses.append(license_path)
-        if not licenses:
-            raise ValueError('Missing upstream licenses: ' + name)
+        license_files = wheel_notices(name, files)
+        payload.update(license_files)
         dependencies.append(dict(name=name, version=row['version'], wheel=target,
-            sha256=row['sha256'], licenses=licenses))
+            sha256=row['sha256'], licenses=list(license_files)))
     model = 'model/model.npz.xz'
     payload[model] = wheels['py3langid'][1][MODEL_PATH]
     manifest = dict(format_version=2, source_companion=companion_descriptor(), kind='specroad-language-offline',

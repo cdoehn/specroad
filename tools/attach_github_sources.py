@@ -54,8 +54,7 @@ def verify_asset(asset):
 def attach(archive, tag, release_id=None, *, create_draft=False):
     if archive.name != gnu.ARCHIVE_NAME or not tag or tag.startswith('-'):
         raise ValueError('Expected the named source archive and a release tag')
-    with gnu.input_file(archive) as stream:
-        gnu.copy_checked(stream, None, gnu.ARCHIVE_BYTES, gnu.ARCHIVE_SHA256)
+    gnu.verify_companion(archive)
     release = find_release(tag, release_id)
     if release is None and create_draft:
         gh('release', 'create', tag, '--repo', PROJECT, '--verify-tag', '--draft',

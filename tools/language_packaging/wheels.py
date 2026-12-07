@@ -57,6 +57,15 @@ def wheel_files(raw, package, row):
     return files
 
 
+def wheel_notices(package, parts):
+    """Preserve the relative path and original bytes of every upstream notice."""
+    result = {'licenses/' + package + '/' + name: raw for name, raw in sorted(parts.items())
+              if PurePosixPath(name).name.lower().startswith(('license', 'copying', 'notice'))}
+    if not result:
+        raise ValueError('Missing upstream licenses: ' + package)
+    return result
+
+
 def read_wheels(wheelhouse, python_minor):
     if python_minor not in NUMPY:
         raise ValueError('No matching Linux x86-64 CPython package: ' + str(python_minor))
