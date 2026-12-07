@@ -66,11 +66,16 @@
   "method": "manual_presentation",
   "not_automated_by_user_policy": "TD-001",
   "open_items": [
-    "Final obligation remains open: human_review; owner 20.l/20.m/20.n. Informationen DÜRFEN NICHT ausschließlich durch Farbe codiert werden. No synthetic, transferred or selected-test success substitutes for this original evidence."
+    "20.n: verify that the build and presentation covered by the original personal review in 20.l.R still match the final release candidate."
   ],
   "oracle": {
     "kind": "manual_presentation",
     "requirement_contract": "Informationen DÜRFEN NICHT ausschließlich durch Farbe codiert werden.",
+    "review_evidence": {
+      "base_commit": "65dfffe234b8b3e6edc4ac73bb9bd26f433788ca",
+      "path": "docs/implementation/history/bundle-900-bedienabnahme.md",
+      "sha256": "f40493cbddb37aefa959a3b4849490d8206c28adc08e6eb846ccb8517a3b8a28"
+    },
     "scope": "Actual human review of the specified presentation/documentation on the final build; no automated pass is claimed."
   },
   "policy_excluded_scope": [

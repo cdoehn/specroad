@@ -122,3 +122,19 @@ def test_help_never_consumes_data_or_masks_unknown_input(registry, tmp_path):
     assert copy.as_dict()["result"] == canonical.as_dict()["result"]
     bad = execute_request(CommandRequest("help", arguments={"path": ["unknown"]}), registry=registry, cwd=tmp_path)
     assert bad.result.exit_code == 2 and not list(tmp_path.iterdir())
+
+    # The unqualified move is a usage error. Its help still exposes every
+    # required input before the CLI attempts to open a project or write a plan.
+    arguments = ("plan", "entry", "move")
+    with no_write_attempts():
+        rejected = execute(arguments, registry=registry, cwd=tmp_path).result
+        addressed = execute((*arguments, "-h", "--format=json"), registry=registry, cwd=tmp_path).result
+    assert rejected.exit_code == 2
+    assert addressed.exit_code == 0 and addressed.command == "help" and addressed.project is None
+    page = addressed.as_dict()["result"]
+    assert page["topic"]["command_id"] == "plan.entry.move"
+    contract = describe_command(registry, "plan.entry.move")
+    required_options = {row["flag"] for row in contract["options"] if row["required"]}
+    assert {"--parent", "--position", "--target-plan"} <= required_options
+    assert {row["flag"] for row in page["options"] if row["required"]} == required_options
+    assert [row["name"] for row in page["topic"]["parameters"] if row["required"]] == ["target"]

@@ -1,5 +1,7 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 900 — Persönliche Bedienabnahme](bundle-900-bedienabnahme.md)
+
 - [Bundle 899 — Voraussetzungen im HTML-Planexport](bundle-899-plan-prerequisite-links.md)
 
 - [Bundle 898 — Kurzabfrage für Planfortschritt und Blocker](bundle-898-plan-progress-summary.md)
