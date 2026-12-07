@@ -6,13 +6,7 @@ Alle sechs lesen das Projekt ohne Cache-, Lock- oder Modellschreibzugriff.
 Die vorhandenen fachlichen Kerne und deren begrenzte Validierung bleiben
 maßgeblich; ein Leseergebnis erteilt keine Modellfreigabe.
 
-```sh
-specroad query --project /path/project --type requirement --owner team-a --limit 100 --format json
-specroad query --project /path/project --filter /path/filter.json --select /title --sort title:desc
-specroad diff --project /path/project --against HEAD --format json
-specroad diff --project /path/current --against /path/before --against-kind local --format json
-specroad trace SR-REQ-00000000000000000000000001 --direction out --depth 3 --step-wall-ms 1 --metrics
-```
+Die Eingaben und Beispiele für Auswahl, Vergleich und Graphsuche findest du in `specroad query --help`, `specroad diff --help` und `specroad trace --help`. Für einzelne Artefakte stehen `specroad show --help`, `specroad why --help` und `specroad impact --help` zur Verfügung.
 
 Query wertet das gesamte aktuelle Artefaktinventar aus. Wiederholte Werte eines
 Filters bilden eine Oder-Verknüpfung; verschiedene Filter und explizite

@@ -22,9 +22,7 @@ die gesonderte MIT-Freigabe des Projektinhabers. Persönliche Beiträge können
 weiterhin mit dem [Offline-Formular](reviews/index.html) erstellt werden.
 Herkunft, Verfahren und Belegformate stehen im [Leitfaden](reviews/GUIDE.md).
 
-Die praktische Bedienungsdurchsicht und die abschließende Produktfreigabe sind
-eigene menschliche Abnahmen. Die aktuellen Positionen und ihre Abhängigkeiten
-stehen im [Implementierungsplan](docs/implementation/SpecRoad_Implementierungsplan.md).
+Der Projektinhaber hat den geprüften Bedienstand freigegeben. Den zugehörigen Build und seine Rückmeldung dokumentiert der [persönliche Bediennachweis](docs/implementation/history/bundle-900-bedienabnahme.md). Die noch ausstehenden technischen Abschlussnachweise stehen in [20.n](docs/implementation/milestones/M20.md#step-20-n).
 
 ## Lokale Entwicklungsumgebung
 

@@ -1,16 +1,6 @@
 # Proposal-Rückgabe
 
-Der Rückexport verlangt das ursprüngliche Hinpaket, dessen vollständigen Hash,
-den Projektroot, einen expliziten Proposal und die gebundene PatchHarbor-PYZ:
-
-```sh
-python3 specroad.pyz bundle create --profile ai-runtime --direction return \
-  --project /sandbox/project --proposal /sandbox/proposal.json \
-  --reference /sandbox/reference/outbound.zip --expected-sha256 "$outbound_sha256" \
-  --patchharbor-pyz /sandbox/runtime/patchharbor-2.0.1.pyz \
-  --patchharbor-pyz-sha256 "$patchharbor_sha256" \
-  --output-root /output --output return.zip --format json
-```
+Halte für den Rückexport das ursprüngliche Hinpaket samt SHA-256, das Projekt, den Proposal und die gebundene PatchHarbor-PYZ bereit. Die Variante für die Rückgabe mit allen Pflichtangaben steht unter `specroad bundle create --help`.
 
 `created` nennt die einzelne native ZIP und ihren SHA-256. `no_changes` erzeugt
 keine Patch-Datei. Der Export führt weder Git noch Shell noch Netzwerk aus.

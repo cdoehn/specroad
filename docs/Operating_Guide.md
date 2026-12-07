@@ -4,6 +4,8 @@ Die konkrete Planbedienung steht in der [Plananleitung](Plan_User_Guide.md).
 
 ## Distribution, Projekt und Diagnose
 
+Für die installierte Version führt `specroad --help` zu den Befehlsgruppen. Bei einem Schreibbefehl zeigt beispielsweise `specroad plan entry move --help` schon vor dem Öffnen eines Projekts die Pflichtangaben.
+
 Den tatsächlichen Core als Modulverzeichnis oder `specroad.pyz` mit einem
 unterstützten CPython 3.10–3.14 aufrufen. Der Core braucht keine Analyzer-
 Bibliothek. Externe Sprachdetektoren benötigen ihr separat geprüftes,

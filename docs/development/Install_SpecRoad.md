@@ -8,12 +8,7 @@ uv build --wheel --out-dir /pfad/zur/freigabe
 
 Der folgende Aufruf verwendet das Werkzeug aus der SpecRoad-Auslieferung. Das freigegebene Wheel und bei Bedarf seine passenden Analyzer-Abhängigkeiten liegen im Verzeichnis `/srv/specroad/wheels`. uv oder pipx und ein passendes Python müssen installiert sein. Als Administrator verwendet man ein systemweit zugängliches Python. Die Sitzung eines gewöhnlichen Benutzers muss `~/.local/bin` beziehungsweise `/usr/local/bin` im Suchpfad haben.
 
-| Variante | Installation | Upgrade | Deinstallation |
-|---|---|---|---|
-| uv persönlich | `python3 tools/install_specroad.py install --manager uv --scope user --wheelhouse /srv/specroad/wheels` | `python3 tools/install_specroad.py upgrade --manager uv --scope user --wheelhouse /srv/specroad/wheels` | `python3 tools/install_specroad.py uninstall --manager uv --scope user` |
-| uv systemweit | `sudo python3 tools/install_specroad.py install --manager uv --scope system --wheelhouse /srv/specroad/wheels` | `sudo python3 tools/install_specroad.py upgrade --manager uv --scope system --wheelhouse /srv/specroad/wheels` | `sudo python3 tools/install_specroad.py uninstall --manager uv --scope system` |
-| pipx persönlich | `python3 tools/install_specroad.py install --manager pipx --scope user --wheelhouse /srv/specroad/wheels` | `python3 tools/install_specroad.py upgrade --manager pipx --scope user --wheelhouse /srv/specroad/wheels` | `python3 tools/install_specroad.py uninstall --manager pipx --scope user` |
-| pipx systemweit | `sudo python3 tools/install_specroad.py install --manager pipx --scope system --wheelhouse /srv/specroad/wheels` | `sudo python3 tools/install_specroad.py upgrade --manager pipx --scope system --wheelhouse /srv/specroad/wheels` | `sudo python3 tools/install_specroad.py uninstall --manager pipx --scope system` |
+Schon vor der Installation zeigt `python3 tools/install_specroad.py --help` alle zwölf Aufrufe für Installation, Upgrade und Deinstallation mit uv oder pipx. Wähle dort den persönlichen oder den systemweiten Geltungsbereich.
 
 Für das optionale Sprachpaket ergänzt man bei der Installation `--language`. Die ABI-passenden Wheels aus dem geprüften Offlinepaket nach Anhang T gehören dann mit in das Verzeichnis. Ein Upgrade sucht eine neuere Version des ursprünglich installierten Paketnamens im angegebenen Verzeichnis. Das Verzeichnis und das Installationswerkzeug für administrative Aufrufe müssen aus einer vertrauenswürdigen, administrativ verwalteten Quelle stammen.
 

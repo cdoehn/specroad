@@ -1,18 +1,11 @@
 # Pläne bearbeiten und prüfen
 
-Diese Anleitung beschreibt die vorhandene technische Bedienung. Eine
-vollständige Produkt- und menschliche Endabnahme bleibt offen. Der tatsächlich
-benutzte Build und seine Selbstbeschreibung sind für einen Review mitzusichern.
+Für eine Bedienprüfung den tatsächlich benutzten Build und seine Selbstbeschreibung sichern. Zum am 7. Dezember geprüften Stand gibt es den [persönlichen Bediennachweis](implementation/history/bundle-900-bedienabnahme.md).
 `specroad` bezeichnet im Folgenden den Aufruf der Modul- oder PYZ-Distribution.
 
 ## Einstieg und Identität
 
-```sh
-specroad version --format json
-specroad capabilities --format json
-specroad command describe plan.create --format json
-specroad schema list --format json
-```
+Sichere die Buildkennung aus `specroad version --format json`. In `specroad plan --help` findest du die Befehle zur Planbearbeitung und ihre Beispiele.
 
 Ein Plan ist eine native UTF-8-Markdowndatei unter
 `spec/implementation-plans/`. Überschriften bzw. eingerückte Listeneinträge,
@@ -45,10 +38,7 @@ angeben.
 | `.pdf` | Druckfertige Datei über lokal installiertes LibreOffice Writer |
 | `.docx` | Bearbeitbare Office-Kopie über denselben optionalen Adapter |
 
-```sh
-specroad render --plan "$PLAN_ID" --output plan.pdf
-specroad render --plan "$PLAN_ID" --output plan.md
-```
+Alle gültigen Aufrufe und Ausgabeoptionen zeigt `specroad render --help`.
 
 Der Office-Adapter nutzt unter Linux `/usr/bin/libreoffice` mit privatem Profil.
 Ist Writer nicht installiert, kann man die HTML-Datei im Browser öffnen und
@@ -66,27 +56,9 @@ erzeugen. Die Authoringbefehle vergeben neue Identitäten selbst.
 
 ## Erstellen, ändern, verschieben und entfernen
 
-Die Eingabedatei für `plan.create` enthält beispielsweise Titel, Anzeige-ID,
-Sprache und einen ausdrücklich gewählten Scope:
+Beginne mit `specroad plan create --help` oder `specroad plan entry add --help`. Beide Hilfen zeigen ein Beispiel für die jeweilige Eingabedatei. Gib bei einer Änderung nur die betroffenen Felder an.
 
-```json
-{"title":"Implementierung","display_id":"P1","language":"de","scope":{"scope_version":"scope-v1","scope_kind":"explicit","selector":{"artifact_ids":[],"resource_ids":[]},"configuration_id":null,"closure_profile":"core-closure-v1","boundary_policy":"closed"}}
-```
-
-```sh
-specroad plan create --input plan-fields.json --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-specroad plan entry add PLAN_ID --input entry-fields.json --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-specroad plan update PLAN_ID --input changed-fields.json --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-specroad plan entry update ENTRY_ID --input changed-fields.json --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-```
-
-Ein einfacher Eintrag verwendet `title`, `display_id`, `language`,
-`entry_kind: "commit"` und `work_kind: "implementation"`. Jeweils nur die
-beabsichtigten Änderungsfelder liefern. `plan.entry.move` bezeichnet das
-Ziel mit `--parent`, `--target-plan` und nullbasierter `--position`.
-`plan.entry.remove` beziehungsweise `plan.remove` und nötigenfalls `--subtree`
-bezeichnen explizit den zu entfernenden Umfang. Die aktuelle vollständige
-Optionsliste liefert `command describe` mit dem jeweiligen Command-ID.
+Beim Verschieben brauchst du die stabilen IDs von Eintrag, Zielplan und Elternobjekt. Die Zielposition zählt ab null. Die vollständigen Eingaben findest du unter `specroad plan entry move --help`. Prüfe vor dem Entfernen, ob der gewählte Umfang einen Teilbaum einschließt.
 
 Dry-run verändert das Projekt nicht. Vor einem tatsächlichen Write den
 vollständigen Zielplan und Impact prüfen, einen stabilen Requestbezeichner
@@ -101,11 +73,7 @@ neue Identität als vermeintlichen Retry anlegen.
 
 ## Fortschritt und Voraussetzungen
 
-```sh
-specroad plan progress PLAN_ID --project projekt --format json
-specroad plan entry check ENTRY_ID --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-specroad plan entry uncheck ENTRY_ID --project projekt --actor-type human --actor-id REVIEWER --dry-run --format json
-```
+Mit `specroad plan progress --help` findest du die Gesamtansicht und die Kurzfassung. Für das Setzen oder Zurücknehmen eines Häkchens geben `specroad plan entry check --help` und `specroad plan entry uncheck --help` die nötigen Angaben an.
 
 Gespeicherte Elternhäkchen und aus erforderlichen Blättern abgeleiteter
 Fortschritt bleiben unterscheidbar. Optionale Teilbäume werden separat
@@ -116,11 +84,7 @@ auch unter Force sind sie keine gültigen Voraussetzungen.
 
 ## Coverage, Kontext und Impact
 
-```sh
-specroad plan coverage PLAN_ID --project projekt --format json
-specroad plan impact PLAN_ID --project projekt --format json
-specroad plan context --input context-request.json --project projekt --format json
-```
+Die Aufrufe und Eingaben stehen in `specroad plan coverage --help`, `specroad plan impact --help` und `specroad plan context --help`.
 
 Coverage benötigt ausdrücklich ausgewählte Requirements. Mehrere Teilbeiträge
 werden nicht automatisch als vollständige Umsetzung addiert; vollständige

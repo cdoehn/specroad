@@ -4,22 +4,10 @@ Unterstützt wird ausschließlich der neu festgelegte, eingefrorene synthetische
 Quellvertrag reference-0.1-v1 v1.0.1 nach Q.0. Es gibt keine Zusage für reale
 Altprojekte oder undokumentierte 0.2-Entwürfe; --from-spec wird nicht geraten.
 
-`specroad migrate plan` liest den vollständigen expliziten Projektroot und die
-explizite Mappingdatei (--inputs-root/--inputs). Actor, geplanter Zeitpunkt,
-Plan-ID und optional Request-ID stammen vom Aufrufer. --output-root/--output
-veröffentlicht den vollständigen Planungsbericht mit Change-Plan außerhalb des
-Projekts ohne Überschreiben. Fehlende Mappings bleiben konkrete Blocker.
+1. Erzeuge einen Migrationsplan mit der vollständigen Quelle und ihrer expliziten Mappingdatei. Die Eingaben stehen unter `specroad migrate plan --help`. Sichere den ausgegebenen Plan und die Hashes. Fehlende Mappings müssen vor dem nächsten Schritt geklärt sein.
+2. Prüfe vor dem Schreiben die vollständige Quellsicherung und deren Ziel. Unter `specroad migrate apply --help` findest du die Aufrufe für einen gespeicherten Plan, neue Planungseingaben oder einen abgeschlossenen Work-Stand. Binde den Vorgang an seine Transaktion. Vorhandene abweichende Sicherungen bleiben erhalten.
 
-`specroad migrate apply --to 0.2.0` verwendet entweder dieses Planfile mit
---expected-plan-sha256 und --expected-inputs-sha256, vollständige neue
-Planungseingaben oder ein abgeschlossenes --work-dir. --backup-root/--backup
-benennt die vor jedem ersten Schreiben nativ verifizierte vollständige
-Source-Sicherung; vorhandene andere Bytes werden nie überschrieben.
---transaction-id bindet die gemeinsame native Writer-/Marker-/Abschlusskette.
-Die vertraute Host-Anbindung liefert PublicationAuthority und erforderliche
-ModelGates in InvocationContextBuilder frisch. Projektdateien, CLI-Flags und
-Work speichern keine Autorität. Derselbe bereits bestätigte Request gibt nur
-den historischen Ausgang zurück; ein erreichtes Ziel wird nicht erneut migriert.
+Die Host-Anbindung liefert `PublicationAuthority` und `ModelGates` in `InvocationContextBuilder` frisch. Ein bestätigter Request liefert bei Wiederholung seinen historischen Ausgang.
 
 `specroad migrate verify` benötigt Originalplan/-bericht, vollständiges
 Source-ZIP und explizite Plan-/Input-/Report-/Backuphashes sowie die ursprüngliche
