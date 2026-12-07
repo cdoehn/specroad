@@ -97,6 +97,12 @@ def _verify(payload):
     if manifest['format_version'] == 1 and 'specroad/LICENSE' not in core:
         # Legacy, independently hash-bound candidates predate the license resources.
         allowed -= {'specroad/LICENSE', 'specroad/NOTICE.txt', 'specroad/IANA-CC0.txt'}
+    elif (core.get('specroad/LICENSE') != (Path(__file__).resolve().parents[2] / 'LICENSE').read_bytes()
+          or core.get('specroad/IANA-CC0.txt') !=
+          (Path(__file__).resolve().parents[2] / 'src/specroad/IANA-CC0.txt').read_bytes()
+          or core.get('specroad/NOTICE.txt') !=
+          (Path(__file__).resolve().parents[2] / 'src/specroad/NOTICE.txt').read_bytes()):
+        raise ValueError('Candidate license bytes differ')
     if (any(not (name in allowed or name == '__main__.py' or
             name.startswith('specroad/') and name.endswith('.py')) for name in core)
             or core.get('__main__.py') != ARCHIVE_MAIN.encode()

@@ -112,6 +112,11 @@
   "test_case_id": "SR-TC-0701",
   "test_ids": [
     "tests/test_analyzer_matrix_evidence.py::test_a_current_core_observation_does_not_cover_another_runtime_or_distribution",
+    "tests/test_github_release_sources.py::test_changed_remote_asset_is_never_replaced",
+    "tests/test_github_release_sources.py::test_download_binds_two_originals_and_reuses_the_finished_asset",
+    "tests/test_github_release_sources.py::test_existing_archive_with_extra_bytes_is_preserved_and_rejected",
+    "tests/test_github_release_sources.py::test_matching_asset_after_racing_upload_is_success",
+    "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset",
     "tests/test_language_packaging.py::test_existing_destination_preserves_original_bytes",
     "tests/test_language_packaging.py::test_extra_is_optional_and_pins_the_reference_backend",
     "tests/test_language_packaging.py::test_missing_exact_wheel_is_explicit_and_does_not_use_another_abi[3.10]",

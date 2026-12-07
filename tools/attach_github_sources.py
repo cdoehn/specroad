@@ -65,8 +65,17 @@ def attach(archive, tag, release_id=None, *, create_draft=False):
         raise ValueError('GitHub release or draft not found')
     existing = source_asset(release['id'])
     if existing is None:
-        gh('release', 'upload', tag, str(archive), '--repo', PROJECT)
-        existing = source_asset(release['id'])
+        if release.get('immutable'):
+            raise ValueError('Prepare the missing asset in a draft before publishing an immutable release')
+        try:
+            gh('release', 'upload', tag, str(archive), '--repo', PROJECT)
+        except subprocess.CalledProcessError:
+            # A concurrent publisher may already have uploaded these exact bytes.
+            existing = source_asset(release['id'])
+            if existing is None:
+                raise
+        else:
+            existing = source_asset(release['id'])
     if existing is None:
         raise ValueError('GitHub did not return the uploaded source asset')
     verify_asset(existing)

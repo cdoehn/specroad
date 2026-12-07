@@ -66,6 +66,11 @@ def verify_package(path, *, expected_core_sha256=None):
         raise ValueError('Unexpected Core identity')
     expected = set('adapter/'+str(p) for p in core)
     if manifest['format_version'] == 2:
+        root = Path(__file__).resolve().parents[2]
+        if (core.get(Path('specroad/LICENSE')) != (root / 'LICENSE').read_bytes()
+                or core.get(Path('specroad/IANA-CC0.txt')) != (root / 'src/specroad/IANA-CC0.txt').read_bytes()
+                or core.get(Path('specroad/NOTICE.txt')) != (root / 'src/specroad/NOTICE.txt').read_bytes()):
+            raise ValueError('Core license bytes differ')
         for name, notice_bytes in notices().items():
             notice_path = 'licenses/gnu-runtime/' + name
             if files.get(notice_path) != notice_bytes:

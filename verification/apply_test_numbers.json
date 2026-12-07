@@ -32190,6 +32190,11 @@
     "tests/test_host_profile_factored.py::test_runtime_rows_fit_and_rewrite_without_losing_any_durations",
     "tests/test_host_profile_factored.py::test_runtime_rows_reject_ambiguous_or_malformed_measurements",
     "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_can_defer_only_its_unmeasured_build",
-    "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_rejects_an_invalid_supplied_record"
+    "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_rejects_an_invalid_supplied_record",
+    "tests/test_github_release_sources.py::test_changed_remote_asset_is_never_replaced",
+    "tests/test_github_release_sources.py::test_download_binds_two_originals_and_reuses_the_finished_asset",
+    "tests/test_github_release_sources.py::test_existing_archive_with_extra_bytes_is_preserved_and_rejected",
+    "tests/test_github_release_sources.py::test_matching_asset_after_racing_upload_is_success",
+    "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset"
   ]
 }

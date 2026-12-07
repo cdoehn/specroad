@@ -66,21 +66,11 @@ def member(name):
 
 
 def verify_companion(path):
-    documents = notices()
-    expected = source_inventory(documents)
-    with input_file(Path(path).absolute()) as stream, ZipFile(stream) as archive:
-        if archive.namelist() != sorted(set(documents) | set(expected)):
-            raise ValueError('Unexpected GNU source inventory')
-        for name, raw in documents.items():
-            info = archive.getinfo(name)
-            if info.file_size != len(raw) or archive.read(info) != raw:
-                raise ValueError('GNU source notice differs')
-        for name, (size, digest) in expected.items():
-            info = archive.getinfo(name)
-            if info.file_size != size:
-                raise ValueError('GNU source size differs')
-            with archive.open(info) as source:
-                copy_checked(source, None, size, digest)
+    """Bind the whole ZIP, including its member names, unmodified bytes and framing."""
+    with input_file(Path(path).absolute()) as stream:
+        if os.fstat(stream.fileno()).st_size != ARCHIVE_BYTES:
+            raise ValueError('GNU source archive size differs')
+        copy_checked(stream, None, ARCHIVE_BYTES, ARCHIVE_SHA256)
 
 
 def prepare_companion(source_directory, output_directory):
@@ -108,6 +98,7 @@ def prepare_companion(source_directory, output_directory):
                             copy_checked(source, dest, size, digest)
             stream.flush()
             os.fsync(stream.fileno())
+        verify_companion(name)
         os.chmod(name, 0o644)
         try:
             os.link(name, output)
