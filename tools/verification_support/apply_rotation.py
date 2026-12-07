@@ -151,6 +151,8 @@ def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORK
     (outdir / "nodeids.txt").write_text("\n".join(ordered) + "\n", encoding="utf-8")
     # pytest's native argument-file support avoids OS argument-length limits.
     command = parallel_command(root, outdir, len(selected), workers, worker_limit)
+    if plan is not None:
+        command[-1:-1] = ['--sr-apply-commit-id', plan['commit_id']]
     if pool_path is not None:
         command[-1:-1] = ['--sr-host-run', str(pool_path)]
     runner = subprocess.run if runner is None else runner

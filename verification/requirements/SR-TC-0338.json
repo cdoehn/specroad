@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "27eb9d8210ead72e12433e2bc8c67f0cbb7a716eac7dd91c92495dbc2b39de2a",
+  "specification_sha256": "b3c439bbbafe8a644df9342f3c5b6351769ddeb55fb3b9eee2fc5325b6bf9e0a",
   "steps": [
     "Resolve configurable combinations of classname/name/file/external_id; keep same names with different selected Class/File contexts distinct, never infer an identifier from unknown XML or target metadata.",
     "Account for every testcase occurrence and return separate unmapped, ambiguous and contradictory diagnostics with grouped occurrence/mapping indices; retain only independently unambiguous candidates without choosing an import policy.",

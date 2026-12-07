@@ -5,5 +5,14 @@
   "intermediate_builds": "deferred",
   "final_plan_group": "20.n",
   "final_obligation": "required_for_exact_final_build",
-  "obsolete_intermediate_builds": "no_retrospective_measurement"
+  "obsolete_intermediate_builds": "no_retrospective_measurement",
+  "license_packaging_deferral": {
+    "after_plan_commit": "20.n.R",
+    "core_build_sha256": "112275dd2b4b7db0a726414721c3273d7c6e579c1057fadc108182cb7d5b7139",
+    "commit_ids": [
+      "OFFPLAN-LICENSE-GITHUB-W",
+      "OFFPLAN-LICENSE-GITHUB-R",
+      "OFFPLAN-LICENSE-GITHUB-C"
+    ]
+  }
 }

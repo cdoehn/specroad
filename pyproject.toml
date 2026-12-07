@@ -7,6 +7,8 @@ name = "specroad"
 dynamic = ["version"]
 description = "Single-repository specification workbench"
 requires-python = ">=3.10"
+license = "MIT AND CC0-1.0"
+license-files = ["LICENSE", "src/specroad/IANA-CC0.txt", "tools/distribution_assets/patchharbor201/LICENSE"]
 dependencies = []
 
 [project.optional-dependencies]
@@ -42,6 +44,7 @@ python_files = ["test_*.py"]
 addopts = "--disable-plugin-autoload -p no:cacheprovider -p no:doctest -p xdist.plugin -n auto --dist worksteal --max-worker-restart=0"
 
 [tool.setuptools.package-data]
+"specroad" = ["LICENSE", "NOTICE.txt", "IANA-CC0.txt"]
 "specroad.reference01_data" = ["contract.json", "registry.txt", "migration-vector.json"]
 "specroad.language_data" = ["registry.txt", "snapshot.json", "packages.json", "minimum_corpus.json", "packages/*.json"]
 

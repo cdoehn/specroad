@@ -13,6 +13,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from language_packaging.build import core_contents, compose_package, read_wheels
 from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
+from language_packaging.gnu_sources import companion_descriptor
 from language_packaging.wheels import regular_bytes
 from specroad.transport import _contract
 from .archive import archive_bytes, publish
@@ -86,7 +87,7 @@ def candidate_contents(source_root, wheelhouse, runtime_directory):
     for row in labels['packages']:
         if sha256(core['specroad/language_data/' + row['filename']]).hexdigest() != row['sha256']:
             raise ValueError('Frozen label package differs')
-    manifest = dict(format_version=1, kind='specroad-release-candidate', program_version=version,
+    manifest = dict(format_version=2, source_companion=companion_descriptor(), kind='specroad-release-candidate', program_version=version,
         core_build=record, distributions=['module', 'zipapp'],
         python_support=dict(implementation='cpython', declared_minors=list(NUMPY), tested_minors=[],
                             fully_verified_minors=[], evidence_refs=[]),

@@ -81,6 +81,7 @@ def test_runner_orders_required_union_using_frozen_snapshot_then_independent_gat
     def execute(command, **kwargs):
         nodes = (out / 'nodeids.txt').read_text().splitlines()
         assert len(nodes) == len(set(nodes)) == len(pairs) and set(nodes) == set(pairs)
+        assert command[command.index('--sr-apply-commit-id') + 1] == plan['commit_id']
         assert command[command.index('--dist') + 1] == 'worksteal'
         assert command[command.index('-n') + 1] == '4'
         assert command[-1] == '@' + str(out / 'nodeids.txt')

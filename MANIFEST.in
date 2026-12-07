@@ -1,3 +1,4 @@
+include THIRD_PARTY.md tests/data/RFC-NOTICES.txt reviews/licenses/language-corpus-MIT.txt
 include tools/build_core.py tools/core_build_metadata.py tools/wheel_distribution.py
 include tools/distribution_assets/patchharbor201/LICENSE
 include tools/distribution_assets/patchharbor201/runtime-manifest.json

@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "components": [
+    {
+      "library": "libgfortran",
+      "packaged_name": "libgfortran-040039e1-0352e75f.so.5.0.0",
+      "elf_build_id": "5bbe74eb6855e0a2c043c0bec2f484bf3e9f14c0",
+      "executable_text_sha256": "774dd2e9d04a30d4b1e68bac3fe0b023bf85a30388d90942c03c8cc2c57da790",
+      "original_shared_object_sha256": "040039e193a33d4d4304a514f9e51441c9fe42549c8432a3588850c4517ecfde",
+      "binary_rpm": "libgfortran5-8.3.1-2.1.1.el7.x86_64.rpm",
+      "binary_rpm_sha256": "f0bebfc9c53dbbd867f3e6a509afb3352a7a9bd2bee0f34f798f7d17b7ff9f66",
+      "source_rpm": "gcc-libraries-8.3.1-2.1.1.el7.src.rpm",
+      "source_rpm_sha256": "cf2a1d2c2e5a56eb2e495c2638e64769b73db07555e1f7ce34cbd9feff6891f5",
+      "source_rpm_bytes": 137336608,
+      "wheel_shared_object_sha256": {
+        "cp310": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980",
+        "cp311": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980",
+        "cp312": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980",
+        "cp313": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980",
+        "cp314": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980"
+      }
+    },
+    {
+      "library": "libquadmath",
+      "packaged_name": "libquadmath-96973f99-934c22de.so.0.0.0",
+      "elf_build_id": "549b4c82347785459571c79239872ad31509dcf4",
+      "executable_text_sha256": "4dcdf3ba6ed0886a109161a4cdb6701252fb46496c77f1ac425951dfa6860458",
+      "original_shared_object_sha256": "96973f995bad4e4b80eaa188b7bac60bd0df44b22ee67bd046b3aa4ecb9e34fd",
+      "binary_rpm": "libquadmath-4.8.5-44.el7.x86_64.rpm",
+      "binary_rpm_sha256": "72c210666a44092430a965f8319492faf4950959d56650067d0629ee71caa2ab",
+      "source_rpm": "gcc-4.8.5-44.el7.src.rpm",
+      "source_rpm_sha256": "642c4085f6af9565e39583e54a9d7a5d9e6b93dd8c8e9474aec8a892d6c7aa36",
+      "source_rpm_bytes": 79314655,
+      "wheel_shared_object_sha256": {
+        "cp310": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6",
+        "cp311": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6",
+        "cp312": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6",
+        "cp313": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6",
+        "cp314": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6"
+      }
+    }
+  ]
+}

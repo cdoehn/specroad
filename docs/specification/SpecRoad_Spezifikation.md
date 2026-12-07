@@ -1809,6 +1809,16 @@ Fehlende, fremde, fehlerhafte oder unbestimmte Messbelege verhindern dann den
 Abschluss. Ein gelöschter Policy-Marker kann die Prüfung von 20.n nicht umgehen.
 Das grüne Ressourcen-Ergebnis erteilt weder Release- noch menschliche Freigabe.
 
+Für die drei ausdrücklich beauftragten OFF-PLAN-Lizenzstufen zwischen 20.n.R
+und 20.n.C darf die fehlende Analyzer-CPU-/RSS-Messung des Lizenzpakets
+aufgeschoben werden. Die Ressourcenpolicy bindet die drei Stufenkennungen
+und den vollständigen Core-Hash. Der Analyzer ist bytegleich, die Auslieferung
+ergänzt Lizenzdateien und ihre Paketprüfung. Jede Stufe führt ihr eigenes
+Verhaltenstestgate aus und weist den Messnachweis als offen aus. Vorliegende
+Belege werden regulär geprüft. Außerhalb dieser Bindung, bei einer Prüfung
+ohne Stufenkennung, bei expliziter Finalprüfung und bei abgeschlossenem Plan
+gilt die reguläre Ressourcenpolicy.
+
 20.i/20.j dürfen vorher ihre vollständigen Messwerkzeuge, Fixtures und
 Verhaltensabnahmen vorbereiten; ihre realen Ressourcenabnahmen bleiben bis
 20.n offen. Der Abschluss muss alle zurückgestellten Ressourcenpflichten am

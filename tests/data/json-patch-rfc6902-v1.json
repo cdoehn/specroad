@@ -1,5 +1,6 @@
 {
   "format_version": 1,
+  "attribution": "RFC-NOTICES.txt",
   "source": "RFC 6902 Appendix A; RFC 6901 pointer semantics",
   "reference": "https://www.rfc-editor.org/rfc/rfc6902",
   "cases": [

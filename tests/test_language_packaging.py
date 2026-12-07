@@ -26,6 +26,11 @@ def test_original_wheels_bind_adapter_model_licenses_and_inventory(offline_packa
     import io
     with ZipFile(io.BytesIO(offline_package)) as archive:
         manifest = json.loads(archive.read('manifest.json'))
+        assert manifest['format_version'] == 2
+        assert archive.read('adapter/specroad/LICENSE') == (ROOT / 'LICENSE').read_bytes()
+        assert archive.read('adapter/specroad/IANA-CC0.txt') == (ROOT / 'src/specroad/IANA-CC0.txt').read_bytes()
+        for name in ('LGPL-2.1.txt', 'LGPL-3.0.txt', 'GPL-3.0.txt', 'GCC-exception-3.1.txt', 'NumPy-NOTICES.txt', 'SOURCES.md', 'originals.json'):
+            assert archive.read('licenses/gnu-runtime/' + name) == (ROOT / 'tools/distribution_assets/gnu-runtime' / name).read_bytes()
         assert manifest['abi'] == 'cp314' and manifest['platform'] == 'linux-x86_64'
         assert manifest['runtime_verification'] == 'not_run'
         assert manifest['release_approved'] is False

@@ -12,7 +12,7 @@ EVIDENCE = ROOT / 'verification/fixtures/analyzer-resources-20261121'
 BUILD_EVIDENCE = ROOT / 'verification/fixtures/analyzer-resources-builds'
 
 
-def test_measured_full_adapter_stays_within_total_cpu_and_memory_limits(tmp_path):
+def test_measured_full_adapter_stays_within_total_cpu_and_memory_limits(tmp_path, pytestconfig):
     module, _ = build_core(ROOT / 'src', tmp_path / 'core')
     node = ast.parse((module / 'specroad/_build.py').read_bytes()).body[-1]
     build = ast.literal_eval(node.value)['build_sha256']
@@ -47,7 +47,9 @@ def test_measured_full_adapter_stays_within_total_cpu_and_memory_limits(tmp_path
     # Development may defer measurement, never pass an unmeasured build.
     # Final plan progress automatically restores the exact-build obligation;
     # the native entrypoint also checks the active final stage before N=3.
-    result = evaluate(ROOT, expected_build=build)
+    stage = getattr(pytestconfig, 'workerinput', {}).get(
+        'sr_apply_commit_id', pytestconfig.getoption('sr_apply_commit_id'))
+    result = evaluate(ROOT, expected_build=build, commit_id=stage)
     if result['final_required']:
         assert result['status'] == 'passed' and result['final_obligation'] == 'satisfied'
         assert result['measurement']['cpu_max_seconds'] + 0.02 <= 120

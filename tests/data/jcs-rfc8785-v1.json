@@ -1,6 +1,7 @@
 {
   "vector_format_version": 1,
   "contract": "rfc8785",
+  "attribution": "RFC-NOTICES.txt",
   "source": "https://www.rfc-editor.org/rfc/rfc8785.html#appendix-B",
   "numbers": [
     {

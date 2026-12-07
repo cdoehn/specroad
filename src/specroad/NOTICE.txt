@@ -1,0 +1,12 @@
+SpecRoad
+Project-authored software and documentation: MIT. See LICENSE beside this file.
+The language-subtag registry data, including the historical reference in
+reference01_data, originate from IANA. IANA makes its protocol parameter
+registries available under CC0 1.0. See IANA-CC0.txt and
+https://www.iana.org/help/licensing-terms .
+The current dataset is a re-encoding of registry data from liblangtag-common
+0.6.7-1. Its source file, date and digest are in language_data/snapshot.json.
+
+Distributions which contain the PatchHarbor runtime also include its own MIT
+copyright notice inside the runtime at patchharbor/_runtime/LICENSE.
+The installable SpecRoad wheel also supplies _installed/patchharbor-LICENSE.

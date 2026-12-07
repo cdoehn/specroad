@@ -32188,6 +32188,8 @@
     "tests/test_final_inputs_right.py::test_only_independently_bound_reference_cells_can_complete_the_matrix",
     "tests/test_final_inputs_right.py::test_personal_review_cannot_transfer_to_another_case_commit_or_build",
     "tests/test_host_profile_factored.py::test_runtime_rows_fit_and_rewrite_without_losing_any_durations",
-    "tests/test_host_profile_factored.py::test_runtime_rows_reject_ambiguous_or_malformed_measurements"
+    "tests/test_host_profile_factored.py::test_runtime_rows_reject_ambiguous_or_malformed_measurements",
+    "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_can_defer_only_its_unmeasured_build",
+    "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_rejects_an_invalid_supplied_record"
   ]
 }

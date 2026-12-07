@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import tempfile
 from build_core import build_core
+from .gnu_sources import companion_descriptor, notices
 from .inventory import NUMPY, MODEL_PATH, MODEL_SHA256
 from .wheels import read_wheels as read_wheels, regular_bytes as regular_bytes, wheel_files as wheel_files
 from .archive import encoded as encoded, publish_archive as publish_archive
@@ -20,6 +21,7 @@ def core_contents(source_root):
 
 def compose_package(core, rows, wheels, python_minor):
     payload = dict(core)
+    payload.update({'licenses/gnu-runtime/' + name: raw for name, raw in notices().items()})
     # Generated build metadata is a literal, never execute a supplied source tree.
     tree = ast.parse(payload['adapter/specroad/_build.py'].decode('utf-8'))
     record = ast.literal_eval(next(n.value for n in tree.body if isinstance(n, ast.Assign)))
@@ -40,7 +42,7 @@ def compose_package(core, rows, wheels, python_minor):
             sha256=row['sha256'], licenses=licenses))
     model = 'model/model.npz.xz'
     payload[model] = wheels['py3langid'][1][MODEL_PATH]
-    manifest = dict(format_version=1, kind='specroad-language-offline',
+    manifest = dict(format_version=2, source_companion=companion_descriptor(), kind='specroad-language-offline',
         python_implementation='cpython', python_minor=python_minor, abi=NUMPY[python_minor]['abi'],
         platform='linux-x86_64', glibc_min=NUMPY[python_minor]['glibc_min'],
         core_build=record, dependencies=dependencies,

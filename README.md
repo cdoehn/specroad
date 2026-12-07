@@ -10,6 +10,12 @@ Die [Projektregeln für Entwicklung und Nachweise](DEVELOPMENT.md) beschreiben
 den Arbeitsablauf und die Pflege des aufgeteilten Plans. Der Planeinstieg führt
 zu den einzelnen Meilensteinen, gemeinsamen Regeln und erhaltenen Nachweisen.
 
+## Lizenz und Weitergabe
+
+SpecRoad-eigener Quellcode, Dokumentation, Tests, Beispiele und Buildwerkzeuge stehen unter der [MIT-Lizenz](LICENSE). Für die 225 Texte des Sprachkorpus liegt die [eigene MIT-Freigabe](reviews/licenses/language-corpus-MIT.txt) vor.
+
+Bei Fremdmaterial gelten die in der [Komponentenübersicht](THIRD_PARTY.md) aufgeführten Originalbedingungen. Bei GitHub Releases steht für alle fünf Sprachpakete ein gemeinsamer Anhang [specroad-gnu-runtime-sources-v1.zip](https://github.com/cdoehn/specroad/releases/latest/download/specroad-gnu-runtime-sources-v1.zip) bereit, sobald ein entsprechendes Release veröffentlicht ist. Bei älteren Releases und Vorabversionen gehört zum Paket der gleichnamige Anhang **seines** Releases. Die [Quellzuordnung](tools/distribution_assets/gnu-runtime/SOURCES.md) nennt die exakten Originaldateien.
+
 ## Befehlshilfe
 
 Die [Offline-Hilfe](docs/help/SpecRoad-Hilfe.html) zeigt alle öffentlichen Befehle und Unterbefehle in Pretty, No-Color und JSON. Die HTML-Datei lässt sich auch auf dem Smartphone öffnen. Im Terminal führt `specroad --help` zu denselben Befehlen.

@@ -42,6 +42,10 @@ kein Nachweis der Herkunft eines selbst ausgedachten Erwartungshashes und keine
 Produktfreigabe. Das Build-Rezept führt dieselbe Inhaltsprüfung vor Publikation
 seines neuen Kandidaten aus. Temporäre Prüfdateien gehören nur dieser Prüfung.
 
+### GNU-Quellarchiv auf GitHub
+
+Die GitHub-Aktion **Release source archive** erzeugt aus den beiden fest gebundenen CentOS-Originalen den Anhang `specroad-gnu-runtime-sources-v1.zip`. Ein vorhandenes identisches Asset wird bestätigt. Bei abweichenden Bytes bricht die Aktion ab. Der ZIP-Bau und die reguläre Installation benötigen keinen Download der GNU-Quellen. Beim Push eines Versionstags (z. B. `v0.2.0`) ergänzt die Aktion den vorhandenen Release-Entwurf oder legt einen Entwurf für den bereits vorhandenen Tag an. Erst nach dem sichtbaren Quellanhang veröffentlicht der Maintainer den Entwurf auf GitHub. Das funktioniert auch mit unveränderlichen Releases. Beim Veröffentlichen prüft die Aktion den vorhandenen Anhang und ergänzt ihn bei veränderlichen Releases gegebenenfalls. Über „Actions → Release source archive → Run workflow“ lässt sich ein bestehender getaggter Entwurf erneut vorbereiten. Die Aktion erteilt keine fachliche Releasefreigabe. [Quelldateien und Herkunft](../../tools/distribution_assets/gnu-runtime/SOURCES.md).
+
 Ein unveränderlicher Core-Snapshot versorgt Modul, PYZ und alle fünf Add-ons;
 das Einzelpaket-Rezept verwendet dieselbe Komposition. Die Bytes und Gates
 bleiben erhalten, wiederholte Core-Verzeichnis-Builds entfallen.

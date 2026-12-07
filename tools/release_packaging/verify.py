@@ -12,6 +12,7 @@ from build_core import ARCHIVE_MAIN
 from core_build_metadata import build_record_source
 from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
+from language_packaging.gnu_sources import companion_descriptor
 from language_packaging.verify import verify_package
 from specroad.transport import _contract
 from .build import RUNTIME_MANIFEST_SHA256, inventory, literal
@@ -77,8 +78,12 @@ def _verify(payload):
     fields = {'format_version','kind','program_version','core_build','distributions','python_support',
         'language_packages','language_registry','label_packages','patchharbor','resource_acceptance',
         'human_acceptance','release_approved','files'}
+    if manifest.get('format_version') == 2:
+        fields.add('source_companion')
+        if manifest.get('source_companion') != companion_descriptor():
+            raise ValueError('Candidate GNU source archive identity differs')
     if (set(manifest) != fields or encoded(manifest) != manifest_raw
-            or type(manifest['format_version']) is not int or manifest['format_version'] != 1
+            or type(manifest['format_version']) is not int or manifest['format_version'] not in (1, 2)
             or manifest['kind'] != 'specroad-release-candidate' or manifest['program_version'] != '0.2.0'
             or manifest['distributions'] != ['module','zipapp'] or manifest['release_approved'] is not False
             or manifest['human_acceptance'] != 'pending' or manifest['resource_acceptance'] != 'pending'
@@ -89,6 +94,9 @@ def _verify(payload):
     core = {name[len('core/module/'):]: raw for name,raw in payload.items() if name.startswith('core/module/')}
     from specroad.transport._core_artifact import _RESOURCES
     allowed = {'specroad/' + name for name in _RESOURCES}
+    if manifest['format_version'] == 1 and 'specroad/LICENSE' not in core:
+        # Legacy, independently hash-bound candidates predate the license resources.
+        allowed -= {'specroad/LICENSE', 'specroad/NOTICE.txt', 'specroad/IANA-CC0.txt'}
     if (any(not (name in allowed or name == '__main__.py' or
             name.startswith('specroad/') and name.endswith('.py')) for name in core)
             or core.get('__main__.py') != ARCHIVE_MAIN.encode()
@@ -99,6 +107,8 @@ def _verify(payload):
             or core['specroad/_build.py'] != build_record_source({Path(k):v for k,v in core.items()},ARCHIVE_MAIN)
             or literal(core['specroad/_build.py'],'BUILD_METADATA') != manifest['core_build']):
         raise ValueError('Candidate Core inventory differs')
+    if manifest['format_version'] == 1 and 'specroad/LICENSE' in core:
+        raise ValueError('Licensed Core requires a version 2 candidate')
     registry = json.loads(core['specroad/language_data/snapshot.json'])
     labels = json.loads(core['specroad/language_data/packages.json'])
     if (manifest['language_registry'] != registry or manifest['label_packages'] != labels

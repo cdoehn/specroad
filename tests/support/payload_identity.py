@@ -35,7 +35,8 @@ REFERENCE01_RESOURCES = (
     "reference01_data/registry.txt",
     "reference01_data/migration-vector.json",
 )
-SHIPPED_RESOURCES = PROFILE_RESOURCES + LANGUAGE_RESOURCES + REFERENCE01_RESOURCES
+LICENSE_RESOURCES = ("LICENSE", "NOTICE.txt", "IANA-CC0.txt")
+SHIPPED_RESOURCES = PROFILE_RESOURCES + LANGUAGE_RESOURCES + REFERENCE01_RESOURCES + LICENSE_RESOURCES
 
 
 def reference_payload(package: Path, launcher: bytes) -> dict[str, bytes]:

@@ -107,6 +107,13 @@ Grenzen und unbestimmte RSS-Obergrenzen bleiben dann Abschlussfehler. Die
 Endabnahme misst nur den tatsächlich endgültigen Build; nach nötiger Optimierung
 ist dessen neuer Build erneut zu messen. Kein Nachmessen überholter Builds.
 
+Für die Lizenzlieferung zwischen 20.n.R und 20.n.C enthält die Policy den
+Core-Hash und die drei berechtigten Apply-Stufen. Ihr fehlender Beleg ergibt
+`deferred`, `missing` und `pending`. Der Verhaltenstest erhält die Kennung
+aus demselben gebundenen Testplan wie das vorgelagerte Gate. Eine Abfrage
+ohne diese Kennung oder mit `--final` verlangt am selben Stand weiterhin den
+exakten Messbeleg. Die vollständige Regel steht in §2.5.9.
+
 Die Analyzer-Auswertung erfüllt nicht die separaten Core- und Gesamtprodukt-
 Budgets aus §14. Auch diese Pflichtmessungen werden in der Endabnahme nachgeholt.
 W/R/C-Verhaltenstests, N=3-Auswahl und Testlaufzeithistorie laufen unverändert.

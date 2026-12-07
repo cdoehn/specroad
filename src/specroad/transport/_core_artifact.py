@@ -15,7 +15,7 @@ from ._files import PassiveFile, require
 
 MAIN = b'from specroad.cli import main\nraise SystemExit(main())\n'
 ALGORITHM = 'specroad-dev-payload-v1'
-_RESOURCES = frozenset(('profile_data/profiles.json', 'profile_data/core.json',
+_RESOURCES = frozenset(('LICENSE', 'NOTICE.txt', 'IANA-CC0.txt', 'profile_data/profiles.json', 'profile_data/core.json',
     'profile_data/software-de.json', 'profile_data/software-en.json', 'language_data/registry.txt',
     'language_data/snapshot.json', 'language_data/packages.json', 'language_data/minimum_corpus.json',
     'reference01_data/contract.json', 'reference01_data/registry.txt',

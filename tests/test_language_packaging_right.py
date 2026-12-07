@@ -1,4 +1,5 @@
 """Real package probe, closed inventory and independent ABI verification."""
+from hashlib import sha256
 import io
 import json
 import platform
@@ -20,14 +21,17 @@ def package_path(tmp_path,offline_package):
     path=tmp_path/'package.zip';path.write_bytes(offline_package);return path
 
 
-def test_original_package_runs_only_on_its_actual_abi(package_path):
-    manifest,_,_=verify_package(package_path)
+def test_original_package_runs_only_on_its_actual_abi(package_path, offline_package):
+    expected_sha256 = sha256(offline_package).hexdigest()
+    manifest, _, package_sha256 = verify_package(package_path)
+    assert package_sha256 == expected_sha256
     core_hash=manifest['core_build']['build_sha256']
     if sys.version_info[:2] != (3,14) or sys.platform!='linux' or platform.machine()!='x86_64':
         with pytest.raises(ValueError,match='did not pass'):
             probe_package(package_path,sys.executable,expected_core_sha256=core_hash)
         return  # An incompatible runtime is tested as rejection, never as compatibility evidence.
     result=probe_package(package_path,sys.executable,expected_core_sha256=core_hash)
+    assert result['package_sha256'] == expected_sha256
     assert result['observation']['python_minor']=='3.14'
     assert result['observation']['numpy_version']=='2.3.5'
     assert result['observation']['py3langid_version']=='0.4.0'

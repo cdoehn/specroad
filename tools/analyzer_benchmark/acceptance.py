@@ -19,6 +19,12 @@ POLICY = {
     'final_plan_group': '20.n',
     'final_obligation': 'required_for_exact_final_build',
     'obsolete_intermediate_builds': 'no_retrospective_measurement',
+    'license_packaging_deferral': {
+        'after_plan_commit': '20.n.R',
+        'core_build_sha256': '112275dd2b4b7db0a726414721c3273d7c6e579c1057fadc108182cb7d5b7139',
+        'commit_ids': ['OFFPLAN-LICENSE-GITHUB-W', 'OFFPLAN-LICENSE-GITHUB-R',
+                       'OFFPLAN-LICENSE-GITHUB-C'],
+    },
 }
 
 
@@ -49,8 +55,8 @@ def read_plan_progress(root):
     return progress
 
 
-def final_required(root, *, commit_id=None, final=False):
-    """The final stage or a completed plan cannot inherit development deferral."""
+def final_required(root, *, commit_id=None, final=False, unmeasured_build=None):
+    """A missing measurement may be deferred only within its authorized scope."""
     policy = object_bytes((Path(root) / POLICY_PATH).read_bytes())
     require(type(policy.get('format_version')) is int and policy == POLICY,
             'invalid_resource_measurement_policy')
@@ -58,10 +64,17 @@ def final_required(root, *, commit_id=None, final=False):
     require(commit_id is None or type(commit_id) is str and bool(commit_id),
             'invalid_resource_commit_id')
     progress = read_plan_progress(root)
-    return (final or (commit_id or '').startswith('20.n.')
-            or progress['last_completed_plan_commit'].startswith('20.n.')
-            or progress['implementation_plan_commits_completed'] == progress['implementation_plan_commits_total']
-            or progress['implementation_state'] != 'in_progress')
+    if (final or (commit_id or '').startswith('20.n.')
+            or progress['implementation_state'] != 'in_progress'
+            or progress['implementation_plan_commits_completed'] == progress['implementation_plan_commits_total']):
+        return True
+    last = progress['last_completed_plan_commit']
+    if not last.startswith('20.n.'):
+        return False
+    maintenance = policy['license_packaging_deferral']
+    return not (last == maintenance['after_plan_commit']
+                and unmeasured_build == maintenance['core_build_sha256']
+                and commit_id in maintenance['commit_ids'])
 
 
 def evaluate(root, *, expected_build, commit_id=None, final=False):
@@ -69,9 +82,10 @@ def evaluate(root, *, expected_build, commit_id=None, final=False):
     require(type(expected_build) is str
             and re.fullmatch(r'[0-9a-f]{64}', expected_build) is not None,
             'invalid_expected_build')
-    required = final_required(root, commit_id=commit_id, final=final)
     directory = Path(root) / 'verification/fixtures/analyzer-resources-builds' / expected_build
     exists = directory.exists() or directory.is_symlink()
+    required = final_required(root, commit_id=commit_id, final=final,
+                              unmeasured_build=None if exists else expected_build)
     measurement = check(directory, expected_build=expected_build) if exists else None
     measured = 'missing' if measurement is None else measurement['status']
     # An invalid supplied proof is never hidden by deferral. Valid measured

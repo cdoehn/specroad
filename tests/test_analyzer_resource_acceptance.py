@@ -224,3 +224,36 @@ def test_native_partition_gate_defers_but_explicit_final_check_blocks(tmp_path, 
     assert strict['final_obligation'] == 'pending' and strict['measurement_status'] == 'missing'
     assert strict['release_approved'] is strict['human_corpus_review_completed'] is False
     assert before == {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+
+
+def test_license_maintenance_can_defer_only_its_unmeasured_build(tmp_path):
+    root = inputs(tmp_path, completed=998, total=999, last='20.n.R')
+    build = '112275dd2b4b7db0a726414721c3273d7c6e579c1057fadc108182cb7d5b7139'
+    for phase in ('W', 'R', 'C'):
+        result = evaluate(root, expected_build=build, commit_id='OFFPLAN-LICENSE-GITHUB-' + phase)
+        assert result['status'] == 'deferred' and not result['final_required']
+        assert result['measurement_status'] == 'missing' and result['measurement'] is None
+        assert result['final_obligation'] == 'pending' and result['release_approved'] is False
+
+    stage = 'OFFPLAN-LICENSE-GITHUB-W'
+    for other_build, options in [
+            ('a' * 64, {'commit_id': stage}), (build, {}), (build, {'commit_id': 'OFFPLAN-OTHER-W'}),
+            (build, {'commit_id': '20.n.C'}), (build, {'commit_id': stage, 'final': True})]:
+        result = evaluate(root, expected_build=other_build, **options)
+        assert result['final_required'] and result['status'] == 'blocked'
+    for progress in ({'last': '20.n.W'}, {'last': '20.n.C'}, {'last': '20.n.R', 'state': 'completed'},
+                     {'last': '20.n.R', 'completed': 999}):
+        inputs(root, total=999, **progress)
+        result = evaluate(root, expected_build=build, commit_id=stage)
+        assert result['final_required'] and result['status'] == 'blocked'
+
+
+def test_license_maintenance_rejects_an_invalid_supplied_record(tmp_path):
+    root = inputs(tmp_path, completed=998, total=999, last='20.n.R')
+    build = POLICY['license_packaging_deferral']['core_build_sha256']
+    directory = root / 'verification/fixtures/analyzer-resources-builds' / build
+    directory.mkdir(parents=True)
+    (directory / 'receipt.json').write_text('{}')
+    result = evaluate(root, expected_build=build, commit_id='OFFPLAN-LICENSE-GITHUB-R')
+    assert result['final_required'] and result['status'] == result['measurement_status'] == 'blocked'
+    assert result['final_obligation'] == 'pending' and result['release_approved'] is False

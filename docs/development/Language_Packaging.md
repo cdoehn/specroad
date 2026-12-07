@@ -27,6 +27,8 @@ Verhaltensausführung und unterliegen den geltenden Apply-/manuellen Testregeln.
 Import und eine NumPy-Operation sind noch keine Sprach- oder Releaseabnahme.
 Die vollständigen Sprach-/Ressourcen-/Offlineabnahmen bleiben 19.n, 19.y und 20.k.
 
+Der Paketbau arbeitet offline. Bei der Weitergabe über GitHub verweist das Manifest auf den gemeinsamen Release-Anhang mit den passenden GNU-Quellen. Der Anhang ist für alle fünf ABIs identisch. [Originale und Lizenzbedingungen](../../tools/distribution_assets/gnu-runtime/SOURCES.md).
+
 ## Echte Referenzintegration auf fünf Runtimes
 
 Die Pflichtfälle in `tests/test_analyzer_reference_matrix.py` benötigen vor dem

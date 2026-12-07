@@ -12,12 +12,13 @@ from zipfile import ZipFile
 from core_build_metadata import build_record_source
 from build_core import ARCHIVE_MAIN
 from .build import encoded, regular_bytes, wheel_files
+from .gnu_sources import companion_descriptor, notices
 from .inventory import NUMPY, LANGID, MODEL_PATH, MODEL_SHA256
 
 
 def verify_package(path, *, expected_core_sha256=None):
-    raw = regular_bytes(path)
-    with ZipFile(io.BytesIO(raw)) as archive:
+    package_bytes = regular_bytes(path)
+    with ZipFile(io.BytesIO(package_bytes)) as archive:
         infos = archive.infolist()
         names = [i.filename for i in infos]
         if (len(names) != len(set(names)) or len(names) > 10000
@@ -32,12 +33,16 @@ def verify_package(path, *, expected_core_sha256=None):
                 raise ValueError('Unsafe package member')
             files[info.filename] = archive.read(info)
     manifest = json.loads(files.pop('manifest.json'))
-    if encoded(manifest) != archive_manifest(raw):
+    if encoded(manifest) != archive_manifest(package_bytes):
         raise ValueError('Noncanonical manifest')
     keys = {'format_version','kind','python_implementation','python_minor','abi','platform',
             'glibc_min','core_build','dependencies','model','runtime_verification','release_approved','files'}
+    if manifest.get('format_version') == 2:
+        keys.add('source_companion')
+        if manifest.get('source_companion') != companion_descriptor():
+            raise ValueError('GNU source archive identity differs')
     if (set(manifest) != keys or type(manifest['format_version']) is not int
-            or manifest['format_version'] != 1 or manifest['kind'] != 'specroad-language-offline'
+            or manifest['format_version'] not in (1, 2) or manifest['kind'] != 'specroad-language-offline'
             or manifest['python_implementation'] != 'cpython'
             or manifest['platform'] != 'linux-x86_64'
             or manifest['runtime_verification'] != 'not_run' or manifest['release_approved'] is not False):
@@ -60,6 +65,14 @@ def verify_package(path, *, expected_core_sha256=None):
             and record['build_sha256'] != expected_core_sha256):
         raise ValueError('Unexpected Core identity')
     expected = set('adapter/'+str(p) for p in core)
+    if manifest['format_version'] == 2:
+        for name, notice_bytes in notices().items():
+            notice_path = 'licenses/gnu-runtime/' + name
+            if files.get(notice_path) != notice_bytes:
+                raise ValueError('GNU licensing information differs')
+            expected.add(notice_path)
+    elif Path('specroad/LICENSE') in core:
+        raise ValueError('Licensed Core requires a version 2 language package')
     dependencies=[]
     for name,row in {'numpy':NUMPY[minor],'py3langid':LANGID}.items():
         wheel = 'wheels/' + row['filename']
@@ -81,7 +94,7 @@ def verify_package(path, *, expected_core_sha256=None):
             or manifest['model'] != dict(path=model,sha256=MODEL_SHA256,upstream_path=MODEL_PATH)
             or sha256(files[model]).hexdigest() != MODEL_SHA256):
         raise ValueError('Package content binding differs')
-    return manifest, files, sha256(raw).hexdigest()
+    return manifest, files, sha256(package_bytes).hexdigest()
 
 
 def archive_manifest(raw):
@@ -118,6 +131,9 @@ def install_verified(site, manifest, files):
         if payload.keys() & parts.keys():
             raise ValueError('Overlapping wheel files')
         payload.update(parts)
+    for name, data in files.items():
+        if name.startswith('licenses/gnu-runtime/'):
+            payload['specroad_language_licenses/' + name.removeprefix('licenses/')] = data
     for name, data in payload.items():
         dest = site / name
         dest.parent.mkdir(parents=True, exist_ok=True)

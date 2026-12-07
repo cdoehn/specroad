@@ -44,6 +44,7 @@ def pytest_addoption(parser):
     group.addoption("--sr-expected-tests", type=int, help="Required number of collected tests")
     group.addoption("--sr-ci-plan", type=Path, help="Bound complete CI package plan")
     group.addoption("--sr-ci-shard", type=int, help="Exact package index from the CI plan")
+    group.addoption("--sr-apply-commit-id", help="Stage ID from the bound Apply test plan")
     group.addoption("--sr-host-run", type=Path, help="Private bound Apply host run")
 
 
@@ -245,6 +246,7 @@ def pytest_collection_finish(session):
 def pytest_configure_node(node):
     state = node.config._specroad_verification
     node.workerinput["sr_required_ids"] = sorted(state.required_ids)
+    node.workerinput['sr_apply_commit_id'] = node.config.getoption('sr_apply_commit_id')
     node.workerinput['sr_history_run'] = state.history_run
     if state.host_resources is not None:
         node.workerinput['sr_host_resources'] = {k:v for k,v in state.host_resources.items() if k != 'nice_actual'}

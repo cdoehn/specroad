@@ -702,6 +702,8 @@ Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit
 
 [Bundle 890](history/bundle-890-regression-offline.md) setzt nach dem bestätigten 20.b.C mit 20.d und 20.k fort. Jeder Planstand setzt sein eigenes erfolgreiches Apply-Gate voraus.
 
+Die drei OFF-PLAN-Lizenzstufen nach 20.n.R führen ihre Verhaltenstests mit der Messausnahme aus [§2.5.9](../specification/SpecRoad_Spezifikation.md) aus. Die Endabnahme bleibt bei [20.n](milestones/M20.md#step-20-n).
+
 [Bundle 903](history/bundle-903-abschlusspruefung.md) bindet den Bericht von 20.n.R an den Kandidaten, die einzeln geprüften persönlichen Belege und die tatsächliche Testausführung.
 
 Bundle 903 endete nach der Sammlung von 30.295 Tests vor deren Ausführung.
