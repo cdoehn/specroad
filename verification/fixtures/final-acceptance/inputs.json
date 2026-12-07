@@ -22,10 +22,17 @@
     "version": "0.2.0",
     "zipapp_sha256": "5dff3d7a88b0226838a887924acd325bb8cbb7a0400bc17f61062ca0e6971146"
   },
+  "candidate_verification_sha256": "b6ba70224b4c5b3e70f3ccdd28953d8c640b287b466bb088bd4b2c96834ac710",
   "format_version": 1,
   "operator_review": {
     "path": "docs/implementation/history/bundle-900-bedienabnahme.md",
     "record_sha256": "f40493cbddb37aefa959a3b4849490d8206c28adc08e6eb846ccb8517a3b8a28",
+    "reviewed_base_commit": "65dfffe234b8b3e6edc4ac73bb9bd26f433788ca",
+    "reviewed_case_ids": [
+      "SR-TC-0181",
+      "SR-TC-0186",
+      "SR-TC-0187"
+    ],
     "reviewed_core_build_sha256": "8a0d320e09693d48f535e32c4753794c3446b729300ea10ff2a51ebf601f8a79"
   },
   "section14": [

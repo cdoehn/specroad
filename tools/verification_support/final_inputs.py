@@ -1,7 +1,36 @@
 """Read original final-build inputs. Historical evidence retains its original scope."""
 from pathlib import Path
+import re
 
 from .common import CatalogError, read_object, sha256
+from .final_candidate import candidate_evidence
+
+
+def operator_coverage(root, operator, cases, build):
+    reviewed_path = Path('docs/implementation/history/bundle-900-bedienabnahme.md')
+    if operator['path'] != reviewed_path.as_posix():
+        raise CatalogError('Unexpected operator review source')
+    review_bytes = (root / reviewed_path).read_bytes()
+    review_sha = sha256(review_bytes)
+    if (review_sha != operator['record_sha256']
+            or operator['reviewed_core_build_sha256'].encode('ascii') not in review_bytes):
+        raise CatalogError('Operator review bytes changed')
+    manual = {case['test_case_id']: case for case in cases if case['method'] == 'manual_presentation'}
+    # Older inventories retain their review document, without a case-level attestation.
+    scope = operator.get('reviewed_case_ids', [])
+    commit = operator.get('reviewed_base_commit')
+    if (not isinstance(scope, list) or not all(isinstance(item, str) for item in scope)
+            or len(set(scope)) != len(scope) or not set(scope) <= manual.keys()):
+        raise CatalogError('Operator review scope differs')
+    if 'reviewed_case_ids' in operator or 'reviewed_base_commit' in operator:
+        if ('reviewed_case_ids' not in operator or not isinstance(commit, str)
+                or not re.fullmatch('[0-9a-f]{40}', commit) or commit.encode('ascii') not in review_bytes):
+            raise CatalogError('Operator review commit differs')
+    reference = {'path': operator['path'], 'sha256': review_sha, 'base_commit': commit}
+    covered = {case_id for case_id in scope if operator['reviewed_core_build_sha256'] == build
+               and manual[case_id]['oracle'].get('review_evidence') == reference}
+    return dict(operator, covered_case_ids=sorted(covered),
+                outstanding_manual_case_ids=sorted(manual.keys() - covered))
 
 
 def assessed_inputs(root, cases, commit_id):
@@ -14,6 +43,8 @@ def assessed_inputs(root, cases, commit_id):
     directory = root / 'verification/fixtures/final-acceptance'
     inputs, inputs_sha = read_object(directory / 'inputs.json')
     candidate = inputs['candidate']
+    candidate_check = (candidate_evidence(directory, candidate, inputs['candidate_verification_sha256'])
+                       if 'candidate_verification_sha256' in inputs else None)
     core = core_contents(root / 'src')
     build = literal(core['adapter/specroad/_build.py'], 'BUILD_METADATA')['build_sha256']
     core_members = {name.removeprefix('adapter/'): raw for name, raw in core.items()}
@@ -33,30 +64,13 @@ def assessed_inputs(root, cases, commit_id):
 
     from .final_references import reference_matrix
     measurements = reference_matrix(directory, inputs['section14'], build, candidate['declared_minors'])
-    operator = inputs['operator_review']
-    reviewed_path = Path('docs/implementation/history/bundle-900-bedienabnahme.md')
-    if operator['path'] != reviewed_path.as_posix():
-        raise CatalogError('Unexpected operator review source')
-    review_bytes = (root / reviewed_path).read_bytes()
-    review_sha = sha256(review_bytes)
-    if (review_sha != operator['record_sha256']
-            or operator['reviewed_core_build_sha256'].encode('ascii') not in review_bytes):
-        raise CatalogError('Operator review bytes changed')
-    covered = []
-    missing = []
-    for case in cases:
-        if case['method'] != 'manual_presentation':
-            continue
-        proof = case['oracle'].get('review_evidence', {})
-        current = (proof.get('path') == operator['path'] and proof.get('sha256') == review_sha
-                   and operator['reviewed_core_build_sha256'] == build)
-        (covered if current else missing).append(case['test_case_id'])
+    operator = operator_coverage(root, inputs['operator_review'], cases, build)
     _, corpus = load_repository(root / 'reviews')
     return {
-        'input_sha256': inputs_sha, 'candidate': candidate, 'core_build_sha256': build,
+        'input_sha256': inputs_sha, 'candidate': candidate, 'candidate_verification': candidate_check,
+        'core_build_sha256': build,
         'analyzer_resources': resource, 'section14': measurements,
-        'operator_review': dict(operator, covered_case_ids=sorted(covered),
-                                outstanding_manual_case_ids=sorted(missing)),
+        'operator_review': operator,
         'corpus_reviews': [{key: result[key] for key in
             ('module_id', 'module_sha256', 'total', 'accepted', 'open', 'review_coverage_complete')}
             for result in corpus],

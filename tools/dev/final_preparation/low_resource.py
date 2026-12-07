@@ -9,7 +9,7 @@ from pathlib import Path
 
 from analyzer_benchmark.records import TRIALS, number, object_bytes
 from .files import destination, digest, encoded, inventory, regular, require, write
-from .measurement import prepare, check_preparation, method_inventory
+from .measurement import prepare, check_preparation, method_inventory, reference_binding
 from .observation import observe_command
 from .low_resource_results import output_metrics, assess_case
 from .platform import capture, platform_reasons
@@ -203,5 +203,6 @@ def verify_low_resource(directory, results, *, expected_results_sha256):
     if set(histories)!=set(HISTORY_COUNTS) or any(row!=histories[HISTORY_COUNTS[0]][0] for rows in histories.values() for row in rows):
         failures.append('history_independence_unproven')
     return dict(format_version=1,kind='specroad-low-resource-check',results_sha256=digest(raw),
+        reference_binding=reference_binding('constrained', plan, platform, summary),
         failures=sorted(set(failures)),measurement_status='invalid' if failures else 'verified_observations',
         final_acceptance='pending',release_accepted=False)

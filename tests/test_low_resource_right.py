@@ -123,6 +123,10 @@ def test_independent_original_verifier_keeps_actual_host_failures(low_observatio
     raw=(root/'observed/low-resource-results.json').read_bytes()
     verified=low.verify_low_resource(root/'prepared',root/'observed',expected_results_sha256=digest(raw))
     assert inventory(root)==before and verified['final_acceptance']=='pending' and not verified['release_accepted']
+    binding = verified['reference_binding']
+    assert (binding['preset'], binding['distribution']) == ('constrained', 'pyz')
+    assert binding['python_minor'] == f'{sys.version_info.major}.{sys.version_info.minor}'
+    assert binding['plan_sha256'] == digest((root/'prepared/low-resource.json').read_bytes())
     summary=json.loads(raw)
     assert set(summary['invalid_platform_reasons'])<=set(verified['failures'])
     for report in summary['reports']:

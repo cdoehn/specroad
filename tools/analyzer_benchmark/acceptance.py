@@ -22,14 +22,8 @@ POLICY = {
 }
 
 
-def final_required(root, *, commit_id=None, final=False):
-    """The final stage or a completed plan cannot inherit development deferral."""
-    policy = object_bytes((Path(root) / POLICY_PATH).read_bytes())
-    require(type(policy.get('format_version')) is int and policy == POLICY,
-            'invalid_resource_measurement_policy')
-    require(type(final) is bool, 'invalid_final_request')
-    require(commit_id is None or type(commit_id) is str and bool(commit_id),
-            'invalid_resource_commit_id')
+def read_plan_progress(root):
+    """Read the progress block bound to this stage's source identity."""
     text = (Path(root) / PLAN_PATH).read_text(encoding='utf-8')
     blocks = re.findall(r'^```yaml\n(.*?)^```$', text, re.M | re.S)
     require(len(blocks) == 1, 'ambiguous_plan_progress')
@@ -50,8 +44,23 @@ def final_required(root, *, commit_id=None, final=False):
     last = progress['last_completed_plan_commit']
     require(re.fullmatch(r'[0-9]+\.[a-z]+(?:[1-9][0-9]*)?\.[WRC]', last) is not None,
             'invalid_last_plan_commit')
+    progress['implementation_plan_commits_completed'] = int(completed)
+    progress['implementation_plan_commits_total'] = int(total)
+    return progress
+
+
+def final_required(root, *, commit_id=None, final=False):
+    """The final stage or a completed plan cannot inherit development deferral."""
+    policy = object_bytes((Path(root) / POLICY_PATH).read_bytes())
+    require(type(policy.get('format_version')) is int and policy == POLICY,
+            'invalid_resource_measurement_policy')
+    require(type(final) is bool, 'invalid_final_request')
+    require(commit_id is None or type(commit_id) is str and bool(commit_id),
+            'invalid_resource_commit_id')
+    progress = read_plan_progress(root)
     return (final or (commit_id or '').startswith('20.n.')
-            or last.startswith('20.n.') or int(completed) == int(total)
+            or progress['last_completed_plan_commit'].startswith('20.n.')
+            or progress['implementation_plan_commits_completed'] == progress['implementation_plan_commits_total']
             or progress['implementation_state'] != 'in_progress')
 
 

@@ -160,7 +160,10 @@
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[unknown_error]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[worker_crash]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[zero_exit]",
+    "tests/test_final_acceptance.py::test_final_assessment_keeps_plan_progress_evidence_and_owner_decision_independent",
     "tests/test_final_acceptance.py::test_final_case_bindings_distinguish_partial_manual_and_complete_execution",
-    "tests/test_final_acceptance.py::test_final_report_rejects_foreign_or_unexecuted_evidence"
+    "tests/test_final_acceptance.py::test_final_report_rejects_foreign_or_unexecuted_evidence",
+    "tests/test_final_inputs_right.py::test_candidate_receipt_binds_the_version_core_and_every_language_package",
+    "tests/test_final_inputs_right.py::test_personal_review_cannot_transfer_to_another_case_commit_or_build"
   ]
 }

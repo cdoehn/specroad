@@ -32182,6 +32182,12 @@
     "tests/test_plan_prerequisite_links.py::test_unresolved_or_wrongly_qualified_identity_stays_text",
     "tests/test_final_acceptance.py::test_final_case_bindings_distinguish_partial_manual_and_complete_execution",
     "tests/test_final_acceptance.py::test_final_report_rejects_foreign_or_unexecuted_evidence",
-    "tests/test_final_acceptance.py::test_reference_matrix_keeps_missing_cells_and_rejects_foreign_or_duplicate_receipts"
+    "tests/test_final_acceptance.py::test_reference_matrix_keeps_missing_cells_and_rejects_foreign_or_duplicate_receipts",
+    "tests/test_final_acceptance.py::test_final_assessment_keeps_plan_progress_evidence_and_owner_decision_independent",
+    "tests/test_final_inputs_right.py::test_candidate_receipt_binds_the_version_core_and_every_language_package",
+    "tests/test_final_inputs_right.py::test_only_independently_bound_reference_cells_can_complete_the_matrix",
+    "tests/test_final_inputs_right.py::test_personal_review_cannot_transfer_to_another_case_commit_or_build",
+    "tests/test_host_profile_factored.py::test_runtime_rows_fit_and_rewrite_without_losing_any_durations",
+    "tests/test_host_profile_factored.py::test_runtime_rows_reject_ambiguous_or_malformed_measurements"
   ]
 }

@@ -10,6 +10,7 @@ from .forecast_mapping import Forecasts
 ENCODING = 'selected-key-alias-v1'
 FORECAST_ENCODING = 'selected-key-alias-and-forecasts-v1'
 FACTORED_ENCODING = 'selected-key-alias-and-factored-forecasts-v1'
+RUNTIME_ROWS_ENCODING = 'selected-key-alias-and-runtime-rows-v1'
 # The existing selection-key aliases already allow at most twice the input
 # size after expansion. The additional codec keeps that same upper bound.
 MAX_EXPANDED_PROFILE_BYTES = 2 * MAX_HOST_INPUT_BYTES
@@ -89,11 +90,47 @@ def factored_storage(profile):
                           for node, identity in profile['selected'].items()})
 
 
+def compact_bytes(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
+def factored_bytes(profile):
+    stored = factored_storage(profile)
+    raw = compact_bytes(stored)
+    if len(raw) <= MAX_HOST_INPUT_BYTES:
+        return raw
+    # Most measured tests have both a general duration and host forecasts.
+    # Keep one keyed row per forecast group; standalone baselines keep their keys.
+    groups, baseline = stored['estimates'], stored['baseline']
+    stored['storage_encoding'] = RUNTIME_ROWS_ENCODING
+    stored['estimates'] = {identity: [baseline.get(identity), forecasts]
+                           for identity, forecasts in groups.items()}
+    stored['baseline'] = {identity: duration for identity, duration in baseline.items()
+                          if identity not in groups}
+    return compact_bytes(stored)
+
+
+def unpack_runtime_rows(value):
+    rows, standalone = value.get('estimates'), value.get('baseline')
+    if type(rows) is not dict or type(standalone) is not dict:
+        raise ValueError('Invalid runtime rows or baseline map')
+    groups, baseline = {}, dict(standalone)
+    for identity, row in rows.items():
+        if type(row) is not list or len(row) != 2 or identity in standalone:
+            raise ValueError('Invalid or overlapping runtime row')
+        duration, forecasts = row
+        groups[identity] = forecasts
+        if duration is not None:
+            baseline[identity] = duration
+    return dict(value, estimates=groups, baseline=baseline)
+
+
 def read_profile(path):
     value = read_json(path, strict=True)
     if isinstance(value, dict) and 'storage_encoding' in value:
         encoding = value.pop('storage_encoding')
-        if encoding not in (ENCODING, FORECAST_ENCODING, FACTORED_ENCODING) or not isinstance(value.get('selected'), dict):
+        encodings = (ENCODING, FORECAST_ENCODING, FACTORED_ENCODING, RUNTIME_ROWS_ENCODING)
+        if encoding not in encodings or not isinstance(value.get('selected'), dict):
             raise ValueError('Invalid host profile storage encoding')
         # None refers only to this entry's key, never to another input/path.
         # Reusing the parsed string avoids recursive or unbounded expansion.
@@ -103,30 +140,29 @@ def read_profile(path):
             value = expand_forecasts(value)
         elif encoding == FACTORED_ENCODING:
             value = retain_forecasts(value)
+        elif encoding == RUNTIME_ROWS_ENCODING:
+            value = retain_forecasts(unpack_runtime_rows(value))
     return validate_profile(value)
 
 
 def write_profile(path, profile, *, factor_forecasts=False):
     validate_profile(profile)
     if type(profile['estimates']) is Forecasts:
-        raw = json.dumps(factored_storage(profile), sort_keys=True,
-                         separators=(',', ':')).encode('utf-8')
-        return _write_profile(path, raw)
+        return _write_profile(path, factored_bytes(profile))
     raw = json.dumps(profile, sort_keys=True).encode('utf-8')
     expanded_size = len(raw)
     if len(raw) > MAX_HOST_INPUT_BYTES:
         stored = dict(profile, storage_encoding=ENCODING,
                       selected={node: None if node == identity else identity
                                 for node, identity in profile['selected'].items()})
-        raw = json.dumps(stored, sort_keys=True, separators=(',', ':')).encode('utf-8')
+        raw = compact_bytes(stored)
     if len(raw) > MAX_HOST_INPUT_BYTES and expanded_size <= MAX_EXPANDED_PROFILE_BYTES:
         grouped = group_forecasts(profile)
         if grouped is not None:
             stored.update(storage_encoding=FORECAST_ENCODING, estimates=grouped)
-            raw = json.dumps(stored, sort_keys=True, separators=(',', ':')).encode('utf-8')
+            raw = compact_bytes(stored)
     if len(raw) > MAX_HOST_INPUT_BYTES and factor_forecasts:
-        raw = json.dumps(factored_storage(profile), sort_keys=True,
-                         separators=(',', ':')).encode('utf-8')
+        raw = factored_bytes(profile)
     return _write_profile(path, raw)
 
 

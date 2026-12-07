@@ -10,7 +10,7 @@ from pathlib import Path
 from analyzer_benchmark.records import TRIALS, number, object_bytes, time_values
 from .files import destination, digest, encoded, inventory, regular, require, write
 from .fixtures import PRESETS, identity
-from .measurement import prepare, check_preparation, method_inventory
+from .measurement import prepare, check_preparation, method_inventory, reference_binding
 from .observation import observe_command
 from .platform import capture, platform_reasons
 from .performance_cases import MIB, WRITE_DRIVER, cases_for, command_for
@@ -149,5 +149,6 @@ def verify_performance(directory, results, *, expected_results_sha256):
         require(assessed == report['assessment'], 'target_assessment_changed')
         if assessed['target_status'] in ('failed','incomplete'): failures.append(case['case_id']+':'+assessed['target_status'])
     return dict(format_version=1,kind='specroad-standard-performance-check',results_sha256=digest(raw),
+        reference_binding=reference_binding(plan['preset'], plan, platform, summary),
         failures=sorted(set(failures)),measurement_status='invalid' if failures else 'verified_observations',
         final_acceptance='pending',release_accepted=False)

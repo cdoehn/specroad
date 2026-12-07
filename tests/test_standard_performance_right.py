@@ -70,6 +70,10 @@ def test_actual_observer_and_verifier_preserve_originals(observation_fixture):
     raw=(root/'observed/performance-results.json').read_bytes()
     checked=perf.verify_performance(root/'prepared',root/'observed',expected_results_sha256=digest(raw))
     assert checked['final_acceptance']=='pending' and not checked['release_accepted']
+    binding = checked['reference_binding']
+    assert (binding['preset'], binding['distribution']) == ('test-observer', 'pyz')
+    assert binding['python_minor'] == f'{sys.version_info.major}.{sys.version_info.minor}'
+    assert binding['platform_sha256'] == digest((root/'observed/benchmark-platform.json').read_bytes())
     assert inventory(root)==before
     summary=json.loads(raw);reports={r['case_id']:r for r in summary['reports']}
     rows=reports['query-normal']['rows']

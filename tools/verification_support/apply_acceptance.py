@@ -84,9 +84,6 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
     if test_plan['commit_id'] in ('20.b.W', '20.b.R', '20.b.C') and (
             scenarios is None or not scenarios['all_automated_scenarios_passed']):
         raise CatalogError('20.b needs every current public workflow and its complete automated TC scope')
-    if (source_identity(root) != source
-            or any((directory / name).read_bytes() != raw for name, raw in inputs.items())):
-        raise CatalogError('Apply acceptance inputs changed during assembly')
     result = {'format_version': 1, 'purpose': 'selected_apply_acceptance_inventory',
         'source_sha256': source, 'base_commit': head, 'commit_id': test_plan['commit_id'],
         'specification_sha256': inventory['specification_sha256'],
@@ -108,7 +105,8 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'release_approved': False, 'release_gate': 'not_evaluated'}
 
     if test_plan['commit_id'] in ('20.n.W', '20.n.R', '20.n.C'):
-        from .final_acceptance import final_behavior, release_obligations
+        from analyzer_benchmark.acceptance import read_plan_progress
+        from .final_acceptance import final_assessment, final_behavior
         from .final_inputs import assessed_inputs
         result['final_behavior'] = final_behavior(result, collection, actual)
         summary = result['final_behavior']
@@ -119,7 +117,11 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
                     row['case_id'] for row in integration['cases']}):
             raise CatalogError('Final report requires the complete normative inventory')
         result['final_inputs'] = assessed_inputs(root, result['cases'], test_plan['commit_id'])
-        result['release_obligations'] = release_obligations(result['final_behavior'], result['final_inputs'])
-        result['release_gate'] = ('withheld_pending_final_evidence' if result['release_obligations']
-                                  else 'awaiting_explicit_user_decision')
+        assessment = final_assessment(summary, result['final_inputs'], read_plan_progress(root))
+        result['final_assessment'] = assessment
+        result['release_obligations'] = assessment['release']['obligations']
+        result['release_gate'] = assessment['release']['gate']
+    if (source_identity(root) != source
+            or any((directory / name).read_bytes() != raw for name, raw in inputs.items())):
+        raise CatalogError('Apply acceptance inputs changed during assembly')
     return result

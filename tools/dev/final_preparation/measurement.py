@@ -18,6 +18,18 @@ def method_inventory():
     return {p.name:digest(regular(p)) for p in sorted(directory.glob('*.py'))}
 
 
+def reference_binding(preset, plan, platform, summary):
+    """Portable identity of a raw §14 measurement checked against its preparation."""
+    runtime = platform['runtime']['observed'] or {}
+    return {
+        'preset': preset, 'python_minor': '.'.join(runtime.get('version', '').split('.')[:2]),
+        'distribution': summary['distribution'], 'core_build_sha256': platform['specroad_build']['build_sha256'],
+        'fixture_sha256': platform['fixture_sha256'], 'platform_sha256': summary['platform_sha256'],
+        'runtime_sha256': platform['runtime']['executable_sha256'], 'plan_sha256': summary['plan_sha256'],
+        'method_sha256': digest(encoded(plan['method'])),
+    }
+
+
 def operators_for(preset):
     operators = [['validate', '--format', 'json']]
     if PRESETS[preset].get('plans'):

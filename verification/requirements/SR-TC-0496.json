@@ -180,6 +180,7 @@
     "tests/test_analyzer_resources_right.py::test_unmeasured_time_has_no_zero_default[User time (seconds): -1]",
     "tests/test_analyzer_resources_right.py::test_unmeasured_time_has_no_zero_default[User time (seconds): nan]",
     "tests/test_analyzer_resources_right.py::test_unmeasured_time_has_no_zero_default[{}]",
-    "tests/test_final_acceptance.py::test_reference_matrix_keeps_missing_cells_and_rejects_foreign_or_duplicate_receipts"
+    "tests/test_final_acceptance.py::test_reference_matrix_keeps_missing_cells_and_rejects_foreign_or_duplicate_receipts",
+    "tests/test_final_inputs_right.py::test_only_independently_bound_reference_cells_can_complete_the_matrix"
   ]
 }

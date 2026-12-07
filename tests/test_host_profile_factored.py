@@ -197,3 +197,63 @@ def test_unrepresentable_forecasts_are_never_dropped_to_fit(tmp_path, monkeypatc
     path = tmp_path / 'profile.json'; path.write_bytes(b'previous profile')
     with pytest.raises(ValueError): write_profile(path, value, factor_forecasts=True)
     assert path.read_bytes() == b'previous profile'
+
+
+def test_runtime_rows_fit_and_rewrite_without_losing_any_durations(tmp_path, monkeypatch):
+    value = small_profile()
+    node = 'tests/test_subject.py::test_ä[quote"\\' + 'x' * 160 + ']'
+    value['selected'].update({node: node, 'tests/test_s.py::test_b': 'base-only',
+                              'tests/test_s.py::test_h': 'host-only'})
+    value['baseline'].update({node: -0.0, 'base-only': 0})
+    value['estimates'] = {'case\nsample': 0.25, node + '\nsample': 259200, 'host-only\nsample': 0}
+    expected = wire(value)
+    expected.update(storage_encoding='selected-key-alias-and-runtime-rows-v1',
+                    baseline={'base-only': 0}, estimates={
+                        'case': [1.0, {'sample': 0.25}],
+                        node: [-0.0, {'sample': 259200}],
+                        'host-only': [None, {'sample': 0}]})
+    raw = json.dumps(expected, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    retained = dict(value, estimates=wire(value)['estimates'])
+    retained_size = len(json.dumps(retained, sort_keys=True).encode('utf-8'))
+    monkeypatch.setattr(profile_io, 'MAX_HOST_INPUT_BYTES', len(raw))
+    monkeypatch.setattr(profile_io, 'MAX_EXPANDED_PROFILE_BYTES', retained_size)
+    path = tmp_path / 'host-run.json'
+    with pytest.raises(ValueError):
+        write_profile(path, value)
+    write_profile(path, value, factor_forecasts=True)
+    assert path.read_bytes() == raw
+    restored = read_profile(path)
+    assert restored == value
+    assert pool.public_proof(restored) == pool.public_proof(value)
+    assert math.copysign(1, restored['baseline'][node]) == -1
+    assert type(restored['estimates']['host-only\nsample']) is int
+    write_profile(path, restored)
+    assert path.read_bytes() == raw
+    with monkeypatch.context() as bounds:
+        bounds.setattr(profile_io, 'MAX_HOST_INPUT_BYTES', len(raw) - 1)
+        with pytest.raises(ValueError):
+            write_profile(path, restored)
+    monkeypatch.setattr(profile_io, 'MAX_EXPANDED_PROFILE_BYTES', retained_size - 1)
+    with pytest.raises(ValueError):
+        read_profile(path)
+    with pytest.raises(ValueError):
+        write_profile(path, value, factor_forecasts=True)
+    assert path.read_bytes() == raw
+
+
+def test_runtime_rows_reject_ambiguous_or_malformed_measurements(tmp_path):
+    encoded = wire(small_profile())
+    encoded['storage_encoding'] = 'selected-key-alias-and-runtime-rows-v1'
+    path = tmp_path / 'host-run.json'
+    valid_group = {'sample': 1.25}
+    for rows, baseline in (
+            ([], {}), ({}, []),
+            ({'case': valid_group}, {}), ({'case': [valid_group]}, {}),
+            ({'case': [None, valid_group, 0]}, {}),
+            ({'case': [None, valid_group]}, {'case': 0}),
+            ({'case': [False, valid_group]}, {}), ({'case': [-1, valid_group]}, {}),
+            ({'case': [1, {}]}, {}), ({'case': [1, {'foreign': 0}]}, {}),
+            ({'unknown-id': [None, valid_group]}, {})):
+        path.write_text(json.dumps(dict(encoded, estimates=rows, baseline=baseline)))
+        with pytest.raises(ValueError):
+            read_profile(path)

@@ -3,6 +3,8 @@ from .common import CatalogError, _hash, read_object
 
 PRESETS = ('standard-small', 'standard-large', 'plans-many', 'plans-deep', 'plans-overlap', 'constrained')
 MINORS = ('3.10', '3.11', '3.12', '3.13', '3.14')
+BINDING_FIELDS = ('preset', 'python_minor', 'distribution', 'core_build_sha256', 'method_sha256',
+                  'runtime_sha256', 'fixture_sha256', 'platform_sha256', 'plan_sha256')
 
 
 def reference_matrix(directory, records, build, declared_minors):
@@ -10,9 +12,12 @@ def reference_matrix(directory, records, build, declared_minors):
         raise CatalogError('Final reference matrix differs from the supported CPython minors')
     expected = {(preset, minor, dist) for preset in PRESETS for minor in MINORS for dist in ('module', 'pyz')}
     observed = {}
+    source_results = set()
+    within_targets = set()
     for record in records:
         key = (record['preset'], record['python_minor'], record['distribution'])
-        if key not in expected or key in observed or record['core_build_sha256'] != build:
+        if (key not in expected or key in observed or record['core_build_sha256'] != build
+                or record['results_sha256'] in source_results):
             raise CatalogError('Foreign or duplicate reference measurement')
         preset, minor, distribution = key
         name = f'{preset}-{minor}-{distribution}-check.json'
@@ -26,9 +31,14 @@ def reference_matrix(directory, records, build, declared_minors):
                 or (check['measurement_status'] == 'invalid') != bool(check['failures'])
                 or check['release_accepted'] is not False):
             raise CatalogError('Reference result or measurement binding differs from the native check')
-        observed[key] = {**record, 'native_verification': check}
+        binding = check.get('reference_binding')
+        if binding is not None and binding != {field: record[field] for field in BINDING_FIELDS}:
+            raise CatalogError('Native reference check belongs to another measurement cell or input')
+        source_results.add(record['results_sha256'])
+        if binding is not None and check['measurement_status'] == 'verified_observations':
+            within_targets.add(key)
+        observed[key] = {**record, 'native_verification': check, 'reference_binding_verified': binding is not None}
     pending = expected - observed.keys()
     return {'expected_cells': len(expected), 'observed_cells': [observed[k] for k in sorted(observed)],
-            'unmeasured_cells': sorted(pending),
-            'all_cells_reported_within_targets': not pending and all(
-                row['native_verification']['measurement_status'] == 'verified_observations' for row in observed.values())}
+            'unmeasured_cells': sorted(pending), 'cells_within_targets': sorted(within_targets),
+            'all_cells_reported_within_targets': within_targets == expected}

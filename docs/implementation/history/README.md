@@ -1,5 +1,8 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 903 — Abschlussprüfung in 20.n.R](bundle-903-abschlusspruefung.md)
+- [Bundle 902 — Erste Abschlussbilanz](bundle-902-abschlussnachweis.md)
+
 - [Bundle 900 — Persönliche Bedienabnahme](bundle-900-bedienabnahme.md)
 
 - [Bundle 899 — Voraussetzungen im HTML-Planexport](bundle-899-plan-prerequisite-links.md)

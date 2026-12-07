@@ -59,6 +59,14 @@ Der allgemeine Writer verlangt für die neue Fallback-Darstellung die Option
 Übergröße entfernt weder Tests noch Messwerte und erhöht keine Hostgrenze;
 nicht passende Darstellungen bleiben ein konkreter Eingabefehler.
 
+Überschreitet auch das gruppierte Profil die Dateigrenze, nutzt der Writer
+`selected-key-alias-and-runtime-rows-v1`. Unter jeder Test-ID mit Hostprognosen
+steht ein Paar aus allgemeiner Laufzeit und Hostwerten. Ein fehlender allgemeiner
+Wert wird als `null` geschrieben. Die Zahl Null ist eine vorhandene Messung.
+Allgemeine Laufzeiten ohne Hostwerte behalten eigene Einträge in `baseline`.
+Der Leser verwirft doppelte Zuordnungen und prüft nach dem Zusammenführen
+dieselben Test- und Hostbindungen sowie die Grenze von 32000000 Byte.
+
 ## Einrichtung und Kontrolle
 
 Alle Befehle mit dem Python der tatsächlichen Apply-Umgebung aufrufen:
