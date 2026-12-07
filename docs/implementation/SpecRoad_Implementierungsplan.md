@@ -702,6 +702,8 @@ Zähler gelten jeweils erst nach dem eigenen erfolgreichen Apply-Gate und Commit
 
 [Bundle 890](history/bundle-890-regression-offline.md) setzt nach dem bestätigten 20.b.C mit 20.d und 20.k fort. Jeder Planstand setzt sein eigenes erfolgreiches Apply-Gate voraus.
 
+[Bundle 902](history/bundle-902-abschlussnachweis.md) sammelt die erste Endbilanz in 20.n.W. Die Leistungsabnahme nach §14 und die ausdrückliche abschließende Benutzungsfreigabe sind offen.
+
 [Bundle 900](history/bundle-900-bedienabnahme.md) dokumentiert die persönliche Bedienabnahme am Stand von Bundle 899.
 
 In Bundle 900 hat Apply `20.l.R` nach 9.119 bestandenen Tests als `a0f1cb90e` übernommen. Beim C-Gate fehlte die Bestätigung, dass eine spekulative Testkopie beendet war. Bundle 901 setzt bei `20.l.C` mit derselben Pflichtauswahl fort.
@@ -719,20 +721,20 @@ In Bundle 900 hat Apply `20.l.R` nach 9.119 bestandenen Tests als `a0f1cb90e` ü
 [Bundle 893](history/bundle-893-cli-hilfe.md) übernimmt Design 15 für die gesamte öffentliche CLI-Hilfe als OFF-PLAN-Änderung.
 
 ```yaml
-plan_revision: 688
+plan_revision: 689
 implementation_plan_commits_total: 999
-implementation_plan_commits_completed: 996
-last_completed_plan_commit: 20.l.C
-next_plan_commit: 20.n.W
+implementation_plan_commits_completed: 997
+last_completed_plan_commit: 20.n.W
+next_plan_commit: 20.n.R
 priority_off_plan: null
 next_off_plan_commit: null
-last_completed_numbered_bundle: 901
+last_completed_numbered_bundle: 902
 implementation_state: in_progress
 resource_measurement_policy: RESOURCE-FINAL-809
 final_resource_acceptance: pending
 prioritized_group_order: [21.a, 21.b, 21.c, 21.d, 21.e1, 21.e2, 21.f, 21.g, 21.h, 21.i, 21.j, 21.k, 21.l, 21.m, 21.n, 21.o, 21.p, 21.q, 21.r, 21.s, 21.t, 21.u, 21.v, 21.w, 21.x, 21.y, 21.z, 20.i, 20.j, 20.m, 19.t, 19.y, 20.b, 20.d, 20.k, 20.l, 20.n]
 deferred_return_after: 20.m.C
-deferred_plan_commits: [20.n.W, 20.n.R, 20.n.C]
+deferred_plan_commits: [20.n.R, 20.n.C]
 deferred_review_module: language-corpus
 deferred_acceptance_required_before: 19.y.W
 deferred_acceptance_satisfied_by: 19.t.C

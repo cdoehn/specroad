@@ -87,7 +87,7 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
     if (source_identity(root) != source
             or any((directory / name).read_bytes() != raw for name, raw in inputs.items())):
         raise CatalogError('Apply acceptance inputs changed during assembly')
-    return {'format_version': 1, 'purpose': 'selected_apply_acceptance_inventory',
+    result = {'format_version': 1, 'purpose': 'selected_apply_acceptance_inventory',
         'source_sha256': source, 'base_commit': head, 'commit_id': test_plan['commit_id'],
         'specification_sha256': inventory['specification_sha256'],
         'catalog_sha256': inventory['catalog_sha256'],
@@ -106,3 +106,20 @@ def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
         'legacy_case_count': sum('legacy_acceptance' in row for row in rows),
         'full_suite_passed': None, 'original_specification_accepted': False,
         'release_approved': False, 'release_gate': 'not_evaluated'}
+
+    if test_plan['commit_id'] in ('20.n.W', '20.n.R', '20.n.C'):
+        from .final_acceptance import final_behavior, release_obligations
+        from .final_inputs import assessed_inputs
+        result['final_behavior'] = final_behavior(result, collection, actual)
+        summary = result['final_behavior']
+        if (set(summary['requirements']) != {f'SR-REQ-{index:04d}' for index in range(1, 791)}
+                or set(summary['verifications']) != {f'SR-VER-{index:04d}' for index in range(1, 62)}
+                or len(scenarios['scenarios']) != 54
+                or not {f'R-{index:02d}' for index in range(1, 88)} <= {
+                    row['case_id'] for row in integration['cases']}):
+            raise CatalogError('Final report requires the complete normative inventory')
+        result['final_inputs'] = assessed_inputs(root, result['cases'], test_plan['commit_id'])
+        result['release_obligations'] = release_obligations(result['final_behavior'], result['final_inputs'])
+        result['release_gate'] = ('withheld_pending_final_evidence' if result['release_obligations']
+                                  else 'awaiting_explicit_user_decision')
+    return result

@@ -69,7 +69,8 @@
   "not_automated_by_user_policy": "TD-001",
   "open_items": [
     "21.v.R/C: separate native Apply gates for this exact source and its entire required mapped scope remain pending. The original 21.v.W observations are retained source evidence, not execution of changed code.",
-    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
+    "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance.",
+    "20.n.W binds the original observations per case and lists the entire remaining scope. Final resources and the separate final decision remain pending."
   ],
   "oracle": {
     "assertions": [
@@ -158,6 +159,8 @@
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[only_skipped]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[unknown_error]",
     "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[worker_crash]",
-    "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[zero_exit]"
+    "tests/test_acceptance_catalog_right.py::test_worker_failure_marker_cannot_hide_invalid_or_promoted_evidence[zero_exit]",
+    "tests/test_final_acceptance.py::test_final_case_bindings_distinguish_partial_manual_and_complete_execution",
+    "tests/test_final_acceptance.py::test_final_report_rejects_foreign_or_unexecuted_evidence"
   ]
 }
