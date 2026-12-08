@@ -1,5 +1,10 @@
 # SpecRoad
 
+[![Full regression (manual, dev)](https://github.com/cdoehn/specroad/actions/workflows/behavior.yml/badge.svg?branch=dev&event=workflow_dispatch)](https://github.com/cdoehn/specroad/actions/workflows/behavior.yml?query=branch%3Adev)
+[![CPython 3.10 to 3.14](https://img.shields.io/badge/CPython-3.10%E2%80%933.14-3776AB?logo=python&logoColor=white)](#install)
+[![Linux x86_64](https://img.shields.io/static/v1?label=platform&message=Linux%20x86_64&color=555555&logo=linux&logoColor=white)](#quickstart)
+[![SpecRoad project license: MIT](https://img.shields.io/badge/project%20license-MIT-2E7D32)](LICENSE)
+
 SpecRoad is a local, Git-native workbench for specifying a product and tracking how its requirements are implemented and verified. **It is designed for an AI agent to operate through the command line.** Give a shell-capable agent such as OpenAI Codex or Claude Code a project directory and a task. The agent can discover commands, read the specification, trace a requirement to its evidence and prepare a change for review. A person can run exactly the same commands in a terminal. [OpenAI Codex](https://developers.openai.com/codex/cli/) · [Claude Code](https://code.claude.com/docs/en/overview)
 
 A SpecRoad project contains typed records, structured documents, relationships, implementation plans and verification evidence. Stable IDs let you follow the same requirement through a rename, a revision or a Git comparison. The CLI can show which requirements a plan covers, which prerequisites block an entry and which evidence became stale after a change. It can also render documents and plans, exchange projects or proposals, and report release readiness. The operator decides what to accept and publish.
