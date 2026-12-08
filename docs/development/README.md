@@ -1,0 +1,283 @@
+# SpecRoad entwickeln
+
+Die geordneten Abnahmen für den manuellen Auftrag zu Testoptimierungen und
+Profiling stehen unter [Testoptimierungen und Profiling](Test_Optimization_Profiling.md).
+
+Diese portablen Projektregeln ergänzen den bestätigten Implementierungsplan.
+Explizite Nutzerentscheidungen und die für den Arbeitsort geltenden AGENTS.md
+bleiben maßgeblich. Lokale Konfigurationen, Zugangsdaten und Sitzungskennungen
+gehören nicht in das Repository oder in Produkt-Payloads.
+
+## Wegweiser
+
+- [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
+- [Normative Produktspezifikation](../specification/SpecRoad_Spezifikation.md)
+- [Abgeschlossener Implementierungsplan, 999 von 999 Positionen](archive/implementation/SpecRoad_Implementierungsplan.md)
+- [Abschluss von 20.n.C und Entscheidung zu den Messungen](archive/history/bundle-908-planabschluss.md)
+- [Historische Ausführungsnachweise](archive/history/README.md)
+
+## Lokale Entwicklungsumgebung
+
+Voraussetzungen auf dem Laptop: Git, ein vorhandenes Python ab 3.10 und
+[uv](https://docs.astral.sh/uv/getting-started/installation/). Git und uv
+sind externe Werkzeuge und keine Python-Pakete in der Dev-Abhängigkeitsgruppe.
+Der Aufbau benötigt Netzwerkzugriff, soweit Downloads nicht bereits im Cache
+liegen. Im Repository reicht anschließend:
+
+```bash
+python3 tools/setup_dev.py
+```
+
+Der Befehl installiert die in `.python-versions` aufgeführten Interpreter
+3.10, 3.11, 3.12, 3.13 und 3.14 über uv. Die Datei beginnt mit 3.14,
+damit uv auch ohne ausdrückliche Versionsangabe 3.14 auswählt. Die zusätzlichen Versionen liegen im
+uv-Benutzerverzeichnis, nicht gemeinsam in `.venv`. Anschließend erzeugt er
+eine `.venv` mit Python **3.14** oder verwendet eine bereits passende Umgebung.
+Er installiert SpecRoad editierbar und die Gruppe `dev` aus `pyproject.toml`
+(pytest und pytest-xdist), mit `--link-mode copy`. Wiederholte Aufrufe sind
+möglich; eine unpassende oder defekte vorhandene `.venv` wird mit einer
+Fehlermeldung erhalten und muss bewusst separat geklärt werden.
+
+uv wird über `PATH` gesucht; auf dem Laptop wird außerdem `~/.local/bin/uv`
+gefunden. Der Aufbau verändert weder Shell-Startdateien noch den systemweiten
+`python3`-Standard. Er setzt kein `--default`, startet keine Tests und legt
+keine lokale Testmatrix an. Für normale lokale Entwicklung und Tests bleibt
+die Projektumgebung auf Python 3.14. Die vollständige Versionsmatrix wird
+über den manuellen GitHub-CI-Workflow geprüft.
+
+Dev-Chats können bei Bedarf einzelne andere Interpreter direkt verwenden,
+ohne die Projektumgebung umzubauen. Falls `uv` nicht auf `PATH` liegt,
+verwende dafür `~/.local/bin/uv`:
+
+```bash
+uv python list --only-installed
+uv python find --managed-python --no-project 3.11
+```
+
+Der zweite Befehl gibt den ausführbaren Interpreterpfad aus. Beispielsweise
+lässt sich ein bewusst gewähltes Skript ohne Projekt-Synchronisierung so
+ausführen:
+
+```bash
+python311="$(uv python find --managed-python --no-project 3.11)"
+"$python311" mein_skript.py
+```
+
+Die zusätzlichen Interpreter erhalten dadurch keine eigene Kopie der
+Dev-Pakete; diese liegen in der regulären `.venv` für Python 3.14. Dev führt keine Tests aus, sondern liefert eine Pflichtauswahl je Commit.
+Apply prüft diese zusätzlich zur gefilterten N=3-Gruppe; die Messhistorie
+läuft dabei weiter. Siehe [Testing.md](Testing.md). Der Umgebungsaufbau startet keine Tests und ändert weder Apply-Rotation
+noch CI, Control oder den PatchHarbor-Watcher.
+
+## Vor einem Entwicklungsauftrag
+
+1. Den Auftrag und das neueste vollständig geprüfte Result lesen. Seine vier
+   Bindungswerte und sein vollständiger Snapshot einschließlich erhaltener
+   Änderungen sind die technische Basis. Eine vorbereitete ZIP, ein Git-Commit
+   allein oder eine Fortschrittszeile sind kein Test-/Apply-Nachweis.
+2. Der [archivierte Plan](archive/implementation/SpecRoad_Implementierungsplan.md) endet mit `20.n.C`. Für neue Planarbeit den dazu bestätigten Plan und seine nächste Position lesen. Für Wartungsaufträge den betroffenen Meilenstein, seine Ergänzungen sowie die benötigten Requirements, Regressionen und Spezifikationsabschnitte heranziehen.
+   Historische Erfolgs- oder Offen-Aussagen gelten nur für ihre damalige Quelle.
+3. Scope, Abhängigkeiten und vollständige Abnahmen des Schritts erhalten.
+   Zusätzliche fachliche Detailklärungen richten sich ausschließlich nach
+   SPECROAD-DECISION-1 und dem tatsächlich gültigen Entscheidungsvertrag;
+   diese Dokumentationsstruktur erteilt keine zusätzliche Klärungsbefugnis.
+
+## Umsetzung und Nachweis
+
+W, R und C bleiben echte unterschiedliche Zustände mit ihrem jeweiligen
+Apply-Testgate vor dem Commit. Eine Änderung ohne neues Produktverhalten,
+wie die reine Aufteilung vorhandener Dokumente, wird als sachlich vollständiger
+OFF-PLAN-Dokumentationscommit geführt; keine leeren W/R/C-Alibicommits und
+keine Anrechnung auf eine Produktposition. Normale Produktarbeit behält ihre
+vorgesehene W/R/C-Folge und vollständige Integrationsabnahme.
+
+Die [gemeinsamen Planregeln](Plan_Arbeitsregeln.md) beschreiben
+die Phasen; [Apply-Commitpläne](Apply_Commit_Plans.md) und
+[Testing](Testing.md) beschreiben die bestehenden Gates.
+Dev entwickelt Verhaltenstests und deren Pflichtauswahl, führt aber keine
+Testkörper, Fixtures oder Test-Unterprozesse aus. Reine Collection, Syntax-
+und Paketprüfungen sind keine Verhaltensabnahme. Dokumentations-, Markdown-
+und Darstellungstests werden gemäß TD-001 nicht als Produkttests eingeführt.
+Die bestehende Apply-Rotation, Laufzeithistorie und stabile Testnummerierung
+bleiben unverändert; GitHub-CI wird nur vom Nutzer manuell gestartet.
+
+## Verhaltenstests effizient gestalten
+
+Für neue und überarbeitete Tests gelten die [gemeinsamen Regeln für effiziente
+Testdaten und Vorbereitung](Testing.md#effiziente-testdaten-und-vorbereitung).
+Das kleinste vollständige native Projekt verwenden, das die jeweilige Aussage
+trägt. Große Ressourcen gezielt durch vollständige Integrationsreferenzen
+abdecken; veränderliche Projektzustände bleiben pro Fall getrennt. Die Regeln
+ändern weder fachliche Abnahmen noch die Apply-Auswahl oder Teststartbefugnis.
+Der [Testbereich](../../tests/AGENTS.md) verweist auf dieselbe maßgebliche Regelstelle.
+
+## Dokumentation fortschreiben
+
+- **Fortschritt:** Der YAML-Block im Planeinstieg ist die einzige zentrale
+  Fortschrittsstelle. Die Checkliste der betroffenen Detailposition wird im
+  selben Commit konsistent gepflegt. Erfolgreiche und noch offene Teile einer
+  unterbrochenen Folge bleiben getrennt. Geplante Zielwerte eines Bundles sind
+  vor erfolgreichem Apply keine bestätigten aktuellen Ergebnisse.
+- **Fachlicher Plan:** Umfang, Voraussetzungen und Abnahmen direkt beim Schritt
+  ändern. Wiederkehrende allgemeine Regeln an ihrer gemeinsamen Stelle pflegen
+  und verlinken; keine Kopien in jedem W/R/C-Abschnitt.
+- **Entscheidungen:** Eine notwendige Detailentscheidung erhält einen kurzen
+  Beleg mit Lücke, Alternativen, Wahl, Begründung, Befugnis und betroffenen
+  Spezifikations-/Planstellen. Normative Spezifikation und aktive Bindungen
+  werden weiterhin gemeinsam fortgeschrieben. Ein Beleg ersetzt keine Freigabe.
+- **Ausführung:** Ein kurzer eigener Nachweis nennt Quelle, Bundle-/Commit-IDs,
+  tatsächlich beobachteten Ausgang und offenen Rest. Umfangreiche Logs bleiben
+  in den ursprünglichen Result-Artefakten; sie werden nicht in den aktiven Plan
+  kopiert. Vom betroffenen Schritt und vom Nachweisverzeichnis aus verlinken.
+- **Erhaltung:** Historische Belege nicht als heutige Regeln oder Erfolge
+  umdeuten. Änderungen an der Ablage müssen alle Inhalte, Kennungen, Abnahmen
+  und benötigten Verweise erhalten. Keine Löschung allein wegen Dokumentgröße.
+
+Die konkreten Ablageregeln stehen in [Planpflege](implementation/AGENTS.md).
+
+Die [Laufzeitbereinigung der Merge-Tests](archive/technical-notes/Test_Runtime_20261106.md)
+dokumentiert die getrennt vorbereitete Testoptimierung und ihre erhaltene Abdeckung.
+Die [anschließende Laufzeitbereinigung](archive/technical-notes/Test_Runtime_20261107.md)
+beschreibt lokale Journalwert-Wiederverwendung, Release-Testdaten und die
+Reihenfolge der unveränderten Apply-Testauswahl.
+Die [Fixture-Bereinigung](archive/technical-notes/Test_Fixture_Efficiency_20261107.md)
+erweitert kleine native Testdaten auf passende Merge-/Release-Fälle und trennt
+die Vorbereitung reiner Eingabeprüfungen von Prüfungen lebender Quellen.
+
+## Control und manuelle Vorbereitung
+
+Das [Test-Profiling](Test_Profiling.md) bereitet ausdrücklich
+beauftragte Diagnoseläufe für alle Tests, die langsamsten Tests oder freie
+Testauswahlen vor. cProfile, strace und Ressourcenmessungen erhalten eine eigene
+SQLite-Datenbank; `status` und `export` starten keine Tests.
+
+Der versionierte [Test-Monitor](Test_Monitor.md) verbindet
+mehrere Apply-Ziele, laufbezogene Testphasen und ihre getrennten Laufzeithistorien
+in einer lesenden TUI: `python3 tools/test-monitor --all`. Für Skripte:
+`python3 tools/test-monitor --all --once --json`. Die Anzeige startet keine Dienste.
+
+Die versionierten [Statushelfer](Status_Helpers.md) zeigen
+Apply-Fortschritt, Belegung und gemessene Testlaufzeiten:
+`python3 tools/apply_status.py --all` beziehungsweise
+`python3 tools/test_time.py -n 10`. Sie wählen standardmäßig die zur aufgerufenen
+Kopie gehörende Apply-Linie. Pfadoptionen überschreiben nur die lesenden Quellen.
+Eine Freimeldung ist eine Momentaufnahme, keine Reservierung oder Freigabe für
+ein ungebundenes Bundle. Die Skripte starten keine Tests oder Dienste.
+
+Control steuert die automatische Folge gebundener Einzelaufträge. Dev betreibt
+keine eigene Apply-, Status-, Warte- oder Fortsetzungsschleife. Die alten
+Chat-Kurzbefehle S und N bleiben aufgehoben; Testrotation N=3 bleibt bestehen.
+Manuelle Entwicklungsarbeit setzt pausiertes/gestopptes Control ohne aktiven
+Automatikauftrag voraus. Ein bereits laufendes Apply wird dadurch nicht beendet.
+
+Ist ausdrücklich private Vorbereitung während eines laufenden Apply beauftragt,
+bleibt das Ergebnis als solche gekennzeichnet außerhalb von Exchange. Ein
+erwarteter Zielstand ist keine bestätigte Result-Bindung. Vor späterer Übergabe
+müssen das neue maßgebliche Result, seine vollständigen Vorherbytes und der offene
+Rest geprüft, der Commitplan neu gebunden und die fertige PatchHarbor-ZIP nativ
+validiert werden. Ein vorbereiteter Arbeitsstand startet weder Dienst noch Apply.
+
+## Lokale Arbeitsabstimmung zwischen Entwicklungs-Chats
+
+Vor der ersten Änderung `CURRENT_WORK.txt` im Root der eigenen Dev-Kopie
+prüfen und für die eigene Arbeit anlegen beziehungsweise aktualisieren.
+Aufgabe, Entwicklungslinie/Branch, Zeitpunkt, Status und voraussichtlich
+betroffene Dateien oder eng abgegrenzte Bereiche nennen. Bei einer zweiten
+Entwicklungslinie auch deren vorhandene Notiz lesen, soweit sie zugänglich ist;
+Überschneidungen vor der Änderung abstimmen. Eine fremde aktive Notiz nicht
+überschreiben. Fehlende oder veraltete Notizen gelten nicht als Freigabe.
+Die Notiz ist eine Orientierung und ersetzt weder tatsächliche Diff-/Status-
+prüfung noch Sperren, Result-Bindung oder getrennte Apply-Zuständigkeiten.
+
+Die eigene Notiz bei Scopewechsel sowie unmittelbar vor Übergabe, Pause oder
+Abschluss aktualisieren; danach offene Arbeit und den aktuellen Status
+ausdrücklich benennen. Keine Zugangsdaten oder Session-IDs aufnehmen.
+`/CURRENT_WORK.txt` bleibt über `.gitignore` ausgeschlossen und darf weder
+in Git noch in Produkt-/Patch-Payloads kopiert werden. Die lokale Datei ist
+kein zu commitender Entwicklungsnachweis.
+
+
+### Aufgabenhistorie mit Zeitstempeln
+
+Zusätzlich `CURRENT_WORK_HISTORY.txt` im Root der eigenen Dev-Kopie führen.
+Bei Beginn, Scopewechsel, Übergabe, Pause und Abschluss jeweils einen neuen
+Eintrag mit aktuellem ISO-8601-Zeitstempel einschließlich Zeitzone, Anlass und
+der vollständigen Aufgabenübersicht aus `CURRENT_WORK.txt` anhängen. Vor dem
+Ersetzen einer bisher nicht protokollierten Übersicht auch deren gelesenen
+Stand als Übernahme festhalten; der Zeitstempel bezeichnet die Protokollierung,
+nicht einen erfundenen früheren Arbeitsbeginn. Erledigte und offene Arbeiten
+sowie tatsächlich geprüfte Ergebnisse klar unterscheiden. Bestehende Einträge
+nicht überschreiben oder löschen; Fehler durch einen neuen Eintrag korrigieren.
+Kein automatisches Nachtragen unbelegter früherer Tätigkeiten.
+
+Beide Dateien bleiben lokale Abstimmungsdaten: `/CURRENT_WORK.txt` und
+`/CURRENT_WORK_HISTORY.txt` über `.gitignore` ausschließen, niemals als Payload
+oder Entwicklungsnachweis committen. Keine Zugangsdaten, Konfigurationen oder
+Session-IDs aufnehmen. Die Historie ersetzt keine Sperre, Git-Historie oder
+Apply-Abnahme und bezieht sich ausschließlich auf die eigene Entwicklungslinie.
+
+## Abgewiesene oder überholte Patch-Übergaben
+
+Eine Ablehnung der Übergabe nach Exchange beendet den fachlichen Auftrag nicht.
+Ablehnungsgrund, bisherige ZIP, Quell-Result und offene Commitfolge erhalten und
+prüfen. Bei belegter bloßer Belegung des richtigen Apply bleibt die vorhandene
+ZIP bestehen; Control/Watcher übernehmen das Warten. Kein zweiter Patch für
+dasselbe Result und keine eigene Warteschleife im Dev-Chat.
+
+Weicht der maßgebliche native Apply-Zustand inzwischen ab, zunächst dessen neues
+vollständiges Result prüfen. Die vorbereiteten Änderungen inhaltlich mit dessen
+Snapshot abgleichen und auf dieser Basis erneut vorbereiten: sämtliche Vorherbytes,
+alle vier Bindungswerte, exakter Quell-Result-SHA und Korrekturbezug aktualisieren.
+Fremde Änderungen erhalten, erfolgreiche Commits nicht wiederholen, alle offenen
+IDs/Rollen und Pflichtabnahmen fortführen. Nur Bindungsfelder auszutauschen reicht
+nicht. Ein belegter offener Klärungspräfix bleibt bytegleich; keine neue Entscheidung
+oder Budgetänderung durch diesen Wiederanlauf. Bei Konflikten ohne fachliche
+Befugnis oder unklarem aktuellen Result konkret blockieren.
+
+Anschließend genau eine neue ZIP für dieses neue Result nativ validieren und
+atomar nach Exchange übergeben. Bereits veröffentlichte ZIPs und Belege nicht
+überschreiben oder löschen. Nach der Übergabe endet der Dev-Turn. Control erteilt
+bei erneutem belegtem Zustandswechsel einen neuen gebundenen Einzelauftrag;
+kein blindes Wiederholen derselben abgewiesenen Datei. Vorbereitungen während
+eines laufenden Apply bleiben ausdrücklich vorläufig außerhalb von Exchange.
+Ein noch nicht veröffentlichtes Bundle kann um einen neuen Nutzerauftrag ergänzt
+werden; ein veröffentlichtes Bundle benötigt eine neue belegte Folgeübergabe.
+
+## Remote-Testhosts entwickeln
+
+Der ausdrücklich beauftragte Pool gilt ausschließlich für normale Apply-Gates.
+[Hostvertrag und Bedienung](Remote_Test_Hosts.md) sind maßgeblich.
+Konfiguration, Schlüssel, SSH-Sockets, Messdatenbanken und Host-Arbeitsverzeichnisse
+bleiben lokal. Keine Einrichtung oder Dienstaktion als Nebenwirkung eines Bundles.
+Testabdeckung und Prioritäten nach den [Testregeln](Testing.md)
+erhalten; echte W/R/C-Zustände bleiben getrennt.
+
+## Vorausschauende Umsetzung und expliziter Wiederanlauf
+
+Nutzerauftrag START-CURRENT-685 vom 14. November 2026: Den aktuell priorisierten
+Plan einschließlich seiner verlinkten OFF-PLAN-Folge vor jeder Änderung lesen.
+Nach Möglichkeit etwa zwei vollständige zusammenhängende W/R/C-Gruppen
+vorbereiten. Das ist ein Arbeitsrichtwert; explizite Liefergrenzen wie das erste
+einzelne START.W haben Vorrang. Keine künstliche Klärung, neue Scopeerweiterung
+oder vorab installierter Endzustand. Jede Stage hat ihr eigenes Apply-Testgate.
+
+Bei Fehlern zuerst den gesamten belegten offenen Rest reparieren und abhängige
+Folgezustände anpassen. Erfolgreiche Commits bleiben erhalten. Danach dürfen
+bereits geplante neue implementation-Stages angehängt werden. In Format v2
+bindet correction_of nur den alten Rest als exakten Präfix; neue IDs müssen
+eindeutig sein und dürfen keine abgeschlossenen IDs wiederverwenden. Kein
+neuer Klärungspräfix im Anhang; offene Klärungsziele bleiben bytegleich.
+Vor Übergabe die neue Gesamtfolge und sämtliche Vorherbytes nativ prüfen.
+
+Der neue Bedienweg `control start --from-current` beginnt auf ausdrücklichen
+Betreiberauftrag einen frischen Zyklus vom aktuellen HEAD plus Arbeitsbaum
+mit konfigurierten neuen Budgets. Er braucht keine alte Control-Kettenprüfung.
+Dev führt diesen Befehl nicht eigenmächtig aus. Der laufende Auftrag behält
+seine Grenzen; CI, Watcher, Verhaltenstests und Git-Commits werden nicht in Dev
+gestartet. Native Tests und Git bleiben Nachweise, lokale Runtime-Dateien
+gehören weder in Git noch in Produkt-Payloads. Aktive CURRENT_WORK-Notizen und
+deren lokale Zeitstempel-Historie werden weiterhin zur Dev-Abstimmung gepflegt.
+
+## Weitere Entwicklungseingänge
+
+[Installationsabnahme](Installation_Acceptance.md) · [Technisches Reviewpaket](reviews/Technical_Acceptance.md) · [Reviewbeiträge](reviews/Contributing.md) · [Control-Werkzeuge](control/README.md) · [Entwicklungsarchiv](archive/README.md)

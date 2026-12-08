@@ -7,7 +7,7 @@ und startet weder Control noch Dienste, CI oder automatische Wiederholungen.
 Es gelten die [Freigaberegeln für manuelle Tests](Testing.md#manuelle-tests-und-ci).
 
 Stand 11. November 2026: Das Werkzeug ist mit Bundle 005 in Apply2 abgenommen;
-siehe [Ausführungsnachweis](../implementation/history/dev2-control-profiling-001-005.md).
+siehe [Ausführungsnachweis](archive/history/dev2-control-profiling-001-005.md).
 Die Abnahme startet keinen zusätzlichen Profilinglauf.
 
 ## Auswahl

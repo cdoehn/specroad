@@ -1,6 +1,6 @@
 # Regeln für SpecRoad-Verhaltenstests
 
-Vor Änderungen [DEVELOPMENT.md](../DEVELOPMENT.md) und die lokalen Anweisungen
+Vor Änderungen [DEVELOPMENT.md](../docs/development/README.md) und die lokalen Anweisungen
 des Arbeitsorts lesen. Für Testdaten, Fixture-Grenzen, erhaltene Abdeckung und
 Laufzeitauswertung gelten die [gemeinsamen Testregeln](../docs/development/Testing.md#effiziente-testdaten-und-vorbereitung).
 Diese maßgebliche Stelle fortschreiben, statt Regeln in Testdateien zu kopieren.

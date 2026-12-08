@@ -5,6 +5,7 @@ from pathlib import Path
 import platform
 import stat
 import sys
+from plan_location import progress_file
 from .common import CatalogError, json_bytes, sha256
 
 
@@ -41,7 +42,7 @@ def source_identity(root):
     # The final resource obligation reads this machine progress. Bind it like
     # other executable-policy inputs; unrelated documentation remains excluded.
     if os.path.lexists(root / "verification/resource_measurement_policy.json"):
-        visit(root / "docs/implementation/SpecRoad_Implementierungsplan.md")
+        visit(progress_file(root))
     return sha256(json_bytes(entries))
 
 

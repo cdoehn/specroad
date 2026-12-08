@@ -69,7 +69,12 @@ def test_personal_review_cannot_transfer_to_another_case_commit_or_build(tmp_pat
     assert operator_coverage(tmp_path, operator, cases, build)['covered_case_ids'] == []
     with pytest.raises(CatalogError):
         operator_coverage(tmp_path, dict(operator, reviewed_base_commit='f' * 40), cases, build)
-    assert original.read_bytes() == raw
+    archived = tmp_path / 'docs/development/archive/history/bundle-900-bedienabnahme.md'
+    archived.parent.mkdir(parents=True)
+    original.rename(archived)
+    oracle['review_evidence']['base_commit'] = commit
+    assert operator_coverage(tmp_path, operator, cases, build)['covered_case_ids'] == ['t1']
+    assert archived.read_bytes() == raw
 
 
 def test_only_independently_bound_reference_cells_can_complete_the_matrix(tmp_path):

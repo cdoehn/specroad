@@ -23,7 +23,7 @@ from codex_control_tests.apply_reconcile_support import patch_package, Reconcile
 from codex_control_tests.blocked_chain_support import snapshot_members, stage, log_for
 
 SPEC = 'docs/specification/SpecRoad_Spezifikation.md'
-PLAN = 'docs/implementation/SpecRoad_Implementierungsplan.md'
+PLAN = 'docs/development/implementation/SpecRoad_Implementierungsplan.md'
 
 
 def write_result(fact, base, work, log):

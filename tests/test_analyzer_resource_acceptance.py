@@ -8,6 +8,7 @@ import sys
 import pytest
 
 from analyzer_benchmark.acceptance import POLICY, POLICY_PATH, PLAN_PATH, evaluate, final_required
+from plan_location import ARCHIVED_PLAN_PATH, progress_file
 from test_analyzer_resources import EVIDENCE, ROOT
 from verification_support.bundle_apply import NativeApply
 from verification_support.identity import source_identity
@@ -89,7 +90,24 @@ def test_plan_progress_is_bound_to_verification_source_identity(tmp_path):
     assert before != after
     (root / 'docs/unrelated.md').write_text('Presentation only.\n')
     assert source_identity(root) == after
-    (root / PLAN_PATH).unlink()
+    current = root / PLAN_PATH
+    legacy = root / 'docs/implementation/SpecRoad_Implementierungsplan.md'
+    legacy.parent.mkdir(parents=True)
+    legacy.write_bytes(current.read_bytes())
+    with pytest.raises(ValueError, match='Ambiguous'):
+        source_identity(root)
+    current.unlink()
+    assert final_required(root) and source_identity(root) != after
+    archived = root / ARCHIVED_PLAN_PATH
+    archived.parent.mkdir(parents=True)
+    legacy.rename(archived)
+    assert progress_file(root) == archived and final_required(root)
+    archived_identity = source_identity(root)
+    assert archived_identity != after
+    current.write_bytes(archived.read_bytes())
+    assert progress_file(root) == current and source_identity(root) == after
+    current.unlink()
+    archived.unlink()
     with pytest.raises(OSError):
         source_identity(root)
 
@@ -131,7 +149,7 @@ def test_invalid_obligation_inputs_cannot_authorize_deferral(tmp_path, fault):
 
 def native_gate_inputs(root):
     # Only the real evidence-check CLI and its inert builder are needed.
-    paths = ['tools/check_analyzer_resources.py', 'tools/build_core.py', 'tools/core_build_metadata.py',
+    paths = ['tools/plan_location.py', 'tools/check_analyzer_resources.py', 'tools/build_core.py', 'tools/core_build_metadata.py',
              'tools/analyzer_benchmark/acceptance.py', 'tools/analyzer_benchmark/records.py',
              'tools/analyzer_benchmark/verify.py']
     for name in paths:

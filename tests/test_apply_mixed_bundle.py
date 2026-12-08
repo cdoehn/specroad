@@ -20,7 +20,7 @@ def typed(mixed=False):
         stage = deepcopy(value['stages'][0])
         stage.update(commit_id='DECISION', message='OFF-PLAN explicit decision', role='clarification',
             before={}, after={}, payloads={}, test_plan=make_plan(['case.0'], commit_id='DECISION'))
-        for name in ('docs/specification/SpecRoad_Spezifikation.md', 'docs/implementation/SpecRoad_Implementierungsplan.md'):
+        for name in ('docs/specification/SpecRoad_Spezifikation.md', 'docs/development/implementation/SpecRoad_Implementierungsplan.md'):
             raw = b'Explicit fixture decision\n'
             stage['after'][name] = sha256(raw).hexdigest()
             stage['payloads'][name] = base64.b64encode(raw).decode()
@@ -59,6 +59,22 @@ def test_split_plan_prefix_preserves_separate_gates():
     assert backend.calls == [(action, identifier) for identifier in ids
                              for action in ('install', 'test', 'commit')]
     assert set(PLAN_PARTS) <= set(backend.plan['stages'][0]['after'])
+
+    # Reconciliation can still encounter a real package bound to the previous layout.
+    legacy = deepcopy(value)
+    first = legacy['stages'][0]
+    for field in ('after', 'payloads'):
+        first[field] = {path.replace('docs/development/implementation/', 'docs/implementation/'): data
+                        for path, data in first[field].items()}
+    old_plan = 'docs/implementation/SpecRoad_Implementierungsplan.md'
+    first['before'][old_plan] = sha256(b'Previous plan contents\n').hexdigest()
+    from specroad_control.mixed_contract import validate_roles
+    validate_bundle(legacy)
+    validate_roles(legacy)
+    del first['before'][old_plan]
+    for validate in (validate_bundle, validate_roles):
+        with pytest.raises(ValueError):
+            validate(legacy)
 
 
 @pytest.mark.parametrize('mixed', [False, True])

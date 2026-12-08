@@ -213,14 +213,14 @@ def validate_regression_catalog(stage, *, before=None, public=False):
             raise ValueError('Clarification may only replace the catalog specification hash')
 
 
-def _plan_document(name):
+def _plan_document(name, plan_root):
     """Closed normative plan locations; never instructions, history or code."""
-    return re.fullmatch(r'docs/implementation/(?:'
+    return name.startswith(plan_root) and re.fullmatch(r'(?:'
         r'milestones/M(?:0[1-9]|1[0-9]|2[01])|'
         r'supplements/(?:[1-9]|1[0-9]|2[01])-[a-z]|'
         r'decisions/[a-z0-9][a-z0-9-]*|'
         r'matrices/(?:Requirements|Verifikation|Szenarien|Regressionen|Uebergabe)|'
-        r'rules/(?:Grundlagen|C_Abnahme)|audit/Audit_Nacharbeiten)\.md', name) is not None
+        r'rules/(?:Grundlagen|C_Abnahme)|audit/Audit_Nacharbeiten)\.md', name[len(plan_root):]) is not None
 
 
 def _validate_roles(data):
@@ -234,13 +234,18 @@ def _validate_roles(data):
     elif data['handoff_kind'] == 'patch_ready_with_clarification':
         if roles[0] != 'clarification' or roles.count('clarification') != 1 or 'implementation' not in roles[1:]:
             raise ValueError('Mixed handoff requires one clarification prefix and implementation')
-        paths = set(data['stages'][0]['after'])
-        required = {'docs/specification/SpecRoad_Spezifikation.md',
-                    'docs/implementation/SpecRoad_Implementierungsplan.md'}
-        if not required <= paths or any(not (name in required or _plan_document(name) or name in ('verification/catalog.json', 'verification/regressions.json')
+        first = data['stages'][0]
+        paths = set(first['after'])
+        plan_root = 'docs/development/implementation/'
+        plan_name = 'SpecRoad_Implementierungsplan.md'
+        legacy_root = 'docs/implementation/'
+        # A historical plan may be continued only at its existing, bound path.
+        if legacy_root + plan_name in first['before']:
+            plan_root = legacy_root
+        required = {'docs/specification/SpecRoad_Spezifikation.md', plan_root + plan_name}
+        if not required <= paths or any(not (name in required or _plan_document(name, plan_root) or name in ('verification/catalog.json', 'verification/regressions.json')
                 or re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', name)) for name in paths):
             raise ValueError('Clarification must update specification and plan within the document/catalog scope')
-        first = data['stages'][0]
         validate_regression_catalog(first)
         # A failed Apply may already have installed the complete prefix.
         # Its exact targets/roles still need validate_continuation or the

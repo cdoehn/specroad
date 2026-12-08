@@ -3,12 +3,12 @@ from reviews.contracts import validate_module
 
 DOCUMENTS = (
     'docs/specification/SpecRoad_Spezifikation.md',
-    'docs/implementation/SpecRoad_Implementierungsplan.md',
-    'docs/implementation/milestones/M19.md', 'docs/implementation/milestones/M20.md',
-    'docs/implementation/milestones/M21.md',
-    'docs/implementation/decisions/human-acceptance-last-779.md',
-    'docs/implementation/decisions/resource-final-809.md',
-    'docs/Plan_User_Guide.md', 'docs/Operating_Guide.md',
+    'docs/development/archive/implementation/SpecRoad_Implementierungsplan.md',
+    'docs/development/archive/implementation/milestones/M19.md', 'docs/development/archive/implementation/milestones/M20.md',
+    'docs/development/archive/implementation/milestones/M21.md',
+    'docs/development/archive/implementation/decisions/human-acceptance-last-779.md',
+    'docs/development/archive/implementation/decisions/resource-final-809.md',
+    'README.md', 'docs/development/reviews/Technical_Acceptance.md',
     'docs/development/Final_Measurements.md',
     'verification/resource_measurement_policy.json',
 )

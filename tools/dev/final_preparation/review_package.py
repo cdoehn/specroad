@@ -78,6 +78,8 @@ def prepare_reviews(root, output):
             write(stage,'inputs/'+name,raw)
         for name in REVIEW_TOOLS:
             write(stage,'reviews/'+name,regular(root/'reviews'/name))
+        for name in ('docs/development/reviews/Contributing.md', 'reviews/licenses/language-corpus-MIT.txt'):
+            write(stage,name,regular(root/name))
         write(stage,'reviews/results/.gitkeep',b'')
         for name,raw in original_modules.items():
             write(stage,'reviews/modules/'+name+'.json',raw)

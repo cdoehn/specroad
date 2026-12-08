@@ -1,16 +1,6 @@
-# Proposal-Rückgabe
+# Proposal-Rückgabe im Host
 
-Halte für den Rückexport das ursprüngliche Hinpaket samt SHA-256, das Projekt, den Proposal und die gebundene PatchHarbor-PYZ bereit. Die Variante für die Rückgabe mit allen Pflichtangaben steht unter `specroad bundle create --help`.
-
-`created` nennt die einzelne native ZIP und ihren SHA-256. `no_changes` erzeugt
-keine Patch-Datei. Der Export führt weder Git noch Shell noch Netzwerk aus.
-Fachänderungen außerhalb des expliziten Proposals werden abgewiesen. Die ZIP
-darf nur durch den gebundenen lokalen Empfangsadapter angenommen werden;
-der feste Entrypoint allein erteilt keine Hostautorität oder fachliche Freigabe.
-
-Normativer Vertrag: [Spezifikation W.5.1](../specification/SpecRoad_Spezifikation.md#w51-geschlossener-proposal-rückvertrag--return-transport-743).
-
-## Explizite lokale Hostintegration
+Für die Bedienung siehe [Rücktransport und Bundles](../../README.md#family-exchange).
 
 `specroad.transport.return_receive.ReturnReceiver` erhält `package`,
 `expected_sha256`, `reference`, `reference_sha256`, `repository`, `workspace`,

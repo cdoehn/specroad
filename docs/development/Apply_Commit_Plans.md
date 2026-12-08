@@ -24,11 +24,11 @@ unverändert. Dieses Bundle startet oder installiert keinen Dienst.
 
 ## Vorbereitung
 
-Der [Implementierungsplan](../implementation/SpecRoad_Implementierungsplan.md)
+Der [Implementierungsplan](archive/implementation/SpecRoad_Implementierungsplan.md)
 ist der zentrale Fortschrittseinstieg. Sein betroffener Meilenstein und die
 dort verlinkten ergänzenden Abnahmen bilden gemeinsam den vollständigen
-Schrittscope. Die [Projektregeln](../../DEVELOPMENT.md) und
-[Planpflege](../implementation/AGENTS.md) regeln, wo Fortschritt, Entscheidungen
+Schrittscope. Die [Projektregeln](README.md) und
+[Planpflege](implementation/AGENTS.md) regeln, wo Fortschritt, Entscheidungen
 und Ausführungsnachweise fortgeschrieben werden. Eine reine Dokumentaufteilung
 verändert keine Produktposition und ersetzt keine Result- oder Testgatebindung.
 
@@ -146,7 +146,7 @@ liegen zusätzlich in geschlossenen Planpfaden: `milestones/M01.md` bis
 `M21.md`, `supplements/<1..21>-<a..z>.md`, `decisions/<kleinbuchstaben-ziffern-bindestriche>.md`,
 den fünf bestehenden Dateien in `matrices/`, `rules/Grundlagen.md`,
 `rules/C_Abnahme.md` und `audit/Audit_Nacharbeiten.md`, jeweils unter
-`docs/implementation/`. Das erste Zeichen einer Entscheidungskennung ist ein
+`docs/development/implementation/`. Das erste Zeichen einer Entscheidungskennung ist ein
 Kleinbuchstabe oder eine Ziffer. Apply und Control akzeptieren diese
 normativen Planbestandteile im selben Klärungspräfix. Dieser Ortswechsel
 erweitert keine fachliche Befugnis nach 2.4.3.1. Anweisungsdateien,
@@ -165,7 +165,7 @@ Reihenfolge und Formatierung. Kein neuer Katalog und keine Zusatzfelder oder
 doppelten JSON-Schlüssel. Ein öffentlicher Plan ohne Payloads ersetzt diese
 Prüfung nicht; die Original-ZIP und nativen Snapshots bleiben erforderlich.
 Bei teilweise installiertem Präfix werden Vorherbytes neu gebunden, die
-ursprünglichen Zielbytes bleiben unverändert. [Reparatur 829](../implementation/history/bundle-829-clarification-catalog.md).
+ursprünglichen Zielbytes bleiben unverändert. [Reparatur 829](archive/history/bundle-829-clarification-catalog.md).
 
 Für die neue Ablage muss auch die geprüfte Control-Releasekopie die angepasste
 Pfadprüfung enthalten. Nach erfolgreichem Apply offline mit dessen Result

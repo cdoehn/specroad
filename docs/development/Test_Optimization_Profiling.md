@@ -5,7 +5,7 @@ Die zehn untersuchten langsamen M17-Tests, ihre vorhandene Abdeckung und das
 wiederverwendbare Profilingwerkzeug bilden eine gemeinsame Übergabe. Die
 Produktpositionen, M18 und die bestehenden Betriebsfreigaben bleiben erhalten.
 Die sechs beschriebenen Abnahmen wurden mit Bundle 005 in Apply2 erfolgreich
-abgeschlossen. Der [Ausführungsnachweis](../implementation/history/dev2-control-profiling-001-005.md)
+abgeschlossen. Der [Ausführungsnachweis](archive/history/dev2-control-profiling-001-005.md)
 bindet Result und Commits. Ein Vergleich der Vorher-/Nachher-Laufzeiten steht
 noch aus; der Apply-Erfolg ist kein Nachweis einer bestimmten Beschleunigung.
 

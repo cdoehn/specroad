@@ -1,6 +1,6 @@
 # Regeln für SpecRoad-Projektdokumente
 
-Lies zuerst [DEVELOPMENT.md](../DEVELOPMENT.md) und die Anweisungen am jeweiligen
+Lies zuerst [DEVELOPMENT.md](development/README.md) und die Anweisungen am jeweiligen
 Arbeitsort. Diese Datei enthält portable Dokumentationsregeln, keine lokalen
 Betriebskonfigurationen und keine Dienst-/Teststartfreigabe.
 
@@ -20,4 +20,4 @@ Betriebskonfigurationen und keine Dienst-/Teststartfreigabe.
   Produktsuite aufnehmen. Die einmalige statische Prüfung einer beauftragten
   Verschiebung ist eine Vorbereitungsprüfung, kein neuer Produkt-Testvertrag.
 
-Für den Plan gilt zusätzlich [implementation/AGENTS.md](implementation/AGENTS.md).
+Für den Plan gilt zusätzlich [development/implementation/AGENTS.md](development/implementation/AGENTS.md).

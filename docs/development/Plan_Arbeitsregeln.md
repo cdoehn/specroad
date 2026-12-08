@@ -2,7 +2,7 @@
 
 Diese zentralen Regeln gelten für alle verlinkten Meilensteine. Die aktuellen Nutzeranweisungen und lokalen Betriebsregeln sowie die neueren Regeln in Spezifikation 2.5 haben bei älteren Workflowangaben Vorrang. Insbesondere: Dev führt keine Verhaltenstests aus; Apply führt vor jedem Commit die gefilterte fällige N=3-Gruppe plus Pflichtauswahl aus. Historische Volltest-/Dev-Testangaben ändern das nicht.
 
-[Projektentwicklung](../../DEVELOPMENT.md) · [Planpflege](../implementation/AGENTS.md) · [Apply-Verfahren](Apply_Commit_Plans.md) · [Aktueller Testbetrieb](Testing.md)
+[Projektentwicklung](README.md) · [Planpflege](implementation/AGENTS.md) · [Apply-Verfahren](Apply_Commit_Plans.md) · [Aktueller Testbetrieb](Testing.md)
 
 ## W/R/C und die Grenze jedes Commits
 

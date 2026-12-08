@@ -6,6 +6,8 @@ RESOURCE-FINAL-809 bleibt verbindlich: echte Referenzmessungen erst am
 tatsächlichen finalen Build. Die folgenden Befehle sind explizite spätere
 Bedienaktionen; weder Apply-Gate noch Vorbereitung starten sie selbständig.
 
+Der [Abschlussbericht zu 20.n.C](archive/history/bundle-908-planabschluss.md) hält die Messwerte für den damaligen Kandidaten, die abgebrochenen Messungen und die Entscheidung zum Planabschluss fest. Die folgenden Verfahren dienen der Prüfung eines konkret benannten Builds.
+
 ## Native Referenzdaten
 
 ```sh

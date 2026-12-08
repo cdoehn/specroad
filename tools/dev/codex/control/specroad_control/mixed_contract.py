@@ -102,14 +102,14 @@ def validate_regression_catalog(stage, *, before=None, public=False):
             raise ValueError('Clarification may only replace the catalog specification hash')
 
 
-def _plan_document(name):
+def _plan_document(name, plan_root):
     """Closed normative plan locations; never instructions, history or code."""
-    return re.fullmatch(r'docs/implementation/(?:'
+    return name.startswith(plan_root) and re.fullmatch(r'(?:'
         r'milestones/M(?:0[1-9]|1[0-9]|2[01])|'
         r'supplements/(?:[1-9]|1[0-9]|2[01])-[a-z]|'
         r'decisions/[a-z0-9][a-z0-9-]*|'
         r'matrices/(?:Requirements|Verifikation|Szenarien|Regressionen|Uebergabe)|'
-        r'rules/(?:Grundlagen|C_Abnahme)|audit/Audit_Nacharbeiten)\.md', name) is not None
+        r'rules/(?:Grundlagen|C_Abnahme)|audit/Audit_Nacharbeiten)\.md', name[len(plan_root):]) is not None
 
 
 def validate_roles(data, *, public=False):
@@ -124,12 +124,17 @@ def validate_roles(data, *, public=False):
         if roles[0] != 'clarification' or roles.count('clarification') != 1 or 'implementation' not in roles[1:]:
             raise ValueError('Mixed handoff requires one optional prefix and implementation')
         first = data['stages'][0]
-        required = {'docs/specification/SpecRoad_Spezifikation.md',
-                    'docs/implementation/SpecRoad_Implementierungsplan.md'}
+        plan_root = 'docs/development/implementation/'
+        plan_name = 'SpecRoad_Implementierungsplan.md'
+        legacy_root = 'docs/implementation/'
+        # A historical plan may be continued only at its existing, bound path.
+        if legacy_root + plan_name in first['before']:
+            plan_root = legacy_root
+        required = {'docs/specification/SpecRoad_Spezifikation.md', plan_root + plan_name}
         if first.get('deletions'):
             raise ValueError('Clarification cannot delete files')
         paths = set(first['after'])
-        if not required <= paths or any(not (name in required or _plan_document(name) or name in ('verification/catalog.json', 'verification/regressions.json')
+        if not required <= paths or any(not (name in required or _plan_document(name, plan_root) or name in ('verification/catalog.json', 'verification/regressions.json')
                 or re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', name)) for name in paths):
             raise ValueError('Clarification scope is not the normative document/catalog scope')
         validate_regression_catalog(first, public=public)

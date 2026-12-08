@@ -5,7 +5,7 @@ import json
 import re
 
 SPEC = 'docs/specification/SpecRoad_Spezifikation.md'
-PLAN = 'docs/implementation/SpecRoad_Implementierungsplan.md'
+PLAN = 'docs/development/implementation/SpecRoad_Implementierungsplan.md'
 REG = 'verification/regressions.json'
 
 

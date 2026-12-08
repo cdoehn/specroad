@@ -1,93 +1,4072 @@
 # SpecRoad
 
-SpecRoad ist eine lokale, Git-native Workbench für Spezifikationen,
-Anforderungen und deren Nachweise. Die Implementierung läuft nach dem
-[Implementierungsplan](docs/implementation/SpecRoad_Implementierungsplan.md);
-die [Produktspezifikation](docs/specification/SpecRoad_Spezifikation.md)
-beschreibt das verbindliche Sollverhalten.
+SpecRoad is a local, Git-native workbench for specifying a product and tracking how its requirements are implemented and verified. **It is designed for an AI agent to operate through the command line.** Give a shell-capable agent such as OpenAI Codex or Claude Code a project directory and a task. The agent can discover commands, read the specification, trace a requirement to its evidence and prepare a change for review. A person can run exactly the same commands in a terminal. [OpenAI Codex](https://developers.openai.com/codex/cli/) · [Claude Code](https://code.claude.com/docs/en/overview)
 
-Die [Projektregeln für Entwicklung und Nachweise](DEVELOPMENT.md) beschreiben
-den Arbeitsablauf und die Pflege des aufgeteilten Plans. Der Planeinstieg führt
-zu den einzelnen Meilensteinen, gemeinsamen Regeln und erhaltenen Nachweisen.
+A SpecRoad project contains typed records, structured documents, relationships, implementation plans and verification evidence. Stable IDs let you follow the same requirement through a rename, a revision or a Git comparison. The CLI can show which requirements a plan covers, which prerequisites block an entry and which evidence became stale after a change. It can also render documents and plans, exchange projects or proposals, and report release readiness. The operator decides what to accept and publish.
 
-## Lizenz und Weitergabe
+**New to SpecRoad?** [Install it and inspect a new project](#quickstart). **Integrating an agent?** [Discover the command contract and read JSON results](#automation). **Looking up syntax?** [Browse commands by task](#command-reference).
 
-SpecRoad-eigener Quellcode, Dokumentation, Tests, Beispiele und Buildwerkzeuge stehen unter der [MIT-Lizenz](LICENSE). Für die 225 Texte des Sprachkorpus liegt die [eigene MIT-Freigabe](reviews/licenses/language-corpus-MIT.txt) vor.
+<a id="contents" name="contents"></a>
+## Table of contents
 
-Bei Fremdmaterial gelten die in der [Komponentenübersicht](THIRD_PARTY.md) aufgeführten Originalbedingungen. Bei GitHub Releases steht für alle fünf Sprachpakete ein gemeinsamer Anhang [specroad-gnu-runtime-sources-v1.zip](https://github.com/cdoehn/specroad/releases/latest/download/specroad-gnu-runtime-sources-v1.zip) bereit, sobald ein entsprechendes Release veröffentlicht ist. Bei älteren Releases und Vorabversionen gehört zum Paket der gleichnamige Anhang **seines** Releases. Die [Quellzuordnung](tools/distribution_assets/gnu-runtime/SOURCES.md) nennt die exakten Originaldateien.
+1. **[Quickstart](#quickstart)**
+   - [Install SpecRoad](#install) · [Create a project](#first-project) · [Give an agent its first task](#first-agent-task)
+2. **[Tutorial · from requirement to evidence](#tutorial)**
+   - [Draft a requirement](#tutorial-draft) · [Inspect and revise it](#tutorial-revise)
+   - [Trace dependencies and evidence](#tutorial-trace) · [Follow and export a plan](#tutorial-plan)
+3. **[Operator’s guide](#operator-guide)**
+   - [Project files and identity](#project-files) · [Record kinds](#record-kinds) · [Selection and validation](#selection-validation) · [Writing and approvals](#changes-approvals)
+   - [Plans, documents and evidence](#plans-evidence) · [Language analysis](#language-analysis) · [Exchange and recovery](#exchange-recovery)
+4. **[Automation contract](#automation)**
+   - [Discover the interface](#discover-interface) · [Read machine output](#machine-output) · [Exit codes](#exit-codes) · [Budgets and checkpoints](#checkpoints)
+5. **[Command reference](#command-reference)**
+   - **Set up and edit** · [Discovery and setup](#family-discovery) · [Artifacts, relations and lifecycle](#family-authoring)
+   - **Read and plan** · [Search and validation](#family-inspection) · [Documents and diagrams](#family-documents) · [Implementation plans](#family-plans)
+   - **Verify and approve** · [Evidence, baselines and releases](#family-verification) · [Changes, proposals and review](#family-changes)
+   - **Transfer and run** · [Bundles, export and import](#family-exchange) · [Merge and migration](#family-integration) · [Analyzers and resumable Work](#family-runtime)
+6. **[Option and input-field reference](#option-reference)**
+   - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
+7. **[Installation details and troubleshooting](#operations)**
+   - [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
-## Befehlshilfe
+<a id="quickstart" name="quickstart"></a>
+## 1. Quickstart
 
-Die [Offline-Hilfe](docs/help/SpecRoad-Hilfe.html) zeigt alle öffentlichen Befehle und Unterbefehle in Pretty, No-Color und JSON. Die HTML-Datei lässt sich auch auf dem Smartphone öffnen. Im Terminal führt `specroad --help` zu denselben Befehlen.
+<a id="install" name="install"></a>
+### Install for your own account
 
-## Offene menschliche Reviews
+On Linux x86-64, you need CPython 3.10–3.14 and the uv tool manager. Open a terminal and check `python3 --version` and `uv --version`. If you have not downloaded SpecRoad yet, get the source for the same branch or tag as this README and open its directory. Core has no third-party Python runtime dependencies. [Get SpecRoad](https://github.com/cdoehn/specroad) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-Für den T.10-Sprachkorpus zeigt die [Reviewübersicht](reviews/README.md) die
-persönlichen Einzelprüfungen, die als KI-Prüfung gekennzeichneten Belege und
-die gesonderte MIT-Freigabe des Projektinhabers. Persönliche Beiträge können
-weiterhin mit dem [Offline-Formular](reviews/index.html) erstellt werden.
-Herkunft, Verfahren und Belegformate stehen im [Leitfaden](reviews/GUIDE.md).
+**From a source checkout with uv**, run the following in the directory containing `pyproject.toml`. The first command builds and installs the checkout into a personal tool environment. The second prints its version and build identity.
 
-Der Projektinhaber hat den geprüften Bedienstand freigegeben. Den zugehörigen Build und seine Rückmeldung dokumentiert der [persönliche Bediennachweis](docs/implementation/history/bundle-900-bedienabnahme.md). Die noch ausstehenden technischen Abschlussnachweise stehen in [20.n](docs/implementation/milestones/M20.md#step-20-n).
-
-## Lokale Entwicklungsumgebung
-
-Voraussetzungen auf dem Laptop: Git, ein vorhandenes Python ab 3.10 und
-[uv](https://docs.astral.sh/uv/getting-started/installation/). Git und uv
-sind externe Werkzeuge und keine Python-Pakete in der Dev-Abhängigkeitsgruppe.
-Der Aufbau benötigt Netzwerkzugriff, soweit Downloads nicht bereits im Cache
-liegen. Im Repository reicht anschließend:
-
-```bash
-python3 tools/setup_dev.py
+```sh
+uv tool install .
+specroad version
 ```
 
-Der Befehl installiert die in `.python-versions` aufgeführten Interpreter
-3.10, 3.11, 3.12, 3.13 und 3.14 über uv. Die Datei beginnt mit 3.14,
-damit uv auch ohne ausdrückliche Versionsangabe 3.14 auswählt. Die zusätzlichen Versionen liegen im
-uv-Benutzerverzeichnis, nicht gemeinsam in `.venv`. Anschließend erzeugt er
-eine `.venv` mit Python **3.14** oder verwendet eine bereits passende Umgebung.
-Er installiert SpecRoad editierbar und die Gruppe `dev` aus `pyproject.toml`
-(pytest und pytest-xdist), mit `--link-mode copy`. Wiederholte Aufrufe sind
-möglich; eine unpassende oder defekte vorhandene `.venv` wird mit einer
-Fehlermeldung erhalten und muss bewusst separat geklärt werden.
+If your shell cannot find the executable, run `uv tool update-shell`, open a fresh terminal and try `specroad version` again. If you have the project’s checked wheel instead, install that file directly with `uv tool install /path/to/specroad-version-py3-none-any.whl`, substituting its real name. For a managed offline installation with uv or pipx, use the [wheelhouse instructions](#install-management). The portable zipapp can be used without installation as `python3 /path/to/specroad.pyz --help`. [uv tool environments](https://docs.astral.sh/uv/concepts/tools/)
 
-uv wird über `PATH` gesucht; auf dem Laptop wird außerdem `~/.local/bin/uv`
-gefunden. Der Aufbau verändert weder Shell-Startdateien noch den systemweiten
-`python3`-Standard. Er setzt kein `--default`, startet keine Tests und legt
-keine lokale Testmatrix an. Für normale lokale Entwicklung und Tests bleibt
-die Projektumgebung auf Python 3.14. Die vollständige Versionsmatrix wird
-über den manuellen GitHub-CI-Workflow geprüft.
+<a id="first-project" name="first-project"></a>
+### Create a project and read your first result
 
-Dev-Chats können bei Bedarf einzelne andere Interpreter direkt verwenden,
-ohne die Projektumgebung umzubauen. Falls `uv` nicht auf `PATH` liegt,
-verwende dafür `~/.local/bin/uv`:
+Pick a fresh name in a directory you can write to. Keep the example project separate from the SpecRoad source checkout.
 
-```bash
-uv python list --only-installed
-uv python find --managed-python --no-project 3.11
+```sh
+specroad init reading-list
+cd reading-list
+specroad project inspect
+specroad query --type document
+specroad validate --format json
 ```
 
-Der zweite Befehl gibt den ausführbaren Interpreterpfad aus. Beispielsweise
-lässt sich ein bewusst gewähltes Skript ohne Projekt-Synchronisierung so
-ausführen:
+`init` creates `specroad.json`, an initial primary specification document and the resources selected for the project. `project inspect` shows the project identity and inventory. `query` lists matching records, including IDs you can use in later commands. The last line asks for a full machine result with diagnostics. Read `status` and `summary.complete` before using the result. A project can be read locally before you put it under Git. Git comparisons require a repository and a real comparison revision.
 
-```bash
-python311="$(uv python find --managed-python --no-project 3.11)"
-"$python311" mein_skript.py
+**See a result immediately.** Run `specroad project inspect --format json` and copy a document ID from the `result.semantic.primary_documents` list. Use it as `DOC_ID` below. These reads work with the specification seeded by `init`, before you author requirements or configure a publishing host.
+
+```sh
+DOC_ID='paste-the-primary-document-id-here'
+specroad show "$DOC_ID" --format json
+specroad render "$DOC_ID"
 ```
 
-Die zusätzlichen Interpreter erhalten dadurch keine eigene Kopie der
-Dev-Pakete; diese liegen in der regulären `.venv` für Python 3.14. Dev führt keine Tests aus, sondern liefert eine Pflichtauswahl je Commit.
-Apply prüft diese zusätzlich zur gefilterten N=3-Gruppe; die Messhistorie
-läuft dabei weiter. Siehe [Testing.md](docs/development/Testing.md). Der Umgebungsaufbau startet keine Tests und ändert weder Apply-Rotation
-noch CI, Control oder den PatchHarbor-Watcher.
+<a id="first-agent-task" name="first-agent-task"></a>
+### Give an agent a read-only task
 
+Open your coding agent in the new project directory. A first prompt can be this specific:
 
-Die aktuelle [Planerweiterung](docs/implementation/milestones/M21.md) ergänzt
-Implementierungs-/Commitpläne, gemeinsame Text-/JSON-Ergebnisse und explizites
-Force nach [Spezifikation Anhang X](docs/specification/SpecRoad_Spezifikation.md).
-Sie ist zunächst ein offener Implementierungsumfang. Der [Restplan](docs/implementation/SpecRoad_Implementierungsplan.md)
-zieht technische Arbeiten vor; menschliche Fach-/Sprach-/Bedienabnahmen und die
-ausdrückliche Benutzungsfreigabe bleiben zuletzt. Ein Planungsbundle erklärt
-keines dieser neuen Produktfeatures für bereits umgesetzt oder abgenommen.
+> Use SpecRoad to identify the project and its primary specification. Run the read-only commands with JSON output. Report the document ID, any validation diagnostics, and whether the result is complete. Ask me before changing project files.
+
+The agent can discover the installed interface with `specroad --help --format json` and narrow it with `specroad plan --help --format json`. It need not infer options from terminal colors or make up an artifact ID. For actions that require a human decision, supply the real review through the authorized workflow.
+
+<a id="tutorial" name="tutorial"></a>
+## 2. Tutorial · from requirement to evidence
+
+The example is a reading-list application that must open a saved list offline. Work from the `reading-list` project created above. The first draft uses an input file so the same text can be inspected by a person, a shell command or an agent.
+
+<a id="tutorial-draft" name="tutorial-draft"></a>
+### Draft a requirement
+
+Save this as `offline-requirement.json` in your working directory. It is an authoring input. SpecRoad allocates the stored record’s ID, revision and audit fields.
+
+```json
+{
+  "title": "Open a saved list offline",
+  "language": "en",
+  "requirement_kind": "functional",
+  "normative_force": "must",
+  "statement": "The reader opens a previously saved reading list without a network connection.",
+  "priority": "mandatory",
+  "criticality": "normal",
+  "implementation_status": "not_started",
+  "verification_plan_status": "not_planned",
+  "relations": [],
+  "extensions": {}
+}
+```
+
+As the human author, preview the change first:
+
+```sh
+specroad artifact create requirement --input offline-requirement.json --actor-type human --actor-id editor --dry-run --format json
+```
+
+Read `result.outcome.audit`. The preview should identify a create operation and `write_state` of `not_committed`. On a host configured to authorize your write, submit the reviewed input with a stable request ID:
+
+```sh
+specroad artifact create requirement --input offline-requirement.json --actor-type human --actor-id editor --request-id reading-list-offline-01 --format json
+```
+
+After a successful publication, copy the ID from `result.outcome.audit.created_ids` of the **published** result. An ID allocated during a preview is provisional. If the host refuses the write, follow its authorization process. Changing the actor label cannot authorize it. An agent operating as AI should prepare a proposal and identify its real provenance. The read-only parts of this tutorial can also be followed using an existing requirement.
+
+<a id="tutorial-revise" name="tutorial-revise"></a>
+### Find the record again and preview a revision
+
+```sh
+specroad query --type requirement --select /title --format json
+```
+
+Set `REQ_ID` to the ID you just obtained. Use the actual revision shown by `show` in place of `1` if the record has changed.
+
+```sh
+REQ_ID='paste-the-published-requirement-id-here'
+specroad show "$REQ_ID" --format json
+specroad artifact update "$REQ_ID" --expected-revision 1 --set '/title="Read a saved list offline"' --actor-type human --actor-id editor --dry-run --format json
+```
+
+`--set` takes a JSON Pointer and a JSON value in one shell argument. The single quotes keep the JSON string quotes intact. If another writer has changed the record, read it again and decide whether the proposed edit still applies.
+
+<a id="tutorial-trace" name="tutorial-trace"></a>
+### Trace dependencies and check the claim
+
+```sh
+specroad trace "$REQ_ID" --direction both --depth 2 --format json
+specroad impact "$REQ_ID" --format json
+specroad relation status "$REQ_ID" --format json
+specroad coverage --format json
+```
+
+A new requirement may have no links. `trace` answers “what is connected?” and `impact` answers “what could this change affect?” A zero-edge result can be correct. Once a test or verification artifact exists, use a legal relation type for that pair, inspect it with `relation status`, and record or import the actual run as evidence. To plan verification against an existing contract, find its ID and preview a `verified_by` edge. Replace `VER_ID` with the ID of the contract that actually checks this requirement.
+
+```sh
+specroad query --type verification --format json
+VER_ID='paste-the-verification-contract-id-here'
+specroad relation add "$REQ_ID" --type verified_by --target "$VER_ID" --actor-type human --actor-id editor --dry-run --format json
+```
+
+Review the endpoints, then publish the same request through the authorized host to make the link visible to `trace`. This records the intended check. To record its outcome, run the check against the intended product revision and retain the original result. A host or adapter can prepare `offline-run.json` containing `verification_id` and the complete native evidence `record`, with `configuration_id` when the contract requires it. The record identifies the real producer, outcome, subjects and run context. Use the actual result even when the check failed.
+
+```sh
+specroad evidence record --input offline-run.json --actor-type human --actor-id editor --dry-run --format json
+```
+
+After reviewing the preview, an authorized publication makes the observation available to `coverage`. Run `specroad coverage --format json` again and inspect its subject and evidence status. If the example project has no verification contract or real run yet, stop after the trace and keep the result unverified. For data from an external test runner, see the [evidence import reference](#cmd-evidence-import).
+
+<a id="tutorial-plan" name="tutorial-plan"></a>
+### Follow a plan and share it
+
+Native plans require the plan-capable project schema `0.3.0`. A fresh `init` uses `0.2.0`. Use a project with an existing plan for this part, or prepare and review the additive migration with the [migration commands](#cmd-migrate-plan). Discover existing plans, copy one stable ID and inspect it:
+
+```sh
+specroad query --type implementation_plan --format json
+PLAN_ID='paste-the-plan-id-here'
+specroad plan progress "$PLAN_ID" --summary --format json
+specroad plan coverage "$PLAN_ID" --format json
+specroad render --plan "$PLAN_ID" --output reading-list-plan.html
+```
+
+On success, open `generated/reading-list-plan.html` in a browser if the project uses the default generated directory. The summary gives the required-leaf counts and blockers. The full progress report includes the additional entry and prerequisite information. For a source with no plan yet, the [plan creation reference](#cmd-plan-create) includes an example of the JSON draft, and [entry creation](#cmd-plan-entry-add) shows how to add the first unit of work. Use coverage to find the requirements with current contributions. A checked box alone does not establish that the requirement passed a test.
+
+<a id="operator-guide" name="operator-guide"></a>
+## 3. Operator’s guide
+
+<a id="project-files" name="project-files"></a>
+### Project files, identity and sources of truth
+
+| Item | What to keep or inspect |
+|---|---|
+| `specroad.json` | Project identity, schema version, ID prefix, managed paths, profiles, policies and generated path. Use `config show` to see effective settings and their origins. |
+| `spec/` | Native artifact records. Refer to an artifact by stable ID. A title, path or display number can change. |
+| `spec/implementation-plans/` | A plan’s UTF-8 Markdown contains its outline, checkboxes and structured `specroad-plan-v1` / `specroad-entry-v1` metadata. This is the editable source for its JSON projections and exports. |
+| `profiles/`, `rules/`, `mappings/`, `attachments/` and `archive/` | Project-controlled resources. Keep referenced bytes, versions and hashes with the project when making a complete copy. |
+| `.specroad/` | Operational state, including locks, transactions and receipts. These can be needed to establish what a writer actually did. |
+| `generated/` | Default destination for derived outputs. A rendered HTML or PDF plan is a view of the native Markdown. |
+
+Use `--project PATH` to make the selected root explicit wherever the command accepts it. Otherwise project commands discover the root from the working directory. Installed software version, project schema version, result envelope version and an artifact’s revision answer different questions. Preserve the actual values your command returned.
+
+<a id="record-kinds" name="record-kinds"></a>
+### Which kind of record should I use?
+
+| Question | Native records | What they tell the reader |
+| --- | --- | --- |
+| Why does this work matter? | `goal`, `need`, `source` | A goal names the outcome. A need describes the stakeholder problem. A source preserves where the assertion or constraint came from. |
+| What must the product do? | `capability`, `requirement`, `scenario`, `term` | A capability groups behavior. A requirement carries an identifiable, normative statement. A scenario illustrates use in context. A term defines vocabulary shared across statements. |
+| What is the design or decision? | `component`, `interface`, `decision`, `code_ref` | Describe the responsible element, its boundary, the choice and its rationale, or a reference to implementation code. A code reference can become stale as the source changes. |
+| What is uncertain or unresolved? | `risk`, `assumption`, `issue` | Track a possible adverse outcome, a premise to validate, or a concrete problem that needs a decision. Record an owner and supporting links when applicable. |
+| How do we organize delivery? | `release`, `milestone`, `task`, `implementation_plan`, `plan_entry` | A release defines a delivery scope. Milestones and tasks express intended work. A native plan orders entries, records checkboxes and binds the requirement context used to plan them. |
+| How do we know something works? | `verification`, `test`, `evidence`, `relation_review` | Define the verification, identify a repeatable test, record an actual observation and review a particular relation with its bound arguments. Follow the source and build behind each claim. |
+| How do we present it? | `document`, `section`, `content_block`, `view` | Documents organize sections and blocks for reading. A view selects or projects project data for a particular audience. Rendering creates a derived representation. |
+| What exactly are we reviewing or comparing? | `proposal`, `baseline`, `configuration` | A proposal carries ordered edits for review. A baseline captures a specified state. A configuration chooses which records and relationships are relevant in a particular context. |
+
+Use [the typed field reference](#artifact-fields) when creating a generic draft. Dedicated commands create or maintain evidence, relation reviews, proposals, baselines, plans and plan entries under their own rules. Follow an ID across different views even when the title changes.
+
+<a id="selection-validation" name="selection-validation"></a>
+### Selection, scopes and validation
+
+Use `query` to select matching artifacts and fields, `show` for one record, `trace` for relation paths, `why` for justification and `impact` for downstream consequences. Repeated values of one query filter are alternatives. Filters of different kinds are combined, including SRX filters read from files. Selection and sorting happen before pagination. Use the total and the returned count to distinguish an empty page from an empty project. For a stable listing supply an order such as `--sort id:asc`. The default order uses artifact type then ID. A projected field absent from a record is reported as `{"state":"missing"}`. A stored JSON `null` has a different meaning.
+
+SRX is SpecRoad’s declarative rule and query-expression language. `--filter FILE` reads a complete JSON program relative to the working directory. Supply a Boolean predicate for a filter. Use a static JSON Pointer such as `/title` for field access, escape a literal slash in a key as `~1` and a tilde as `~0`. Profiles can declare required and forbidden fields, allowed values, relation obligations, lint rules and severity policy. Exact identifiers and versions bind the rules that actually ran. Inspect profiles with `config show` and preserve them when transferring a project.
+
+`validate` checks the model. `lint` evaluates applicable rules. `environment check` inspects prerequisites for an operation. A declared profile, a configuration selection and an execution resource profile have different effects. `--profile` selects project or transport policy as documented for the command, `--configuration` selects a configuration identity, and `--resource-profile` selects execution budgets. A partial selection or a changed-only comparison has an explicit boundary. Record that boundary when reporting findings. `--strict` and `--fail-on` affect a policy outcome and do not repair the underlying finding.
+
+<a id="changes-approvals" name="changes-approvals"></a>
+### Writes, reviews, retries and Force
+
+1. Read the current artifact, revision and project scope. Build a typed input or change plan and use the command’s preview mode where available.
+2. Identify the real actor and bind the intended input with the expected revision, model hash or byte hash that command declares. Use a stable request ID for repeatable writes where supported.
+3. For proposal work, create a draft, add or revise ordered operations, validate its structure and run the prospective check. Open review and record the actual reviewer’s decision for the current revision. Apply the reviewed proposal with the required host authority.
+4. Save the outcome and receipt. After a lost response, inspect the evidence for the original request before issuing a write. Reusing an ID with changed bytes is a conflict. An earlier success records that historical action, even if the project has since changed.
+
+The standalone CLI and an embedding host have the same model rules. Commands that publish normative state require the trusted host’s registered write authority. Actor strings identify who made a request. AI, CI and human roles have different allowed operations; a reviewer entry must describe a decision that actually occurred. For AI authoring, inspect the proposal route and the model-provenance fields advertised by the selected command. When an override targets a registered operational owner, `--force-owner PATH=SHA256` binds the exact observed owner bytes. Forcing a result records the override, affected scope and diagnostics. Inspect `summary.force` and `validation_status` before treating the operation as acceptable.
+
+<a id="plans-evidence" name="plans-evidence"></a>
+### Plans, documents, verification and baselines
+
+A plan entry has a stable identity, an owner in the outline and explicit dependencies. Moving an entry changes its location. Renumbering it does not create a dependency. A required leaf contributes to completion; optional subtrees and empty stages have separate meanings. A prerequisite can point to an entry in another plan. Use `plan impact` to find work made stale by a changed requirement and `plan rebind` only after reviewing the new requirement context.
+
+A document owns an ordered arrangement of sections and blocks. A reference block can display another artifact while the target remains the single source for its content. Use `render` for a document, built-in view or plan, `view render` for a stored view, and `diagram` for a bounded graph. For plans, HTML is the default. Markdown preserves the original plan bytes, JSON preserves ordered projections and source hash, and CSV includes the original fields in `record_json`. PDF and DOCX require a file destination and local LibreOffice Writer. Document projections support Markdown and HTML. Stored views can also produce JSON and CSV. Diagram source supports Mermaid and DOT for the trace, architecture and release diagram kinds. An existing export destination is refused.
+
+Plan coverage counts the explicitly selected requirements. Multiple partial contributions do not automatically add up to full implementation. A zero denominator yields a null coverage ratio. For a context request, set `format_version` to `plan-context-request-v1` and give `requirement_ids` as an array of native identities. Inspect the returned bindings before using `plan rebind` with explicit `binding_ids` and a reason.
+
+A verification defines what should be checked. Evidence records an observation with its identity, source and context. Declared coverage, current evidence and a waiver answer different questions. Use `coverage` for the selected scope and `release readiness` for the specified release. Capture a named baseline to preserve a state for comparison. Recording a baseline or reading readiness does not tag a Git release.
+
+<a id="language-analysis" name="language-analysis"></a>
+### Language and optional analyzers
+
+A requirement’s declared language and normative force are authored fields. `must`, `must_not`, `should` and `may` express obligation independently of priority and wording. For `should`, supply the conditional deviation information required by its field schema. Language policies check declared tags against the project registry. They can apply package rules without running a detector.
+
+The optional language detector considers German (`de`), English (`en`), Spanish (`es`), Hindi (`hi`), Indonesian (`id`), Japanese (`ja`), Portuguese (`pt`), Russian (`ru`) and Chinese (`zh`). `undetermined` is the “language not recognized” outcome, including insufficient text or insufficient separation between candidates. `unavailable` and `failed` describe execution conditions. Use `analyzer list` and `analyzer describe` to discover the installed engine, then keep the request and original report together. A prediction does not change the declared language or prove a translation.
+
+<a id="exchange-recovery" name="exchange-recovery"></a>
+### Exchanges, comparisons and interrupted writes
+
+A complete project bundle and a scoped bundle have different inventories. Record the full SHA-256 from the producer and verify the original archive before extraction. Respect the scope, closure and any external boundary references. `export` produces interchange data according to a named mapping. `import plan` previews the mapping of incoming data; inspect losses before using `import apply`. `bundle create` also supports an AI-runtime handoff using separately trusted SpecRoad and PatchHarbor runtimes. A returned proposal enters the normal review process. An outbound handoff requires the independently bound release zipapps and a registered Git repository. The return binds the original reference package and includes a specific proposal. A return outcome of `no_changes` produces no patch. A received draft still needs its own review and publication.
+
+For three-way integration, retain base, ours and theirs, including revisions for Git sources. Inspect conflicts and record explicit resolutions before applying a bound merge plan. For a migration, retain the original backup, plan, exact hash and verification report. Following an interrupted normative write, preserve the affected project and its receipts. Choose a known, complete Git revision in a separate checkout and validate it with its referenced resources. `work restore` opens an exported Work checkpoint; it cannot resolve an interrupted project transaction.
+
+<a id="automation" name="automation"></a>
+## 4. Automation contract
+
+<a id="discover-interface" name="discover-interface"></a>
+### Discover what the installed build accepts
+
+```sh
+specroad version --format json
+specroad capabilities --format json
+specroad command describe "artifact create" --format json
+specroad schema list --format json
+specroad schema show json-envelope-v2 --format json
+specroad plan entry --help --format json
+```
+
+Use the canonical command ID in a structured request and the registered word sequence in a shell. For example, `artifact.show` is the ID and `specroad show` is a shell alias. `command describe` publishes the positional and named arguments, exclusions, accepted formats, conditional variants, request schema and examples. A request object has `command_id`, `arguments` and `options`. For instance, `{"command_id":"version","arguments":{},"options":{"--format":"json"}}` expresses the version request to the structured interface. The shell takes command tokens. Only feed stdin to commands that explicitly define an input marker.
+
+A minimal agent can query the command contract without opening a project. This Python example leaves stderr visible, checks the process status and reads the option names from the JSON payload:
+
+```python
+import json
+import subprocess
+
+reply = subprocess.run(
+    ["specroad", "command", "describe", "artifact.update", "--format", "json"],
+    stdout=subprocess.PIPE,
+    check=True,
+)
+envelope = json.loads(reply.stdout)
+contract = envelope["result"]
+print(contract["command_id"])
+for option in contract["options"]:
+    print(option["flag"], option["datatype"], option["required"])
+```
+
+For a policy check such as `validate`, capture the exit status without `check=True` so the application can read a completed negative result (exit 1). For exit 8, handle the declared continuation. A missing executable or malformed JSON is a transport or invocation problem and should be reported separately.
+
+<a id="machine-output" name="machine-output"></a>
+### Parse one result and keep the evidence
+
+Pretty output is the default; `--no-color` uses the same layout. Request `--format json` for the complete machine envelope. The outer envelope includes `command`, `status`, `project`, `summary`, `diagnostics`, `result` and `result_ref`. Capture stdout separately from progress or other stderr messages. Read the process exit code as well as `summary.complete`, `summary.validation_status` and any partial scope or Force decision. A complete negative finding is a meaningful outcome. If delivery uses a file reference, preserve the reference and verify the reported length and digest before consuming the complete payload. With a broken output pipe, reacquire a complete read result before parsing it.
+
+For commands that advertise SARIF, `--format sarif` selects the diagnostics representation. `--format` controls the CLI reply; `--output-format` on rendering commands controls the document or diagram. In particular, `specroad render --plan "$PLAN_ID" --output report.pdf --format json` creates a PDF and returns a JSON file receipt.
+
+<a id="exit-codes" name="exit-codes"></a>
+### Exit codes and next actions
+
+| Exit | Meaning | Operator action |
+|---:|---|---|
+| 0 | The requested operation completed. | Inspect scope, result and any Force information before claiming success. |
+| 1 | A completed policy check failed. | Read the findings and configured severity threshold. |
+| 2 | Invalid invocation or incompatible option combination. | Inspect the exact command and variant with machine help. |
+| 3 | Invalid model or input. | Inspect the diagnostic code, artifact or pointer and correct the relevant input. |
+| 4 | Internal failure. | Preserve build, request and diagnostics for investigation. |
+| 5 | Environment, I/O or result delivery failed. | Check paths, dependencies and output delivery. Inspect receipts before retrying a write. |
+| 6 | A state, revision or transaction conflict occurred. | Reread the current state and reconcile the requested change. |
+| 7 | A security or authorization boundary refused the operation. | Use the proper authority and location for the action. |
+| 8 | Work needs continuation. | Retain the checkpoint and inspect the next action. |
+
+<a id="checkpoints" name="checkpoints"></a>
+### Budgets, checkpoints and external results
+
+Budgeted commands can work in steps. CPU and elapsed-time options are measured in milliseconds; memory and scratch limits use MiB. A smaller per-step target can yield more checkpoints. It does not reduce the requested query or graph scope. When a run returns exit 8, preserve its external Work directory, sealed inputs and build binding. Inspect `work status`; use `work resume` when its prerequisites are available. A resumed command can return 8 again. `work prompt` provides inert handoff text for another operator or agent. `work export` and `work restore` transfer a sealed checkpoint across workspaces. Treat completed external result files, their sizes and hashes as part of the deliverable.
+
+<a id="command-reference" name="command-reference"></a>
+## 5. Command reference
+
+Choose a task below. Each family starts with a linked index of its commands. The examples illustrate argument order. Replace sample IDs, revisions, actors, paths, input files and hashes with real values for your project. Examples that include `--dry-run` stop at a preview. An option name links to its full definition in chapter 6.
+
+- [Discovery and project setup](#family-discovery) — Start with the installed interface, local environment and project inventory.
+- [Artifacts, relations and lifecycle](#family-authoring) — Create or revise the normative records and their edges. Inspect the proposed effect before publication.
+- [Search, traceability and validation](#family-inspection) — Choose a population, follow its dependencies and check its present state.
+- [Documents, views and diagrams](#family-documents) — Build the document tree and publish a readable or graphical projection.
+- [Implementation plans](#family-plans) — Maintain the plan and its entry tree, then read progress, context, coverage and impact.
+- [Evidence, baselines and release readiness](#family-verification) — Record observations, capture a baseline and assess the intended release.
+- [Changes, proposals and review](#family-changes) — Prepare operations and move a particular proposal revision through review and publication.
+- [Bundles, export and import](#family-exchange) — Choose native transport when preserving a project or runtime, and interchange when another tool needs mapped data.
+- [Merge and migration](#family-integration) — Reconcile independent revisions or explicitly change the project data format.
+- [Analyzers and resumable Work](#family-runtime) — Run and inspect optional analysis, or continue an explicitly checkpointed operation.
+
+<a id="family-discovery" name="family-discovery"></a>
+### 5.1 Discovery and project setup
+
+Start with the installed interface, local environment and project inventory.
+
+- [`--help`](#cmd-help)
+- [`version`](#cmd-version)
+- [`capabilities`](#cmd-capabilities)
+- [**command**](#group-command) — Inspect the executable interface of this distribution.
+  - [`describe`](#cmd-command-describe)
+- [**schema**](#group-schema) — Inspect the local machine-readable schemas published by the build.
+  - [`list`](#cmd-schema-list) · [`show`](#cmd-schema-show)
+- [`init`](#cmd-init)
+- [**project**](#group-project) — Inspect the identity and native inventory of a project.
+  - [`inspect`](#cmd-project-inspect)
+- [**environment**](#group-environment) — Inspect the prerequisites available for a command.
+  - [`check`](#cmd-environment-check)
+- [**config**](#group-config) — Inspect the effective project configuration.
+  - [`show`](#cmd-config-show)
+- [**lock**](#group-lock) — Inspect the local operating state of a project's writer lock.
+  - [`status`](#cmd-lock-status)
+
+<a id="group-command" name="group-command"></a>
+#### Command group `command`
+
+Inspect the executable interface of this distribution. Use `specroad command --help` to browse this level.
+
+**Topics** · [`command describe`](#cmd-command-describe)
+
+<a id="group-schema" name="group-schema"></a>
+#### Command group `schema`
+
+Inspect the local machine-readable schemas published by the build. Use `specroad schema --help` to browse this level.
+
+**Topics** · [`schema list`](#cmd-schema-list) · [`schema show`](#cmd-schema-show)
+
+<a id="group-project" name="group-project"></a>
+#### Command group `project`
+
+Inspect the identity and native inventory of a project. Use `specroad project --help` to browse this level.
+
+**Topics** · [`project inspect`](#cmd-project-inspect)
+
+<a id="group-environment" name="group-environment"></a>
+#### Command group `environment`
+
+Inspect the prerequisites available for a command. Use `specroad environment --help` to browse this level.
+
+**Topics** · [`environment check`](#cmd-environment-check)
+
+<a id="group-config" name="group-config"></a>
+#### Command group `config`
+
+Inspect the effective project configuration. Use `specroad config --help` to browse this level.
+
+**Topics** · [`config show`](#cmd-config-show)
+
+<a id="group-lock" name="group-lock"></a>
+#### Command group `lock`
+
+Inspect the local operating state of a project's writer lock. Use `specroad lock --help` to browse this level.
+
+**Topics** · [`lock status`](#cmd-lock-status)
+
+<a id="cmd-help" name="cmd-help"></a>
+#### `specroad --help`
+
+Start here on an unfamiliar installation. Append `--help` to any complete command or group, for example `specroad plan entry --help`. JSON help returns the same topic and its children, examples and options, which an agent can traverse by name.
+
+**Usage** `specroad [command ...] (--help | -h) [options]`
+
+**Examples**
+
+```sh
+specroad --help
+specroad plan --help
+specroad version --format json
+```
+
+**Equivalent spelling** · <a id="alias-h" name="alias-h"></a>`specroad -h`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `path` (optional, repeatable) | One or more words of the help topic. Omit for root help. |
+
+**Inputs and effects.** Uses the installed command registry. Reads local self-description. Structured command ID `help`, result schema `help-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-version" name="cmd-version"></a>
+#### `specroad version`
+
+Record the version and build identity alongside an exported result or a support report. Two checkouts can report the same package version while describing different source builds.
+
+**Usage** `specroad version [options]`
+
+**Example**
+
+```sh
+specroad version --format json
+```
+
+**Inputs and effects.** Uses the active distribution. No project is required. Inputs: distribution metadata, runtime identity. Reads the selected inputs. Structured command ID `version`, result schema `version-info-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-capabilities" name="cmd-capabilities"></a>
+#### `specroad capabilities`
+
+Use the capability inventory before generating a workflow on another machine. Select a command by ID, then ask `command describe` for the request that this particular build accepts.
+
+**Usage** `specroad capabilities [options]`
+
+**Example**
+
+```sh
+specroad capabilities --format json
+```
+
+**Inputs and effects.** Uses the active distribution. No project is required. Inputs: command registry, distribution metadata. Reads the selected inputs. Structured command ID `capabilities`, result schema `capabilities-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-command-describe" name="cmd-command-describe"></a>
+#### `specroad command describe`
+
+Pass the registered command ID, for example `artifact.update`. The result includes the request schema, effects, accepted formats and invocation variants. Use it to construct and validate a structured request before asking a host to execute it.
+
+**Usage** `specroad command describe <command> [options]`
+
+**Example**
+
+```sh
+specroad command describe --format json version
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `command` (required) | A canonical command ID or one quoted registered spelling. |
+
+**Inputs and effects.** Uses the active distribution. No project is required. Inputs: command registry. Reads the selected inputs. Structured command ID `command.describe`, result schema `command-description-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-schema-list" name="cmd-schema-list"></a>
+#### `specroad schema list`
+
+Discover schema identities from the installed distribution. Save the identity you need and pass it to `schema show` when checking a generated input or result.
+
+**Usage** `specroad schema list [options]`
+
+**Example**
+
+```sh
+specroad schema list --format json
+```
+
+**Inputs and effects.** Uses the active distribution. No project is required. Inputs: distribution schemas. Reads the selected inputs. Structured command ID `schema.list`, result schema `schema-catalog-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-schema-show" name="cmd-schema-show"></a>
+#### `specroad schema show`
+
+Use a schema ID from `schema list`. Read required keys, types, enums and nested definitions in the returned schema. A document can satisfy its structural schema and still fail a live revision, relationship or authority check.
+
+**Usage** `specroad schema show <schema_id> [options]`
+
+**Example**
+
+```sh
+specroad schema show --format json json-envelope-v2
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `schema_id` (required) | Published schema identity, as returned by schema list. |
+
+**Inputs and effects.** Uses the active distribution. No project is required. Inputs: distribution schemas. Reads the selected inputs. Structured command ID `schema.show`, result schema `schema-document-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-init" name="cmd-init"></a>
+#### `specroad init`
+
+Choose a new project directory. Keep its configuration and seeded primary specification together when moving or putting it under version control. Run `project inspect` inside the new root to find the native identities.
+
+**Usage** `specroad init [<path>] [options]`
+
+**Example**
+
+```sh
+specroad init --format json specroad-project
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `path` (optional) | Destination directory for the new project. |
+
+**Inputs and effects.** Requires a suitable destination and access to its parent directory. Inputs: distribution resources, target directory. Creates a new root at the selected destination. Write access: path. Structured command ID `init`, result schema `project-init-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-project-inspect" name="cmd-project-inspect"></a>
+#### `specroad project inspect`
+
+Start here when opening a checkout supplied by somebody else. Confirm the project identity and inventory before feeding IDs to a query or comparing it with another root.
+
+**Usage** `specroad project inspect [options]`
+
+**Example**
+
+```sh
+specroad project inspect --format json
+```
+
+**Inputs and effects.** Requires access to the selected project's metadata. Inputs: project configuration, current model, runtime metadata. Reads the selected inputs. Structured command ID `project.inspect`, result schema `project-inspect-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--profile`](#opt-profile)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--profile` (repeatable).
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-environment-check" name="cmd-environment-check"></a>
+#### `specroad environment check`
+
+Ask about the command you intend to run. Inspect individual checks for missing or unknown prerequisites such as a tool, input or publication capability. A successful discovery lookup alone does not grant write authority.
+
+**Usage** `specroad environment check [options]`
+
+**Example**
+
+```sh
+specroad environment check --format json
+```
+
+**Inputs and effects.** Requires access to the selected project's metadata. Inputs: runtime identity, distribution metadata. Reads the selected inputs. Structured command ID `environment.check`, result schema `environment-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--for-command`](#opt-for-command)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-config-show" name="cmd-config-show"></a>
+#### `specroad config show`
+
+Use this to explain why an operation selected a particular profile or limit. Record the effective value and its reported source before changing any project policy.
+
+**Usage** `specroad config show [options]`
+
+**Example**
+
+```sh
+specroad config show
+```
+
+**Inputs and effects.** Requires access to the selected project's metadata. Inputs: project configuration, resolved options. Reads the selected inputs. Structured command ID `config.show`, result schema `config-show-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--fail-on`](#opt-fail-on), [`--profile`](#opt-profile), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning) · `--profile` (repeatable).
+
+[Back to Discovery and project setup](#family-discovery)
+
+<a id="cmd-lock-status" name="cmd-lock-status"></a>
+#### `specroad lock status`
+
+Inspect lock ownership before considering recovery. Preserve the observed owner binding and establish whether the recorded operation is still active. A status read leaves ownership intact.
+
+**Usage** `specroad lock status [options]`
+
+**Example**
+
+```sh
+specroad lock status
+```
+
+**Inputs and effects.** Requires access to the selected project's metadata. Inputs: runtime metadata. Reads the selected inputs. Structured command ID `lock.status`, result schema `project-lock-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Discovery and project setup](#family-discovery)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-authoring" name="family-authoring"></a>
+### 5.2 Artifacts, relations and lifecycle
+
+Create or revise the normative records and their edges. Inspect the proposed effect before publication.
+
+- [**artifact**](#group-artifact) — Create, read and revise typed project artifacts.
+  - [`create`](#cmd-artifact-create) · [`show`](#cmd-artifact-show) · [`update`](#cmd-artifact-update)
+- [**relation**](#group-relation) — Inspect, maintain and review links between project artifacts.
+  - [`add`](#cmd-relation-add) · [`remove`](#cmd-relation-remove) · [`review`](#cmd-relation-review) · [`status`](#cmd-relation-status)
+- [**lifecycle**](#group-lifecycle) — Change an artifact's declared lifecycle state.
+  - [`transition`](#cmd-lifecycle-transition)
+- [`format`](#cmd-format)
+
+<a id="group-artifact" name="group-artifact"></a>
+#### Command group `artifact`
+
+Create, read and revise typed project artifacts. Use `specroad artifact --help` to browse this level.
+
+**Topics** · [`artifact create`](#cmd-artifact-create) · [`artifact show`](#cmd-artifact-show) · [`artifact update`](#cmd-artifact-update)
+
+<a id="group-relation" name="group-relation"></a>
+#### Command group `relation`
+
+Inspect, maintain and review links between project artifacts. Use `specroad relation --help` to browse this level.
+
+**Topics** · [`relation add`](#cmd-relation-add) · [`relation remove`](#cmd-relation-remove) · [`relation review`](#cmd-relation-review) · [`relation status`](#cmd-relation-status)
+
+<a id="group-lifecycle" name="group-lifecycle"></a>
+#### Command group `lifecycle`
+
+Change an artifact's declared lifecycle state. Use `specroad lifecycle --help` to browse this level.
+
+**Topics** · [`lifecycle transition`](#cmd-lifecycle-transition)
+
+<a id="cmd-artifact-create" name="cmd-artifact-create"></a>
+#### `specroad artifact create`
+
+Pick a typed record, then supply either a JSON draft or the allowed field switches. The command allocates identity and audit metadata. Read the created IDs from the published result before linking other records. The field tables below list the payload types and obligations.
+
+**Usage** `specroad artifact create --actor-id <actor-id> --actor-type <actor-type> <artifact_type> [options]`
+
+**Example**
+
+```sh
+specroad artifact create --actor-type human --actor-id author --input goal.json --dry-run goal
+```
+
+**Equivalent spelling** · <a id="alias-create" name="alias-create"></a>`specroad create`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `artifact_type` (required) | The artifact kind whose native field schema the input must satisfy. Choices: `assumption`, `capability`, `code_ref`, `component`, `configuration`, `content_block`, `decision`, `document`, `goal`, `interface`, `issue`, `milestone`, `need`, `release`, `requirement`, `risk`, `scenario`, `section`, `source`, `task`, `term`, `test`, `verification`, `view`. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `artifact.create`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+Draft fields depend on the artifact kind. Use the [required fields by kind](#artifact-kinds) or open the alphabetical list below.
+
+<details>
+<summary>Show the 109 typed draft switches</summary>
+
+- **A** · [`--acceptance-rationale`](#field-acceptance-rationale), [`--actor`](#field-actor), [`--actors`](#field-actors), [`--alternatives`](#field-alternatives), [`--anchor`](#field-anchor), [`--applicability`](#field-applicability), [`--attachments`](#field-attachments), [`--audience`](#field-audience)
+- **B** · [`--block-kind`](#field-block-kind)
+- **C** · [`--captured-at`](#field-captured-at), [`--columns`](#field-columns), [`--configuration-policy`](#field-configuration-policy), [`--consequences`](#field-consequences), [`--content-sha256`](#field-content-sha256), [`--context`](#field-context), [`--contract`](#field-contract), [`--contract-not-applicable`](#field-contract-not-applicable), [`--criticality`](#field-criticality)
+- **D** · [`--decision`](#field-decision), [`--definition`](#field-definition), [`--description`](#field-description), [`--deviation-authority`](#field-deviation-authority), [`--deviation-conditions`](#field-deviation-conditions), [`--dimensions`](#field-dimensions), [`--display-id`](#field-display-id), [`--document-role`](#field-document-role), [`--done-criteria`](#field-done-criteria)
+- **E** · [`--encoding`](#field-encoding), [`--end-line`](#field-end-line), [`--evidence-kinds`](#field-evidence-kinds), [`--evidence-slots`](#field-evidence-slots), [`--exceptions`](#field-exceptions), [`--excerpt`](#field-excerpt), [`--extensions`](#field-extensions), [`--external-identities`](#field-external-identities)
+- **F** · [`--file-sha256`](#field-file-sha256), [`--filter`](#field-filter), [`--forbidden-synonyms`](#field-forbidden-synonyms), [`--formats`](#field-formats)
+- **G** · [`--git-blob`](#field-git-blob), [`--git-commit`](#field-git-commit), [`--grouping`](#field-grouping)
+- **I** · [`--impact`](#field-impact), [`--implementation-status`](#field-implementation-status), [`--issue-status`](#field-issue-status)
+- **L** · [`--language`](#field-language), [`--language-policy-override`](#field-language-policy-override), [`--locator`](#field-locator)
+- **M** · [`--main-flow`](#field-main-flow), [`--method`](#field-method)
+- **N** · [`--name`](#field-name), [`--normative-force`](#field-normative-force)
+- **O** · [`--object`](#field-object), [`--objective`](#field-objective), [`--oracle`](#field-oracle), [`--outcome`](#field-outcome), [`--owner`](#field-owner)
+- **P** · [`--parent`](#field-parent), [`--path`](#field-path), [`--payload`](#field-payload), [`--permanent-status-reason`](#field-permanent-status-reason), [`--postconditions`](#field-postconditions), [`--preconditions`](#field-preconditions), [`--priority`](#field-priority), [`--probability`](#field-probability), [`--procedure`](#field-procedure), [`--provenance`](#field-provenance), [`--purpose`](#field-purpose)
+- **R** · [`--rationale`](#field-rationale), [`--readiness-policy`](#field-readiness-policy), [`--reevaluation-condition`](#field-reevaluation-condition), [`--reference-kind`](#field-reference-kind), [`--relation-projections`](#field-relation-projections), [`--relations`](#field-relations), [`--render-policy`](#field-render-policy), [`--requirement-kind`](#field-requirement-kind), [`--resolution-criteria`](#field-resolution-criteria), [`--response`](#field-response), [`--responsibility`](#field-responsibility), [`--risk-status`](#field-risk-status)
+- **S** · [`--scope`](#field-scope), [`--scope-descriptor`](#field-scope-descriptor), [`--selection`](#field-selection), [`--selection-sha256`](#field-selection-sha256), [`--sort`](#field-sort), [`--source-component`](#field-source-component), [`--source-kind`](#field-source-kind), [`--stakeholder`](#field-stakeholder), [`--start-line`](#field-start-line), [`--statement`](#field-statement), [`--subjects`](#field-subjects), [`--success-criterion`](#field-success-criterion), [`--symbol-hint`](#field-symbol-hint), [`--synonyms`](#field-synonyms)
+- **T** · [`--tags`](#field-tags), [`--target-component`](#field-target-component), [`--target-date`](#field-target-date), [`--term`](#field-term), [`--test-identity`](#field-test-identity), [`--test-type`](#field-test-type), [`--text-direction`](#field-text-direction), [`--thresholds`](#field-thresholds), [`--timing`](#field-timing), [`--title`](#field-title), [`--trigger`](#field-trigger)
+- **V** · [`--validation-method`](#field-validation-method), [`--validation-status`](#field-validation-status), [`--verification-plan-status`](#field-verification-plan-status), [`--verification-waiver`](#field-verification-waiver)
+
+</details>
+
+Example input for `goal.json`.
+
+```json
+{
+  "title": "Offline setup",
+  "statement": "Complete setup offline.",
+  "owner": "product",
+  "relations": [],
+  "extensions": {}
+}
+```
+
+Supply this file with --input. The authoring command allocates the identity. Field switches accept plain text for string fields and shell-quoted JSON for other field types.
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-artifact-show" name="cmd-artifact-show"></a>
+#### `specroad artifact show`
+
+Use the stable ID from creation or query to retrieve the current record. Capture its revision and any required content hash before editing. A title or display number does not identify a revision.
+
+**Usage** `specroad artifact show <id> [options]`
+
+**Example**
+
+```sh
+specroad artifact show --format json SR-GOAL-00000000000000000000000000
+```
+
+**Equivalent spelling** · <a id="alias-show" name="alias-show"></a>`specroad show`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, complete relation references. Reads the selected inputs. Structured command ID `artifact.show`, result schema `artifact-show-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-artifact-update" name="cmd-artifact-update"></a>
+#### `specroad artifact update`
+
+Address fields with JSON Pointers or provide an RFC 6902 JSON Patch using `--input`. Shell field edits preserve the order of `--set` and `--unset`. Preview both values and removals, especially when editing lists. Read the current revision again if the reported precondition changed.
+
+**Usage** `specroad artifact update --actor-id <actor-id> --actor-type <actor-type> <target> [options]`
+
+**Example**
+
+```sh
+specroad artifact update --actor-type human --actor-id author --set '/title="Updated"' --expected-revision 1 --dry-run SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `artifact.update`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--set`](#opt-set), [`--unset`](#opt-unset)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--set` (repeatable) · `--unset` (repeatable).
+
+**Mutually exclusive** · `--input` / `--set` · `--input` / `--unset`.
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-relation-add" name="cmd-relation-add"></a>
+#### `specroad relation add`
+
+Start from the record that owns the outgoing edge. Use a legal relation kind and a target of the expected type. Inspect the resulting relation ID so a later review or removal can identify the exact edge.
+
+**Usage** `specroad relation add --actor-id <actor-id> --actor-type <actor-type> --target <target> --type <type> <source> [options]`
+
+**Example**
+
+```sh
+specroad relation add --actor-type human --actor-id author --type references --target SR-GOAL-00000000000000000000000000 --dry-run SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `source` (required) | Identity of the artifact that owns the relation. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `relation.add`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--target`](#opt-target), [`--type`](#opt-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--position`](#opt-position), [`--proposal-input`](#opt-proposal-input), [`--rationale`](#opt-rationale), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--rationale` (proposal and relation edits record the reason).
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-relation-remove" name="cmd-relation-remove"></a>
+#### `specroad relation remove`
+
+Read the relation from its source first. Bind its current digest and record the reason for removal. Check downstream coverage or impact if this was the only link supporting a requirement.
+
+**Usage** `specroad relation remove --actor-id <actor-id> --actor-type <actor-type> --expected-sha256 <expected-sha256> --reason <reason> --relation-id <relation-id> <source> [options]`
+
+**Example**
+
+```sh
+specroad relation remove --actor-type human --actor-id author --relation-id REL-00000000000000000000000000 --reason 'Explicit removal' --expected-sha256 0000000000000000000000000000000000000000000000000000000000000000 --dry-run SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `source` (required) | Identity of the artifact that owns the relation. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `relation.remove`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-sha256`](#opt-expected-sha256), [`--reason`](#opt-reason), [`--relation-id`](#opt-relation-id)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-relation-review" name="cmd-relation-review"></a>
+#### `specroad relation review`
+
+Review the actual relation and its bound endpoints. Supply the decision and evidence required by the intent. Check `relation status` after an endpoint changes to see whether the earlier review still applies.
+
+**Usage** `specroad relation review --actor-id <actor-id> --actor-type <actor-type> [<source>] [options]`
+
+**Example**
+
+```sh
+specroad relation review --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `source` (optional) | Identity of the artifact that owns the relation. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `relation.review`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--comment`](#opt-comment), [`--decision`](#opt-decision), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--reason`](#opt-reason), [`--relation-id`](#opt-relation-id), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--decision` (review commands record the decision taken).
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-relation-status" name="cmd-relation-status"></a>
+#### `specroad relation status`
+
+Use this when an edge appears in a trace but its review may have expired. Inspect review state and bindings for the selected identity before relying on the edge in an approval or readiness decision.
+
+**Usage** `specroad relation status [<id>] [options]`
+
+**Example**
+
+```sh
+specroad relation status
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (optional) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: current project inputs, native integrity checks. Reads the selected inputs. Structured command ID `relation.status`, result schema `acceptance-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-lifecycle-transition" name="cmd-lifecycle-transition"></a>
+#### `specroad lifecycle transition`
+
+Request a specific lifecycle state for the target and explain why it is appropriate. State changes can require current evidence or a human decision. Read the recorded transition and outstanding diagnostics before treating the target as ready.
+
+**Usage** `specroad lifecycle transition --actor-id <actor-id> --actor-type <actor-type> --reason <reason> --to <to> <target> [options]`
+
+**Example**
+
+```sh
+specroad lifecycle transition --actor-type human --actor-id author --to proposed --reason 'Explicit transition' --dry-run SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `lifecycle.transition`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--reason`](#opt-reason), [`--to`](#opt-to)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+<a id="cmd-format" name="cmd-format"></a>
+#### `specroad format`
+
+Use `--check` to find representation drift. If rewriting is appropriate, preview the normalization and publish it with the normal writer controls. Formatting preserves the distinction between representation and a semantic edit.
+
+**Usage** `specroad format [options]`
+
+**Examples**
+
+```sh
+specroad format --actor-type human --actor-id author --dry-run
+specroad format --check
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current mutable json, native writer. Publishes normative project changes through the native writer. Structured command ID `format`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--check` | Requires readable project data. Inputs: complete current mutable json. Reads the selected inputs. Result `format-check-v1`. |
+
+**Options for this command**
+
+- Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--as-proposal`](#opt-as-proposal), [`--check`](#opt-check), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Artifacts, relations and lifecycle](#family-authoring)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-inspection" name="family-inspection"></a>
+### 5.3 Search, traceability and validation
+
+Choose a population, follow its dependencies and check its present state.
+
+- [`query`](#cmd-query)
+- [`trace`](#cmd-trace)
+- [`why`](#cmd-why)
+- [`impact`](#cmd-impact)
+- [`diff`](#cmd-diff)
+- [**configuration**](#group-configuration) — Evaluate the artifact selection of a configuration.
+  - [`evaluate`](#cmd-configuration-evaluate)
+- [**roadmap**](#group-roadmap) — Explain the relationship between goals, milestones and their supporting work.
+  - [`explain`](#cmd-roadmap-explain)
+- [`validate`](#cmd-validate)
+- [`lint`](#cmd-lint)
+
+<a id="group-configuration" name="group-configuration"></a>
+#### Command group `configuration`
+
+Evaluate the artifact selection of a configuration. Use `specroad configuration --help` to browse this level.
+
+**Topics** · [`configuration evaluate`](#cmd-configuration-evaluate)
+
+<a id="group-roadmap" name="group-roadmap"></a>
+#### Command group `roadmap`
+
+Explain the relationship between goals, milestones and their supporting work. Use `specroad roadmap --help` to browse this level.
+
+**Topics** · [`roadmap explain`](#cmd-roadmap-explain)
+
+<a id="cmd-query" name="cmd-query"></a>
+#### `specroad query`
+
+Filter before projecting columns. Ask for `--select /title` when listing titles, retain IDs for follow-up and read the reported total before advancing the offset. Use the same filter and sort for each page.
+
+**Usage** `specroad query [options]`
+
+**Examples**
+
+```sh
+specroad query --project project --type requirement --owner team-a --limit 100 --format json
+specroad query --project project --filter filter.json --select /title --sort title:desc
+specroad query --type goal --limit 10 --format json
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, explicit query and srx inputs. Reads the selected inputs. Structured command ID `query`, result schema `artifact-query-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--filter`](#opt-filter), [`--full-text`](#opt-full-text), [`--has-relation`](#opt-has-relation), [`--implementation-status`](#opt-implementation-status), [`--limit`](#opt-limit), [`--maturity`](#opt-maturity), [`--missing-relation`](#opt-missing-relation), [`--offset`](#opt-offset), [`--owner`](#opt-owner), [`--release`](#opt-release), [`--select`](#opt-select), [`--sort`](#opt-sort), [`--tag`](#opt-tag), [`--type`](#opt-type), [`--verification-plan-status`](#opt-verification-plan-status), [`--verification-result`](#opt-verification-result)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--filter` (query reads a working-directory-relative SRX filter file, repeatable) · `--full-text` (repeatable) · `--has-relation` (repeatable) · `--implementation-status` (query filters by recorded implementation status, repeatable) · `--maturity` (repeatable) · `--missing-relation` (repeatable) · `--owner` (query filters by owner, repeatable) · `--release` (repeatable) · `--select` (repeatable) · `--sort` (query uses repeatable ordering criteria, repeatable) · `--tag` (repeatable) · `--type` (repeatable) · `--verification-plan-status` (query filters by recorded verification planning status, repeatable) · `--verification-result` (repeatable).
+
+Repeat one filter to select any of its values. Different filters and SRX filter files are combined with AND. Relative --filter paths start at the working directory. Paging follows selection and sorting; total counts every match.
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-trace" name="cmd-trace"></a>
+#### `specroad trace`
+
+Choose the starting ID, direction relative to that ID, and the number of edges to follow. Use depth zero for the starting level. Record explicit boundaries when citing the result in a review.
+
+**Usage** `specroad trace --depth <depth> --direction <direction> <id> [options]`
+
+**Examples**
+
+```sh
+specroad trace SR-REQ-00000000000000000000000001 --direction out --depth 3 --step-wall-ms 1 --metrics
+specroad trace --direction both --depth 3 --format json SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, complete relation references, explicit trace scope. Reads the selected inputs. Structured command ID `trace`, result schema `artifact-trace-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--depth`](#opt-depth), [`--direction`](#opt-direction)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--direction` (in / out / both).
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-why" name="cmd-why"></a>
+#### `specroad why`
+
+Use this to find every shortest path to reachable goals, needs and sources within the configured trace depth. Follow the returned record and relation IDs to read the original rationale.
+
+**Usage** `specroad why <id> [options]`
+
+**Example**
+
+```sh
+specroad why --format json SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, complete relation references, configured trace depth. Reads the selected inputs. Structured command ID `why`, result schema `artifact-why-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-impact" name="cmd-impact"></a>
+#### `specroad impact`
+
+Start at the artifact whose content will change. Use affected IDs to choose which downstream records, reviews or evidence to revisit. Rerun after publishing the change if the graph itself changed.
+
+**Usage** `specroad impact <id> [options]`
+
+**Example**
+
+```sh
+specroad impact --format json SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, complete relation review history. Reads the selected inputs. Structured command ID `impact`, result schema `artifact-impact-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-diff" name="cmd-diff"></a>
+#### `specroad diff`
+
+Choose a concrete comparison source. Look at semantic differences for each identity, including relation or membership changes, before deciding whether derived evidence remains usable. Record the Git revision or exact comparison project used.
+
+**Usage** `specroad diff --against <against> [options]`
+
+**Examples**
+
+```sh
+specroad diff --project project --against HEAD --format json
+specroad diff --project current --against before --against-kind local --format json
+specroad diff --against . --against-kind local --format json
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: current comparison source, same project comparison base. Reads the selected inputs. Structured command ID `diff`, result schema `artifact-diff-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--against`](#opt-against)
+- Optional · [`--against-kind`](#opt-against-kind), [`--configuration`](#opt-configuration)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--against-kind` (git / local / bundle / baseline).
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-configuration-evaluate" name="cmd-configuration-evaluate"></a>
+#### `specroad configuration evaluate`
+
+Select a configuration record by stable ID to resolve the population to which its rules apply. Inspect selection boundaries and unresolved references before using that result as a verification scope.
+
+**Usage** `specroad configuration evaluate <configuration_id> [options]`
+
+**Example**
+
+```sh
+specroad configuration evaluate --format json SR-CFG-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `configuration_id` (required) | Identity of the configuration whose selection should be evaluated. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project artifacts, selected configuration chain, stored strong relations. Reads the selected inputs. Structured command ID `configuration.evaluate`, result schema `configuration-evaluation-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-roadmap-explain" name="cmd-roadmap-explain"></a>
+#### `specroad roadmap explain`
+
+Use roadmap context when explaining why an item belongs on the roadmap. Inspect the supporting links and their current records before changing scheduling or scope.
+
+**Usage** `specroad roadmap explain <id> [options]`
+
+**Example**
+
+```sh
+specroad roadmap explain --format json SR-GOAL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, configured project inventory, complete relation references, configured trace depth. Reads the selected inputs. Structured command ID `roadmap.explain`, result schema `roadmap-explain-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-validate" name="cmd-validate"></a>
+#### `specroad validate`
+
+Run from the intended root for a project-wide result. Individual IDs, a change set or partial mode restrict the claim you can make. Read diagnostics, scope and completeness before deciding a gate has passed.
+
+**Usage** `specroad validate [<id>] [<additional_ids>...] [options]`
+
+**Example**
+
+```sh
+specroad validate --partial
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (optional) | Identity of the item to inspect in the selected scope. |
+| `additional_ids` (optional, repeatable) | Additional artifact identities in the explicit validation scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, verified model inputs. Reads the selected inputs. Structured command ID `validate`, result schema `model-validation-v1`.
+
+**Output formats** · `pretty`, `json`, `sarif`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+**Mutually exclusive** · `--against` / `--partial` · `--changed-only` / `--partial`.
+
+[Back to Search, traceability and validation](#family-inspection)
+
+<a id="cmd-lint" name="cmd-lint"></a>
+#### `specroad lint`
+
+Use lint to find quality and policy concerns in an otherwise readable project. Select a failure threshold appropriate to the workflow and retain finding codes and artifact IDs for remediation.
+
+**Usage** `specroad lint [<ids>...] [options]`
+
+**Example**
+
+```sh
+specroad lint
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `ids` (optional, repeatable) | Artifact identities to include in this run. |
+
+**Inputs and effects.** Requires readable project data. Inputs: complete current sources, native rule dependencies. Reads the selected inputs. Structured command ID `lint`, result schema `native-lint-v1`.
+
+**Output formats** · `pretty`, `json`, `sarif`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Search, traceability and validation](#family-inspection)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-documents" name="family-documents"></a>
+### 5.4 Documents, views and diagrams
+
+Build the document tree and publish a readable or graphical projection.
+
+- [**document**](#group-document) — Create and render structured documents.
+  - [`create`](#cmd-document-create)
+- [**section**](#group-section) — Edit a document's section hierarchy.
+  - [`add`](#cmd-section-add) · [`move`](#cmd-section-move) · [`remove`](#cmd-section-remove)
+- [**block**](#group-block) — Edit the content blocks of a document section.
+  - [`add`](#cmd-block-add) · [`update`](#cmd-block-update) · [`remove`](#cmd-block-remove)
+- [**view**](#group-view) — Define and render a named project view.
+  - [`create`](#cmd-view-create) · [`render`](#cmd-view-render)
+- [`render`](#cmd-render)
+- [`diagram`](#cmd-diagram)
+
+<a id="group-document" name="group-document"></a>
+#### Command group `document`
+
+Create and render structured documents. Use `specroad document --help` to browse this level.
+
+**Topics** · [`document create`](#cmd-document-create) · [`document render`](#cmd-render)
+
+<a id="group-section" name="group-section"></a>
+#### Command group `section`
+
+Edit a document's section hierarchy. Use `specroad section --help` to browse this level.
+
+**Topics** · [`section add`](#cmd-section-add) · [`section move`](#cmd-section-move) · [`section remove`](#cmd-section-remove)
+
+<a id="group-block" name="group-block"></a>
+#### Command group `block`
+
+Edit the content blocks of a document section. Use `specroad block --help` to browse this level.
+
+**Topics** · [`block add`](#cmd-block-add) · [`block remove`](#cmd-block-remove) · [`block update`](#cmd-block-update)
+
+<a id="group-view" name="group-view"></a>
+#### Command group `view`
+
+Define and render a named project view. Use `specroad view --help` to browse this level.
+
+**Topics** · [`view create`](#cmd-view-create) · [`view render`](#cmd-view-render)
+
+<a id="cmd-document-create" name="cmd-document-create"></a>
+#### `specroad document create`
+
+Supply document fields in a native authoring intent. After publication retain the document ID, then add its sections and blocks using their dedicated structural commands. Render the new document to check the reader’s order.
+
+**Usage** `specroad document create --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad document create --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `document.create`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-section-add" name="cmd-section-add"></a>
+#### `specroad section add`
+
+Provide the owning document and placement in the intent. Add the section before attaching its blocks. Use the assigned identity in subsequent structural edits even if the display heading later changes.
+
+**Usage** `specroad section add --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad section add --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `section.add`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-section-move" name="cmd-section-move"></a>
+#### `specroad section move`
+
+Address the existing section and its intended destination in the input. Preview the resulting order and ownership, particularly when moving a section with children or references into it.
+
+**Usage** `specroad section move --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad section move --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `section.move`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-section-remove" name="cmd-section-remove"></a>
+#### `specroad section remove`
+
+Removal retires the section. For a branch, preview the explicit cascade of guarded child retirements or provide the destination and guarded moves for its direct children. Review incoming references and render the containing document afterward.
+
+**Usage** `specroad section remove --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad section remove --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `section.remove`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-block-add" name="cmd-block-add"></a>
+#### `specroad block add`
+
+Choose the owning section, block kind and content in the input. Prose, references, tables and includes have distinct structures. Pick the actual block identity from the result before further editing.
+
+**Usage** `specroad block add --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad block add --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `block.add`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-block-update" name="cmd-block-update"></a>
+#### `specroad block update`
+
+Address the current block and edit the fields appropriate to its kind. Inspect both its structure and its containing document after the change, particularly for tables or references.
+
+**Usage** `specroad block update --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad block update --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `block.update`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-block-remove" name="cmd-block-remove"></a>
+#### `specroad block remove`
+
+Identify the exact block in its owning structure. Preview the resulting order and reference effects, then check the rendered document for surrounding content that depended on it.
+
+**Usage** `specroad block remove --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad block remove --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `block.remove`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-view-create" name="cmd-view-create"></a>
+#### `specroad view create`
+
+Use a named view when a selection and rendering rule will be reused. Save the returned view ID and render it against current project data whenever a new output is needed.
+
+**Usage** `specroad view create --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad view create --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `view.create`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-view-render" name="cmd-view-render"></a>
+#### `specroad view render`
+
+Pass a stored view ID whose selection and ordering you intend to use. Check diagnostics for missing or stale references, then retain the rendered output with the source identity used.
+
+**Usage** `specroad view render <id> [options]`
+
+**Example**
+
+```sh
+specroad view render SR-VIEW-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, verified model inputs. Reads the selected inputs. Structured command ID `view.render`, result schema `document-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--output-format`](#opt-output-format)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--output-format` (markdown / html / json / csv).
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-render" name="cmd-render"></a>
+#### `specroad render`
+
+Choose a document ID, a named built-in view, or `--plan ID --output FILE` for a full plan. For plans the extension can select Markdown, HTML, JSON, CSV, PDF or DOCX. Export to an external destination and keep the native plan records for subsequent edits.
+
+**Usage** `specroad render [<id>] [options]`
+
+**Examples**
+
+```sh
+specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html
+specroad render SR-DOC-00000000000000000000000000
+specroad render --plan SR-IPLAN-00000000000000000000000000 --output plan.html
+```
+
+**Equivalent spelling** · <a id="alias-document-render" name="alias-document-render"></a>`specroad document render`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (optional) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, verified model inputs. Reads the selected inputs. Structured command ID `render`, result schema `document-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--plan with --output` | Requires readable project data. Inputs: project configuration, verified model inputs. Creates the declared output outside the normative project data. Result `document-read-v1`. |
+
+**Options for this command**
+
+- Optional · [`--document`](#opt-document), [`--output`](#opt-output), [`--output-format`](#opt-output-format), [`--output-root`](#opt-output-root), [`--plan`](#opt-plan), [`--view`](#opt-view)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--output-format` (markdown / html / json / csv / pdf / docx) · `--view` (specification / traceability / roadmap / verification).
+
+**Mutually exclusive** · `--document` / `--plan` · `--plan` / `--view`.
+
+[Back to Documents, views and diagrams](#family-documents)
+
+<a id="cmd-diagram" name="cmd-diagram"></a>
+#### `specroad diagram`
+
+Choose the diagram kind, starting ID, direction and all three graph limits. Inspect truncation or boundary information before treating it as a complete picture. Mermaid and DOT describe the graph for a separate renderer.
+
+**Usage** `specroad diagram --direction <direction> --max-depth <max-depth> --max-edges <max-edges> --max-nodes <max-nodes> <kind> <id> [options]`
+
+**Example**
+
+```sh
+specroad diagram --direction both --max-depth 3 --max-nodes 100 --max-edges 200 trace SR-REQ-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `kind` (required) | The diagram family to generate. Choices: `trace`, `architecture`, `release`. |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, verified model inputs. Reads the selected inputs. Structured command ID `diagram`, result schema `document-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--direction`](#opt-direction), [`--max-depth`](#opt-max-depth), [`--max-edges`](#opt-max-edges), [`--max-nodes`](#opt-max-nodes)
+- Optional · [`--output-format`](#opt-output-format)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--direction` (incoming / outgoing / both) · `--output-format` (mermaid / dot).
+
+[Back to Documents, views and diagrams](#family-documents)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-plans" name="family-plans"></a>
+### 5.5 Implementation plans
+
+Maintain the plan and its entry tree, then read progress, context, coverage and impact.
+
+- [**plan**](#group-plan) — Maintain implementation plans, entries, prerequisites and requirement coverage.
+  - [`create`](#cmd-plan-create) · [`update`](#cmd-plan-update) · [`remove`](#cmd-plan-remove) · [`rebind`](#cmd-plan-rebind) · [`progress`](#cmd-plan-progress) · [`coverage`](#cmd-plan-coverage) · [`impact`](#cmd-plan-impact) · [`context`](#cmd-plan-context)
+  - [`plan entry`](#group-plan-entry) — [`add`](#cmd-plan-entry-add) · [`update`](#cmd-plan-entry-update) · [`move`](#cmd-plan-entry-move) · [`remove`](#cmd-plan-entry-remove) · [`check`](#cmd-plan-entry-check) · [`uncheck`](#cmd-plan-entry-uncheck)
+
+<a id="group-plan" name="group-plan"></a>
+#### Command group `plan`
+
+Maintain implementation plans, entries, prerequisites and requirement coverage. Use `specroad plan --help` to browse this level.
+
+**Topics** · [`plan context`](#cmd-plan-context) · [`plan coverage`](#cmd-plan-coverage) · [`plan create`](#cmd-plan-create) · [`plan entry`](#group-plan-entry) · [`plan impact`](#cmd-plan-impact) · [`plan progress`](#cmd-plan-progress) · [`plan rebind`](#cmd-plan-rebind) · [`plan remove`](#cmd-plan-remove) · [`plan update`](#cmd-plan-update)
+
+<a id="group-plan-entry" name="group-plan-entry"></a>
+#### Command group `plan entry`
+
+Add, edit, move, remove, check or reopen an implementation entry. Use `specroad plan entry --help` to browse this level.
+
+**Topics** · [`plan entry add`](#cmd-plan-entry-add) · [`plan entry check`](#cmd-plan-entry-check) · [`plan entry move`](#cmd-plan-entry-move) · [`plan entry remove`](#cmd-plan-entry-remove) · [`plan entry uncheck`](#cmd-plan-entry-uncheck) · [`plan entry update`](#cmd-plan-entry-update)
+
+<a id="cmd-plan-create" name="cmd-plan-create"></a>
+#### `specroad plan create`
+
+Create a plan from an explicit input object in a project format that supports plans. Capture its plan ID and initial revision. Build the tree with `plan entry add` and use `plan progress` to see how its units are counted.
+
+**Usage** `specroad plan create --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Example**
+
+```sh
+specroad plan create --actor-type human --actor-id author --input fields.json --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.create`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+Example input for `fields.json`.
+
+```json
+{
+  "title": "Implementation",
+  "display_id": "P1",
+  "language": "en",
+  "scope": {
+    "scope_version": "scope-v1",
+    "scope_kind": "explicit",
+    "selector": {
+      "artifact_ids": [],
+      "resource_ids": []
+    },
+    "configuration_id": null,
+    "closure_profile": "core-closure-v1",
+    "boundary_policy": "closed"
+  }
+}
+```
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-update" name="cmd-plan-update"></a>
+#### `specroad plan update`
+
+Send just the plan fields you intend to revise through the edit input. Changing the plan header and changing an individual entry use different commands. Save the new revision for the next operation.
+
+**Usage** `specroad plan update --actor-id <actor-id> --actor-type <actor-type> --input <input> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan update --actor-type human --actor-id author --input fields.json --dry-run SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.update`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+Example input for `fields.json` for a title change.
+
+```json
+{
+  "title": "Revised plan"
+}
+```
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-remove" name="cmd-plan-remove"></a>
+#### `specroad plan remove`
+
+Inspect the plan tree and references before previewing removal. Review the dependent entries in the proposed operation and preserve an export if a readable historical copy is needed.
+
+**Usage** `specroad plan remove --actor-id <actor-id> --actor-type <actor-type> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan remove --actor-type human --actor-id author --dry-run SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.remove`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--subtree`](#opt-subtree)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-add" name="cmd-plan-entry-add"></a>
+#### `specroad plan entry add`
+
+Identify the plan or parent entry and supply the child definition. Decide which entries are required and which prerequisites must hold. Display numbers can be revised later while native entry IDs remain stable.
+
+**Usage** `specroad plan entry add --actor-id <actor-id> --actor-type <actor-type> --input <input> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry add --actor-type human --actor-id author --input fields.json --dry-run SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.add`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--parent`](#opt-parent), [`--plan`](#opt-plan), [`--position`](#opt-position), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--parent` (plan edits use a native parent ID).
+
+Example input for `fields.json`.
+
+```json
+{
+  "title": "Implement export",
+  "display_id": "P1.1",
+  "language": "en",
+  "entry_kind": "commit",
+  "work_kind": "implementation"
+}
+```
+
+Substitute the existing parent identity.
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-update" name="cmd-plan-entry-update"></a>
+#### `specroad plan entry update`
+
+Address the entry ID and change its supplied fields. Use `entry move` for tree placement or `entry check` for a completion decision. Recheck progress after changing what counts as required.
+
+**Usage** `specroad plan entry update --actor-id <actor-id> --actor-type <actor-type> --input <input> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry update --actor-type human --actor-id author --input fields.json --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.update`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+Example input for `fields.json` for a title change.
+
+```json
+{
+  "title": "Verify export"
+}
+```
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-move" name="cmd-plan-entry-move"></a>
+#### `specroad plan entry move`
+
+Provide the destination plan, parent and zero-based sibling position. Preview the resulting hierarchy and check dependent entries, especially across plans. The moved entry keeps its identity.
+
+**Usage** `specroad plan entry move --actor-id <actor-id> --actor-type <actor-type> --parent <parent> --position <position> --target-plan <target-plan> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry move --actor-type human --actor-id author --parent SR-IPLAN-00000000000000000000000000 --target-plan SR-IPLAN-00000000000000000000000000 --position 0 --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.move`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--parent`](#opt-parent), [`--position`](#opt-position), [`--target-plan`](#opt-target-plan)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--parent` (plan edits use a native parent ID).
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-remove" name="cmd-plan-entry-remove"></a>
+#### `specroad plan entry remove`
+
+Choose what happens to descendants explicitly when the target is a branch. Inspect prerequisites referring to the removed entry and compare the required-leaf counts afterward.
+
+**Usage** `specroad plan entry remove --actor-id <actor-id> --actor-type <actor-type> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry remove --actor-type human --actor-id author --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.remove`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--subtree`](#opt-subtree)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-check" name="cmd-plan-entry-check"></a>
+#### `specroad plan entry check`
+
+Use the current entry and its bound prerequisites to record an explicit check. Inspect blockers first and retain supporting evidence. Parent progress is computed independently of any displayed checkmark.
+
+**Usage** `specroad plan entry check --actor-id <actor-id> --actor-type <actor-type> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry check --actor-type human --actor-id author --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.check`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-entry-uncheck" name="cmd-plan-entry-uncheck"></a>
+#### `specroad plan entry uncheck`
+
+Use this to reopen an entry that was explicitly checked. Explain the changed situation in the surrounding review as appropriate, then inspect progress and any dependent entries again.
+
+**Usage** `specroad plan entry uncheck --actor-id <actor-id> --actor-type <actor-type> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan entry uncheck --actor-type human --actor-id author --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.entry.uncheck`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-rebind" name="cmd-plan-rebind"></a>
+#### `specroad plan rebind`
+
+After a source revision changes, inspect its impact first. Provide the affected context and an explicit reason for accepting the new binding. Rebinding makes the reviewed revision visible to later readers.
+
+**Usage** `specroad plan rebind --actor-id <actor-id> --actor-type <actor-type> --input <input> <target> [options]`
+
+**Example**
+
+```sh
+specroad plan rebind --actor-type human --actor-id author --input fields.json --dry-run SR-PENTRY-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete current and historical inventory, native target gates, host authority. Publishes normative project changes through the native writer. Structured command ID `plan.rebind`, result schema `plan-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+Supply the binding_ids to renew and a reason in the JSON file. Review the new context separately.
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-progress" name="cmd-plan-progress"></a>
+#### `specroad plan progress`
+
+Read explicit checkmarks separately from totals derived from required leaves. `--summary` is useful for a compact status report. Blockers and unchecked prerequisites matter even when many visible entries are checked.
+
+**Usage** `specroad plan progress <target> [options]`
+
+**Examples**
+
+```sh
+specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json
+specroad plan progress SR-PENTRY-00000000000000000000000002 --format json
+specroad plan progress --format json SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires readable project data. Inputs: complete current plan inventory, bound original snapshot, full global closure. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `plan.progress`, result schema `plan-observation-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--summary`](#opt-summary)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-coverage" name="cmd-plan-coverage"></a>
+#### `specroad plan coverage`
+
+Use the plan ID to compare selected requirements with their plan coverage. Drill into the returned requirement and entry IDs to decide where a missing link or unplanned item belongs.
+
+**Usage** `specroad plan coverage <target> [options]`
+
+**Example**
+
+```sh
+specroad plan coverage --format json SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires readable project data. Inputs: complete current plan inventory, bound original snapshot, full global closure. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `plan.coverage`, result schema `plan-observation-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-impact" name="cmd-plan-impact"></a>
+#### `specroad plan impact`
+
+Run after a requirement or other bound context changes. Inspect affected entries and tasks, including checked entries, before reopening work or requesting a specific rebind.
+
+**Usage** `specroad plan impact <target> [options]`
+
+**Example**
+
+```sh
+specroad plan impact --format json SR-IPLAN-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Identity of the item being acted on. |
+
+**Inputs and effects.** Requires readable project data. Inputs: complete current plan inventory, bound original snapshot, full global closure. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `plan.impact`, result schema `plan-observation-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Implementation plans](#family-plans)
+
+<a id="cmd-plan-context" name="cmd-plan-context"></a>
+#### `specroad plan context`
+
+List the specific requirement selection in the input file. Keep the returned context with the plan that relied on it. Use a fresh context and compare revisions before deciding that a previous plan entry still applies.
+
+**Usage** `specroad plan context --input <input> [options]`
+
+**Example**
+
+```sh
+specroad plan context --input selection.json --format json
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: complete current plan inventory, bound original snapshot, full global closure. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `plan.context`, result schema `plan-context-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--input`](#opt-input)
+- Optional · [`--limit`](#opt-limit), [`--offset`](#opt-offset)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+Request sources explicitly in the JSON file.
+
+```json
+{
+  "format_version": "plan-context-request-v1",
+  "requirement_ids": [
+    "REQ_ID"
+  ]
+}
+```
+
+Substitute a real requirement identity.
+
+[Back to Implementation plans](#family-plans)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-verification" name="family-verification"></a>
+### 5.6 Evidence, baselines and release readiness
+
+Record observations, capture a baseline and assess the intended release.
+
+- [**evidence**](#group-evidence) — Record verification observations and their origin.
+  - [`record`](#cmd-evidence-record) · [`import`](#cmd-evidence-import)
+- [`coverage`](#cmd-coverage)
+- [**baseline**](#group-baseline) — Capture and compare bound project states.
+  - [`create`](#cmd-baseline-create) · [`show`](#cmd-baseline-show) · [`verify`](#cmd-baseline-verify) · [`compare`](#cmd-baseline-compare)
+- [**release**](#group-release) — Inspect a release's verification and readiness findings.
+  - [`readiness`](#cmd-release-readiness)
+
+<a id="group-evidence" name="group-evidence"></a>
+#### Command group `evidence`
+
+Record verification observations and their origin. Use `specroad evidence --help` to browse this level.
+
+**Topics** · [`evidence import`](#cmd-evidence-import) · [`evidence record`](#cmd-evidence-record)
+
+<a id="group-baseline" name="group-baseline"></a>
+#### Command group `baseline`
+
+Capture and compare bound project states. Use `specroad baseline --help` to browse this level.
+
+**Topics** · [`baseline compare`](#cmd-baseline-compare) · [`baseline create`](#cmd-baseline-create) · [`baseline show`](#cmd-baseline-show) · [`baseline verify`](#cmd-baseline-verify)
+
+<a id="group-release" name="group-release"></a>
+#### Command group `release`
+
+Inspect a release's verification and readiness findings. Use `specroad release --help` to browse this level.
+
+**Topics** · [`release readiness`](#cmd-release-readiness)
+
+<a id="cmd-evidence-record" name="cmd-evidence-record"></a>
+#### `specroad evidence record`
+
+Bind a real observation to the appropriate verification identity. With the positional verification ID the input may contain the observation directly. When input and flags both specify a value they must agree. Include the observed outcome and provenance in the input. Preserve the original material so a later reader can verify what the observation covers.
+
+**Usage** `specroad evidence record --actor-id <actor-id> --actor-type <actor-type> --input <input> [<verification_id>] [options]`
+
+**Example**
+
+```sh
+specroad evidence record --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `verification_id` (optional) | Identity of the verification to which the evidence belongs. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `evidence.record`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--run-context`](#opt-run-context)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-evidence-import" name="cmd-evidence-import"></a>
+#### `specroad evidence import`
+
+Use the registered import format and source when ingesting an existing test report. Bind the input bytes and verification metadata. Inspect unmatched or ambiguous cases before using the resulting evidence.
+
+**Usage** `specroad evidence import --actor-id <actor-id> --actor-type <actor-type> --input <input> [<import_format>] [<source_path>] [options]`
+
+**Example**
+
+```sh
+specroad evidence import --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `import_format` (optional) | Format of the supplied import source. Choices: `generic`, `junit`, `sarif`. |
+| `source_path` (optional) | Path to the original verification result. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `evidence.import`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--run-context`](#opt-run-context)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-coverage" name="cmd-coverage"></a>
+#### `specroad coverage`
+
+Select the intended project, release or configuration scope. Inspect uncovered subjects and edges as well as overall counts. Follow the underlying verification and evidence records to establish currency.
+
+**Usage** `specroad coverage [options]`
+
+**Example**
+
+```sh
+specroad coverage
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: independent scope, original product bytes, explicit role bindings. Reads the selected inputs. Structured command ID `coverage`, result schema `verification-coverage-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--fail-on`](#opt-fail-on), [`--release`](#opt-release), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-baseline-create" name="cmd-baseline-create"></a>
+#### `specroad baseline create`
+
+Capture the declared project scope at a named point. Preserve the baseline ID and manifest so a later verification or comparison refers to exactly that population.
+
+**Usage** `specroad baseline create --actor-id <actor-id> --actor-type <actor-type> [<name>] [options]`
+
+**Example**
+
+```sh
+specroad baseline create --input intent.json --actor-type human --actor-id author --dry-run
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `name` (optional) | Name to assign to the captured baseline. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: complete history inventory, explicit specialist input, full target qualification, native writer. Publishes normative project changes through the native writer. Structured command ID `baseline.create`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--release`](#opt-release), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-baseline-show" name="cmd-baseline-show"></a>
+#### `specroad baseline show`
+
+Read the captured inventory and scope before comparing it with another baseline. Keep the identity of this baseline distinct from the current state of the working directory.
+
+**Usage** `specroad baseline show <id> [options]`
+
+**Example**
+
+```sh
+specroad baseline show SR-BASE-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: current project inputs, native integrity checks. Reads the selected inputs. Structured command ID `baseline.show`, result schema `acceptance-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-baseline-verify" name="cmd-baseline-verify"></a>
+#### `specroad baseline verify`
+
+Use a stored baseline ID to check its integrity bindings. Investigate missing or mismatched content before using it as a comparison reference or as evidence for release readiness.
+
+**Usage** `specroad baseline verify <id> [options]`
+
+**Example**
+
+```sh
+specroad baseline verify SR-BASE-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: current project inputs, native integrity checks. Reads the selected inputs. Structured command ID `baseline.verify`, result schema `acceptance-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-baseline-compare" name="cmd-baseline-compare"></a>
+#### `specroad baseline compare`
+
+Supply the two baseline IDs in the intended order. Review added, removed and changed membership or content in their captured scopes. Check the original manifests when explaining differences.
+
+**Usage** `specroad baseline compare <id> <other> [options]`
+
+**Example**
+
+```sh
+specroad baseline compare SR-BASE-00000000000000000000000000 SR-BASE-00000000000000000000000001
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+| `other` (required) | Identity of the second baseline in the comparison. |
+
+**Inputs and effects.** Requires readable project data. Inputs: current project inputs, native integrity checks. Reads the selected inputs. Structured command ID `baseline.compare`, result schema `acceptance-read-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--fail-on-change`](#opt-fail-on-change)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+<a id="cmd-release-readiness" name="cmd-release-readiness"></a>
+#### `specroad release readiness`
+
+Evaluate a particular release record with its bound verification context. Review failures, unknowns, waivers and stale evidence individually. The report informs the release decision and creates no Git tag.
+
+**Usage** `specroad release readiness <id> [options]`
+
+**Example**
+
+```sh
+specroad release readiness SR-REL-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable project data. Inputs: independent scope, original product bytes, explicit role bindings. Reads the selected inputs. Structured command ID `release.readiness`, result schema `release-readiness-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Evidence, baselines and release readiness](#family-verification)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-changes" name="family-changes"></a>
+### 5.7 Changes, proposals and review
+
+Prepare operations and move a particular proposal revision through review and publication.
+
+- [**change**](#group-change) — Apply a previously described set of changes.
+  - [`apply`](#cmd-change-apply)
+- [**proposal**](#group-proposal) — Prepare, validate, review and apply a proposed change.
+  - [`create`](#cmd-proposal-create) · [`show`](#cmd-proposal-show) · [`validate`](#cmd-proposal-validate) · [`check`](#cmd-proposal-check) · [`review`](#cmd-proposal-review) · [`apply`](#cmd-proposal-apply)
+  - [`proposal change`](#group-proposal-change) — [`add`](#cmd-proposal-change-add) · [`update`](#cmd-proposal-change-update) · [`remove`](#cmd-proposal-change-remove) · [`move`](#cmd-proposal-change-move)
+  - [`proposal review`](#group-proposal-review) — [`start`](#cmd-proposal-review-start)
+
+<a id="group-change" name="group-change"></a>
+#### Command group `change`
+
+Apply a previously described set of changes. Use `specroad change --help` to browse this level.
+
+**Topics** · [`change apply`](#cmd-change-apply)
+
+<a id="group-proposal" name="group-proposal"></a>
+#### Command group `proposal`
+
+Prepare, validate, review and apply a proposed change. Use `specroad proposal --help` to browse this level.
+
+**Topics** · [`proposal apply`](#cmd-proposal-apply) · [`proposal change`](#group-proposal-change) · [`proposal check`](#cmd-proposal-check) · [`proposal create`](#cmd-proposal-create) · [`proposal review`](#cmd-proposal-review) · [`proposal show`](#cmd-proposal-show) · [`proposal validate`](#cmd-proposal-validate)
+
+<a id="group-proposal-change" name="group-proposal-change"></a>
+#### Command group `proposal change`
+
+Edit the individual operations in a draft proposal. Use `specroad proposal change --help` to browse this level.
+
+**Topics** · [`proposal change add`](#cmd-proposal-change-add) · [`proposal change move`](#cmd-proposal-change-move) · [`proposal change remove`](#cmd-proposal-change-remove) · [`proposal change update`](#cmd-proposal-change-update)
+
+<a id="group-proposal-review" name="group-proposal-review"></a>
+#### Command group `proposal review`
+
+Record the review decision on the expected proposal revision. Use `specroad proposal review --help` to browse this level.
+
+**Topics** · [Record the review decision](#cmd-proposal-review) · [`proposal review start`](#cmd-proposal-review-start)
+
+<a id="cmd-change-apply" name="cmd-change-apply"></a>
+#### `specroad change apply`
+
+Use the native plan file you reviewed and compare its preconditions with current project state. Preview before publication and retain the transaction result. On a conflict, inspect the changed input before planning again.
+
+**Usage** `specroad change apply --actor-id <actor-id> --actor-type <actor-type> <plan_file> [options]`
+
+**Example**
+
+```sh
+specroad change apply --actor-type human --actor-id author --dry-run change-plan.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `plan_file` (required) | File containing the native change plan and its preconditions. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: unchanged plan, complete inventory, native writer. Publishes normative project changes through the native writer. Structured command ID `change.apply`, result schema `native-authoring-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-create" name="cmd-proposal-create"></a>
+#### `specroad proposal create`
+
+State the intended change and rationale and identify the author. A draft can be inspected before any of its proposed operations are published. Retain the proposal ID and revision for edits.
+
+**Usage** `specroad proposal create --actor-id <actor-id> --actor-type <actor-type> --rationale <rationale> --title <title> [options]`
+
+**Example**
+
+```sh
+specroad proposal create --actor-type human --actor-id author --title 'Explicit proposal' --rationale 'Requested change' --dry-run
+```
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: original contexts, native ordered plan, guarded writer. Publishes normative project changes through the native writer. Structured command ID `proposal.create`, result schema `proposal-authoring-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--rationale`](#opt-rationale), [`--title`](#opt-title)
+- Optional · [`--base-scope`](#opt-base-scope), [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--model-provenance`](#opt-model-provenance), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--rationale` (proposal and relation edits record the reason) · `--title` (proposal create names the draft).
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-change-add" name="cmd-proposal-change-add"></a>
+#### `specroad proposal change add`
+
+Provide one prepared operation file and the current proposal revision. The recorded change gets its own identity within the proposal. Use `proposal show` to confirm its place in the sequence.
+
+**Usage** `specroad proposal change add --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> --operation <operation> <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal change add --actor-type human --actor-id author --expected-revision 1 --operation operation.json --dry-run SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: original contexts, native ordered plan, guarded writer. Publishes normative project changes through the native writer. Structured command ID `proposal.change.add`, result schema `proposal-authoring-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--operation`](#opt-operation)
+- Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--position`](#opt-position), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-change-update" name="cmd-proposal-change-update"></a>
+#### `specroad proposal change update`
+
+Use the operation’s change ID inside the identified proposal and supply the replacement operation. Bind the current proposal revision so another editor’s changes cannot be overwritten unnoticed.
+
+**Usage** `specroad proposal change update --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> --operation <operation> <proposal> <change_id> [options]`
+
+**Example**
+
+```sh
+specroad proposal change update --actor-type human --actor-id author --expected-revision 1 --operation operation.json --dry-run SR-PROP-00000000000000000000000000 CHG-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+| `change_id` (required) | Identity of the change inside this proposal. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: original contexts, native ordered plan, guarded writer. Publishes normative project changes through the native writer. Structured command ID `proposal.change.update`, result schema `proposal-authoring-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--operation`](#opt-operation)
+- Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-change-remove" name="cmd-proposal-change-remove"></a>
+#### `specroad proposal change remove`
+
+Identify the change by its own ID and bind the proposal revision. Removing it changes the draft operation list. Recheck later operations for references to something this one would have created.
+
+**Usage** `specroad proposal change remove --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> <proposal> <change_id> [options]`
+
+**Example**
+
+```sh
+specroad proposal change remove --actor-type human --actor-id author --expected-revision 1 --dry-run SR-PROP-00000000000000000000000000 CHG-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+| `change_id` (required) | Identity of the change inside this proposal. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: original contexts, native ordered plan, guarded writer. Publishes normative project changes through the native writer. Structured command ID `proposal.change.remove`, result schema `proposal-authoring-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
+- Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-change-move" name="cmd-proposal-change-move"></a>
+#### `specroad proposal change move`
+
+Set the change’s zero-based position within its proposal. Execution order matters when operations depend on earlier results. Inspect the new sequence and check it again before opening review.
+
+**Usage** `specroad proposal change move --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> --position <position> <proposal> <change_id> [options]`
+
+**Example**
+
+```sh
+specroad proposal change move --actor-type human --actor-id author --expected-revision 1 --position 0 --dry-run SR-PROP-00000000000000000000000000 CHG-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+| `change_id` (required) | Identity of the change inside this proposal. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: original contexts, native ordered plan, guarded writer. Publishes normative project changes through the native writer. Structured command ID `proposal.change.move`, result schema `proposal-authoring-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--position`](#opt-position)
+- Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-show" name="cmd-proposal-show"></a>
+#### `specroad proposal show`
+
+Read the proposal’s current revision, operation sequence and review state together. Use the returned revision for the next guarded edit or review action.
+
+**Usage** `specroad proposal show <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal show SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires readable project data. Inputs: original contexts, current host verifier. Reads the selected inputs. Structured command ID `proposal.show`, result schema `proposal-show-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-validate" name="cmd-proposal-validate"></a>
+#### `specroad proposal validate`
+
+Inspect the proposal’s formal structure and stored bindings. Follow with `proposal check` when you also need to know whether the changes fit the current project and gates.
+
+**Usage** `specroad proposal validate <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal validate SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires readable project data. Inputs: proposal original, complete native basis. Reads the selected inputs. Structured command ID `proposal.validate`, result schema `proposal-validation-v1`.
+
+**Output formats** · `pretty`, `json`, `sarif`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-check" name="cmd-proposal-check"></a>
+#### `specroad proposal check`
+
+Check the current draft against its live project context. Resolve stale references, blocked operations or missing gates before requesting a review decision on that revision.
+
+**Usage** `specroad proposal check <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal check SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires readable project data. Inputs: proposal original, complete native basis. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `proposal.check`, result schema `proposal-check-v1`.
+
+**Output formats** · `pretty`, `json`, `sarif`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--keep-workspace`](#opt-keep-workspace)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-review-start" name="cmd-proposal-review-start"></a>
+#### `specroad proposal review start`
+
+Open review only when the ordered changes and bindings are ready to inspect. Supply the expected revision. Record the subsequent decision against the revision visible to the reviewer.
+
+**Usage** `specroad proposal review start --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal review start --expected-revision 1 --actor-type human --actor-id author --dry-run SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, fresh check, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.review.start`, result schema `proposal-review-start-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
+- Optional · [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-review" name="cmd-proposal-review"></a>
+#### `specroad proposal review`
+
+Record the actual decision on the reviewed proposal revision and attach a comment when useful. A request labelled human does not provide authority by itself. Use `proposal show` to confirm the recorded state.
+
+**Usage** `specroad proposal review --actor-id <actor-id> --actor-type <actor-type> --decision <decision> --expected-revision <expected-revision> <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal review --expected-revision 2 --decision approved --actor-type human --actor-id reviewer --dry-run SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, human decision, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.review`, result schema `proposal-review-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--decision`](#opt-decision), [`--expected-revision`](#opt-expected-revision)
+- Optional · [`--comment`](#opt-comment), [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--decision` (review commands record the decision taken, approved / rejected / withdrawn).
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-apply" name="cmd-proposal-apply"></a>
+#### `specroad proposal apply`
+
+Select the reviewed revision and verify that the human decisions and host authority are still current. Preview first. Retain the resulting receipt and created or changed identities after successful publication.
+
+**Usage** `specroad proposal apply --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> <proposal> [options]`
+
+**Example**
+
+```sh
+specroad proposal apply --expected-revision 3 --actor-type human --actor-id publisher --dry-run SR-PROP-00000000000000000000000000
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `proposal` (required) | Identity of the proposal to inspect or edit. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, current human reviews, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.apply`, result schema `proposal-apply-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
+- Optional · [`--checked-work`](#opt-checked-work), [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-exchange" name="family-exchange"></a>
+### 5.8 Bundles, export and import
+
+Choose native transport when preserving a project or runtime, and interchange when another tool needs mapped data.
+
+- [**bundle**](#group-bundle) — Package, verify and extract a project or a declared subset.
+  - [`create`](#cmd-bundle-create) · [`verify`](#cmd-bundle-verify) · [`extract`](#cmd-bundle-extract)
+- [`export`](#cmd-export)
+- [**import**](#group-import) — Plan and apply an import of external project data.
+  - [`plan`](#cmd-import-plan) · [`apply`](#cmd-import-apply)
+
+<a id="group-bundle" name="group-bundle"></a>
+#### Command group `bundle`
+
+Package, verify and extract a project or a declared subset. Use `specroad bundle --help` to browse this level.
+
+**Topics** · [`bundle create`](#cmd-bundle-create) · [`bundle extract`](#cmd-bundle-extract) · [`bundle verify`](#cmd-bundle-verify)
+
+<a id="group-import" name="group-import"></a>
+#### Command group `import`
+
+Plan and apply an import of external project data. Use `specroad import --help` to browse this level.
+
+**Topics** · [`import apply`](#cmd-import-apply) · [`import plan`](#cmd-import-plan)
+
+<a id="cmd-bundle-create" name="cmd-bundle-create"></a>
+#### `specroad bundle create`
+
+Choose a complete or partial scope according to what the recipient needs. For an AI round trip, use the explicit outbound or return profile with trusted runtime identities and the reference package. Retain the archive’s full digest.
+
+**Usage** `specroad bundle create [options]`
+
+**Examples**
+
+```sh
+specroad bundle create --scope project --output generated/project.zip --format json
+specroad bundle create --profile ai-runtime --direction outbound --project /project --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 1111111111111111111111111111111111111111111111111111111111111111 --specroad-pyz /trusted/specroad.pyz --specroad-pyz-sha256 2222222222222222222222222222222222222222222222222222222222222222 --output-root /output --output outbound.zip
+specroad bundle create --profile ai-runtime --direction return --project /sandbox/project --reference /sandbox/reference/outbound.zip --expected-sha256 1111111111111111111111111111111111111111111111111111111111111111 --proposal /sandbox/proposal.json --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 2222222222222222222222222222222222222222222222222222222222222222 --output-root /output --output return.zip
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project inventory, completed receipt inventory. Creates the declared output outside the normative project data. Structured command ID `bundle.create`, result schema `bundle-create-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--profile ai-runtime --direction outbound` | Requires readable project data. The bound Git repository and required objects must be available. Inputs: explicit runtime hashes, registered repository, complete project and receipts, external output, safe reference contract 1. Publishes a transport package and its bound handoff data. External effects: external_work_directory. Result `bundle-create-v1`. |
+| `--profile ai-runtime --direction return` | Requires readable project data. Inputs: original outbound, explicit proposal, external runtime hash, external output. Creates the declared output outside the normative project data. Result `proposal-return-export-v1`. |
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--direction`](#opt-direction), [`--document`](#opt-document), [`--exclude-operational-receipts`](#opt-exclude-operational-receipts), [`--expected-sha256`](#opt-expected-sha256), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--patchharbor-pyz`](#opt-patchharbor-pyz), [`--patchharbor-pyz-sha256`](#opt-patchharbor-pyz-sha256), [`--profile`](#opt-profile), [`--proposal`](#opt-proposal), [`--reference`](#opt-reference), [`--release`](#opt-release), [`--runtime-profile`](#opt-runtime-profile), [`--scope`](#opt-scope), [`--specroad-pyz`](#opt-specroad-pyz), [`--specroad-pyz-sha256`](#opt-specroad-pyz-sha256)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+**Values in this command** · `--profile` (repeatable) · `--scope` (exchange selects the transport population, project / document / release).
+
+[Back to Bundles, export and import](#family-exchange)
+
+<a id="cmd-bundle-verify" name="cmd-bundle-verify"></a>
+#### `specroad bundle verify`
+
+Verify the original bytes before extraction. Check the declared scope, closure, expected digest and, for transported runtimes, the appropriate trust inputs. An intact partial archive can still omit records outside its boundary.
+
+**Usage** `specroad bundle verify <file> [options]`
+
+**Examples**
+
+```sh
+specroad bundle verify --format json project.zip
+specroad bundle verify --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 0000000000000000000000000000000000000000000000000000000000000000 --runtime-workspace /scratch/new-verification /input/outbound.zip
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `file` (required) | Path of the existing input file named in the example. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit bundle input, optional external hash. Reads the selected inputs. Structured command ID `bundle.verify`, result schema `bundle-verify-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--profile ai-runtime` | Requires readable explicit inputs. Inputs: explicit handoff, standalone runtime hash, external private workspace, complete native reference and project. Creates the declared output outside the normative project data. Write access: runtime_workspace. Result `ai-runtime-verify-v1`. |
+
+**Options for this command**
+
+- Optional · [`--expected-sha256`](#opt-expected-sha256), [`--patchharbor-pyz`](#opt-patchharbor-pyz), [`--patchharbor-pyz-sha256`](#opt-patchharbor-pyz-sha256), [`--profile`](#opt-profile), [`--runtime-workspace`](#opt-runtime-workspace)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--profile` (repeatable).
+
+[Back to Bundles, export and import](#family-exchange)
+
+<a id="cmd-bundle-extract" name="cmd-bundle-extract"></a>
+#### `specroad bundle extract`
+
+Select a fresh destination and verify the source archive and declared scope. Inspect the extracted project or runtime workspace before passing it on. Keep the original archive for checks and any bound return.
+
+**Usage** `specroad bundle extract --output <output> <file> [options]`
+
+**Examples**
+
+```sh
+specroad bundle extract --output project --format json project.zip
+specroad bundle extract --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 0000000000000000000000000000000000000000000000000000000000000000 --runtime-workspace /scratch/new-verification --output /sandbox/new-project /input/outbound.zip
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `file` (required) | Path of the existing input file named in the example. |
+
+**Inputs and effects.** Requires a suitable destination and access to its parent directory. Inputs: verified bundle input, target directory. Creates a new root at the selected destination. Write access: output. Structured command ID `bundle.extract`, result schema `bundle-extract-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--profile ai-runtime` | Requires a suitable destination and access to its parent directory. Inputs: explicit handoff, standalone runtime hash, external private workspace, complete native reference and project. Creates a new root at the selected destination. Write access: output, runtime_workspace. Result `ai-runtime-extract-v1`. |
+
+**Options for this command**
+
+- Required · [`--output`](#opt-output)
+- Optional · [`--expected-sha256`](#opt-expected-sha256), [`--patchharbor-pyz`](#opt-patchharbor-pyz), [`--patchharbor-pyz-sha256`](#opt-patchharbor-pyz-sha256), [`--profile`](#opt-profile), [`--runtime-workspace`](#opt-runtime-workspace)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--profile` (repeatable).
+
+[Back to Bundles, export and import](#family-exchange)
+
+<a id="cmd-export" name="cmd-export"></a>
+#### `specroad export`
+
+Choose an interchange format and, where required, an identified mapping and its digest. Review loss information and keep that mapping with the exported data. To make a readable plan file, use `render --plan`.
+
+**Usage** `specroad export <exchange_format> [options]`
+
+**Example**
+
+```sh
+specroad export --scope project --output generated/exchange.ndjson --mapping example:export@1.0.0 --mapping-sha256 3dace6b5a437068945ec537d7d9c4035f17a61ff0400b21f39a3321c8d2ed84c --format json ndjson
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `exchange_format` (required) | Interchange format of the exported file. Choices: `reqif`, `reqifz`, `csv`, `ndjson`. |
+
+**Inputs and effects.** Requires readable project data. Inputs: project configuration, current project inventory, scope and exact mapping bindings. Creates the declared output outside the normative project data. Structured command ID `export`, result schema `exchange-export-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--boundary-policy`](#opt-boundary-policy), [`--configuration`](#opt-configuration), [`--csv-profile`](#opt-csv-profile), [`--csv-profile-sha256`](#opt-csv-profile-sha256), [`--document`](#opt-document), [`--fail-on-loss`](#opt-fail-on-loss), [`--include-attachments`](#opt-include-attachments), [`--mapping`](#opt-mapping), [`--mapping-sha256`](#opt-mapping-sha256), [`--max-archive-bytes`](#opt-max-archive-bytes), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--profile`](#opt-profile), [`--query`](#opt-query), [`--release`](#opt-release), [`--scope`](#opt-scope), [`--xml-limits`](#opt-xml-limits)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+**Values in this command** · `--boundary-policy` (closed / partial) · `--profile` (repeatable) · `--scope` (exchange selects the transport population, project / document / query / release).
+
+[Back to Bundles, export and import](#family-exchange)
+
+<a id="cmd-import-plan" name="cmd-import-plan"></a>
+#### `specroad import plan`
+
+Provide the source file, its format and accompanying metadata. Review mapping, candidates and losses without publishing records. Keep the plan and the exact source bytes for the apply step.
+
+**Usage** `specroad import plan --metadata <metadata> <import_format> <input> [options]`
+
+**Example**
+
+```sh
+specroad import plan --metadata import-request.json --format json csv source.csv
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `import_format` (required) | Format of the supplied import source. Choices: `csv`, `ndjson`, `reqif`, `reqifz`. |
+| `input` (required) | Path of the existing interchange source. |
+
+**Inputs and effects.** Requires readable project data. Inputs: actual source bytes, complete native target, current inputs. Creates the declared output outside the normative project data. Structured command ID `import.plan`, result schema `raw-import-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--metadata`](#opt-metadata)
+- Optional · [`--fail-on-change`](#opt-fail-on-change), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Bundles, export and import](#family-exchange)
+
+<a id="cmd-import-apply" name="cmd-import-apply"></a>
+#### `specroad import apply`
+
+Supply the reviewed plan, its full digest, original source and metadata. A change to any bound input calls for a new plan. Check the publication result and inspect affected native records after success.
+
+**Usage** `specroad import apply --actor-id <actor-id> --actor-type <actor-type> --expected-plan-sha256 <expected-plan-sha256> --metadata <metadata> --plan <plan> <import_format> <input> [options]`
+
+**Example**
+
+```sh
+specroad import apply --metadata import-request.json --format json --plan import-plan.json --expected-plan-sha256 0000000000000000000000000000000000000000000000000000000000000000 --actor-type human --actor-id author --dry-run csv source.csv
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `import_format` (required) | Format of the supplied import source. Choices: `csv`, `ndjson`, `reqif`, `reqifz`. |
+| `input` (required) | Path of the existing interchange source. |
+
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: actual source bytes, complete native target, current inputs. Publishes normative project changes through the native writer. Structured command ID `import.apply`, result schema `raw-import-execution-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--metadata`](#opt-metadata), [`--plan`](#opt-plan)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Bundles, export and import](#family-exchange)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-integration" name="family-integration"></a>
+### 5.9 Merge and migration
+
+Reconcile independent revisions or explicitly change the project data format.
+
+- [**merge**](#group-merge) — Plan, resolve and apply a native three-way project merge.
+  - [`plan`](#cmd-merge-plan) · [`conflicts`](#cmd-merge-conflicts) · [`resolve`](#cmd-merge-resolve) · [`apply`](#cmd-merge-apply)
+- [**migrate**](#group-migrate) — Plan, execute and independently verify a supported data-format migration.
+  - [`plan`](#cmd-migrate-plan) · [`apply`](#cmd-migrate-apply) · [`verify`](#cmd-migrate-verify)
+
+<a id="group-merge" name="group-merge"></a>
+#### Command group `merge`
+
+Plan, resolve and apply a native three-way project merge. Use `specroad merge --help` to browse this level.
+
+**Topics** · [`merge apply`](#cmd-merge-apply) · [`merge conflicts`](#cmd-merge-conflicts) · [`merge plan`](#cmd-merge-plan) · [`merge resolve`](#cmd-merge-resolve)
+
+<a id="group-migrate" name="group-migrate"></a>
+#### Command group `migrate`
+
+Plan, execute and independently verify a supported data-format migration. Use `specroad migrate --help` to browse this level.
+
+**Topics** · [`migrate apply`](#cmd-migrate-apply) · [`migrate plan`](#cmd-migrate-plan) · [`migrate verify`](#cmd-migrate-verify)
+
+<a id="cmd-merge-plan" name="cmd-merge-plan"></a>
+#### `specroad merge plan`
+
+Prepare the common ancestor, local side, incoming side and history before the three-way comparison. Preserve the resulting plan and source bindings while reviewing conflicts.
+
+**Usage** `specroad merge plan [options]`
+
+**Example**
+
+```sh
+specroad merge plan --base /base --ours /ours --theirs /theirs --history /inputs/history.json --plan-id MP-00000000000000000000000000
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: sealed source bindings. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `merge.plan`, result schema `merge-plan-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--change-plan-id`](#opt-change-plan-id), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--for-apply`](#opt-for-apply), [`--history`](#opt-history), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--plan-id`](#opt-plan-id), [`--planned-at`](#opt-planned-at), [`--request-id`](#opt-request-id), [`--resolutions`](#opt-resolutions), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+**Values in this command** · `--base-kind` (local / git / baseline / bundle) · `--ours-kind` (local / git / baseline / bundle) · `--theirs-kind` (local / git / baseline / bundle).
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-merge-conflicts" name="cmd-merge-conflicts"></a>
+#### `specroad merge conflicts`
+
+Use the original merge plan to enumerate distinct conflicts and their IDs. Review the affected native values and dependencies before selecting resolutions. An empty conflict list still leaves publication checks to perform.
+
+**Usage** `specroad merge conflicts <merge_plan> [options]`
+
+**Example**
+
+```sh
+specroad merge conflicts --format json /plans/merge.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `merge_plan` (required) | Path to the native three-way merge plan. |
+
+**Inputs and effects.** Requires readable explicit inputs. Reads the selected inputs. Structured command ID `merge.conflicts`, result schema `merge-conflicts-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-merge-resolve" name="cmd-merge-resolve"></a>
+#### `specroad merge resolve`
+
+Bind the plan digest, conflict ID, resolution input and actual decision time. Select a permitted side or supply the explicit replacement as appropriate. Record the resolution and use the updated output for further decisions.
+
+**Usage** `specroad merge resolve --actor-id <actor-id> --actor-type <actor-type> --conflict <conflict> --expected-plan-sha256 <expected-plan-sha256> --inputs <inputs> --resolved-at <resolved-at> <merge_plan> [options]`
+
+**Example**
+
+```sh
+specroad merge resolve --format json --conflict MC-0000000000000000000000000000000000000000000000000000000000000000 --take ours --inputs /plans/inputs.json --expected-plan-sha256 0000000000000000000000000000000000000000000000000000000000000000 --actor-type human --actor-id example-operator --resolved-at 2026-01-01T00:00:00Z /plans/merge.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `merge_plan` (required) | Path to the native three-way merge plan. |
+
+**Inputs and effects.** Requires readable explicit inputs. Creates the declared output outside the normative project data. Structured command ID `merge.resolve`, result schema `merge-resolve-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--conflict`](#opt-conflict), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--inputs`](#opt-inputs), [`--resolved-at`](#opt-resolved-at)
+- Optional · [`--take`](#opt-take), [`--value`](#opt-value)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--take` (ours / theirs / base).
+
+**Mutually exclusive** · `--take` / `--value`.
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-merge-apply" name="cmd-merge-apply"></a>
+#### `specroad merge apply`
+
+Publish only the resolved plan whose source bindings and backup you have checked. Preview the transaction on the intended local target. Retain the result and backup for later verification or recovery.
+
+**Usage** `specroad merge apply --expected-plan-sha256 <expected-plan-sha256> --project <project> <merge_plan> [options]`
+
+**Example**
+
+```sh
+specroad merge apply --project /ours --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --base /base --ours /ours --theirs /theirs --backup-root /backup --backup source.zip --transaction-id merge --dry-run /plans/merge-publication.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `merge_plan` (required) | Path to the native three-way merge plan. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: bound plan, verified backup, host authority. Publishes normative project changes through the native writer. Structured command ID `merge.apply`, result schema `merge-apply-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--project`](#opt-project)
+- Optional · [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--dry-run`](#opt-dry-run), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref), [`--transaction-id`](#opt-transaction-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--base-kind` (local / git / baseline / bundle) · `--ours-kind` (local / git / baseline / bundle) · `--theirs-kind` (local / git / baseline / bundle).
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-migrate-plan" name="cmd-migrate-plan"></a>
+#### `specroad migrate plan`
+
+Identify the source project, target format and mapping inputs appropriate to that migration. Review losses and backup requirements and retain the emitted plan bytes and hashes. The target format is separate from the installed package version.
+
+**Usage** `specroad migrate plan [options]`
+
+**Example**
+
+```sh
+specroad migrate plan --project /project --to 0.2.0 --inputs-root /inputs --inputs mapping.json --actor-type human --actor-id author --planned-at 2026-11-04T00:00:00Z --plan-id CP-migration --output-root /output --output migration.json
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: original source bindings. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `migrate.plan`, result schema `migration-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--inputs`](#opt-inputs), [`--inputs-root`](#opt-inputs-root), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--plan-id`](#opt-plan-id), [`--planned-at`](#opt-planned-at), [`--request-id`](#opt-request-id), [`--to`](#opt-to)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-migrate-apply" name="cmd-migrate-apply"></a>
+#### `specroad migrate apply`
+
+Use the exact reviewed plan and its input digest with a named source backup and transaction identity. Keep both backup and report outside the project. Verify the migration before using the new data format for further authoring.
+
+**Usage** `specroad migrate apply [options]`
+
+**Example**
+
+```sh
+specroad migrate apply --project /project --to 0.2.0 --plan-root /plans --plan migration.json --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --expected-inputs-sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb --backup-root /backup --backup source.zip --transaction-id migration
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: bound plan, verified backup, host authority. Publishes normative project changes through the native writer. Structured command ID `migrate.apply`, result schema `migration-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--expected-inputs-sha256`](#opt-expected-inputs-sha256), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--expected-report-sha256`](#opt-expected-report-sha256), [`--inputs`](#opt-inputs), [`--inputs-root`](#opt-inputs-root), [`--plan`](#opt-plan), [`--plan-id`](#opt-plan-id), [`--plan-root`](#opt-plan-root), [`--planned-at`](#opt-planned-at), [`--request-id`](#opt-request-id), [`--to`](#opt-to), [`--transaction-id`](#opt-transaction-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Merge and migration](#family-integration)
+
+<a id="cmd-migrate-verify" name="cmd-migrate-verify"></a>
+#### `specroad migrate verify`
+
+Bring the same plan, inputs, backup and transaction binding plus the expected report and backup digests. Compare the recorded source and target. Missing evidence leaves the migration unverified.
+
+**Usage** `specroad migrate verify [options]`
+
+**Example**
+
+```sh
+specroad migrate verify --project /project --to 0.2.0 --plan-root /plans --plan migration.json --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --expected-inputs-sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb --backup-root /backup --backup source.zip --transaction-id migration --expected-report-sha256 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc --expected-backup-sha256 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: original source bindings. Reads the selected inputs. External effects: external_work_directory. Structured command ID `migrate.verify`, result schema `migration-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--expected-backup-sha256`](#opt-expected-backup-sha256), [`--expected-inputs-sha256`](#opt-expected-inputs-sha256), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--expected-report-sha256`](#opt-expected-report-sha256), [`--plan`](#opt-plan), [`--plan-root`](#opt-plan-root), [`--to`](#opt-to), [`--transaction-id`](#opt-transaction-id)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+[Back to Merge and migration](#family-integration)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="family-runtime" name="family-runtime"></a>
+### 5.10 Analyzers and resumable Work
+
+Run and inspect optional analysis, or continue an explicitly checkpointed operation.
+
+- [**analyzer**](#group-analyzer) — Request analyses and inspect evidence from the selected analyzer.
+  - [`list`](#cmd-analyzer-list) · [`describe`](#cmd-analyzer-describe) · [`request`](#cmd-analyzer-request) · [`run`](#cmd-analyzer-run) · [`import`](#cmd-analyzer-import) · [`show`](#cmd-analyzer-show) · [`evaluate`](#cmd-analyzer-evaluate)
+- [**work**](#group-work) — Inspect, continue or transfer a durable Work checkpoint.
+  - [`status`](#cmd-work-status) · [`resume`](#cmd-work-resume) · [`prompt`](#cmd-work-prompt) · [`export`](#cmd-work-export) · [`restore`](#cmd-work-restore) · [`cancel`](#cmd-work-cancel)
+
+<a id="group-analyzer" name="group-analyzer"></a>
+#### Command group `analyzer`
+
+Request analyses and inspect evidence from the selected analyzer. Use `specroad analyzer --help` to browse this level.
+
+**Topics** · [`analyzer describe`](#cmd-analyzer-describe) · [`analyzer evaluate`](#cmd-analyzer-evaluate) · [`analyzer import`](#cmd-analyzer-import) · [`analyzer list`](#cmd-analyzer-list) · [`analyzer request`](#cmd-analyzer-request) · [`analyzer run`](#cmd-analyzer-run) · [`analyzer show`](#cmd-analyzer-show)
+
+<a id="group-work" name="group-work"></a>
+#### Command group `work`
+
+Inspect, continue or transfer a durable Work checkpoint. Use `specroad work --help` to browse this level.
+
+**Topics** · [`work cancel`](#cmd-work-cancel) · [`work export`](#cmd-work-export) · [`work prompt`](#cmd-work-prompt) · [`work restore`](#cmd-work-restore) · [`work resume`](#cmd-work-resume) · [`work status`](#cmd-work-status)
+
+<a id="cmd-analyzer-list" name="cmd-analyzer-list"></a>
+#### `specroad analyzer list`
+
+Use this to discover analyzers and their availability in the current installation. Before assigning a job to another machine, inspect the exact analyzer and whether its optional engine is installed there.
+
+**Usage** `specroad analyzer list [options]`
+
+**Example**
+
+```sh
+specroad analyzer list
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit inputs. Reads the selected inputs. Structured command ID `analyzer.list`, result schema `analyzer-directory-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--fail-on`](#opt-fail-on), [`--inputs`](#opt-inputs), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-describe" name="cmd-analyzer-describe"></a>
+#### `specroad analyzer describe`
+
+Pass an analyzer ID from the inventory. Check its compatible inputs and engine prerequisites before preparing a request. Separate an unavailable package from a valid run with an undetermined classification.
+
+**Usage** `specroad analyzer describe <id> [options]`
+
+**Example**
+
+```sh
+specroad analyzer describe specroad.py3langid
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `id` (required) | Identity of the item to inspect in the selected scope. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit inputs. Reads the selected inputs. Structured command ID `analyzer.describe`, result schema `analyzer-directory-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--fail-on`](#opt-fail-on), [`--inputs`](#opt-inputs), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-request" name="cmd-analyzer-request"></a>
+#### `specroad analyzer request`
+
+Choose an analyzer and bind the intended input population and context. Retain the request used for the run, especially if a separate host will compute the observations.
+
+**Usage** `specroad analyzer request [options]`
+
+**Example**
+
+```sh
+specroad analyzer request --analyzer specroad.py3langid
+```
+
+**Inputs and effects.** Requires readable project data. Inputs: original work bindings. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `analyzer.request`, result schema `analyzer-request-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--analysis-id`](#opt-analysis-id), [`--analyzer`](#opt-analyzer), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--field`](#opt-field), [`--inputs`](#opt-inputs), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--strict`](#opt-strict), [`--subject`](#opt-subject)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+**Values in this command** · `--analyzer` (repeatable) · `--fail-on` (error / warning) · `--field` (repeatable) · `--subject` (repeatable).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-run" name="cmd-analyzer-run"></a>
+#### `specroad analyzer run`
+
+Execute the selected analyzer from its bound request or through the direct project form. Keep observations, provenance and diagnostics together. An undetermined language is a legitimate result for inconclusive input.
+
+**Usage** `specroad analyzer run [options]`
+
+**Examples**
+
+```sh
+specroad analyzer run --request request.json
+specroad analyzer run --request request.json --project project
+```
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: original work bindings. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `analyzer.run`, result schema `analyzer-package-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--project or a direct --analyzer request` | Requires readable project data. Inputs: original work bindings. Creates the declared output outside the normative project data. External effects: external_work_directory. Result `analyzer-package-v1`. |
+
+**Options for this command**
+
+- Optional · [`--analysis-id`](#opt-analysis-id), [`--analyzer`](#opt-analyzer), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--field`](#opt-field), [`--inputs`](#opt-inputs), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--request`](#opt-request), [`--strict`](#opt-strict), [`--subject`](#opt-subject)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+
+**Values in this command** · `--analyzer` (repeatable) · `--fail-on` (error / warning) · `--field` (repeatable) · `--subject` (repeatable).
+
+**Mutually exclusive** · `--analysis-id` / `--request` · `--analyzer` / `--request` · `--configuration` / `--request` · `--field` / `--request` · `--inputs` / `--request` · `--request` / `--subject`.
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-import" name="cmd-analyzer-import"></a>
+#### `specroad analyzer import`
+
+Use the external result file and the required original bindings. Inspect authenticity, identity and reported completeness before using the observations as project evidence.
+
+**Usage** `specroad analyzer import <file> [options]`
+
+**Examples**
+
+```sh
+specroad analyzer import report.json
+specroad analyzer import --project project report.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `file` (required) | Path of the existing input file named in the example. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit inputs. Creates the declared output outside the normative project data. Structured command ID `analyzer.import`, result schema `analyzer-inspection-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--project` | Requires readable project data. Inputs: explicit inputs. Creates the declared output outside the normative project data. Result `analyzer-inspection-v1`. |
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--inputs`](#opt-inputs), [`--output`](#opt-output), [`--output-root`](#opt-output-root), [`--request`](#opt-request), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-show" name="cmd-analyzer-show"></a>
+#### `specroad analyzer show`
+
+Open a saved result to see the observations and their provenance. Use this for inspection of what actually ran, including any unavailable or inconclusive inputs.
+
+**Usage** `specroad analyzer show <file> [options]`
+
+**Examples**
+
+```sh
+specroad analyzer show report.json
+specroad analyzer show --project project report.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `file` (required) | Path of the existing input file named in the example. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit inputs. Reads the selected inputs. Structured command ID `analyzer.show`, result schema `analyzer-inspection-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--project` | Requires readable project data. Inputs: explicit inputs. Reads the selected inputs. Result `analyzer-inspection-v1`. |
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--inputs`](#opt-inputs), [`--request`](#opt-request), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-analyzer-evaluate" name="cmd-analyzer-evaluate"></a>
+#### `specroad analyzer evaluate`
+
+Supply the actual result files and any explicit evaluation inputs. Retain the scope, denominators and policy behind the evaluation so results from different corpora or builds are not accidentally compared.
+
+**Usage** `specroad analyzer evaluate <files>... [options]`
+
+**Examples**
+
+```sh
+specroad analyzer evaluate report.json
+specroad analyzer evaluate --project project report.json
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `files` (required, repeatable) | One or more analyzer result files to evaluate together. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: explicit inputs. Reads the selected inputs. Structured command ID `analyzer.evaluate`, result schema `analyzer-inspection-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+| Invocation variant | Prerequisites and effect |
+| --- | --- |
+| `--project` | Requires readable project data. Inputs: explicit inputs. Reads the selected inputs. Result `analyzer-inspection-v1`. |
+
+**Options for this command**
+
+- Optional · [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--inputs`](#opt-inputs), [`--request`](#opt-request), [`--strict`](#opt-strict)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+**Values in this command** · `--fail-on` (error / warning).
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-status" name="cmd-work-status"></a>
+#### `specroad work status`
+
+Inspect a specific external checkpoint directory. Record its state, progress, pending boundary and permitted next action before deciding whether to resume, export or cancel.
+
+**Usage** `specroad work status <work_dir> [options]`
+
+**Example**
+
+```sh
+specroad work status /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `work_dir` (required) | External directory of the existing Work checkpoint. |
+
+**Inputs and effects.** Requires readable explicit inputs. Operates on an explicit external Work directory or package. Structured command ID `work.status`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-resume" name="cmd-work-resume"></a>
+#### `specroad work resume`
+
+Supply the original sealed checkpoint and any required live project binding. A successful step can still return exit 8 while work remains. Keep advancing only when the result requests continuation.
+
+**Usage** `specroad work resume <work_dir> [options]`
+
+**Example**
+
+```sh
+specroad work resume /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `work_dir` (required) | External directory of the existing Work checkpoint. |
+
+**Inputs and effects.** Requires readable explicit inputs. Inputs: original work bindings. Operates on an explicit external Work directory or package. External effects: external_work_directory. Structured command ID `work.resume`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-prompt" name="cmd-work-prompt"></a>
+#### `specroad work prompt`
+
+Generate a bounded handoff description from a checkpoint. Treat its contents as data for the next operator and verify the actual checkpoint and permitted actions independently of the prompt text.
+
+**Usage** `specroad work prompt <work_dir> [options]`
+
+**Example**
+
+```sh
+specroad work prompt /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `work_dir` (required) | External directory of the existing Work checkpoint. |
+
+**Inputs and effects.** Requires readable explicit inputs. Operates on an explicit external Work directory or package. Structured command ID `work.prompt`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Optional · [`--max-prompt-chars`](#opt-max-prompt-chars)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-export" name="cmd-work-export"></a>
+#### `specroad work export`
+
+Choose an external destination and preserve the package digest. Transfer the package together with the build and project identities needed to resume it at the destination.
+
+**Usage** `specroad work export --output <output> <work_dir> [options]`
+
+**Example**
+
+```sh
+specroad work export --output /external/output /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `work_dir` (required) | External directory of the existing Work checkpoint. |
+
+**Inputs and effects.** Requires readable explicit inputs. Operates on an explicit external Work directory or package. Structured command ID `work.export`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--output`](#opt-output)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-restore" name="cmd-work-restore"></a>
+#### `specroad work restore`
+
+Open a verified Work package into a fresh destination. Inspect the restored state before resuming and make the required project or checked inputs available there.
+
+**Usage** `specroad work restore --output <output> <file> [options]`
+
+**Example**
+
+```sh
+specroad work restore --output /external/output /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `file` (required) | Path of the existing input file named in the example. |
+
+**Inputs and effects.** Requires readable explicit inputs. Operates on an explicit external Work directory or package. Structured command ID `work.restore`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--output`](#opt-output)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+<a id="cmd-work-cancel" name="cmd-work-cancel"></a>
+#### `specroad work cancel`
+
+Provide a reason for ending this checkpoint operation. Inspect current status first and keep required evidence before cancellation. This acts on the selected Work operation, not on unrelated project records.
+
+**Usage** `specroad work cancel --reason <reason> <work_dir> [options]`
+
+**Example**
+
+```sh
+specroad work cancel --reason 'Explicitly cancel pending preparation' /external/work
+```
+
+| Positional argument | Meaning |
+| --- | --- |
+| `work_dir` (required) | External directory of the existing Work checkpoint. |
+
+**Inputs and effects.** Requires readable explicit inputs. Operates on an explicit external Work directory or package. Structured command ID `work.cancel`, result schema `work-command-v1`.
+
+**Output formats** · `pretty`, `json`. Default `pretty`.
+
+**Options for this command**
+
+- Required · [`--reason`](#opt-reason)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
+
+[Back to Analyzers and resumable Work](#family-runtime)
+
+[Command reference](#command-reference) · [Contents](#contents)
+
+<a id="option-reference" name="option-reference"></a>
+## 6. Option and input-field reference
+
+Options are scoped to a command. Follow the links in chapter 5 to see which are accepted together. The same spelling can select a record in one command and define an artifact field in another. Required flags, positional arguments, value restrictions and exclusions are listed with the command.
+
+<a id="option-groups" name="option-groups"></a>
+### Options by task
+
+- [Display, discovery and policy](#options-display-discovery-and-policy)
+- [Finding, projecting and comparing records](#options-finding-projecting-and-comparing-records)
+- [Authoring, ownership and revisions](#options-authoring-ownership-and-revisions)
+- [Files, formats and exchange](#options-files-formats-and-exchange)
+- [Three-way merge, migration and transaction bindings](#options-three-way-merge-migration-and-transaction-bindings)
+- [Analyzers, resource budgets and Work](#options-analyzers-resource-budgets-and-work)
+- [Artifact draft fields, indexed by switch](#artifact-fields)
+- [Required fields for each artifact kind](#artifact-kinds)
+
+<a id="options-display-discovery-and-policy" name="options-display-discovery-and-policy"></a>
+#### Display, discovery and policy
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-format" name="opt-format"></a>`--format` (value) | Select the result on stdout. Pretty is the default. Use JSON for the complete envelope and SARIF only on the commands that advertise it. An exported file has its own format independent of this switch. |
+| <a id="opt-no-color" name="opt-no-color"></a>`--no-color` (switch) | Keep the same pretty layout without ANSI color sequences. Useful for a text log or accessible terminal. JSON output already has no terminal styling. |
+| <a id="opt-quiet" name="opt-quiet"></a>`--quiet` (switch) | Reduce incidental progress and decoration during unattended runs. Continue to check the process exit code and the structured result. |
+| <a id="opt-project" name="opt-project"></a>`--project` (value) | Point project discovery at a specific root. Set it in scripts that start outside that root. Some otherwise offline commands use a different contract when this option requests live project binding. |
+| <a id="opt-profile" name="opt-profile"></a>`--profile` (value) | On initialization, choose the registered project profile for the seeded resources. On transport commands, the ai-runtime profile selects a different archive protocol with additional inputs. |
+| <a id="opt-for-command" name="opt-for-command"></a>`--for-command` (value) | Ask environment check about the prerequisites of one named command. Use its registered identity and review the individual results before acting. |
+| <a id="opt-for-apply" name="opt-for-apply"></a>`--for-apply` (switch) | Include publication prerequisites in the environment check. This helps diagnose a blocked installation before asking an authorized host to write. |
+| <a id="opt-strict" name="opt-strict"></a>`--strict` (switch) | Use the stricter diagnostic policy for this check. Read the resulting diagnostics and exit code. Use only combinations permitted on the selected command. |
+| <a id="opt-fail-on" name="opt-fail-on"></a>`--fail-on` (value) | Choose which severity should fail a completed check. A warning threshold can fail a run that returns valid data and findings. Keep those findings when collecting the result. |
+| <a id="opt-fail-on-change" name="opt-fail-on-change"></a>`--fail-on-change` (switch) | Use in an automated supported check or preview when detected changes should signal policy failure. It does not publish the proposed edits. |
+| <a id="opt-partial" name="opt-partial"></a>`--partial` (switch) | Request deliberately bounded validation. Keep the boundaries and the completeness indicator with any report produced from it. |
+| <a id="opt-changed-only" name="opt-changed-only"></a>`--changed-only` (switch) | Resolve and check the explicit change set against the comparison source. A finding outside that scope may remain undiscovered. |
+| <a id="opt-check" name="opt-check"></a>`--check` (switch) | On format, inspect canonical representation without rewriting. Combine with the applicable change policy if a pipeline must flag representation drift. |
+| <a id="opt-force" name="opt-force"></a>`--force` (switch) | Request explicit Force handling for an operation that supports an override. Review what was overridden and why. Integrity, authority and required human decisions continue to be checked. |
+| <a id="opt-force-reason" name="opt-force-reason"></a>`--force-reason` (value) | Record a meaningful explanation for the requested override. Keep the diagnostic, owner bindings and reason together for later inspection. |
+| <a id="opt-force-owner" name="opt-force-owner"></a>`--force-owner` (value) | Bind an affected owner when Force targets existing operational state. Repeat for distinct owners using the recorded path and original digest as `PATH=SHA256` using paths permitted by the command contract. |
+
+<a id="options-finding-projecting-and-comparing-records" name="options-finding-projecting-and-comparing-records"></a>
+#### Finding, projecting and comparing records
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-filter" name="opt-filter"></a>`--filter` (value) | For query, repeat a path to an SRX JSON predicate for each additional condition. Relative paths start at the working directory. Each predicate must evaluate to Boolean. An artifact draft can instead have an embedded filter field. |
+| <a id="opt-sort" name="opt-sort"></a>`--sort` (value) | For query, use a sort key with optional `:asc` or `:desc`, for example `--sort id:asc`. Repeat to add ordering keys. Without an explicit sort the order is artifact type then ID. A stored view can have its own structured sort field. |
+| <a id="opt-owner" name="opt-owner"></a>`--owner` (value) | In query, select records by recorded owner. Repeat the flag to select alternatives. In an artifact draft this is a field describing responsibility. |
+| <a id="opt-implementation-status" name="opt-implementation-status"></a>`--implementation-status` (value) | In query, select the stored implementation state of the artifact. Use it alongside current evidence if the question is what has actually been verified. |
+| <a id="opt-verification-plan-status" name="opt-verification-plan-status"></a>`--verification-plan-status` (value) | In query, select the stored planning state of verification work. This is separate from the outcome of an executed verification. |
+| <a id="opt-type" name="opt-type"></a>`--type` (value) | In a query this selects an artifact kind such as requirement. In relation add it specifies the kind of outgoing edge, which must be compatible with the endpoints. |
+| <a id="opt-maturity" name="opt-maturity"></a>`--maturity` (value) | Filter on lifecycle maturity. Compare with implementation status when reporting completion because implementation and approval track different properties. |
+| <a id="opt-tag" name="opt-tag"></a>`--tag` (value) | Select records with a specified tag. Repeat when the command accepts multiple alternatives of the same filter. |
+| <a id="opt-release" name="opt-release"></a>`--release` (value) | Restrict the analysis to the chosen release identity. Keep the release and any configuration selections in scope when citing coverage. |
+| <a id="opt-configuration" name="opt-configuration"></a>`--configuration` (value) | Choose a native configuration record for evaluation or a configured scope. Retrieve its current identity and revision before interpreting the result. |
+| <a id="opt-subject" name="opt-subject"></a>`--subject` (value) | Select the verification subject to evaluate. Use a project identity and inspect its coverage context before generalizing the result. |
+| <a id="opt-verification-result" name="opt-verification-result"></a>`--verification-result` (value) | Filter on the recorded verification outcome. Inspect the evidence and its currency before calling the outcome current. |
+| <a id="opt-full-text" name="opt-full-text"></a>`--full-text` (value) | Match text in the selected records. Combine with an artifact kind or owner to reduce unrelated matches. Shell-quote a phrase containing spaces. |
+| <a id="opt-has-relation" name="opt-has-relation"></a>`--has-relation` (value) | Keep records with the requested relation criterion. Use the actual relation vocabulary of the project when investigating coverage. |
+| <a id="opt-missing-relation" name="opt-missing-relation"></a>`--missing-relation` (value) | Select records lacking a specified relation. Use it to find a gap, then inspect individual records before creating new links. |
+| <a id="opt-select" name="opt-select"></a>`--select` (value) | Project a JSON Pointer such as `/title`. Repeat to select additional fields. Projection controls returned columns after selection. |
+| <a id="opt-limit" name="opt-limit"></a>`--limit` (value) | Set the maximum number of rows in this page using a nonnegative decimal. The project query default applies when configured, otherwise it is 100. Read the total separately. |
+| <a id="opt-offset" name="opt-offset"></a>`--offset` (value) | Skip this many sorted matches, starting at zero. Keep sorting and filters stable between pages. For a changing project, record the source binding as well. |
+| <a id="opt-against" name="opt-against"></a>`--against` (value) | Choose the comparison source, for example HEAD for Git. Select a source kind explicitly when the reference is a local project or another supported representation. |
+| <a id="opt-against-kind" name="opt-against-kind"></a>`--against-kind` (value) | Disambiguate how to open the comparison reference. Use the accepted choices listed under the command and provide a source appropriate to that kind. |
+| <a id="opt-base-scope" name="opt-base-scope"></a>`--base-scope` (value) | Limit the population against which the comparison is interpreted. Select it deliberately for a scoped report and retain its boundary. |
+| <a id="opt-field" name="opt-field"></a>`--field` (value) | Identify the specific field to analyze or inspect, using the form expected by the selected analyzer or operation. Different fields of the same record may have distinct findings. |
+| <a id="opt-query" name="opt-query"></a>`--query` (value) | Supply the query selection for an exchange or document scope. Preserve the selection alongside the delivered output so the recipient knows its coverage. |
+| <a id="opt-direction" name="opt-direction"></a>`--direction` (value) | Trace uses in, out or both relative to the starting record. Diagram uses incoming, outgoing or both. An AI runtime handoff instead uses outbound or return. |
+| <a id="opt-depth" name="opt-depth"></a>`--depth` (value) | Set the trace radius in edges. Zero inspects the starting level. The traversal radius is independent of CPU, time and memory limits. |
+| <a id="opt-max-depth" name="opt-max-depth"></a>`--max-depth` (value) | Bound diagram traversal by level. Choose a small radius when exploring a dense graph, then expand it if the boundary cuts off a relevant dependency. |
+| <a id="opt-max-nodes" name="opt-max-nodes"></a>`--max-nodes` (value) | Cap the number of nodes in the diagram. Inspect the output boundary before deciding an omitted node has no relationship to the start. |
+| <a id="opt-max-edges" name="opt-max-edges"></a>`--max-edges` (value) | Cap the number of diagram edges independently of the node limit, particularly when many records link to the same small set of nodes. |
+
+<a id="options-authoring-ownership-and-revisions" name="options-authoring-ownership-and-revisions"></a>
+#### Authoring, ownership and revisions
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-parent" name="opt-parent"></a>`--parent` (value) | For a plan edit, supply the existing plan or entry that will own the affected entry. For a move, pair the parent with its destination plan and sibling position. |
+| <a id="opt-title" name="opt-title"></a>`--title` (value) | Give a proposal a short name that a reviewer can recognize when listing drafts. For typed draft records the title field belongs to that record. |
+| <a id="opt-rationale" name="opt-rationale"></a>`--rationale` (value) | Explain the reason for the proposed change or for the relationship between the two specified endpoints. In an artifact input, consult the kind-specific field. |
+| <a id="opt-decision" name="opt-decision"></a>`--decision` (value) | For a review, supply the outcome reached by the actual reviewer. Inspect the effect on the current revision. In a decision artifact this is the content of a distinct stored field. |
+| <a id="opt-actor-type" name="opt-actor-type"></a>`--actor-type` (value) | Declare human, ai, ci or tool as appropriate to the actual caller. An audit label carries no host authority. AI-authored proposals and human review have distinct roles. |
+| <a id="opt-actor-id" name="opt-actor-id"></a>`--actor-id` (value) | Supply the stable identity responsible for this operation. Use the same real actor throughout a related series of changes and preserve its provenance. |
+| <a id="opt-input" name="opt-input"></a>`--input` (value) | Read the command’s authoring intent, field draft or selection input. Its schema follows the selected operation. Use stdin only for the forms whose input contract advertises stdin. |
+| <a id="opt-dry-run" name="opt-dry-run"></a>`--dry-run` (switch) | Compute and validate the proposed change against actual inputs. Inspect identities, revisions and effects in the preview. Only a separate authorized publication yields a committed receipt. |
+| <a id="opt-request-id" name="opt-request-id"></a>`--request-id` (value) | Assign a stable idempotency key before the first publication where supported. Reuse it only for a replay of the exact request. Changed inputs require a new decision. |
+| <a id="opt-expected-revision" name="opt-expected-revision"></a>`--expected-revision` (value) | Require this previously observed revision on the target or proposal. On mismatch, read the current record and review the edit instead of replacing the revision blindly. |
+| <a id="opt-expected-sha256" name="opt-expected-sha256"></a>`--expected-sha256` (value) | Bind the exact object named by the operation, such as a relation being removed or an archive being verified. Use the complete digest of the original input. |
+| <a id="opt-set" name="opt-set"></a>`--set` (value) | Give a JSON Pointer, an equals sign and one JSON value, for example `--set '/title="Offline use"'`. Quote the entire argument in the shell. Use distinct pointers for independent edits. |
+| <a id="opt-unset" name="opt-unset"></a>`--unset` (value) | Remove the field named by this JSON Pointer. Required fields still have to satisfy the record schema. Review a preview to catch unintended removals. |
+| <a id="opt-as-proposal" name="opt-as-proposal"></a>`--as-proposal` (switch) | Prepare changes for an explicit proposal and human review workflow. Inspect the resulting draft and revision before submitting it for review. |
+| <a id="opt-proposal-input" name="opt-proposal-input"></a>`--proposal-input` (value) | Read a JSON file with the proposal fields used when preparing a proposal. Keep that metadata separate from the operation being proposed. |
+| <a id="opt-reason" name="opt-reason"></a>`--reason` (value) | Provide a durable explanation for this transition, removal or cancellation. Say what changed and why the requested action is warranted. |
+| <a id="opt-to" name="opt-to"></a>`--to` (value) | For lifecycle transitions this is the intended target state. For migration it is the target data-format version. Check the permitted transition from the observed source. |
+| <a id="opt-relation-id" name="opt-relation-id"></a>`--relation-id` (value) | Identify the particular edge owned by the source record. This distinguishes multiple edges even when titles or endpoints look similar. |
+| <a id="opt-target" name="opt-target"></a>`--target` (value) | Give the native ID of the relation’s endpoint. The positional argument names the source of the outgoing edge. |
+| <a id="opt-operation" name="opt-operation"></a>`--operation` (value) | Read the native proposal operation from a file. Editing an existing change requires its change ID and current proposal revision in addition to the replacement data. |
+| <a id="opt-comment" name="opt-comment"></a>`--comment` (value) | Attach context to the recorded review decision. Describe the inspected version and the basis for the outcome when this is needed to interpret it later. |
+| <a id="opt-position" name="opt-position"></a>`--position` (value) | Supply a zero-based sibling or proposal-operation index. Reordering an operation can change whether its inputs exist when it runs. |
+| <a id="opt-target-plan" name="opt-target-plan"></a>`--target-plan` (value) | Supply the destination plan ID for an entry move. Provide the parent and sibling position in that destination together. |
+| <a id="opt-subtree" name="opt-subtree"></a>`--subtree` (switch) | Choose the removal policy for descendants. Inspect the native options and preview before removing a branch that still contains required work. |
+| <a id="opt-summary" name="opt-summary"></a>`--summary` (switch) | Return the compact plan progress view. It reports required checkbox counts and blockers while retaining the distinction between recorded checks and derived progress. |
+
+<a id="options-files-formats-and-exchange" name="options-files-formats-and-exchange"></a>
+#### Files, formats and exchange
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-output" name="opt-output"></a>`--output` (value) | Name the output appropriate to the command: a file for an export or a new directory for extraction or restore. Respect path rules and use a fresh destination where creation is guarded. |
+| <a id="opt-output-root" name="opt-output-root"></a>`--output-root` (value) | Select the external directory within which a relative output name may be created. For bound exports supply an existing absolute root separate from the project. |
+| <a id="opt-output-format" name="opt-output-format"></a>`--output-format` (value) | Choose the generated artifact format independently of stdout. Plan export supports Markdown, HTML, JSON, CSV, PDF and DOCX. Document, diagram and view exports each have their own supported subset. |
+| <a id="opt-document" name="opt-document"></a>`--document` (value) | Select a particular document by stable ID for rendering or scoping. With render, choose just one of the mutually exclusive document, view or plan selections. |
+| <a id="opt-view" name="opt-view"></a>`--view` (value) | Select the named built-in rendering projection where supported. A stored custom view uses its own ID with view render. |
+| <a id="opt-scope" name="opt-scope"></a>`--scope` (value) | Choose the population for the archive or export. Project, document, release and query scopes can have different closure requirements. For an artifact field named scope consult its type below. |
+| <a id="opt-boundary-policy" name="opt-boundary-policy"></a>`--boundary-policy` (value) | Select closed or partial handling for links that cross the selected scope. Keep reported external references when exporting a partial set. |
+| <a id="opt-include-attachments" name="opt-include-attachments"></a>`--include-attachments` (switch) | Include selected attachment bytes in the export or package. Check their declared sizes and digests before treating the transfer as self-contained. |
+| <a id="opt-exclude-operational-receipts" name="opt-exclude-operational-receipts"></a>`--exclude-operational-receipts` (switch) | Request an archive scope that omits operational receipts. Check the declared omissions before using it as a recovery or publication reference. |
+| <a id="opt-mapping" name="opt-mapping"></a>`--mapping` (value) | Identify the registered interchange mapping accepted by the format. Pair its identity or resource reference with the digest of the exact mapping used. |
+| <a id="opt-mapping-sha256" name="opt-mapping-sha256"></a>`--mapping-sha256` (value) | Bind the complete digest of the chosen field mapping. Preserve it together with the mapping, source bytes and resulting loss report. |
+| <a id="opt-csv-profile" name="opt-csv-profile"></a>`--csv-profile` (value) | Supply the CSV profile that defines the field and dialect conventions. Use the same profile when a later import must interpret the exported rows. |
+| <a id="opt-csv-profile-sha256" name="opt-csv-profile-sha256"></a>`--csv-profile-sha256` (value) | Bind the CSV profile bytes. A file with similar columns may have different delimiter, encoding or field conventions. |
+| <a id="opt-xml-limits" name="opt-xml-limits"></a>`--xml-limits` (value) | Provide the declared reader limits for XML input. Choose limits appropriate to the exchange and inspect explicit failure when input exceeds them. |
+| <a id="opt-metadata" name="opt-metadata"></a>`--metadata` (value) | Pass the import metadata file that identifies how the input should be interpreted. Retain the same metadata for the subsequent apply step. |
+| <a id="opt-fail-on-loss" name="opt-fail-on-loss"></a>`--fail-on-loss` (switch) | Have a completed interchange operation report a failure for the selected loss policy. Read the loss details before editing a mapping or accepting the import. |
+| <a id="opt-reference" name="opt-reference"></a>`--reference` (value) | Use the original outbound reference archive when constructing or checking a return. Preserve its bytes and expected hash across the round trip. |
+| <a id="opt-proposal" name="opt-proposal"></a>`--proposal` (value) | Identify the explicit proposal file to include in a return package. Review it against the reference and the sandbox project. |
+| <a id="opt-patchharbor-pyz" name="opt-patchharbor-pyz"></a>`--patchharbor-pyz` (value) | Supply the absolute path of the independently trusted PatchHarbor zipapp required by the transport operation. Obtain it from the intended distribution. |
+| <a id="opt-patchharbor-pyz-sha256" name="opt-patchharbor-pyz-sha256"></a>`--patchharbor-pyz-sha256` (value) | Bind that trusted PatchHarbor executable to its full release digest before handing a package to another environment. |
+| <a id="opt-specroad-pyz" name="opt-specroad-pyz"></a>`--specroad-pyz` (value) | Supply the absolute path of the trusted SpecRoad zipapp for the delivered runtime. A project directory or an arbitrary Python command cannot substitute for that file. |
+| <a id="opt-specroad-pyz-sha256" name="opt-specroad-pyz-sha256"></a>`--specroad-pyz-sha256` (value) | Bind the exact SpecRoad zipapp independently of the project archive digest. Verify both artifacts when reproducing a handoff. |
+| <a id="opt-runtime-profile" name="opt-runtime-profile"></a>`--runtime-profile` (value) | Select the expected runtime environment for transport. The default is python-present. Other advertised profiles have their own platform and trust requirements. |
+| <a id="opt-runtime-workspace" name="opt-runtime-workspace"></a>`--runtime-workspace` (value) | Provide a fresh external workspace for checking or opening the delivered runtime. Keep it separate from the normative project and from the reference archive. |
+| <a id="opt-keep-workspace" name="opt-keep-workspace"></a>`--keep-workspace` (switch) | Retain that external runtime workspace after the requested operation so its outputs can be inspected. Account for the retained files when cleaning up. |
+| <a id="opt-max-archive-bytes" name="opt-max-archive-bytes"></a>`--max-archive-bytes` (value) | Set the upper bound on the accepted archive size in bytes. Use the declared byte count to distinguish an actual large archive from an inappropriate limit. |
+
+<a id="options-three-way-merge-migration-and-transaction-bindings" name="options-three-way-merge-migration-and-transaction-bindings"></a>
+#### Three-way merge, migration and transaction bindings
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-base" name="opt-base"></a>`--base` (value) | Point to the common ancestor. Record its representation and revision if Git-backed. The ancestor lets the merge distinguish a prior value from a change on either side. |
+| <a id="opt-ours" name="opt-ours"></a>`--ours` (value) | Select the local side being reconciled. Preserve its identity through planning and publication and use the explicit project destination the apply command requires. |
+| <a id="opt-theirs" name="opt-theirs"></a>`--theirs` (value) | Select the incoming side. Use the same original source when checking or publishing the reviewed merge. |
+| <a id="opt-base-kind" name="opt-base-kind"></a>`--base-kind` (value) | Tell the merger how to open the common ancestor source, in conjunction with base and a Git revision if applicable. |
+| <a id="opt-ours-kind" name="opt-ours-kind"></a>`--ours-kind` (value) | Tell the merger how to interpret the local side, so a filesystem directory and a Git reference are resolved as intended. |
+| <a id="opt-theirs-kind" name="opt-theirs-kind"></a>`--theirs-kind` (value) | Tell the merger how to interpret the incoming side. The three sides need not be addressed using the same source representation. |
+| <a id="opt-base-ref" name="opt-base-ref"></a>`--base-ref` (value) | Choose the exact Git revision for the ancestor when using a Git-backed source. Retain its resolved commit in the review material. |
+| <a id="opt-ours-ref" name="opt-ours-ref"></a>`--ours-ref` (value) | Name the Git revision of the local side when applicable. Distinguish it from the checkout’s current working files. |
+| <a id="opt-theirs-ref" name="opt-theirs-ref"></a>`--theirs-ref` (value) | Name the Git revision of the incoming side when applicable. Prefer an unambiguous resolved revision when reproducing a decision. |
+| <a id="opt-history" name="opt-history"></a>`--history` (value) | Supply the required history binding for comparison and identity handling. Use the history matching the source population supplied for planning. |
+| <a id="opt-plan" name="opt-plan"></a>`--plan` (value) | In merge, migration and import workflows, identify the previously reviewed native plan file. With render this option instead accepts the stable native implementation-plan ID. |
+| <a id="opt-plan-id" name="opt-plan-id"></a>`--plan-id` (value) | Assign an identity to the planning operation. Retain this with its byte digest and exact inputs so a subsequent apply can identify the intended plan. |
+| <a id="opt-change-plan-id" name="opt-change-plan-id"></a>`--change-plan-id` (value) | Identify the native change plan associated with this operation. It is separate from the transaction ID that identifies an execution or its receipts. |
+| <a id="opt-planned-at" name="opt-planned-at"></a>`--planned-at` (value) | Supply the explicit planning timestamp using the required UTC representation. Retain it when reproducing the exact plan. |
+| <a id="opt-resolved-at" name="opt-resolved-at"></a>`--resolved-at` (value) | Record the actual decision time in the expected UTC form. Pair it with the actor, conflict ID and current plan digest. |
+| <a id="opt-plan-root" name="opt-plan-root"></a>`--plan-root` (value) | Select the directory in which the named bound plan file is resolved. Preserve the original file and verify its recorded digest before applying it. |
+| <a id="opt-inputs" name="opt-inputs"></a>`--inputs` (value) | Provide the explicit planning or resolution-data file. If an input root is required, use a name relative to that checked root. |
+| <a id="opt-inputs-root" name="opt-inputs-root"></a>`--inputs-root` (value) | Select the directory against which the requested planning-input path is resolved. Use the matching directory and original input bytes during verification. |
+| <a id="opt-resolutions" name="opt-resolutions"></a>`--resolutions` (value) | Supply the explicit decisions needed to reconcile recorded differences. Keep their source and actor information with the plan being reviewed. |
+| <a id="opt-take" name="opt-take"></a>`--take` (value) | Select the registered base, ours or theirs value for this conflict. Check the specific conflicting field and bind the current plan digest. |
+| <a id="opt-value" name="opt-value"></a>`--value` (value) | Supply an explicit replacement for a conflict when the selected resolution form permits one. Its type and structure must suit the conflicting value. |
+| <a id="opt-conflict" name="opt-conflict"></a>`--conflict` (value) | Choose the native conflict ID reported by merge conflicts. Bind its original plan so a resolution cannot silently target an unrelated comparison. |
+| <a id="opt-backup-root" name="opt-backup-root"></a>`--backup-root` (value) | Set the external directory used to write or verify the source backup. Preserve this directory until the transaction and its verification are complete. |
+| <a id="opt-backup" name="opt-backup"></a>`--backup` (value) | Supply the backup archive name under its root. Verify the actual archive digest when checking the original source. |
+| <a id="opt-transaction-id" name="opt-transaction-id"></a>`--transaction-id` (value) | Use a stable identity for the publication transaction and its receipts. On interruption inspect that transaction before attempting another publication. |
+| <a id="opt-expected-plan-sha256" name="opt-expected-plan-sha256"></a>`--expected-plan-sha256` (value) | Bind the exact reviewed plan bytes. Editing, regenerating or replacing the plan requires another review and a new digest. |
+| <a id="opt-expected-inputs-sha256" name="opt-expected-inputs-sha256"></a>`--expected-inputs-sha256` (value) | Bind the original planning or mapping inputs. Obtain the value from the reviewed plan or verified original artifact, not a filename. |
+| <a id="opt-expected-model-root-sha256" name="opt-expected-model-root-sha256"></a>`--expected-model-root-sha256` (value) | Require the current model-root identity to match the recorded input. This detects a change to the model between planning and execution. |
+| <a id="opt-expected-report-sha256" name="opt-expected-report-sha256"></a>`--expected-report-sha256` (value) | Supply the full hash of the recorded report when verifying a completed operation. Verify the actual report bytes before citing its findings. |
+| <a id="opt-expected-backup-sha256" name="opt-expected-backup-sha256"></a>`--expected-backup-sha256` (value) | Supply the full digest of the preserved original backup. Keep it separate from the plan, report and resulting target identities. |
+
+<a id="options-analyzers-resource-budgets-and-work" name="options-analyzers-resource-budgets-and-work"></a>
+#### Analyzers, resource budgets and Work
+
+| Switch | What to supply and how it affects the operation |
+| --- | --- |
+| <a id="opt-analyzer" name="opt-analyzer"></a>`--analyzer` (value) | Choose a registered analyzer identity. Inspect its inputs, package availability and compatible project scope before constructing the request. |
+| <a id="opt-analysis-id" name="opt-analysis-id"></a>`--analysis-id` (value) | Name the analysis run with 1–128 characters beginning with a letter or digit. Keep it with the request and result for subsequent evaluation. |
+| <a id="opt-request" name="opt-request"></a>`--request` (value) | Supply the original analyzer request file. Use its exact bound inputs on a remote runner or when reopening the saved report. |
+| <a id="opt-run-context" name="opt-run-context"></a>`--run-context` (value) | Supply the context binding for this analysis run. It identifies the circumstances in which observations may be interpreted or imported. |
+| <a id="opt-model-provenance" name="opt-model-provenance"></a>`--model-provenance` (value) | Supply the model origin or identity required to interpret the findings. Retain the actual provenance of the engine that produced the observations. |
+| <a id="opt-evaluation" name="opt-evaluation"></a>`--evaluation` (value) | Choose the registered evaluation to perform. Read its population, policy and any required supporting inputs before interpreting a score. |
+| <a id="opt-evaluation-inputs" name="opt-evaluation-inputs"></a>`--evaluation-inputs` (value) | Supply the supporting inputs required by that evaluation. Preserve them with the result when comparing two evaluations or builds. |
+| <a id="opt-resource-profile" name="opt-resource-profile"></a>`--resource-profile` (value) | Choose constrained or standard soft execution targets. Pick according to the host and inspect actual measurements. Both use the declared scope of the operation. |
+| <a id="opt-cpu-budget-ms" name="opt-cpu-budget-ms"></a>`--cpu-budget-ms` (value) | Set a positive CPU-time budget in milliseconds. It measures processor time, which can differ substantially from time spent waiting on disk or another resource. |
+| <a id="opt-wall-budget-ms" name="opt-wall-budget-ms"></a>`--wall-budget-ms` (value) | Set a positive elapsed-time budget in milliseconds. A command with a resumable algorithm can report a checkpoint when it reaches a step boundary. |
+| <a id="opt-memory-budget-mib" name="opt-memory-budget-mib"></a>`--memory-budget-mib` (value) | Set a positive memory budget in MiB. Check the result for resource diagnostics when the smallest native operation cannot fit. |
+| <a id="opt-scratch-budget-mib" name="opt-scratch-budget-mib"></a>`--scratch-budget-mib` (value) | Set the positive temporary-storage budget in MiB. Keep space for the external checkpoint and the final output when estimating storage needs. |
+| <a id="opt-step-cpu-ms" name="opt-step-cpu-ms"></a>`--step-cpu-ms` (value) | Set the soft CPU target for a single execution step in milliseconds. Smaller targets can produce more resumptions for the same requested job. |
+| <a id="opt-step-wall-ms" name="opt-step-wall-ms"></a>`--step-wall-ms` (value) | Set the soft elapsed-time target per step in milliseconds. It controls scheduling separately from a graph depth or selection limit. |
+| <a id="opt-metrics" name="opt-metrics"></a>`--metrics` (switch) | Request actual runtime measurements from the invocation. Missing, deferred or unmeasured values do not establish that a performance target was met. |
+| <a id="opt-work-dir" name="opt-work-dir"></a>`--work-dir` (value) | Set the external checkpoint location for resumable work. Keep it available along with sealed inputs and the build binding until final result delivery. |
+| <a id="opt-checked-work" name="opt-checked-work"></a>`--checked-work` (value) | Supply the checked Work state required by this operation. Read its recorded ownership, progress and input binding before using it. |
+| <a id="opt-max-prompt-chars" name="opt-max-prompt-chars"></a>`--max-prompt-chars` (value) | Bound the length of the continuation prompt in characters. The default is 6,000. Use work status and the original checkpoint for details beyond the prompt. |
+
+<a id="artifact-fields" name="artifact-fields"></a>
+### Artifact draft fields
+
+For [`artifact create`](#cmd-artifact-create), each switch below supplies the corresponding JSON property. Only fields belonging to the selected kind are valid. A text value is one shell argument. For an array, object, number, boolean or nullable value use a single shell-quoted JSON value, for example `--relations '[]'` or `--extensions '{}'`. With `--input` the file already contains typed JSON. Audit fields such as ID, revision and timestamps are generated. The tables describe the initial draft. Conditional schema and domain rules still apply.
+
+| Field switch / JSON property | Content and representation | Applies to |
+| --- | --- | --- |
+| <a id="field-acceptance-rationale" name="field-acceptance-rationale"></a><a id="opt-acceptance-rationale" name="opt-acceptance-rationale"></a>`--acceptance-rationale` / `acceptance_rationale` | Why this acceptance criterion is appropriate. text. | risk |
+| <a id="field-actor" name="field-actor"></a><a id="opt-actor" name="opt-actor"></a>`--actor` / `actor` | Actor responsible for the event. JSON value. | requirement |
+| <a id="field-actors" name="field-actors"></a><a id="opt-actors" name="opt-actors"></a>`--actors` / `actors` | Participants in the scenario. JSON array. | scenario |
+| <a id="field-alternatives" name="field-alternatives"></a><a id="opt-alternatives" name="opt-alternatives"></a>`--alternatives` / `alternatives` | Other choices considered for this decision. JSON array. | decision |
+| <a id="field-anchor" name="field-anchor"></a><a id="opt-anchor" name="opt-anchor"></a>`--anchor` / `anchor` | Location within the referenced source. JSON object. | code_ref |
+| <a id="field-applicability" name="field-applicability"></a><a id="opt-applicability" name="opt-applicability"></a>`--applicability` / `applicability` | Conditions under which the artifact applies. JSON object. | assumption, capability, code_ref, component, content_block, decision, document, goal, interface, issue, milestone, need, release, requirement, risk, scenario, section, source, task, term, test, verification, view |
+| <a id="field-attachments" name="field-attachments"></a><a id="opt-attachments" name="opt-attachments"></a>`--attachments` / `attachments` | References to the associated attachment data. JSON array. | All 24 kinds |
+| <a id="field-audience" name="field-audience"></a><a id="opt-audience" name="opt-audience"></a>`--audience` / `audience` | Intended readers of the document. JSON value. | document |
+| <a id="field-block-kind" name="field-block-kind"></a><a id="opt-block-kind" name="opt-block-kind"></a>`--block-kind` / `block_kind` | Kind of content carried by this block. one of `prose`, `artifact_ref`, `query`, `table`, `admonition`, `page_break`, `include_document`. | content_block |
+| <a id="field-captured-at" name="field-captured-at"></a><a id="opt-captured-at" name="opt-captured-at"></a>`--captured-at` / `captured_at` | Timestamp of the original observation. text. | source |
+| <a id="field-columns" name="field-columns"></a><a id="opt-columns" name="opt-columns"></a>`--columns` / `columns` | Columns in display order for the selected view. JSON array. | view |
+| <a id="field-configuration-policy" name="field-configuration-policy"></a><a id="opt-configuration-policy" name="opt-configuration-policy"></a>`--configuration-policy` / `configuration_policy` | Policy for selecting and interpreting configurations. one of `independent`, `bound`. | verification |
+| <a id="field-consequences" name="field-consequences"></a><a id="opt-consequences" name="opt-consequences"></a>`--consequences` / `consequences` | Expected effects of adopting the decision. JSON array. | decision |
+| <a id="field-content-sha256" name="field-content-sha256"></a><a id="opt-content-sha256" name="opt-content-sha256"></a>`--content-sha256` / `content_sha256` | SHA-256 of the referenced content bytes. text. | source |
+| <a id="field-context" name="field-context"></a><a id="opt-context" name="opt-context"></a>`--context` / `context` | Situation in which this artifact or decision is relevant. text. | decision |
+| <a id="field-contract" name="field-contract"></a><a id="opt-contract" name="opt-contract"></a>`--contract` / `contract` | Interface contract the two components must satisfy. JSON value. | interface |
+| <a id="field-contract-not-applicable" name="field-contract-not-applicable"></a><a id="opt-contract-not-applicable" name="opt-contract-not-applicable"></a>`--contract-not-applicable` / `contract_not_applicable` | Reason the interface has no applicable contract. text. | interface |
+| <a id="field-criticality" name="field-criticality"></a><a id="opt-criticality" name="opt-criticality"></a>`--criticality` / `criticality` | Severity classification of the requirement. one of `normal`, `important`, `critical`, `safety_critical`. | requirement |
+| <a id="field-decision" name="field-decision"></a>`--decision` / `decision` | Choice recorded by this decision artifact. text. | decision |
+| <a id="field-definition" name="field-definition"></a><a id="opt-definition" name="opt-definition"></a>`--definition` / `definition` | Meaning of the vocabulary term. text. | term |
+| <a id="field-description" name="field-description"></a><a id="opt-description" name="opt-description"></a>`--description` / `description` | Description of the object in the project domain. text. | capability, component, interface, issue, risk, task |
+| <a id="field-deviation-authority" name="field-deviation-authority"></a><a id="opt-deviation-authority" name="opt-deviation-authority"></a>`--deviation-authority` / `deviation_authority` | Who may authorize a deviation. JSON value. | requirement |
+| <a id="field-deviation-conditions" name="field-deviation-conditions"></a><a id="opt-deviation-conditions" name="opt-deviation-conditions"></a>`--deviation-conditions` / `deviation_conditions` | Conditions under which a deviation may be considered. text. | requirement |
+| <a id="field-dimensions" name="field-dimensions"></a><a id="opt-dimensions" name="opt-dimensions"></a>`--dimensions` / `dimensions` | Dimensions used in configuration selection. JSON array. | configuration, verification |
+| <a id="field-display-id" name="field-display-id"></a><a id="opt-display-id" name="opt-display-id"></a>`--display-id` / `display_id` | Reader-facing identifier, separate from the allocated artifact identity. text. | All 24 kinds |
+| <a id="field-document-role" name="field-document-role"></a><a id="opt-document-role" name="opt-document-role"></a>`--document-role` / `document_role` | Role the document serves in this project. one of `primary_specification`, `supporting`. | document |
+| <a id="field-done-criteria" name="field-done-criteria"></a><a id="opt-done-criteria" name="opt-done-criteria"></a>`--done-criteria` / `done_criteria` | Observable conditions for completing the task. JSON array. | milestone, task |
+| <a id="field-encoding" name="field-encoding"></a><a id="opt-encoding" name="opt-encoding"></a>`--encoding` / `encoding` | Encoding used to interpret the source content. text. | code_ref |
+| <a id="field-end-line" name="field-end-line"></a><a id="opt-end-line" name="opt-end-line"></a>`--end-line` / `end_line` | Last line of the referenced source range. JSON integer. | code_ref |
+| <a id="field-evidence-kinds" name="field-evidence-kinds"></a><a id="opt-evidence-kinds" name="opt-evidence-kinds"></a>`--evidence-kinds` / `evidence_kinds` | Types of verification evidence expected. JSON array. | verification |
+| <a id="field-evidence-slots" name="field-evidence-slots"></a><a id="opt-evidence-slots" name="opt-evidence-slots"></a>`--evidence-slots` / `evidence_slots` | Declared slots in which verification evidence is required. JSON array. | verification |
+| <a id="field-exceptions" name="field-exceptions"></a><a id="opt-exceptions" name="opt-exceptions"></a>`--exceptions` / `exceptions` | Alternative or exceptional paths of the scenario. JSON array. | requirement, scenario |
+| <a id="field-excerpt" name="field-excerpt"></a><a id="opt-excerpt" name="opt-excerpt"></a>`--excerpt` / `excerpt` | Passage taken from the referenced source. text. | source |
+| <a id="field-extensions" name="field-extensions"></a><a id="opt-extensions" name="opt-extensions"></a>`--extensions` / `extensions` | Application-specific extension fields. JSON object. | All 24 kinds |
+| <a id="field-external-identities" name="field-external-identities"></a><a id="opt-external-identities" name="opt-external-identities"></a>`--external-identities` / `external_identities` | Identities of the same item in external systems. JSON array. | All 24 kinds |
+| <a id="field-file-sha256" name="field-file-sha256"></a><a id="opt-file-sha256" name="opt-file-sha256"></a>`--file-sha256` / `file_sha256` | SHA-256 of the exact referenced file bytes. text. | code_ref |
+| <a id="field-filter" name="field-filter"></a>`--filter` / `filter` | Filter used by this view to select its records. JSON object. | view |
+| <a id="field-forbidden-synonyms" name="field-forbidden-synonyms"></a><a id="opt-forbidden-synonyms" name="opt-forbidden-synonyms"></a>`--forbidden-synonyms` / `forbidden_synonyms` | Names whose use for this term is disallowed. JSON array. | term |
+| <a id="field-formats" name="field-formats"></a><a id="opt-formats" name="opt-formats"></a>`--formats` / `formats` | Output formats offered by this view. JSON array. | view |
+| <a id="field-git-blob" name="field-git-blob"></a><a id="opt-git-blob" name="opt-git-blob"></a>`--git-blob` / `git_blob` | Git blob identity of the referenced file. text. | code_ref |
+| <a id="field-git-commit" name="field-git-commit"></a><a id="opt-git-commit" name="opt-git-commit"></a>`--git-commit` / `git_commit` | Git commit containing the reference. text. | code_ref |
+| <a id="field-grouping" name="field-grouping"></a><a id="opt-grouping" name="opt-grouping"></a>`--grouping` / `grouping` | Keys used to group records in the view. JSON array. | view |
+| <a id="field-impact" name="field-impact"></a><a id="opt-impact" name="opt-impact"></a>`--impact` / `impact` | Impact if the risk materializes. JSON value. | risk |
+| <a id="field-implementation-status" name="field-implementation-status"></a>`--implementation-status` / `implementation_status` | Current implementation state of the artifact. one of `not_started`, `in_progress`, `implemented`, `blocked`, `not_applicable`. | capability, component, interface, requirement, task |
+| <a id="field-issue-status" name="field-issue-status"></a><a id="opt-issue-status" name="opt-issue-status"></a>`--issue-status` / `issue_status` | Current state of the issue. text. | issue |
+| <a id="field-language" name="field-language"></a><a id="opt-language" name="opt-language"></a>`--language` / `language` | Language tag for the authored text. text. | All 24 kinds |
+| <a id="field-language-policy-override" name="field-language-policy-override"></a><a id="opt-language-policy-override" name="opt-language-policy-override"></a>`--language-policy-override` / `language_policy_override` | Explicit override of the applicable language policy. JSON object. | document, section |
+| <a id="field-locator" name="field-locator"></a><a id="opt-locator" name="opt-locator"></a>`--locator` / `locator` | How to locate the original source. text. | source |
+| <a id="field-main-flow" name="field-main-flow"></a><a id="opt-main-flow" name="opt-main-flow"></a>`--main-flow` / `main_flow` | Ordered steps of the normal scenario. JSON array. | scenario |
+| <a id="field-method" name="field-method"></a><a id="opt-method" name="opt-method"></a>`--method` / `method` | Method used to perform the verification. one of `inspection`, `review`, `analysis`, `simulation`, `automated_test`, `manual_test`, `formal_proof`, `monitoring`, `audit`, `measurement`. | verification |
+| <a id="field-name" name="field-name"></a><a id="opt-name" name="opt-name"></a>`--name` / `name` | Name used to identify the object to readers. text. | configuration, release |
+| <a id="field-normative-force" name="field-normative-force"></a><a id="opt-normative-force" name="opt-normative-force"></a>`--normative-force` / `normative_force` | Obligation level of the requirement. one of `must`, `must_not`, `should`, `may`. | requirement |
+| <a id="field-object" name="field-object"></a><a id="opt-object" name="opt-object"></a>`--object` / `object` | Object addressed by this artifact. JSON value. | requirement |
+| <a id="field-objective" name="field-objective"></a><a id="opt-objective" name="opt-objective"></a>`--objective` / `objective` | Outcome sought by the milestone or release. text. | milestone, release |
+| <a id="field-oracle" name="field-oracle"></a><a id="opt-oracle" name="opt-oracle"></a>`--oracle` / `oracle` | Criterion used to judge the observed test result. JSON value. | test, verification |
+| <a id="field-outcome" name="field-outcome"></a><a id="opt-outcome" name="opt-outcome"></a>`--outcome` / `outcome` | Expected outcome of the scenario or procedure. text. | capability |
+| <a id="field-owner" name="field-owner"></a>`--owner` / `owner` | Person or team responsible for the artifact. JSON value. | All 24 kinds |
+| <a id="field-parent" name="field-parent"></a>`--parent` / `parent` | Identity of the parent in the document or artifact hierarchy. JSON value. | configuration |
+| <a id="field-path" name="field-path"></a><a id="opt-path" name="opt-path"></a>`--path` / `path` | Path of the referenced item. text. | code_ref |
+| <a id="field-payload" name="field-payload"></a><a id="opt-payload" name="opt-payload"></a>`--payload` / `payload` | Data carried by this content block. JSON object. | content_block |
+| <a id="field-permanent-status-reason" name="field-permanent-status-reason"></a><a id="opt-permanent-status-reason" name="opt-permanent-status-reason"></a>`--permanent-status-reason` / `permanent_status_reason` | Reason for assigning a permanent status. text. | issue |
+| <a id="field-postconditions" name="field-postconditions"></a><a id="opt-postconditions" name="opt-postconditions"></a>`--postconditions` / `postconditions` | Conditions expected after the scenario. JSON array. | scenario |
+| <a id="field-preconditions" name="field-preconditions"></a><a id="opt-preconditions" name="opt-preconditions"></a>`--preconditions` / `preconditions` | Conditions required before the scenario. JSON array. | requirement, scenario, verification |
+| <a id="field-priority" name="field-priority"></a><a id="opt-priority" name="opt-priority"></a>`--priority` / `priority` | Relative priority of fulfilling the requirement. one of `mandatory`, `high`, `medium`, `low`. | capability, need, requirement |
+| <a id="field-probability" name="field-probability"></a><a id="opt-probability" name="opt-probability"></a>`--probability` / `probability` | Estimated likelihood of the risk. JSON value. | risk |
+| <a id="field-procedure" name="field-procedure"></a><a id="opt-procedure" name="opt-procedure"></a>`--procedure` / `procedure` | Steps used to perform the test. JSON value. | verification |
+| <a id="field-provenance" name="field-provenance"></a><a id="opt-provenance" name="opt-provenance"></a>`--provenance` / `provenance` | Origin of this item or its underlying data. JSON array. | All 24 kinds |
+| <a id="field-purpose" name="field-purpose"></a><a id="opt-purpose" name="opt-purpose"></a>`--purpose` / `purpose` | Intended use of the document or view. text. | document |
+| <a id="field-rationale" name="field-rationale"></a>`--rationale` / `rationale` | Reason for the recorded choice or requirement. text. | decision, need, requirement |
+| <a id="field-readiness-policy" name="field-readiness-policy"></a><a id="opt-readiness-policy" name="opt-readiness-policy"></a>`--readiness-policy` / `readiness_policy` | Criteria used to judge release readiness. JSON object. | release |
+| <a id="field-reevaluation-condition" name="field-reevaluation-condition"></a><a id="opt-reevaluation-condition" name="opt-reevaluation-condition"></a>`--reevaluation-condition` / `reevaluation_condition` | When the decision or waiver needs reconsideration. text. | assumption |
+| <a id="field-reference-kind" name="field-reference-kind"></a><a id="opt-reference-kind" name="opt-reference-kind"></a>`--reference-kind` / `reference_kind` | Kind of reference used to locate the source. one of `file`, `line_range`, `text_anchor`, `symbol_hint`, `generated_artifact`. | code_ref |
+| <a id="field-relation-projections" name="field-relation-projections"></a><a id="opt-relation-projections" name="opt-relation-projections"></a>`--relation-projections` / `relation_projections` | Relations to project into the view. JSON array. | view |
+| <a id="field-relations" name="field-relations"></a><a id="opt-relations" name="opt-relations"></a>`--relations` / `relations` | Typed links owned by the artifact. JSON array. | All 24 kinds |
+| <a id="field-render-policy" name="field-render-policy"></a><a id="opt-render-policy" name="opt-render-policy"></a>`--render-policy` / `render_policy` | Rules for rendering the selected content. JSON object. | document |
+| <a id="field-requirement-kind" name="field-requirement-kind"></a><a id="opt-requirement-kind" name="opt-requirement-kind"></a>`--requirement-kind` / `requirement_kind` | Domain category of the requirement. one of `functional`, `quality`, `interface`, `data`, `constraint`, `security`, `safety`, `compliance`. | requirement |
+| <a id="field-resolution-criteria" name="field-resolution-criteria"></a><a id="opt-resolution-criteria" name="opt-resolution-criteria"></a>`--resolution-criteria` / `resolution_criteria` | Criteria that determine whether the issue is resolved. JSON value. | issue |
+| <a id="field-response" name="field-response"></a><a id="opt-response" name="opt-response"></a>`--response` / `response` | Planned response to the risk or identified condition. JSON value. | requirement |
+| <a id="field-responsibility" name="field-responsibility"></a><a id="opt-responsibility" name="opt-responsibility"></a>`--responsibility` / `responsibility` | Responsibility of the component. text. | component |
+| <a id="field-risk-status" name="field-risk-status"></a><a id="opt-risk-status" name="opt-risk-status"></a>`--risk-status` / `risk_status` | Current state of risk handling. text. | risk |
+| <a id="field-scope" name="field-scope"></a>`--scope` / `scope` | Scope in which this artifact is applicable. JSON value. | requirement |
+| <a id="field-scope-descriptor" name="field-scope-descriptor"></a><a id="opt-scope-descriptor" name="opt-scope-descriptor"></a>`--scope-descriptor` / `scope_descriptor` | Selection, closure and boundary of the declared scope. JSON object. | release, view |
+| <a id="field-selection" name="field-selection"></a><a id="opt-selection" name="opt-selection"></a>`--selection` / `selection` | Records or resources selected by this definition. JSON object. | configuration |
+| <a id="field-selection-sha256" name="field-selection-sha256"></a><a id="opt-selection-sha256" name="opt-selection-sha256"></a>`--selection-sha256` / `selection_sha256` | SHA-256 binding the recorded selection. text. | code_ref |
+| <a id="field-sort" name="field-sort"></a>`--sort` / `sort` | Ordering of the selected records. JSON array. | view |
+| <a id="field-source-component" name="field-source-component"></a><a id="opt-source-component" name="opt-source-component"></a>`--source-component` / `source_component` | Identity of the component providing this side of the interface. text. | interface |
+| <a id="field-source-kind" name="field-source-kind"></a><a id="opt-source-kind" name="opt-source-kind"></a>`--source-kind` / `source_kind` | Kind of original source. text. | source |
+| <a id="field-stakeholder" name="field-stakeholder"></a><a id="opt-stakeholder" name="opt-stakeholder"></a>`--stakeholder` / `stakeholder` | Stakeholder whose need is represented. JSON value. | need |
+| <a id="field-start-line" name="field-start-line"></a><a id="opt-start-line" name="opt-start-line"></a>`--start-line` / `start_line` | First line of the referenced source range. JSON integer. | code_ref |
+| <a id="field-statement" name="field-statement"></a><a id="opt-statement" name="opt-statement"></a>`--statement` / `statement` | Text expressing the goal, need or requirement. text. | assumption, goal, need, requirement |
+| <a id="field-subjects" name="field-subjects"></a><a id="opt-subjects" name="opt-subjects"></a>`--subjects` / `subjects` | Identities covered by this artifact. JSON array. | verification |
+| <a id="field-success-criterion" name="field-success-criterion"></a><a id="opt-success-criterion" name="opt-success-criterion"></a>`--success-criterion` / `success_criterion` | Observable criterion for success. JSON value. | goal |
+| <a id="field-symbol-hint" name="field-symbol-hint"></a><a id="opt-symbol-hint" name="opt-symbol-hint"></a>`--symbol-hint` / `symbol_hint` | Symbol to help locate the code reference. text. | code_ref |
+| <a id="field-synonyms" name="field-synonyms"></a><a id="opt-synonyms" name="opt-synonyms"></a>`--synonyms` / `synonyms` | Accepted alternatives for the vocabulary term. JSON array. | term |
+| <a id="field-tags" name="field-tags"></a><a id="opt-tags" name="opt-tags"></a>`--tags` / `tags` | Tags attached to the artifact. JSON array. | All 24 kinds |
+| <a id="field-target-component" name="field-target-component"></a><a id="opt-target-component" name="opt-target-component"></a>`--target-component` / `target_component` | Identity of the component at the other end of the interface. text. | interface |
+| <a id="field-target-date" name="field-target-date"></a><a id="opt-target-date" name="opt-target-date"></a>`--target-date` / `target_date` | Date targeted for completion. text. | release |
+| <a id="field-term" name="field-term"></a><a id="opt-term" name="opt-term"></a>`--term` / `term` | Preferred vocabulary term. text. | term |
+| <a id="field-test-identity" name="field-test-identity"></a><a id="opt-test-identity" name="opt-test-identity"></a>`--test-identity` / `test_identity` | Stable identity of the test that produces evidence. JSON value. | test |
+| <a id="field-test-type" name="field-test-type"></a><a id="opt-test-type" name="opt-test-type"></a>`--test-type` / `test_type` | Kind of test or procedure. text. | test |
+| <a id="field-text-direction" name="field-text-direction"></a><a id="opt-text-direction" name="opt-text-direction"></a>`--text-direction` / `text_direction` | Reading direction of the text. one of `ltr`, `rtl`, `auto`. | All 24 kinds |
+| <a id="field-thresholds" name="field-thresholds"></a><a id="opt-thresholds" name="opt-thresholds"></a>`--thresholds` / `thresholds` | Threshold values used to interpret the result. JSON array. | requirement |
+| <a id="field-timing" name="field-timing"></a><a id="opt-timing" name="opt-timing"></a>`--timing` / `timing` | Timing constraints or expectations. JSON value. | requirement |
+| <a id="field-title" name="field-title"></a>`--title` / `title` | Short title for readers. text. | All 24 kinds |
+| <a id="field-trigger" name="field-trigger"></a><a id="opt-trigger" name="opt-trigger"></a>`--trigger` / `trigger` | Event that starts the scenario. requirement: JSON value · scenario: text. | requirement, scenario |
+| <a id="field-validation-method" name="field-validation-method"></a><a id="opt-validation-method" name="opt-validation-method"></a>`--validation-method` / `validation_method` | How the assumption will be validated. text. | assumption |
+| <a id="field-validation-status" name="field-validation-status"></a><a id="opt-validation-status" name="opt-validation-status"></a>`--validation-status` / `validation_status` | Current validation state. text. | assumption |
+| <a id="field-verification-plan-status" name="field-verification-plan-status"></a>`--verification-plan-status` / `verification_plan_status` | State of verification planning. one of `not_planned`, `planned`, `running`, `waived`, `not_applicable`. | capability, requirement, task |
+| <a id="field-verification-waiver" name="field-verification-waiver"></a><a id="opt-verification-waiver" name="opt-verification-waiver"></a>`--verification-waiver` / `verification_waiver` | Bound waiver for the applicable verification obligation. JSON value. | capability, requirement, task |
+
+<a id="artifact-kinds" name="artifact-kinds"></a>
+### Required fields by artifact kind
+
+Use the list to prepare an input file. It lists the schema obligations before command-supplied defaults such as empty relations and extensions. An explicitly required field can have additional constraints depending on another field or the project’s rules. Inspect the selected type and preview it when constructing a draft.
+
+| Kind | Required draft properties |
+| --- | --- |
+| `assumption` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`statement`](#field-statement), [`validation_status`](#field-validation-status), [`owner`](#field-owner) |
+| `capability` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`owner`](#field-owner), [`implementation_status`](#field-implementation-status), [`verification_plan_status`](#field-verification-plan-status) |
+| `code_ref` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`path`](#field-path), [`reference_kind`](#field-reference-kind), [`file_sha256`](#field-file-sha256) |
+| `component` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`responsibility`](#field-responsibility), [`owner`](#field-owner), [`implementation_status`](#field-implementation-status) |
+| `configuration` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`name`](#field-name), [`dimensions`](#field-dimensions), [`selection`](#field-selection) |
+| `content_block` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`block_kind`](#field-block-kind), [`payload`](#field-payload) |
+| `decision` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`context`](#field-context), [`decision`](#field-decision), [`rationale`](#field-rationale), [`owner`](#field-owner) |
+| `document` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`language`](#field-language), [`purpose`](#field-purpose), [`audience`](#field-audience), [`document_role`](#field-document-role), [`render_policy`](#field-render-policy) |
+| `goal` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`statement`](#field-statement), [`owner`](#field-owner) |
+| `interface` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`source_component`](#field-source-component), [`target_component`](#field-target-component), [`owner`](#field-owner), [`implementation_status`](#field-implementation-status) |
+| `issue` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`issue_status`](#field-issue-status), [`owner`](#field-owner) |
+| `milestone` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`objective`](#field-objective), [`owner`](#field-owner) |
+| `need` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`stakeholder`](#field-stakeholder), [`statement`](#field-statement), [`owner`](#field-owner) |
+| `release` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`name`](#field-name), [`objective`](#field-objective), [`readiness_policy`](#field-readiness-policy) |
+| `requirement` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`language`](#field-language), [`requirement_kind`](#field-requirement-kind), [`normative_force`](#field-normative-force), [`statement`](#field-statement), [`priority`](#field-priority), [`criticality`](#field-criticality), [`implementation_status`](#field-implementation-status), [`verification_plan_status`](#field-verification-plan-status) |
+| `risk` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`probability`](#field-probability), [`impact`](#field-impact), [`risk_status`](#field-risk-status), [`owner`](#field-owner) |
+| `scenario` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`actors`](#field-actors), [`trigger`](#field-trigger), [`main_flow`](#field-main-flow) |
+| `section` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions) |
+| `source` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`source_kind`](#field-source-kind), [`locator`](#field-locator), [`captured_at`](#field-captured-at) |
+| `task` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`description`](#field-description), [`owner`](#field-owner), [`implementation_status`](#field-implementation-status), [`verification_plan_status`](#field-verification-plan-status), [`done_criteria`](#field-done-criteria) |
+| `term` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`language`](#field-language), [`term`](#field-term), [`definition`](#field-definition), [`synonyms`](#field-synonyms), [`forbidden_synonyms`](#field-forbidden-synonyms), [`owner`](#field-owner) |
+| `test` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`test_identity`](#field-test-identity), [`test_type`](#field-test-type), [`oracle`](#field-oracle) |
+| `verification` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`method`](#field-method), [`subjects`](#field-subjects), [`preconditions`](#field-preconditions), [`procedure`](#field-procedure), [`oracle`](#field-oracle), [`evidence_kinds`](#field-evidence-kinds), [`evidence_slots`](#field-evidence-slots), [`dimensions`](#field-dimensions), [`configuration_policy`](#field-configuration-policy) |
+| `view` | [`title`](#field-title), [`relations`](#field-relations), [`extensions`](#field-extensions), [`scope_descriptor`](#field-scope-descriptor), [`filter`](#field-filter), [`columns`](#field-columns), [`sort`](#field-sort), [`grouping`](#field-grouping), [`relation_projections`](#field-relation-projections), [`formats`](#field-formats) |
+
+[Back to contents](#contents)
+
+<a id="operations" name="operations"></a>
+## 7. Installation details and troubleshooting
+
+<a id="install-management" name="install-management"></a>
+### Install from wheels, upgrade or remove SpecRoad
+
+For an offline installation, put the SpecRoad wheel for the version you intend to run in a local wheelhouse. Use the installer supplied with that checkout or distribution. If you have the source tree and need to build the wheel yourself, run `uv build --wheel --out-dir wheels` in the repository root and use the actual filename it reports. Building from source needs the declared build dependencies. The installer uses only the supplied wheels and an already installed interpreter.
+
+**Personal installation.** From the source repository with wheels in `./wheels`:
+
+```sh
+python3 tools/install_specroad.py install --manager uv --scope user --wheelhouse ./wheels
+specroad version --format json
+```
+
+To upgrade, put the newer verified wheel in the wheelhouse and run `python3 tools/install_specroad.py upgrade --manager uv --scope user --wheelhouse ./wheels`. To remove the tool, run `python3 tools/install_specroad.py uninstall --manager uv --scope user`. Personal projects live outside this environment. Select `--manager pipx` instead to use pipx for all three operations. Pick one manager per command directory.
+
+**Shared Linux installation.** Place the trusted installer and wheels under administrative control. The following example assumes the installer at `/srv/specroad/install_specroad.py`, the wheels in `/srv/specroad/wheels`, and a system-managed uv executable visible to sudo. Installing from a user-writable installer as root would allow that account to execute code as root.
+
+```sh
+sudo /usr/bin/python3 /srv/specroad/install_specroad.py install --manager uv --scope system --wheelhouse /srv/specroad/wheels
+/usr/local/bin/specroad version --format json
+```
+
+For a system upgrade, use the same command with `upgrade`. To remove this system installation, use `sudo /usr/bin/python3 /srv/specroad/install_specroad.py uninstall --manager uv --scope system`. System uv environments live in `/opt/uv/tools`, system pipx environments in `/opt/pipx`. Both expose the command in `/usr/local/bin`. Verify it from an ordinary user account. Keep `~/.local/bin` on PATH for a personal install, or `/usr/local/bin` for the shared one.
+
+| Installer argument | When and how to use it |
+| --- | --- |
+| `install`, `upgrade`, `uninstall` | Select exactly one operation. An upgrade looks up the installed package name in the wheelhouse. An uninstall needs no wheelhouse. |
+| `--manager uv` or `--manager pipx` | Select the already installed tool manager that owns this installation. Use the same manager to upgrade or remove it. |
+| `--scope user` or `--scope system` | Run a personal action as the intended ordinary user. Run a system action as an administrator with a shared interpreter and manager. |
+| `--wheelhouse DIR` | Required for installation and upgrade. Supply a local directory containing the usable distribution and the selected optional dependencies. |
+| `--python /absolute/path` | Install only. The default is the running interpreter for user scope and `/usr/bin/python3` for system scope. Choose a supported CPython 3.10–3.14. |
+| `--language` | Install only. Enables the optional language extra. Supply the verified Linux x86-64 wheels for the chosen CPython ABI along with the Core wheel. |
+| `-h`, `--help` | List all actions and the twelve manager/scope/action combinations without installing anything. |
+
+The supported offline language set uses py3langid 0.4.0 with NumPy 2.2.6 on Python 3.10 and NumPy 2.3.5 on 3.11–3.14. A core-only install remains useful for local specification work. The packaged installer and this guide are also installed under `share/specroad` in the managed prefix. The wheel contains the standalone SpecRoad and PatchHarbor zipapps and their identity data in `specroad/_installed/`. Use the independently checked distribution hashes when transporting them. [uv tool documentation](https://docs.astral.sh/uv/concepts/tools/) · [pipx command reference](https://pipx.pypa.io/stable/docs/)
+
+<a id="troubleshooting" name="troubleshooting"></a>
+### Diagnose a failed or incomplete operation
+
+| Symptom | What to check |
+| --- | --- |
+| The shell cannot find `specroad`, or shows an unexpected version | Use `command -v specroad` and `specroad version --format json`. Compare the path, manager, Python and build identity with the installation you intended. |
+| A build cannot fetch its backend | Check the package index, the host’s configured certificate trust and the availability of the declared setuptools build dependency. An offline installation can use an already verified wheel. |
+| A field, option or subcommand is rejected | Read the matching `--help` page and `command describe` result for this build. Check the command’s local meanings, mutual exclusions, required inputs and JSON quoting. |
+| A pipeline has empty, mixed or incomplete output | Request `--format json`, capture stdout separately from stderr, check the process status and parse the complete envelope. Preserve any external result reference with its hash and byte count. |
+| A project cannot store native plans | Check its data-format version. Use the explicit migration planning, backup, apply and verification path for the intended version. Preserve the source model until verification succeeds. |
+| A planned write conflicts or authorization is refused | Compare the project, ID, revision, request and current bindings. Obtain the actual authority or decision required by the host. A changed input needs a new review. |
+| A write was interrupted or its response was lost | Preserve the project and receipt evidence, inspect the lock and recorded transaction, and establish whether publication completed before retrying. For a damaged root, verify a separate complete recovery checkout from the known original. |
+| A long-running check returns exit 8 | Keep the external Work directory, original inputs and compatible build. Inspect `work status` and follow its next action. See [checkpoints](#checkpoints). |
+| An analyzer is unavailable or language is undetermined | Check the analyzer inventory, the selected engine, installed ABI and sealed request. An unavailable engine produced no classification. A completed classification can legitimately be undetermined. |
+| An export refuses its target or cannot write an Office file | Check the output root, a fresh relative name, write permission and space. Native PDF/DOCX export needs local LibreOffice Writer. HTML can also be opened and printed to PDF in a browser. |
+| A high coverage percentage seems inconsistent with readiness | Inspect the actual selected population, unknown or empty denominators, current evidence, prerequisite state, recorded risks and outstanding human decisions. |
+
+<a id="project-documents" name="project-documents"></a>
+### Project documents, offline help and licensing
+
+The command reference above describes the operator interface. The normative product specification defines the data formats, algorithms and acceptance rules. Contributors can follow the separate development guide to the implementation plan, test policy, decision records and archived evidence. [Product specification](docs/specification/SpecRoad_Spezifikation.md) · [Contributor guide](docs/development/README.md) · [Development archive](docs/development/archive/README.md)
+
+Download or copy the single browser-help file from the checkout and open it directly on a phone or another computer. Its buttons browse all help topics and switch between pretty, plain text and JSON offline. The file is generated from the same registry as the terminal help. Directly in the terminal, use `specroad --help` or append `--help` to a topic. [Standalone offline help](docs/help/SpecRoad-Hilfe.html)
+
+**Development status and review evidence.** The review dashboard lists accepted, open and stale items against their original modules. It distinguishes human reviews, AI language reviews and the owner’s license grant. The owner’s hands-on approval identifies the build that was reviewed. The implementation plan closed on 8 December 2026 with all 999 positions complete. The `20.n.C` gate passed all 30,306 tests. Product release approval is still pending. The [closeout report](docs/development/archive/history/bundle-908-planabschluss.md) records the remaining evidence. [Review dashboard](reviews/README.md) · [Offline review form](reviews/index.html) · [Review procedure](docs/development/reviews/Contributing.md) · [Recorded operator acceptance](docs/development/archive/history/bundle-900-bedienabnahme.md) · [Final milestone](docs/development/archive/implementation/milestones/M20.md#step-20-n)
+
+SpecRoad-owned code, documentation, examples, tests and build tools use the MIT license. The 225 language-corpus texts have a separate MIT grant. Original conditions continue to apply to third-party material. For a GitHub Release that distributes the language packages, use the matching release’s `specroad-gnu-runtime-sources-v1.zip` attachment for the five packages. Consult the release you actually received, including prereleases. [MIT license](LICENSE) · [Corpus license](reviews/licenses/language-corpus-MIT.txt) · [Third-party notices](THIRD_PARTY.md) · [Original-source mapping](tools/distribution_assets/gnu-runtime/SOURCES.md) · [GitHub Releases](https://github.com/cdoehn/specroad/releases)
+
+[Back to contents](#contents)

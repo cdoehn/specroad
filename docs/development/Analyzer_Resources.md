@@ -4,6 +4,8 @@ Die Ressourcenabnahme nach Spezifikation 14.1/T.10 ist getrennt von Corestart,
 Sprachgenauigkeit und dauerhafter CLI-/Work-Integration. Eine aktuelle grüne
 Verhaltenstest-Suite erzeugt keine neue Performancebeobachtung.
 
+Die [Beobachtermethode v3](archive/technical-notes/Resource_Observer_v3.md) gehört zum [T.10-Nachweis des Abschlusskandidaten](archive/history/bundle-908-planabschluss.md). Der nachfolgende ältere Referenznachweis bleibt seinem eigenen Build zugeordnet.
+
 ## Versionierter Referenznachweis
 
 `verification/fixtures/analyzer-resources-20261121/receipt.json` bindet die
@@ -88,7 +90,7 @@ Reports mit den nativen Parsern und wertet Ressourcen aus. `check` meldet
 fehlende oder unbekannte Daten als `blocked`. `passed` bedeutet nur diese
 historische Referenzmessung, niemals Release oder menschliche Abnahme.
 
-Nach dem ausdrücklichen Auftrag [RESOURCE-FINAL-809](../implementation/decisions/resource-final-809.md)
+Nach dem ausdrücklichen Auftrag [RESOURCE-FINAL-809](archive/implementation/decisions/resource-final-809.md)
 gilt Spezifikation 2.5.9: neue Ressourcenmessungen entfallen während der
 Zwischenentwicklung. `verification/resource_measurement_policy.json` hält
 stattdessen die Pflicht zur echten finalen Messung offen. Der aktuelle Core
@@ -122,7 +124,7 @@ Alle Messwerkzeuge bleiben unter `tools/`, außerhalb produktiver Abhängigkeite
 
 ## Beobachter v2: eigene neue Kindprozesse
 
-[Bundle 805](../implementation/history/bundle-805-force-contract-correction.md)
+[Bundle 805](archive/history/bundle-805-force-contract-correction.md)
 korrigiert ein beobachtetes Rennen zwischen RSS-Baumaufnahme und Umfeldprüfung.
 Für neue Messungen ersetzt `tools/analyzer_benchmark/measured_v2/benchmark.py.gz`
 den Beobachter; die drei anderen v1-Skripte bleiben bytegleich. Die Zugehörigkeit

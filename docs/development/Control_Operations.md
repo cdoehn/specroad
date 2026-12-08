@@ -3,7 +3,7 @@
 Nutzerauftrag vom 10. November 2026, OFF-PLAN in Linie Dev2/Apply2.
 Produktfortschritt und vorhandene Betriebsfreigaben bleiben unverändert.
 Stand 11. November 2026: Die zwölf Commits sind über Bundles 001–004 vollständig
-in Apply2 abgenommen. Der [Ausführungsnachweis](../implementation/history/dev2-control-profiling-001-005.md)
+in Apply2 abgenommen. Der [Ausführungsnachweis](archive/history/dev2-control-profiling-001-005.md)
 belegt den Abschluss. Installation und Betriebsprüfung der neuen Control-Version
 samt Monitor stehen noch aus; eine Automatik wurde dadurch nicht gestartet.
 

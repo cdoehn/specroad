@@ -7,10 +7,15 @@ from .final_candidate import candidate_evidence
 
 
 def operator_coverage(root, operator, cases, build):
-    reviewed_path = Path('docs/implementation/history/bundle-900-bedienabnahme.md')
-    if operator['path'] != reviewed_path.as_posix():
+    archived = Path('docs/development/archive/history/bundle-900-bedienabnahme.md')
+    previous = Path('docs/implementation/history/bundle-900-bedienabnahme.md')
+    if operator['path'] not in {archived.as_posix(), previous.as_posix()}:
         raise CatalogError('Unexpected operator review source')
-    review_bytes = (root / reviewed_path).read_bytes()
+    # Old attestations name the original Git path. Verify the very same bytes after relocation.
+    reviewed_path = root / archived
+    if operator['path'] == previous.as_posix() and not reviewed_path.exists():
+        reviewed_path = root / previous
+    review_bytes = reviewed_path.read_bytes()
     review_sha = sha256(review_bytes)
     if (review_sha != operator['record_sha256']
             or operator['reviewed_core_build_sha256'].encode('ascii') not in review_bytes):

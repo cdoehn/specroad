@@ -21,24 +21,7 @@ Auch `recover_project_lock` übernimmt keinen Owner: der Kompatibilitätseingang
 prüft den Lockvertrag und verweigert das Entfernen. Aktuelle Konfigurationen
 weisen das entfernte Feld `transaction_policy.auto_recover` ausdrücklich ab.
 
-## Vom Nutzer gewählter vollständiger Git-Stand
-
-Der Nutzer erhält den beschädigten Root einschließlich fremder Dateien und
-aller tatsächlichen Zwischenstände. Er wählt einen bekannt gültigen vollständigen
-Git-Stand und erstellt einen frischen separaten Checkout. SpecRoad führt dafür
-keinen Git-Befehl aus und setzt den beschädigten Root nicht zurück.
-
-Vor einer neuen Fachoperation muss der neue Root die normalen nativen
-Validierungen bestehen. Konfiguration, Profile, Ressourcen, Anhänge, referenzierte
-Archiv-/Legacy-Originale und fachlich benötigte Originalreceipts müssen vorhanden
-sein. Ein Hash oder ein Git-Commitname ersetzt keinen Vollständigkeitsnachweis.
-Fehlende erforderliche Belege werden abgewiesen und niemals nachgebildet.
-
-Ein vollständig gültiger Stand ohne optionale alte Requesthistorie darf eine
-neue lokale Historie mit einem tatsächlich neuen Fachauftrag beginnen. Nach
-absichtlichem Git-Rücksetzen wird kein Exactly-once-Schutz über die entfernte
-Historie hinweg behauptet. Alte Abschlussbelege bleiben historische Originale;
-sie sind kein Nachweis unveränderter aktueller Zielbytes und keine neue Freigabe.
+Zum Wiederanlauf aus einem vollständigen Checkout siehe [Betriebsanleitung](../../README.md#exchange-recovery).
 
 ## Erhaltene Vorbereitung und Bibliotheksschnittstellen
 

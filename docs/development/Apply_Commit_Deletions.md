@@ -56,7 +56,7 @@ nur bei identischen gebundenen Indexbytes aufgehoben werden. Für im Elterncommi
 vorhandene Dateien bleibt der Git-Löschdiff verpflichtend. Zielpayloads,
 fremde Änderungen, Indexmodi und vollständige Commitbytes werden weiterhin
 exakt geprüft. Bloße Bereinigung ohne echten Git-Unterschied erzeugt keinen
-leeren Ersatzcommit. [Korrektur 733](../implementation/history/bundle-733-uncommitted-deletion-scope.md)
+leeren Ersatzcommit. [Korrektur 733](archive/history/bundle-733-uncommitted-deletion-scope.md)
 belegt den Anlass und die zusätzlichen Apply-Regressionen.
 
 ## Fehler und Fortsetzung

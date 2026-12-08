@@ -51,4 +51,4 @@ addopts = "--disable-plugin-autoload -p no:cacheprovider -p no:doctest -p xdist.
 "specroad.profile_data" = ["profiles.json", "core.json", "software-de.json", "software-en.json"]
 
 [tool.setuptools.data-files]
-"share/specroad" = ["tools/install_specroad.py", "docs/development/Install_SpecRoad.md"]
+"share/specroad" = ["tools/install_specroad.py", "README.md"]

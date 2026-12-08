@@ -6,11 +6,11 @@ transfers an old build's observations, or grants a product release.
 from pathlib import Path
 import re
 
+from plan_location import PLAN_PATH, progress_file
 from .records import object_bytes, require
 from .verify import check
 
 POLICY_PATH = 'verification/resource_measurement_policy.json'
-PLAN_PATH = 'docs/implementation/SpecRoad_Implementierungsplan.md'
 POLICY = {
     'format_version': 1,
     'policy_id': 'RESOURCE-FINAL-809',
@@ -30,7 +30,7 @@ POLICY = {
 
 def read_plan_progress(root):
     """Read the progress block bound to this stage's source identity."""
-    text = (Path(root) / PLAN_PATH).read_text(encoding='utf-8')
+    text = progress_file(root).read_text(encoding='utf-8')
     blocks = re.findall(r'^```yaml\n(.*?)^```$', text, re.M | re.S)
     require(len(blocks) == 1, 'ambiguous_plan_progress')
     keys = ('implementation_state', 'implementation_plan_commits_completed',
