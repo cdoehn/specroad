@@ -75,7 +75,7 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Jeder Performance-Nachweis MUSS ein versioniertes `benchmark-platform.json` mit Hardware-, Kernel-, Dateisystem-, Python- und Governor-Daten binden.",
-    "scope": "Executable exact-build resource-evidence and deferred-final-gate validation. Toy/negative measurements are not reference performance acceptance."
+    "scope": "Executable exact-build resource-evidence and deferred-final-gate validation. Toy/negative measurements are not reference performance acceptance. Policy v2 reports a missing analyzer measurement as waived by the project owner. Actual platform and measurement claims still require their original evidence."
   },
   "preconditions": [
     "Native owned fixtures and actual runtime prerequisites of the bound tests; no fabricated external evidence."
@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset."
   ],
@@ -125,11 +125,14 @@
     "tests/test_analyzer_resource_acceptance.py::test_malformed_partition_progress_cannot_authorize_deferral[21.e1.W.extra]",
     "tests/test_analyzer_resource_acceptance.py::test_malformed_partition_progress_cannot_authorize_deferral[21.e1.w]",
     "tests/test_analyzer_resource_acceptance.py::test_malformed_partition_progress_cannot_authorize_deferral[21.e1x.W]",
+    "tests/test_analyzer_resource_acceptance.py::test_native_apply_waiver_still_runs_and_enforces_the_behavior_gate",
     "tests/test_analyzer_resource_acceptance.py::test_native_final_gate_blocks_before_any_behavior_runner[False]",
     "tests/test_analyzer_resource_acceptance.py::test_native_final_gate_blocks_before_any_behavior_runner[True]",
     "tests/test_analyzer_resource_acceptance.py::test_native_partition_gate_defers_but_explicit_final_check_blocks[C]",
     "tests/test_analyzer_resource_acceptance.py::test_native_partition_gate_defers_but_explicit_final_check_blocks[R]",
     "tests/test_analyzer_resource_acceptance.py::test_native_partition_gate_defers_but_explicit_final_check_blocks[W]",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_decision_covers_current_and_future_unmeasured_builds",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_waiver_cannot_mask_supplied_evidence_or_bind_a_foreign_receipt",
     "tests/test_analyzer_resource_acceptance.py::test_partitioned_intermediate_progress_keeps_unmeasured_obligation_open[21.e1.C]",
     "tests/test_analyzer_resource_acceptance.py::test_partitioned_intermediate_progress_keeps_unmeasured_obligation_open[21.e1.R]",
     "tests/test_analyzer_resource_acceptance.py::test_partitioned_intermediate_progress_keeps_unmeasured_obligation_open[21.e1.W]",

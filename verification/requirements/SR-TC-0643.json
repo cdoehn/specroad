@@ -90,7 +90,7 @@
     "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
   ],
   "oracle": {
-    "expected": "Each explicit review creates exactly one physical revision with identical content revision/hash, basis and plan. Before quorum status remains in_review with no artificial self-transition; distinct effective human actors reach approved. Repetition cannot add a human, AI/CI are refused, current provenance is reobserved, and pre-publication failures leave the Proposal unchanged. Human input alone supplies the decision, never a technical detector.",
+    "expected": "Each explicit review creates exactly one physical revision with identical content revision/hash, basis and plan. Before quorum status remains in_review with no artificial self-transition; distinct effective human actors reach approved. Repetition cannot add a human, ineligible roles are refused under the active project policy, current provenance is reobserved, and pre-publication failures leave the Proposal unchanged. Only an explicit decision by an eligible reviewer supplies approval, never a technical detector.",
     "kind": "behavior",
     "requirement_contract": "Jede Proposal-Freigabe MUSS die Inhaltsrevision und den Inhaltshash nach Kapitel 10.3 statt einer durch Kontrollwrites veränderten Artefaktrevision binden.",
     "scope": "18.i human decision and distinct current-human quorum through the native public review writer, exact five-part binding, full historical/native checks and durable transaction evidence. Trusted host observations in tests are synthetic; no Proposal apply, release approval or inferred human semantic judgment is claimed."
@@ -112,7 +112,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Prepare semantic content/control writes and retain unchanged original bytes for a no-op.",
     "Check exact top-level exclusions, nested fields, full basis/plan and explicit metadata.",

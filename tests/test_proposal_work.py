@@ -107,5 +107,6 @@ def test_actual_public_contract_separates_passive_work_and_reviewed_writer():
     assert check['command_class'] == 'read_only' and check['lock_kind'] == 'none'
     assert '--work-dir' in {o['flag'] for o in check['options']}
     assert '--checked-work' in {o['flag'] for o in apply['options']}
-    assert apply['authorization']['current_human_reviews_required']
+    assert apply['authorization']['current_approval_required']
+    assert apply['authorization']['reviewer_policy'] == 'validation_policy.proposal_reviewers'
     assert apply['authorization']['host_authority_required'] and not apply['work']['continuation_supported']

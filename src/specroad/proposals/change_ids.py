@@ -14,7 +14,7 @@ def change_id(value):
 
 def allocate_change_id(existing):
     """Reserve against the explicit sequence; no project read or publication."""
-    used = frozenset(existing)
+    used = existing if isinstance(existing, (set, frozenset)) else frozenset(existing)
     while True:
         try:
             identity = 'CHG-' + encode128(secrets.token_bytes(16))

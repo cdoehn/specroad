@@ -38,6 +38,25 @@ def operator_coverage(root, operator, cases, build):
                 outstanding_manual_case_ids=sorted(manual.keys() - covered))
 
 
+def bind_analyzer_receipt(root, build, candidate, receipt_sha256, resource):
+    """Bind a real measurement, or an explicitly unmeasured, owner-waived candidate."""
+    from analyzer_benchmark.acceptance import WAIVED
+    if resource['expected_build_sha256'] != build:
+        raise CatalogError('Analyzer assessment differs from the active build')
+    if resource['status'] == WAIVED:
+        if (receipt_sha256 is not None or resource['measurement_status'] != 'missing'
+                or resource['measurement'] is not None or resource['final_obligation'] != WAIVED):
+            raise CatalogError('Unmeasured owner waiver cannot carry an analyzer receipt or measurement')
+        return
+    if resource['status'] != 'passed':
+        raise CatalogError('Final analyzer evidence does not pass for the active build')
+    receipt = root / 'verification/fixtures/analyzer-resources-builds' / build / 'receipt.json'
+    if (sha256(receipt.read_bytes()) != receipt_sha256 or
+            resource['measurement']['reference_package_sha256'] !=
+            candidate['addon_sha256'][resource['measurement']['python_minor']]):
+        raise CatalogError('Candidate, analyzer package and resource receipt must describe one build')
+
+
 def assessed_inputs(root, cases, commit_id):
     from analyzer_benchmark.acceptance import evaluate
     from language_packaging.build import core_contents
@@ -59,13 +78,7 @@ def assessed_inputs(root, cases, commit_id):
             candidate['patchharbor_runtime_sha256'] not in {sha256(raw) for raw in runtime.values()}):
         raise CatalogError('Final candidate artifacts differ from the current Core or runtime')
     resource = evaluate(root, expected_build=build, commit_id=commit_id)
-    if resource['status'] != 'passed':
-        raise CatalogError('Final analyzer evidence does not pass for the active build')
-    receipt = root / 'verification/fixtures/analyzer-resources-builds' / build / 'receipt.json'
-    if (sha256(receipt.read_bytes()) != inputs['analyzer_receipt_sha256'] or
-            resource['measurement']['reference_package_sha256'] !=
-            candidate['addon_sha256'][resource['measurement']['python_minor']]):
-        raise CatalogError('Candidate, analyzer package and resource receipt must describe one build')
+    bind_analyzer_receipt(root, build, candidate, inputs['analyzer_receipt_sha256'], resource)
 
     from .final_references import plan_duration_decision, reference_matrix
     measurements = reference_matrix(directory, inputs['section14'], build, candidate['declared_minors'])

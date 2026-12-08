@@ -76,7 +76,7 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Jeder direkte Authoring-Befehl MUSS mit `--as-proposal` anstelle der sofortigen Ausführung ein semantisch gleichwertiges Proposal im Status `draft` erzeugen können.",
-    "scope": "The actual shared prepared-authoring route preserves complete normal plans and defaults; isolated draft publication uses the native guarded writer, full qualification, authority and receipts. Scope and human review remain mandatory. PLAN-AUTHORING-798 adds the complete assigned 21.c native raw/public integration, physical plan-carrier writes, complete target qualification and historical identity binding; original normal-mode oracles remain mandatory. Bundle 801 explicitly applies the existing 10.8.1 baseline-target exclusion: refuse with code 3 before allocation or writer entry, preserve all bytes and report no committed write or approval. Allowed targets still require actual draft publication and exact replay."
+    "scope": "The actual shared prepared-authoring route preserves complete normal plans and defaults; isolated draft publication uses the native guarded writer, full qualification, authority and receipts. Scope and project-policy review remain mandatory. PLAN-AUTHORING-798 adds the complete assigned 21.c native raw/public integration, physical plan-carrier writes, complete target qualification and historical identity binding; original normal-mode oracles remain mandatory. Bundle 801 explicitly applies the existing 10.8.1 baseline-target exclusion: refuse with code 3 before allocation or writer entry, preserve all bytes and report no committed write or approval. Allowed targets still require actual draft publication and exact replay."
   },
   "preconditions": [
     "Owned complete native fixtures; declared test actors and trusted test host services. Native publications and receipts execute only in Apply; no fabricated human approvals.",
@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",

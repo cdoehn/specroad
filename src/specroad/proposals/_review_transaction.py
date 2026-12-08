@@ -42,7 +42,7 @@ def _replay(source, proposal_id, expected_revision, actor, request_id):
         proof.check()
         completion = read_transaction_completion(source, transaction)
         proof.check()
-        return _result(operations[0], completion, replayed=True)
+        return _result(operations[0], completion, source.configuration, replayed=True)
 
 
 def _publish(snapshot, checked, gates, *, policy, held, transaction_id, authority):

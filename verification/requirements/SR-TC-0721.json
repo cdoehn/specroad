@@ -71,8 +71,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Die Analyzer-Performanceabnahme MUSS den getrennten Gesamtprozess-CPU-/RSS-Vertrag aus Anhang T.10 messen.",
-    "scope": "Real dated reference adapter observations, one warmup and five complete cold-process runs; <=120 CPU seconds including child accounting and <=512 MiB simultaneous RSS, with conservative lifetime bound. Pure data verification uses native full request/report parsers. Original scripts and numeric observations remain unchanged; export receipt describes private-field projection. R additionally rejects unknown/undersized hosts, mismatched identities, incomplete processes/texts, altered evidence, wrong units and unsupported counters; an uncertain RSS upper bound cannot pass. The v1 final parent label is reconciled with the independent parent/worker PIDs, start ticks, exact GNU-time wrapper ancestry and all actual RSS samples. Both measured processes remain required; original evidence and resource limits are unchanged. Adversarial cases reject missing/extra/duplicate/reused identities, wrong wrapper roles or ancestry, mismatched sample roles/PPIDs/start ticks, missing process observations and inconsistent sums or intervals. Historical original numbers and process-label regressions remain unchanged. RESOURCE-FINAL-809 defers new measurements for intermediate builds with an explicit pending final obligation, without passing an unmeasured build. Final 20.n stages, final/completed plan progress and an explicit final check require genuine exported observations under analyzer-resources-builds/<exact-native-build-sha256>; no historical fallback. Invalid supplied proofs always block. The native entrypoint checks this obligation before the test runner independently of rotation. Historical evidence validation and actual CPU/RSS acceptance remain unchanged. Observer v2 resolves late own forks by a live, rechecked wrapper ancestry with exact PID, PPID and start ticks. Missing, changed, reused, cyclic or unknown ancestry remains competing load. Accepted measurements bind a complete archived v1, v2 or v3 script set. Observer v3 assigns RSS roles by the observed wrapper, parent and worker ancestry across fork and exec. Earlier observations retain their original source digests and limits."
+    "requirement_contract": "Ein technischer Analyzer-Performancenachweis MUSS den Gesamtprozess-CPU-/RSS-Vertrag aus Anhang T.10 messen. Fehlt er, MUSS die reguläre Apply-Prüfung die Owner-Freigabe nach 2.5.9 mit dem tatsächlichen Messstatus ausweisen.",
+    "scope": "Real dated reference adapter observations, one warmup and five complete cold-process runs; <=120 CPU seconds including child accounting and <=512 MiB simultaneous RSS, with conservative lifetime bound. Pure data verification uses native full request/report parsers. Original scripts and numeric observations remain unchanged; export receipt describes private-field projection. R additionally rejects unknown/undersized hosts, mismatched identities, incomplete processes/texts, altered evidence, wrong units and unsupported counters; an uncertain RSS upper bound cannot pass. The v1 final parent label is reconciled with the independent parent/worker PIDs, start ticks, exact GNU-time wrapper ancestry and all actual RSS samples. Both measured processes remain required; original evidence and resource limits are unchanged. Adversarial cases reject missing/extra/duplicate/reused identities, wrong wrapper roles or ancestry, mismatched sample roles/PPIDs/start ticks, missing process observations and inconsistent sums or intervals. Historical original numbers and process-label regressions remain unchanged. Policy v1 retains its historical intermediate and final rules. Under v2 every development run with an absent analyzer proof reports the owner waiver, the absence of measurements and no release approval. A supplied proof is verified under its exact build. An explicitly requested evidence check requires real passing observations. The behavior runner remains mandatory. Observer v2 resolves late own forks by a live, rechecked wrapper ancestry with exact PID, PPID and start ticks. Missing, changed, reused, cyclic or unknown ancestry remains competing load. Accepted measurements bind a complete archived v1, v2 or v3 script set. Observer v3 assigns RSS roles by the observed wrapper, parent and worker ancestry across fork and exec. Earlier observations retain their original source digests and limits."
   },
   "preconditions": [
     "Trusted complete real reference measurement, with unchanged native Core build and original engine/input hashes.",
@@ -82,7 +82,7 @@
   "required_environment": {
     "declared_minimum_python": "3.10",
     "implementation": "cpython",
-    "measured_scope": "historical_evidence_preserved_with_explicit_final_build_obligation",
+    "measured_scope": "original_build_observations_or_explicit_owner_waiver_for_missing_measurement",
     "reference_python": "CPython 3.14.7; no five-runtime performance equivalence claimed"
   },
   "requirement_id": "SR-REQ-0721",
@@ -91,10 +91,10 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Read and verify the original/exported hash chain, all 1000 complete texts and all six full native reports.",
-    "Build the current Core and bind its exact identity to the actual real adapter measurement.",
+    "Build the current Core and distinguish a matching real adapter measurement from a missing owner-waived measurement. Verify the behavior gate runs in the waived case.",
     "Check whole-process CPU and simultaneous parent/worker RSS with a conservative lifetime upper bound.",
     "Check live observer ownership against late own forks and independent same-named load; reject unstable process identities without relaxing environment qualification.",
     "Compare distinct process RSS peaks to the simultaneous sample total and separate process CPU accounting. Only qualified measured originals can satisfy T.10."
@@ -122,8 +122,11 @@
     "tests/test_analyzer_resource_acceptance.py::test_invalid_obligation_inputs_cannot_authorize_deferral[unknown-state]",
     "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_can_defer_only_its_unmeasured_build",
     "tests/test_analyzer_resource_acceptance.py::test_license_maintenance_rejects_an_invalid_supplied_record",
+    "tests/test_analyzer_resource_acceptance.py::test_native_apply_waiver_still_runs_and_enforces_the_behavior_gate",
     "tests/test_analyzer_resource_acceptance.py::test_native_final_gate_blocks_before_any_behavior_runner[False]",
     "tests/test_analyzer_resource_acceptance.py::test_native_final_gate_blocks_before_any_behavior_runner[True]",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_decision_covers_current_and_future_unmeasured_builds",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_waiver_cannot_mask_supplied_evidence_or_bind_a_foreign_receipt",
     "tests/test_analyzer_resource_acceptance.py::test_plan_progress_is_bound_to_verification_source_identity",
     "tests/test_analyzer_resource_acceptance.py::test_unmeasured_intermediate_build_is_deferred_without_success_or_outputs",
     "tests/test_analyzer_resources.py::test_measured_full_adapter_stays_within_total_cpu_and_memory_limits",

@@ -18,7 +18,16 @@ def changed_sequence(before, operation):
     identity = ids[0]
     action = operation['action']
     rows = after.data['changes']
-    if action == 'remove':
+    if action == 'add-batch':
+        split = len(changes.changes)
+        operations = plan.data['operations']
+        require(len(rows) == split + len(ids) and len(operations) == len(rows)
+                and canonical_json_bytes(rows[:split]) == canonical_json_bytes(changes.changes)
+                and canonical_json_bytes(operations[:split]) == canonical_json_bytes(changes.change_plan.data['operations'])
+                and [row['change_id'] for row in rows[split:]] == ids,
+                'proposal_change_order_mismatch')
+        result = changes._replace(plan, rows, operations, ids)
+    elif action == 'remove':
         result = changes.remove(identity, change_plan=plan)
     else:
         positions = [index for index, row in enumerate(rows) if row['change_id'] == identity]

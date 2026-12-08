@@ -18,11 +18,11 @@ from .values import require
 _UNSET = object()
 
 
-def _arguments(action, change_id, position, explanation):
-    required = {'add': {'explanation'}, 'update': {'change_id', 'explanation'},
+def _arguments(action, change_id, position, explanation, explanations):
+    required = {'add': {'explanation'}, 'add-batch': {'explanations'}, 'update': {'change_id', 'explanation'},
                 'remove': {'change_id'}, 'move': {'change_id', 'position'}}[action]
     supplied = {key for key, value in (('change_id', change_id), ('position', position),
-                ('explanation', explanation)) if value is not _UNSET}
+                ('explanation', explanation), ('explanations', explanations)) if value is not _UNSET}
     allowed = required | ({'position'} if action == 'add' else set())
     require(required <= supplied <= allowed, 'proposal_change_arguments', exit_code=2)
 
@@ -63,17 +63,17 @@ class ProposalEdit:
 
 def prepare_proposal_change(proposal, *, action, change_plan, expected_revision,
         actor, planned_at, request_id=None, dry_run=False, change_id=_UNSET,
-        position=_UNSET, explanation=_UNSET):
-    """Prepare add/update/remove/move, then advance the Proposal exactly once.
+        position=_UNSET, explanation=_UNSET, explanations=_UNSET):
+    """Prepare the ordered content edit, then advance the Proposal exactly once.
 
     The supplied plan is complete, including its declared target. For observed
     native basis/target verification use prepare_proposal_change_for_model.
     Neither entry point opens storage or provides replay/idempotency authority.
     """
     require(type(proposal) is Proposal, 'native_proposal_required')
-    require(type(action) is str and action in ('add', 'update', 'remove', 'move'),
+    require(type(action) is str and action in ('add', 'add-batch', 'update', 'remove', 'move'),
             'proposal_change_action_invalid', pointer='/action', exit_code=2)
-    _arguments(action, change_id, position, explanation)
+    _arguments(action, change_id, position, explanation, explanations)
     before = revision_input(proposal.original, expected_revision=expected_revision,
                             actor=actor, planned_at=planned_at)
     require_authoring_status(before)
@@ -85,6 +85,8 @@ def prepare_proposal_change(proposal, *, action, change_plan, expected_revision,
     if action == 'add':
         changes = changes.add(change_plan, explanation=explanation,
                               position=None if position is _UNSET else position)
+    elif action == 'add-batch':
+        changes = changes.add_batch(change_plan, explanations=explanations)
     elif action == 'update':
         changes = changes.update(change_id, change_plan=change_plan, explanation=explanation)
     elif action == 'remove':

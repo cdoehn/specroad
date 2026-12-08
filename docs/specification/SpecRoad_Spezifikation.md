@@ -77,7 +77,7 @@ SpecRoad 0.2 ist ausdrücklich nicht:
 - ein Chatverlauf als Spezifikation;
 - ein Markdown-only-Editor ohne semantisches Modell;
 - eine parallele Datenbank neben manuell gepflegten Dokumenten;
-- ein autonomer KI-Agent mit eigener Freigabekompetenz;
+- ein autonom handelnder Agent. Ein externer KI-Akteur kann ausschließlich im ausdrücklich vorgesehenen Proposal-Workflow nach 10.3 entscheiden;
 - ein universelles Projektmanagement- oder Enterprise-ALM-System;
 - ein Server, Benutzer- oder Kollaborationssystem;
 - ein Build-, Test- oder Deployment-Orchestrator;
@@ -1794,51 +1794,38 @@ Control-Budgets, historischen Verträge oder Betriebszustände.
 
 #### 2.5.9 Ressourcenmessungen zum Entwicklungsabschluss — RESOURCE-FINAL-809
 
-Ausdrücklicher Nutzerauftrag vom 24. November 2026: Die begonnenen echten
-Referenzmessungen für 21.d.R/C in Bundle 807 werden abgeschlossen und ihre
-Originalbelege erhalten. Für folgende Zwischenbuilds werden neue CPU-/RSS-
-Referenzmessungen bis zum Entwicklungsabschluss aufgeschoben. Gemessen wird
-dann der tatsächliche endgültige Build, nicht nachträglich jeder überholte
-Zwischenstand. Notwendige Optimierungen und erneute Messungen folgen erst
-auf diese abschließenden tatsächlichen Ergebnisse.
+Der Projektinhaber hat am 8. Dezember 2026 ausdrücklich freigegeben, dass die
+CPU-/RSS-Referenzmessung des Analyzers für den aktuellen und für künftige
+Entwicklungs- und Apply-Läufe entfallen darf. Version 2 von
+`verification/resource_measurement_policy.json` hält diese Entscheidung für
+alle Core-Builds fest. Sie gilt auch nach Abschluss des Implementierungsplans
+und bei der regulären Prüfung einer Abschlussstufe.
 
-Die Zielwerte, Messmethoden, Plattformbedingungen und getrennten Abnahmen
-nach §14 und T.10 bleiben unverändert. Vorhandene Belege behalten ausschließlich
-ihren ursprünglichen Buildbezug. Ein ungemessener Zwischenbuild ist ausdrücklich
-`deferred` mit offenem finalen Nachweis, niemals eine bestandene Ressourcenabnahme.
-Gültige negative oder unbestimmte Beobachtungen bleiben als solche sichtbar;
-ungültige oder falsch gebundene vorgelegte Belege werden weiterhin abgewiesen.
-Keine erfundenen Nullwerte, kopierten Erfolge, Skips oder automatische Messstarts.
+Der Prüfer bestimmt weiterhin den tatsächlichen Core-Build. Fehlt für dessen
+SHA-256 ein Messbeleg, MUSS er im regulären Lauf `status=waived_by_owner`,
+`measurement_status=missing`, `measurement=null` und
+`final_obligation=waived_by_owner` ausweisen. Apply führt anschließend sein
+reguläres Verhaltenstestgate vor dem Commit aus. Der Abschlussbericht führt
+die Freigabe mit einem leeren Messbeleg (`analyzer_receipt_sha256=null`).
+Jeder tatsächlich angegebene Messbeleg muss zum Build und zum Kandidaten passen.
 
-Die maschinenlesbare Analyzer-Verpflichtung in
-`verification/resource_measurement_policy.json` verlangt den exakten finalen
-Build. Der native Apply-Entrypoint prüft diese Verpflichtung unabhängig von
-Testrotation und Laufzeitfilter vor dem Verhaltenstestgate. Beim aktiven
-Abschlusscommit 20.n.W/R/C, einem bereits begonnenen 20.n-Abschlussstand, einem
-vollständigen Planzähler oder abgeschlossenem Entwicklungsstatus gilt wieder
-die strikte Messpflicht. Auch eine ausdrücklich finale Prüfung verlangt sie.
-Fehlende, fremde, fehlerhafte oder unbestimmte Messbelege verhindern dann den
-Abschluss. Ein gelöschter Policy-Marker kann die Prüfung von 20.n nicht umgehen.
-Das grüne Ressourcen-Ergebnis erteilt weder Release- noch menschliche Freigabe.
+Vorliegende Ergebnisse werden mit ihrem ursprünglichen Verfahren und ihren
+Grenzwerten nach T.10 bewertet. Ungültige Belege sperren die Prüfung.
+Eine ausdrücklich aufgerufene Messnachweisprüfung (`--final`) verlangt echte,
+bestandene Beobachtungen des exakten Builds und meldet fehlende Daten als
+`blocked`. Sie liest vorhandene Belege. Ein neuer Benchmark setzt einen
+gesonderten Messauftrag voraus. Die Owner-Freigabe bezieht sich ausschließlich
+auf diesen fehlenden Analyzer-Messbeleg. Eigene Regeln gelten für §14,
+fachliche und menschliche Abnahmen sowie Releases.
 
-Für die drei ausdrücklich beauftragten OFF-PLAN-Lizenzstufen zwischen 20.n.R
-und 20.n.C darf die fehlende Analyzer-CPU-/RSS-Messung des Lizenzpakets
-aufgeschoben werden. Die Ressourcenpolicy bindet die drei Stufenkennungen
-und den vollständigen Core-Hash. Der Analyzer ist bytegleich, die Auslieferung
-ergänzt Lizenzdateien und ihre Paketprüfung. Jede Stufe führt ihr eigenes
-Verhaltenstestgate aus und weist den Messnachweis als offen aus. Vorliegende
-Belege werden regulär geprüft. Außerhalb dieser Bindung, bei einer Prüfung
-ohne Stufenkennung, bei expliziter Finalprüfung und bei abgeschlossenem Plan
-gilt die reguläre Ressourcenpolicy.
-
-20.i/20.j dürfen vorher ihre vollständigen Messwerkzeuge, Fixtures und
-Verhaltensabnahmen vorbereiten; ihre realen Ressourcenabnahmen bleiben bis
-20.n offen. Der Abschluss muss alle zurückgestellten Ressourcenpflichten am
-dann gültigen Gegenstand vollständig nachholen. Der Analyzer-Nachweis erfüllt
-nicht automatisch die übrigen §14-Grenzen. Menschliche Abnahmen bleiben Pflicht.
-Verhaltenstests, getrennte W/R/C-Gates, N=3 plus Pflichtauswahl und tatsächliche
-Testlaufzeithistorie werden nicht aufgeschoben. Control-Zähler, Betriebsfreigaben
-und erfolgreiche frühere Commits werden nicht verändert.
+Version 1 bleibt für historische Arbeitsstände prüfbar. Sie geht auf den
+Nutzerauftrag vom 24. November 2026 zurück. Damals wurden die Messungen von
+21.d.R/C in Bundle 807 abgeschlossen, spätere Zwischenbuilds aufgeschoben
+und echte Messbelege in 20.n.W/R/C, bei erreichtem Planzähler oder
+abgeschlossenem Plan verlangt. Für die damalige Lizenzlieferung zwischen
+20.n.R und 20.n.C galt eine Ausnahme für die drei benannten Lizenzstufen
+und genau einen Core-Hash. Historische Berichte und Messwerte behalten
+ihren ursprünglichen Buildbezug.
 
 ## 3. Produktziele
 
@@ -1898,7 +1885,7 @@ und erfolgreiche frühere Commits werden nicht verändert.
 | SR-SCN-0007 | Evidence veraltet | Nach Änderung eines Subjects erkennt SpecRoad, dass frühere Evidence nicht mehr zur aktuellen Revision passt. |
 | SR-SCN-0008 | Baseline erzeugen | Ein Requirements Engineer erzeugt eine unveränderbare Baseline und kann ihre Integrität später ohne Checkout prüfen. |
 | SR-SCN-0009 | KI-Vorschlag prüfen | Ein KI-Agent erzeugt über die CLI ein Proposal; SpecRoad wendet es in einem isolierten Workspace an und liefert Diff, Impact und Diagnosen. |
-| SR-SCN-0010 | KI-Vorschlag übernehmen | Nach menschlicher Freigabe wird ein weiterhin aktuelles Proposal transaktional angewendet, ohne automatisch einen Git-Commit zu erzeugen. |
+| SR-SCN-0010 | KI-Vorschlag übernehmen | Nach der projektgemäß erforderlichen Freigabe wird ein weiterhin aktuelles Proposal transaktional angewendet, ohne automatisch einen Git-Commit zu erzeugen. |
 | SR-SCN-0011 | CI-Gate | Eine CI-Pipeline validiert und lintet nichtinteraktiv und entscheidet anhand stabiler Exit Codes und JSON-/SARIF-Ausgaben. |
 | SR-SCN-0012 | Spezifikation rendern | SpecRoad erzeugt aus denselben Eingaben byte-identische Markdown- und HTML-Ansichten. |
 | SR-SCN-0013 | Chatbot-Sandbox-Roundtrip | Ein Nutzer exportiert ein portables SpecRoad-/Projekt-/PatchHarbor-Paket, öffnet es in einer isolierten Python-Umgebung und lässt die KI einen Proposal über die CLI vorbereiten. Derselbe Exportbefehl liefert ein an das ursprüngliche Result gebundenes Rückpaket; die lokale Übernahme führt über echte menschliche Prüfung und transaktionales Proposal-Apply. |
@@ -2089,7 +2076,7 @@ KI erzeugt Proposal über CLI mit stabiler Request-ID
         ↓
 SpecRoad validiert und checkt in isoliertem Workspace
         ↓
-Mensch reviewt exakte Inhaltsrevision, Inhaltshash, Plan und Basis
+Zugelassener Mensch oder KI-Akteur prüft exakte Inhaltsrevision, Inhaltshash, Plan und Basis
         ↓
 SpecRoad wendet den Change Plan transaktional an
 ```
@@ -2232,7 +2219,8 @@ ist weder Cache-Reset noch zulässige Projektentsperrung.
   },
   "validation_policy": {
     "fail_on": "error",
-    "minimum_human_proposal_approvals": 1,
+    "proposal_reviewers": "human_or_ai",
+    "minimum_human_proposal_approvals": 0,
     "required_relation_review": "current"
   },
   "language_policy": {
@@ -2693,15 +2681,17 @@ Ein Proposal trennt seine physische Artefaktrevision `revision` von der zur fach
 | `approved` | `applied`, `rejected`, `stale` | erfolgreiche transaktionale Übernahme, Widerruf vor Apply oder Basisabweichung |
 | `rejected`, `stale`, `applied` | Endstatus dieser gespeicherten Fassung | keine direkte Mutation; erforderliche Neuvorlage erhält neue Proposal-ID mit Herkunftsreferenz |
 
-Mehrere menschliche Freigaben werden nach unterschiedlichen `actor_id` gezählt; wiederholte Zustimmung derselben Person erhöht die Anzahl nicht. Solange die konfigurierte Mindestanzahl nicht erreicht ist, bleibt das Proposal `in_review`. Erst die ausreichende Zahl gültiger, nicht widerrufener Inhaltsfreigaben ergibt `approved`. Der Erfolgsvektor in Kapitel 11.10 verwendet ausdrücklich die Defaultpolicy mit einer menschlichen Freigabe.
+Für `proposal review` bestimmt `specroad.json` unter `validation_policy.proposal_reviewers` die zulässigen Reviewer. Neue Projekte setzen `human_or_ai` und `minimum_human_proposal_approvals=0`. Ein KI-Autor darf seinen eigenen Entwurf fachlich prüfen und durch eine getrennte ausdrückliche Entscheidung in seiner wirklichen Rolle `ai` freigeben. `human_or_independent_ai` gestattet Menschen und KI-Reviewer mit einer vom gespeicherten Proposalautor verschiedenen Akteursidentität. `human_only` schaltet KI-Entscheidungen aus und verlangt mindestens einen Menschen. Fehlt das neue Feld in vorhandenen Projekten, gilt weiterhin `human_only` mit dem bisherigen menschlichen Mindestquorum (ohne Angabe eins). Bei explizit KI-fähigem Modus und fehlendem Mindestquorum gilt null. CI und Tools sind keine Reviewer.
+
+`approved` erfordert immer mindestens eine wirksame ausdrückliche Zustimmung eines berechtigten Reviewers und die konfigurierte Anzahl verschiedener Menschen. Jede Identität (`actor_type`, `actor_id`) zählt höchstens einmal. Eine KI zählt ausschließlich als KI. Vor Erreichen des Quorums bleibt das Proposal `in_review`. Diese Regel gilt für die damalige Policy im Originalkontext und für die Qualifikation unter der aktuellen Policy. Hostautorisierung, Herkunftsbelege, Inhalts-/Basisprüfung und Widerruf bleiben erforderlich. Sie gilt ausschließlich für Proposals; vorgeschriebene menschliche Relations-, Fach-, Release- und Evidenceentscheidungen behalten ihre eigenen Regeln. Eine mit Operationen befüllte Anfrage an `proposal review` MUSS genau die gebundene Proposal-Reviewentscheidung enthalten. Insbesondere wird eine über diesen Eingang übergebene `evidence_record`-Operation mit `proposal_review_decision_required` und Code 7 abgewiesen.
 
 Ein erfolgreicher `proposal review start` durchläuft `draft → validated → checked → in_review` atomar in genau einem kontrollierten Write. Jeder Zwischenschritt wird in `control_history` mit vorherigem/nachfolgendem Status, Inhaltsbindung und Prüfergebnis-Hash gespeichert. Es gibt keinen nach einem halben Check als geprüft geltenden Zwischenstand. `validated` und `checked` sind gültige aufgezeichnete Übergangszustände; die regulär zurückgegebene Endfassung des Startbefehls ist `in_review`.
 
 `proposal validate` und `proposal check` sind dagegen rein lesende Prüfungen. Sie liefern `observed_status`, `eligible_transition` und hashgebundene Ergebnisse, persistieren aber keinen Status. Ein vom Aufrufer gelieferter JSON-Bericht ist kein vertrauenswürdiger Ersatz für die eingebauten Prüfungen. `proposal review start` führt die erforderlichen Prüfungen selbst gegen denselben gebundenen Inhalt vollständig aus; bei großer Arbeit nach Anhang P über mehrere Schritte.
 
-Eine menschliche Freigabe bindet `(proposal_id, content_revision, content_sha256, base_model_root_sha256, change_plan_sha256)` sowie Reviewer und Entscheidung. Kontrolländerungen an Status, `maturity`, Review-/Kontrollhistorie und Auditmetadaten erhöhen die Artefaktrevision, erhalten aber Inhaltshash und Inhaltsrevision. Die Wirkung einer Freigabe bleibt dadurch bis zu Inhaltsänderung, Widerruf oder stale Basis erhalten. Die jeweils beim Review beobachtete Artefaktrevision wird zusätzlich für Audit gespeichert, ist aber nicht die Freigabegültigkeitsbedingung.
+Jede Proposal-Freigabe bindet `(proposal_id, content_revision, content_sha256, base_model_root_sha256, change_plan_sha256)` sowie Reviewer und Entscheidung. Kontrolländerungen an Status, `maturity`, Review-/Kontrollhistorie und Auditmetadaten erhöhen die Artefaktrevision, erhalten aber Inhaltshash und Inhaltsrevision. Die Wirkung einer Freigabe bleibt dadurch bis zu Inhaltsänderung, Widerruf oder stale Basis erhalten. Die jeweils beim Review beobachtete Artefaktrevision wird zusätzlich für Audit gespeichert, ist aber nicht die Freigabegültigkeitsbedingung.
 
-Authoring über `proposal change add|update|remove|move` ist für `draft`, `in_review` und `approved` zulässig. Es erhöht beide Revisionen einmal, setzt Status und `maturity` auf `draft` und entzieht allen älteren Inhaltsbindungen die Freigabewirkung. Frühere Reviews bleiben als unwirksame Historie lesbar. Bei nachweislich unverändertem Inhalt darf der Befehl als No-op enden, ohne IDs oder Revisionen zu verändern.
+Authoring über `proposal change add|add-batch|update|remove|move` ist für `draft`, `in_review` und `approved` zulässig. Es erhöht beide Revisionen einmal, setzt Status und `maturity` auf `draft` und entzieht allen älteren Inhaltsbindungen die Freigabewirkung. Frühere Reviews bleiben als unwirksame Historie lesbar. Bei nachweislich unverändertem Inhalt darf der Befehl als No-op enden, ohne IDs oder Revisionen zu verändern.
 
 ### 10.3.1 Proposalinhalt und Herkunft (PROPOSAL-DATA-645)
 
@@ -2875,14 +2865,14 @@ ohne neue Prüfereignisse oder Revision; abweichende Eingaben ergeben Konflikt.
 Fehler vor Publikation lassen das Proposal unverändert; spätere I/O-Abbrüche
 erhalten die echten nativen Abbruchbelege, niemals einen erfundenen Rollback.
 
-### 10.3.4 Neue menschliche Reviewentscheidungen — PROPOSAL-REVIEW-666
+### 10.3.4 Explizite Reviewentscheidungen — PROPOSAL-REVIEW-666
 
 Delegiert gemäß SPECROAD-DECISION-1 / 2.4.3.1, nach ausdrücklicher Freigabe
 vom 11. November 2026. Dies präzisiert 18.i. Die lesende Grundlage aus
 10.7.3.1 bleibt zwingend; es werden keine historischen Quellen aus aktuellen
 Dateien oder Testcallbacks erfunden.
 
-Eine neue Entscheidung erhält eine geschlossene Zeile in `reviews` mit
+Unter der menschlichen Policy erhält eine neue Entscheidung in `in_review` eine geschlossene Zeile in `reviews` mit
 `format_version="proposal-review-v1"`, `binding` (das fünffache Tupel aus
 10.3), `reviewer` (Actor), `reviewed_at` (explizite UTC-Planzeit),
 `observed_revision` (physische Eingangsrevision), `decision` (`approved` oder
@@ -2899,7 +2889,7 @@ lesenden Historienkerns, die daraus bestimmten wirksamen menschlichen
 Akteurskennungen und den vollständigen nativen Basis-/Planprüfbeleg. Sein
 `result_sha256` bindet selbstreferenzfrei alle übrigen Felder. Dies belegt
 technische Gültigkeit und bisherige Reviewwirksamkeit, niemals die neue
-menschliche Fachentscheidung. Diese stammt ausschließlich aus der expliziten
+Fachentscheidung. Diese stammt ausschließlich aus der expliziten
 Aufrufeingabe; `normative_force` und `statement` werden nicht durch einen
 Detektor oder erfolgreichen Check fachlich freigegeben.
 
@@ -2919,9 +2909,9 @@ verwendet `proposal-control-v1`, denselben Berichtsbeleg und den Grund
 weiteren negativen Zuständen bleibt dem vollständigen Schritt 18.j zugeordnet.
 
 Die Entscheidung ist nur am verwalteten Proposal in `in_review` zulässig.
-Der Actor muss `human` sein; AI/CI-Eingaben werden mit Code 7 abgewiesen und
-erzeugen keine Zeile oder zusätzliche Zustimmung. Mehrere Entscheidungen
-desselben Menschen erzeugen höchstens eine wirksame Zustimmung. Inhalt,
+Der Actor muss nach der Projektpolicy aus 10.3 zugelassen sein. Unzulässige
+Reviewer erzeugen Code 7 und keine Zeile. Mehrere Entscheidungen desselben
+Akteurs erzeugen höchstens eine wirksame Zustimmung. Inhalt,
 Inhaltsrevision/-hash, Basis und Plan bleiben unverändert; jede neue echte
 Entscheidung erhöht die physische Revision genau einmal und erhält alle
 vorherigen Review-/Kontrollzeilen. Metadaten folgen der bestehenden nativen
@@ -2946,7 +2936,8 @@ keinem Write. Ein später I/O-Abbruch erhält native Abbruchbelege.
 Der geschlossene Schreibbericht `proposal-review-v1` enthält die Felder aus
 11.10, die Entscheidung und den Kommentar sowie Dry-run-/Replay-/Writezustand
 und das native Completionreceipt. `review_validity` nennt aktuelle Freigabe,
-wirksame menschliche Zustimmungen und das verlangte Quorum. Ein Bericht
+wirksame menschliche Zustimmungen und das verlangte Menschenquorum. Eine KI-fähige
+Policy weist `effective_ai_approvals` separat aus. Dry-run meldet den prognostizierten Status mit `approval_granted=false`. Ein Bericht
 verleiht keine wiederverwendbare Schreibbefugnis.
 
 ### 10.3.5 Ablehnung und eigener Widerruf — PROPOSAL-NEGATIVE-672
@@ -2957,14 +2948,14 @@ Die Kontrollmatrix aus 10.3 und die Original-/Herkunftspflichten aus 10.7.3
 bleiben unverändert. Ein gespeicherter Status ist keine aktuelle Freigabe.
 
 `proposal review` akzeptiert zusätzlich `--decision withdrawn`. Nur ein
-expliziter menschlicher Akteur darf seine eigene, für das aktuelle fünffache
+explizit zugelassener Reviewer darf seine eigene, für das aktuelle fünffache
 Inhaltstupel nachgewiesene Zustimmung zurücknehmen. Die letzte gebundene
-Entscheidung dieses Menschen muss approved sein; deren inzwischen entzogene
+Entscheidung dieser typisierten Identität muss approved sein; deren inzwischen entzogene
 aktuelle Wirksamkeit hindert eine wahrheitsgemäße Rücknahme nicht. Eine fremde
 Zustimmung, eine ältere Inhaltsbindung oder bereits zurückgenommene Zustimmung
 reicht nicht. Ein nichtleerer `--comment` begründet den Widerruf. Diese neue
 Eingabepflicht ändert den bisherigen optionalen Kommentar bei approved/rejected
-nicht. Nichtmenschliche Entscheidungen bleiben Code 7; fehlende eigene
+nicht. Nach Projektpolicy unzulässige Entscheidungen ergeben Code 7; fehlende eigene
 Zustimmung ebenfalls 7, fehlender Widerrufsgrund 2.
 
 Ablehnung ist bei draft, in_review und approved möglich und führt nach der
@@ -2981,7 +2972,7 @@ Zustimmung in einem noch als approved gespeicherten Zustand bleibt deshalb
 ein blockierender Qualifikationsfehler, kein Ersatz für den expliziten Write.
 
 Die bestehende v1-Darstellung aus 10.3.4 bleibt unverändert lesbar und wird
-weiter für neue approved/rejected-Entscheidungen in_review verwendet. Für
+unter der menschlichen Policy weiter für neue approved/rejected-Entscheidungen in_review verwendet. Für
 withdrawn sowie Ablehnung außerhalb in_review wird der additive geschlossene
 Vertrag v2 verwendet: `proposal-review-assessment-v2`,
 `proposal-review-decision-v2` und die gespeicherte Zeile `proposal-review-v2`.
@@ -3012,12 +3003,13 @@ Fehler vor Publikation erhalten die Originaldateien; spätere I/O-Fehler erhalte
 den tatsächlichen Bestand und seine Abbruchsperre. Generisches change apply darf diese Fachroute
 nicht freischalten. Keine Git-Aktion oder Ausführung von Projektcode entsteht.
 
-Für die heutige Qualifikation zählen ausschließlich aktuell wirksame
-menschliche Zustimmungen zur aktuellen Inhaltsbindung, pro actor_id höchstens
-einmal, in ursprünglicher Historienreihenfolge ausgewertet. Späteres Authoring
+Für die heutige Qualifikation zählen aktuell berechtigte menschliche und KI-Zustimmungen
+zur aktuellen Inhaltsbindung nach 10.3, pro typisierter Identität höchstens einmal, in ursprünglicher Historienreihenfolge ausgewertet. Späteres Authoring
 entwertet frühere Bindungen ohne Historienlöschung. Stale Basis, fehlende
 Herkunft oder Freigabeentzug sperren aktuelle approved-Qualifikation auch bei
 unverändertem sichtbarem Status. Das ist keine vorgezogene 18.k-Publikation.
+
+Bei KI-fähiger Policy verwenden alle neuen Entscheidungen `proposal-review-assessment-v3`, `proposal-review-decision-v3` und die gespeicherte Reviewzeile `proposal-review-v3`. Die Apply-Prüfung verwendet `proposal-apply-assessment-v2` innerhalb des bestehenden Apply-Evidence-Umschlags. Die Historie bindet zusätzlich `proposal_reviewers` und `effective_ai_approvals` sowie je Beobachtung `actor_type` und `eligible`. Gezählt wird nach dem Original und der aktuellen Policy. Ein Statuswechsel verwendet je nach wirklichem Akteur `human_review`, `ai_review`, `human_withdrawal` oder `ai_withdrawal`. Native Prüfung, Bindungen, Receipts und expliziter Entscheidungsweg gelten für beide Rollen. Historische Belege behalten ihre Version und bleiben mit ihrer ursprünglichen Policy auswertbar.
 
 ### 10.3.6 Öffentliche atomare Anwendung — PROPOSAL-APPLY-674
 
@@ -3601,7 +3593,7 @@ verlangen, soweit sie für den gespeicherten Zustand benötigt werden:
 | Originalkontexte | Die tatsächlich referenzierten Originalobjekte und Manifeste für Basis, frühere Inhaltsfassungen, Prüfergebnisse und gegebenenfalls Veröffentlichung; jede Referenz wird nach ihrem nativen Vertrag auf konkrete Bytes, Identitäten und vollständige Hashes aufgelöst. Aktuelle Zielkontexte werden getrennt übergeben. |
 | Reviewbeobachtungen | Jede Beobachtung ist eindeutig an ihren unveränderten ursprünglichen Reviewbeleg und dessen Stelle in der Proposalhistorie gebunden. Sie umfasst den tatsächlichen Akteur, Entscheidung, UTC-Zeit, beobachtete Artefaktrevision und das vollständige Freigabetupel aus 10.3. Wirksamkeitsänderungen brauchen die jeweils zugehörigen Originalbelege; Wiederholung ist kein zusätzlicher Reviewer. |
 | Kontrollbeobachtungen | Die geordnete native Ereignisfolge samt vorherigem/nachfolgendem Status, unveränderter Inhaltsbindung, Akteur, UTC-Zeit, Grund und ursprünglicher Prüfergebnisbindung nach 10.3/11.10. Für `applied` gehören die passend gebundenen ursprünglichen Transaktions-/Ergebnisbelege dazu. |
-| Policykontexte | Die aus den tatsächlichen gebundenen Projekt-/Profil-/Konfigurationsbytes bestimmte Policy des jeweiligen ursprünglichen Entscheids und getrennt die für eine aktuelle Qualifikation geltende Policy. `validation_policy.minimum_human_proposal_approvals` wird nach dem bestehenden Konfigurationsvertrag ausgewertet, nicht aus einer Zahl im Reviewbericht übernommen. |
+| Policykontexte | Die aus den tatsächlichen gebundenen Projekt-/Profil-/Konfigurationsbytes bestimmte Policy des jeweiligen ursprünglichen Entscheids und getrennt die für eine aktuelle Qualifikation geltende Policy. `validation_policy.proposal_reviewers` und `minimum_human_proposal_approvals` werden nach 10.3 ausgewertet, nicht aus einer Zahl im Reviewbericht übernommen. |
 | Vertrauenswürdiger Verifier | Expliziter, vom installierten Hostcode gebundener nativer Prüfweg für die tatsächliche Herkunft und Entscheidung der Originalbelege; er erhält die vollständige Beleg- und Kontextbindung. Projekt-, Plan-, Work- oder ZIP-Daten können ihn weder auswählen noch registrieren. |
 
 Dies definiert einen nativen Laufzeiteingang, **kein neues persistiertes
@@ -3638,8 +3630,8 @@ mit konkretem Befund gemäß den fachlichen Fehlerverträgen und 10.7.3.
    Es wird kein fehlendes Ereignis ergänzt oder ein Status korrigiert.
 4. Reviews gegen Proposal-ID, `content_revision`, `content_sha256`,
    `base_model_root_sha256` und `change_plan_sha256` prüfen. Nur wirksame,
-   nicht widerrufene menschliche Zustimmungen verschiedener `actor_id`
-   zählen zum verlangten Quorum. Beobachtete Artefaktrevisionen bleiben
+   nicht widerrufene Zustimmungen zugelassener typisierter Identitäten
+   zählen nach 10.3; das Menschenquorum zählt ausschließlich Menschen. Beobachtete Artefaktrevisionen bleiben
    Auditinformation; eine reine Kontrollrevision entwertet die unveränderte
    Inhaltsfreigabe nicht. Inhaltsänderung, wirksamer Widerruf oder stale
    Basis dürfen dagegen nicht durch ein gespeichertes `approved` verdeckt
@@ -5550,6 +5542,7 @@ Schreibende Befehle dieser Gruppe sind `normative_write`, unterstützen `--dry-r
 |---|---|---|
 | Create | `proposal create --title <TEXT> --rationale <TEXT> [--base-scope <FILE>]` | Neue ID, `revision=1`, `content_revision=1`, gültiger Inhaltshash, `draft`, leere Change-/Kontroll-/Reviewlisten; Einzige zulässige Basis ist der vollständige unkonfigurierte geschlossene `specification`-Scope nach 10.8.1; unzulässige `--base-scope`-Auswahl wird vor jedem Write abgewiesen. |
 | Change add | `proposal change add <PROP> --expected-revision <N> --operation <FILE\|-> [--position <N>]` | Neue stabile Change-ID. Ohne Position: anhängen. Mit Position: Einfügen vor dem bisherigen Element an diesem Index. Zulässig ist `0 ≤ N ≤ Länge`; `N=Länge` hängt an. |
+| Change add-batch | `proposal change add-batch <PROP> --expected-revision <N> --input <FILE\|->` | Ein nichtleeres Array nativer Operationseingaben in Reihenfolge in genau einer Inhaltsrevision anhängen (X.14.1). |
 | Change update | `proposal change update <PROP> <CHANGE-ID> --expected-revision <N> --operation <FILE\|->` | Genau die bezeichnete Operation ersetzen, Change-ID erhalten. |
 | Change remove | `proposal change remove <PROP> <CHANGE-ID> --expected-revision <N>` | Genau die bezeichnete Operation entfernen. |
 | Change move | `proposal change move <PROP> <CHANGE-ID> --expected-revision <N> --position <N>` | Element zuerst entfernen, dann am angegebenen Index der Restliste wieder einfügen; zulässig bis einschließlich Restlistenlänge. |
@@ -5557,14 +5550,14 @@ Schreibende Befehle dieser Gruppe sind `normative_write`, unterstützen `--dry-r
 | Validate | `proposal validate <PROP>` | Read-only Proposal-/Basisprüfung; kein persistierter Statuswechsel. |
 | Check | `proposal check <PROP>` | Read-only vollständiger isolierter Check; keine fachliche Freigabe. |
 | Review starten | `proposal review start <PROP> --expected-revision <N>` | Erforderliche Prüfungen vollständig ausführen und erfolgreiche Kontrollfolge nach 10.3 atomar bis `in_review` schreiben. Inhalt bleibt unverändert. |
-| Entscheiden | `proposal review <PROP> --expected-revision <N> --decision approved\|rejected\|withdrawn` | Entscheidung mit Inhaltsbindung speichern; `approved` zählt nur von `human`. `in_review` ist Voraussetzung einer Freigabe. Ablehnung/Widerruf folgt 10.3. |
+| Entscheiden | `proposal review <PROP> --expected-revision <N> --decision approved\|rejected\|withdrawn` | Entscheidung mit Inhaltsbindung speichern; Zulässigkeit und Quorum folgen der Projektpolicy in 10.3. `in_review` ist Voraussetzung einer Freigabe. Ablehnung/Widerruf folgt 10.3. |
 | Apply | `proposal apply <PROP> --expected-revision <N>` | Aktuelle Inhaltsfreigabe, erwartete Basis und Plan prüfen; Zielmodell, Proposal-Endstatus und Receipt gemeinsam veröffentlichen. |
 
-`--operation -` liest stdin. Ohne ausdrücklichen stdin-Marker wartet kein Befehl auf stdin. Eine fehlende Pflichtoption ist Code 2, ungültiges JSON/Schema Code 3, stale Revision/Basis Code 6, unzulässiger Actor Code 7 und tatsächlicher I/O-Fehler Code 5. Ein noch nicht vollständiger vorbereitender Check liefert Code 8 und verändert das Proposal noch nicht.
+`--operation -` und bei add-batch `--input -` lesen stdin. Ohne ausdrücklichen stdin-Marker wartet kein Befehl auf stdin. Eine fehlende Pflichtoption ist Code 2, ungültiges JSON/Schema Code 3, stale Revision/Basis Code 6, unzulässiger Actor Code 7 und tatsächlicher I/O-Fehler Code 5. Ein noch nicht vollständiger vorbereitender Check liefert Code 8 und verändert das Proposal noch nicht.
 
 Das schreibende JSON-Result enthält mindestens `proposal_id`, `revision`, `content_revision`, `content_sha256`, `proposal_status`, `maturity`, `base_model_root_sha256`, `change_plan_sha256`, `changed_change_ids` und `review_validity`. Für Kontrollwrites ist `changed_change_ids=[]`. Reviews und Kontrollereignisse nennen Akteur, UTC-Zeit, Inhaltsbindung und Prüfergebnis-Hash.
 
-Die KI darf Proposals erzeugen und authoren, Checks ausführen, das Review starten und ein bereits menschlich freigegebenes Proposal anwenden. Diese ausdrücklich begrenzten Fachbefehle sind Ausnahmen vom Verbot direkter KI-Änderung fachlicher Standardartefakte. Sie erlauben weder das Fälschen von Human-Reviews noch die Umdeklaration der KI zum Menschen. Die vorhandene Single-User-Akteursdeklaration ist keine kryptografische Authentifizierung; ein externer Agent darf eine tatsächlich vom Nutzer erklärte Freigabe protokollieren, aber nicht selbst erteilen.
+Die KI darf Proposals erzeugen und authoren, Checks ausführen, das Review starten, bei entsprechender Projektpolicy auch ihren eigenen Entwurf als `ai` freigeben und ein aktuell ausreichend freigegebenes Proposal anwenden. Diese ausdrücklich begrenzten Fachbefehle sind Ausnahmen vom Verbot direkter KI-Änderung fachlicher Standardartefakte. Sie erlauben weder das Fälschen von Human-Reviews noch die Umdeklaration der KI zum Menschen. Die vorhandene Single-User-Akteursdeklaration ist keine kryptografische Authentifizierung; ein externer Agent darf eine tatsächlich vom Nutzer erklärte Menschenfreigabe protokollieren. Seine eigene explizite Proposalentscheidung wird als `ai` protokolliert.
 
 **Normativer Erfolgsvektor:** Create ergibt `(revision=1, content_revision=1, draft)`. Ein Change add ergibt `(2,2,draft)`. Validate und Check verändern diese Werte nicht. Review start ergibt `(3,2,in_review)`. Menschliches approved-Review ergibt `(4,2,approved)`. Apply ergibt `(5,2,applied)`, denselben freigegebenen Inhaltshash und genau ein fachliches Erfolgsreceipt. Eine Inhaltsänderung statt Apply ergibt `(5,3,draft)` und keine wirksame Freigabe. Ein Retry mit derselben Request-ID erzeugt keine weitere Revision.
 
@@ -5676,9 +5669,9 @@ Die bisherigen CLI-Verträge aus 11.10 bleiben unverändert.
 Die einzelne äußere Operation `proposal_change` besitzt genau `op`, `target`,
 `expected_revision`, `expected_sha256`, `action`, `changed_change_ids` und `record`. `target` ist
 die vorhandene Proposal-ID, der erwartete Hash die kanonische Vorherprojektion,
-`action` eines von `add`, `update`, `remove`, `move`; `record` ist der vollständige
+`action` eines von `add`, `add-batch`, `update`, `remove`, `move`; `record` ist der vollständige
 gebundene Nachherrecord. `changed_change_ids` bindet genau den betroffenen
-Change-ID-Wert, bei kanonischem No-op eine leere Liste. Die native Reduktion berechnet dessen Revision,
+Change-ID-Wert, bei `add-batch` alle neuen IDs in Eingabereihenfolge, bei kanonischem No-op eine leere Liste. Die native Reduktion berechnet dessen Revision,
 Contentrevision/-hash und Auditmetadaten erneut und beweist genau die genannte
 geordnete Änderung nach dem vorhandenen `ProposalChanges`-/`ProposalRevision`-
 Vertrag. Andere Inhaltsfelder, Basis, fremde Operationen, Kontrolleinträge und
@@ -5694,7 +5687,7 @@ eingebetteten Fachänderungen. Die vollständige aktuelle Projektqualifikation
 prüft auch sämtliche historischen Originale und deren echte Hostprovenienz.
 Neue Inhaltsbindungen setzen den Status gemäß 10.3 auf `draft` zurück;
 alte Reviews bleiben unverändert sichtbar und sind für diese neue Bindung
-unwirksam. Erneute native Prüfung und ausdrückliche Menschenfreigabe bleiben
+unwirksam. Erneute native Prüfung und ausdrückliche Freigabe nach Projektpolicy bleiben
 vor Fach-Apply erforderlich.
 
 Kanonisch unveränderte Vorbereitung bleibt ein wirkungsloser, erneut geprüfter
@@ -6058,8 +6051,8 @@ Externe KI-Agenten können SpecRoad bedienen, ohne stillschweigend normative Dat
 | SR-REQ-0169 | Der Proposal-Check MUSS mindestens vollständige Validierung, Linting, semantischen Diff, direkte Impact-Analyse und einen maschinenlesbaren Abschlussbericht erzeugen. | SR-NEED-0008, SR-NEED-0003 | SR-VER-0012 | SR-TC-0169 |
 | SR-REQ-0170 | Der temporäre Proposal-Workspace MUSS nach erfolgreichem oder fehlgeschlagenem Check entfernt werden, sofern nicht ausdrücklich ein Debug-Aufbewahrungsmodus gewählt wurde. | SR-NEED-0011, SR-NEED-0008 | SR-VER-0012 | SR-TC-0170 |
 | SR-REQ-0171 | Ein Proposal MUSS eine Review-Historie mit Akteurtyp, Reviewer-ID, Entscheidung, Zeitstempel und optionalem Kommentar unterstützen. | SR-NEED-0003, SR-NEED-0009 | SR-VER-0012 | SR-TC-0171 |
-| SR-REQ-0172 | Eine Review-Entscheidung eines Akteurs vom Typ `ai` DARF NICHT als menschliche Freigabe zählen. | SR-NEED-0008, SR-NEED-0009 | SR-VER-0012 | SR-TC-0172 |
-| SR-REQ-0173 | `specroad proposal apply <FILE>` MUSS mindestens die konfigurierte Anzahl gültiger menschlicher Freigaben nach dem Inhaltsbindungsvertrag aus Kapitel 10.3 und 11.10 verlangen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0012 | SR-TC-0173 |
+| SR-REQ-0172 | Eine nach 10.3 zugelassene KI DARF eine ausdrückliche Proposalentscheidung treffen, standardmäßig auch für den eigenen Entwurf. Die Entscheidung MUSS als `ai` erkennbar sein und DARF NICHT als menschliche Freigabe zählen. Das Projekt MUSS KI-Review abschalten können. | SR-NEED-0008, SR-NEED-0009 | SR-VER-0012 | SR-TC-0172 |
+| SR-REQ-0173 | `specroad proposal apply <FILE>` MUSS mindestens eine aktuelle zulässige Zustimmung und die konfigurierte Anzahl gültiger menschlicher Freigaben nach 10.3 und 11.10 verlangen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0012 | SR-TC-0173 |
 | SR-REQ-0174 | `specroad proposal apply` MUSS das Proposal als `stale` ablehnen, wenn Modellwurzelhash, erwartete Revision oder erwarteter Artefakthash nicht mehr zur aktuellen Basis passen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0012 | SR-TC-0174 |
 | SR-REQ-0175 | `specroad proposal apply` MUSS bei erfolgreicher Rückkehr entweder alle Operationen veröffentlichen oder den vollständigen normativen Ausgangszustand erhalten. | SR-NEED-0003, SR-NEED-0011, SR-NEED-0013 | SR-VER-0019 | SR-TC-0175 |
 | SR-REQ-0176 | `specroad proposal apply` DARF NICHT einen Git-Commit, Branch, Tag oder Push erzeugen. | SR-NEED-0004, SR-NEED-0008 | SR-VER-0012 | SR-TC-0176 |
@@ -6142,7 +6135,7 @@ Der vollständige Core bleibt in eingeschränkten Python-Linux-Umgebungen offlin
 | SR-REQ-0225 | Die zwingenden Umgebungsvoraussetzungen nicht Git-spezifischer Core-Funktionen DÜRFEN über eine unterstützte Python-Laufzeit, Leserechte für Distribution und Projekteingaben sowie die jeweils erforderlichen Schreibrechte für Projekt-, Ausgabe- und Temporärpfade nicht hinausgehen; die ausdrücklich Git-spezifische lokale Transportseite nach Anhang W MUSS ihre zusätzlichen Voraussetzungen getrennt ausweisen. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0011 | SR-VER-0017 | SR-TC-0225 |
 | SR-REQ-0226 | Jedes Release MUSS funktional äquivalente selbstenthaltene Modul- und Zipapp-Core-Distributionen bereitstellen, die ohne Installation zusätzlicher Pakete starten; die zusätzliche Language-Detection-Distribution folgt Anhang T.6. Zusätzlich gilt der Wheel-Installationsvertrag in Anhang W.1.2. | SR-NEED-0001, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0226 |
 | SR-REQ-0227 | Sämtliche in Kapitel 11.2 aufgeführten Kernfunktionen MÜSSEN vollständig über nichtinteraktive CLI-Aufrufe ausführbar sein und bei fehlenden Eingaben eine strukturierte Nutzungsdiagnose statt einer Rückfrage erzeugen. | SR-NEED-0001, SR-NEED-0007, SR-NEED-0008 | SR-VER-0027 | SR-TC-0227 |
-| SR-REQ-0228 | Der Mensch-KI-Roundtrip aus `SR-SCN-0013` MUSS KI-erzeugte normative Änderungen über die Folge `proposal create`, `proposal change`, `proposal validate`, `proposal check`, menschliches `proposal review` und `proposal apply` führen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0017 | SR-TC-0228 |
+| SR-REQ-0228 | Der Mensch-KI-Roundtrip aus `SR-SCN-0013` MUSS KI-erzeugte normative Änderungen über die Folge `proposal create`, `proposal change`, `proposal validate`, `proposal check`, ausdrückliches `proposal review` nach 10.3 und `proposal apply` führen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0017 | SR-TC-0228 |
 | SR-REQ-0229 | Nicht ausdrücklich Git-spezifische Kernbefehle DÜRFEN NICHT Bash, GNU-Utilities, eine aktivierte virtuelle Umgebung, einen Paketmanager, einen Compiler oder einen dauerhaft laufenden SpecRoad-Dienst voraussetzen. | SR-NEED-0007, SR-NEED-0011, SR-NEED-0012 | SR-VER-0017 | SR-TC-0229 |
 | SR-REQ-0230 | Die Release-Abnahme MUSS beide portablen Distributionen in sauberen, nicht privilegierten, netzwerkisolierten Linux-x86-64-Umgebungen mit jeder als unterstützt deklarierten CPython-Minor-Version und ohne installierte Drittanbieter-Python-Pakete durch den vollständigen Sandbox-Roundtrip prüfen. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0230 |
 
@@ -6157,7 +6150,7 @@ Jede normale Bearbeitung ist über erstklassige CLI-Befehle möglich und verwend
 | SR-REQ-0233 | `specroad relation add <SOURCE-ID> --type <TYPE> --target <TARGET-ID>` MUSS eine typgültige Beziehung mit eigener `relation_id` über den gemeinsamen Change Plan anlegen. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0013 | SR-VER-0018 | SR-TC-0233 |
 | SR-REQ-0234 | `specroad relation remove <SOURCE-ID> --relation-id <RELATION-ID> --reason <TEXT>` MUSS genau die bezeichnete Beziehung entfernen, die Quellrevision erhöhen und Grund sowie Akteur im Auditbericht erfassen. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0009 | SR-VER-0018 | SR-TC-0234 |
 | SR-REQ-0235 | `specroad lifecycle transition <ID> --to <MATURITY>` MUSS die Typ-, Übergangs-, Pflichtangaben- und Kombinationsregeln aus Kapitel 9.6.1 bis 9.6.3 auf den vollständigen Change Plan anwenden. | SR-NEED-0001, SR-NEED-0002, SR-NEED-0013 | SR-VER-0018 | SR-TC-0235 |
-| SR-REQ-0236 | Ein direkter normativer Authoring-Befehl eines KI-Akteurs MUSS ohne `--as-proposal` mit Exit Code 7 abgewiesen werden, ausgenommen die in Kapitel 11.10 ausdrücklich erlaubte Proposal-Verwaltung und Übernahme eines bereits menschlich freigegebenen Proposals. | SR-NEED-0008, SR-NEED-0011, SR-NEED-0013 | SR-VER-0018 | SR-TC-0236 |
+| SR-REQ-0236 | Ein direkter normativer Authoring-Befehl eines KI-Akteurs MUSS ohne `--as-proposal` mit Exit Code 7 abgewiesen werden, ausgenommen die in Kapitel 11.10 ausdrücklich erlaubte Proposal-Verwaltung, projektgemäß zugelassene KI-Reviewentscheidung und Übernahme eines bereits ausreichend freigegebenen Proposals. | SR-NEED-0008, SR-NEED-0011, SR-NEED-0013 | SR-VER-0018 | SR-TC-0236 |
 | SR-REQ-0237 | Die Option `--dry-run` MUSS den vollständigen gebundenen Change Plan, semantischen Diff, direkten Impact, Diagnosen und die erwartete Modellwurzel ausgeben. | SR-NEED-0003, SR-NEED-0007, SR-NEED-0013 | SR-VER-0018 | SR-TC-0237 |
 | SR-REQ-0238 | Jeder tatsächlich ausgeführte `normative_write` MUSS den vollständigen geplanten Endstand einschließlich aller abhängigen Regeln vor `prepared` gegen seine befehlsspezifischen Gates validieren; die eng begrenzte Review-Ergebnisausnahme ist ausschließlich in Kapitel 11.13 definiert. | SR-NEED-0002, SR-NEED-0007, SR-NEED-0013 | SR-VER-0018 | SR-TC-0238 |
 | SR-REQ-0239 | Operationen eines Change Plans MÜSSEN in deklarierter Reihenfolge gegen den jeweils vorherigen Zwischenstand ausgewertet werden. | SR-NEED-0003, SR-NEED-0011, SR-NEED-0013 | SR-VER-0018 | SR-TC-0239 |
@@ -6954,7 +6947,7 @@ Produktvarianten innerhalb eines Repositorys werden ohne Kopien durch benannte K
 | ID | Normative Anforderung | Quelle | Verifikation | Testfall |
 |---|---|---|---|---|
 | SR-REQ-0426 | Die Proposal-Authoring-Befehlsgruppe MUSS den vollständigen Aufruf-, Eingabe-, Ausgabe-, Revisions-, Seiteneffekt- und Fehlervertrag aus Kapitel 11.10 erfüllen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0030 | SR-TC-0426 |
-| SR-REQ-0427 | `specroad proposal change add` MUSS die Operation ohne `--position` anhängen und mit `--position N` am nullbasierten Index N der bestehenden Änderungsliste einfügen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0030 | SR-TC-0427 |
+| SR-REQ-0427 | `specroad proposal change add` MUSS die Operation ohne `--position` anhängen und mit `--position N` am nullbasierten Index N der bestehenden Änderungsliste einfügen. `proposal change add-batch` MUSS alle Eingaben nach X.14.1 atomar in Originalreihenfolge anhängen. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0030 | SR-TC-0427 |
 | SR-REQ-0428 | `specroad proposal change update\|remove\|move` MUSS eine Änderung anhand ihrer stabilen Change-ID bearbeiten. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0030 | SR-TC-0428 |
 | SR-REQ-0429 | `specroad proposal show` MUSS Proposal-Inhalt, Basis, Change-Plan-Hash und Wirksamkeit jedes Reviews ausgeben. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0009 | SR-VER-0030 | SR-TC-0429 |
 | SR-REQ-0430 | Jede Änderung des Proposal-Fachinhalts MUSS `content_revision` erhöhen, den Kontrollstatus auf `draft` zurücksetzen und die Freigabewirkung älterer Inhaltsbindungen aufheben. | SR-NEED-0003, SR-NEED-0009 | SR-VER-0030 | SR-TC-0430 |
@@ -7229,7 +7222,7 @@ Diese Anforderungen ergänzen die bestehenden Runtime-, Sicherheits- und Änderu
 | SR-REQ-0644 | Ein reiner Proposal-Kontrollwrite MUSS die fachliche Inhaltsrevision und ihren Hash unverändert erhalten. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0009 | SR-VER-0043 | SR-TC-0644 |
 | SR-REQ-0645 | `proposal validate` und `proposal check` DÜRFEN NICHT ihren festgestellten Prüfzustand als persistierten Proposal-Status schreiben. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0011 | SR-VER-0043 | SR-TC-0645 |
 | SR-REQ-0646 | `proposal review start` MUSS die vollständig geprüfte Kontrollfolge nach Kapitel 10.3 atomar bis `in_review` veröffentlichen. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0013 | SR-VER-0043 | SR-TC-0646 |
-| SR-REQ-0647 | Die Proposal-Fortsetzung MUSS dieselben normalen menschlichen Freigabevoraussetzungen und denselben ausdrücklichen Forcevertrag nach X.12 wie der nicht aufgeteilte Ablauf besitzen; eine Übersteuerung DARF NICHT eine menschliche Freigabe erfinden. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0011 | SR-VER-0043 | SR-TC-0647 |
+| SR-REQ-0647 | Die Proposal-Fortsetzung MUSS dieselben projektgebundenen Proposal-Freigabevoraussetzungen und denselben ausdrücklichen Forcevertrag nach X.12 wie der nicht aufgeteilte Ablauf besitzen; eine Übersteuerung DARF NICHT eine menschliche Freigabe erfinden. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0011 | SR-VER-0043 | SR-TC-0647 |
 | SR-REQ-0648 | Eine Änderung des Proposal-Fachinhalts MUSS sämtliche Freigaben älterer Inhaltsbindungen unwirksam machen. | SR-NEED-0003, SR-NEED-0008, SR-NEED-0009 | SR-VER-0043 | SR-TC-0648 |
 | SR-REQ-0649 | Die Proposal-Positionsoperationen MÜSSEN die Indexgrenzen und Reihenfolgen aus Kapitel 11.10 exakt erfüllen. | SR-NEED-0001, SR-NEED-0008, SR-NEED-0013 | SR-VER-0043 | SR-TC-0649 |
 | SR-REQ-0650 | Die vollständige Releaseabnahme MUSS die kontraktübergreifenden Fälle aus Anhang R mit an diese Spezifikationsversion gebundener Evidence nachweisen. | SR-NEED-0005, SR-NEED-0007, SR-NEED-0009 | SR-VER-0041 | SR-TC-0650 |
@@ -7300,7 +7293,7 @@ Diese Anforderungen ergänzen die bestehenden Runtime-, Sicherheits- und Änderu
 | SR-REQ-0698 | Das erste Zielrelease MUSS den realen, getesteten Adapter specroad.py3langid mit der Capability language_detection ausliefern. | SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0698 |
 | SR-REQ-0699 | Der ausgelieferte Adapter MUSS py3langid 0.4.0 und das ausdrücklich gebundene mitgelieferte Modell als Referenzbackend nach Anhang T.6 verwenden. | SR-NEED-0012, SR-NEED-0021 | SR-VER-0047 | SR-TC-0699 |
 | SR-REQ-0700 | Die Sprachdetektion MUSS als separate lokale Runtimekomponente verfügbar sein, ohne NumPy oder py3langid zur Voraussetzung der Core-Nutzung zu machen. | SR-NEED-0008, SR-NEED-0012, SR-NEED-0021 | SR-VER-0048 | SR-TC-0700 |
-| SR-REQ-0701 | Jede Veröffentlichung MUSS die Offline-Zusatzpakete, ABI-/Pythonmatrix, Modellhashes und Lizenzdaten nach Anhang T.6 bereitstellen. | SR-NEED-0012, SR-NEED-0021 | SR-VER-0048 | SR-TC-0701 |
+| SR-REQ-0701 | Jeder GitHub-Release MUSS die beiden ausführbaren PYZ, das Wheel, die vollständigen Offline- und ABI-Pakete, deren Modell- und Lizenzdaten sowie die Quellen und Prüfsummen nach Anhang T.6 bereitstellen. | SR-NEED-0012, SR-NEED-0021 | SR-VER-0048 | SR-TC-0701 |
 | SR-REQ-0702 | Der Core MUSS ausschließlich den vertrauenswürdigen bekannten Worker über den kontrollierten, shellfreien Startvertrag aus Anhang T.6 ausführen. | SR-NEED-0011, SR-NEED-0021 | SR-VER-0048 | SR-TC-0702 |
 | SR-REQ-0703 | Der Worker DARF NICHT Modelle, Importpfade, Shellkommandos oder Netzwerkziele aus Projekttexten beziehungsweise fremden Descriptoren ausführen. | SR-NEED-0011, SR-NEED-0021 | SR-VER-0048 | SR-TC-0703 |
 | SR-REQ-0704 | Der py3langid-Adapter DARF NICHT Netzwerk-, Trainings-, Webservice- oder automatische Installationsfunktionen bereitstellen. | SR-NEED-0011, SR-NEED-0021 | SR-VER-0048 | SR-TC-0704 |
@@ -7320,7 +7313,7 @@ Diese Anforderungen ergänzen die bestehenden Runtime-, Sicherheits- und Änderu
 | SR-REQ-0718 | Der Standardlauf MUSS Analyzer seriell mit höchstens einem gleichzeitig geladenen Modell ausführen. | SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0718 |
 | SR-REQ-0719 | Ein tatsächlicher Hostblocker MUSS gemäß Anhang T.9 ohne stille Textkürzung und ohne endlosen fortschrittslosen Retry berichtet werden. | SR-NEED-0018, SR-NEED-0019, SR-NEED-0021 | SR-VER-0048 | SR-TC-0719 |
 | SR-REQ-0720 | Die reale Adapterabnahme MUSS die neun Sprachlabels und die Nichtentscheidung nach T.7 am unveränderten eingefrorenen Bestand sowie die gesonderten Fehlfälle nach T.10 prüfen. | SR-NEED-0005, SR-NEED-0020, SR-NEED-0021 | SR-VER-0047 | SR-TC-0720 |
-| SR-REQ-0721 | Die Analyzer-Performanceabnahme MUSS den getrennten Gesamtprozess-CPU-/RSS-Vertrag aus Anhang T.10 messen. | SR-NEED-0005, SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0721 |
+| SR-REQ-0721 | Ein technischer Analyzer-Performancenachweis MUSS den Gesamtprozess-CPU-/RSS-Vertrag aus Anhang T.10 messen. Fehlt er, MUSS die reguläre Apply-Prüfung die Owner-Freigabe nach 2.5.9 mit dem tatsächlichen Messstatus ausweisen. | SR-NEED-0005, SR-NEED-0018, SR-NEED-0021 | SR-VER-0048 | SR-TC-0721 |
 | SR-REQ-0722 | Die Reproduzierbarkeitsprüfung MUSS Core-Determinismus, identische Engineprojektionen und sprachliche Cross-Runtime-Entscheidungstests nach Anhang T.9 unterscheiden. | SR-NEED-0007, SR-NEED-0012, SR-NEED-0021 | SR-VER-0048 | SR-TC-0722 |
 
 ### 12.45 Migration, Austausch und geschlossene SRX-Präzision
@@ -7354,7 +7347,7 @@ benötigten öffentlichen API-Fähigkeiten. Diese Anforderungen sind noch offen.
 | SR-REQ-0737 | Hin- und Rückexport MÜSSEN denselben Befehl `bundle create --profile ai-runtime` mit expliziter Richtung verwenden; der Rückexport MUSS seine PatchHarbor-Bindungswerte unverändert aus dem ursprünglichen Result übernehmen. | SR-NEED-0001, SR-NEED-0008 | SR-VER-0051 | SR-TC-0737 |
 | SR-REQ-0738 | Der Rückexport MUSS nach W.5 ausschließlich einen vollständig ausgewiesenen Proposal samt benötigten passiven Daten und einem vertrauenswürdig vorgegebenen Entrypoint über `patchharbor.api.pack_task` verpacken. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0738 |
 | SR-REQ-0739 | Der lokale Integrationsadapter MUSS Paketintegrität, Referenzbindung, zulässigen Payload, Entrypoint und aktuelles Ziel vor dem ersten PatchHarbor-Payloadwrite prüfen und erst nach ausdrücklicher Übernahmeautorisierung die öffentliche Apply-API (mit `patchharbor.api.execute_guarded` nach W.5.1) aufrufen. | SR-NEED-0003, SR-NEED-0011 | SR-VER-0051 | SR-TC-0739 |
-| SR-REQ-0740 | Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen menschlichen Review und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0740 |
+| SR-REQ-0740 | Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen Review nach der Projektpolicy und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0740 |
 | SR-REQ-0741 | Wiederholung, geänderte Basis, Paketfehler und Abbruch MÜSSEN nach W.6 ohne doppelte Fachänderung, stilles Rebase, Verlust fremder Dateien oder fingierten Erfolg behandelt werden. | SR-NEED-0003, SR-NEED-0009, SR-NEED-0011 | SR-VER-0051 | SR-TC-0741 |
 | SR-REQ-0742 | Die Featureabnahme MUSS den vollständigen API-basierten Rundweg, die negativen Sicherheits-/Zustandsfälle und jedes angebotene Runtimeprofil nach W.7 mit realen Paketartefakten und gebundener Laufzeit-Evidence nachweisen. | SR-NEED-0005, SR-NEED-0008, SR-NEED-0012 | SR-VER-0051 | SR-TC-0742 |
 
@@ -7503,7 +7496,7 @@ Die folgenden Codes sind der verbindliche Mindestkatalog. Weitere Codes dürfen 
 | SRV170 | error | Notwendiger Checkpoint-/Work-Paketteil fehlt, ist manipuliert oder inkompatibel. |
 | SRV171 | error | Ein tatsächlicher Ressourcen-/Dateisystemblocker verhindert auch den dokumentierten sparsamen Mindestschritt. |
 | SRV172 | error | Legacy-Manifest oder unveränderbare Originalhashbindung ist ungültig. |
-| SRV173 | error | Proposal-Inhaltsbindung oder erforderliche menschliche Freigabe ist nicht aktuell beziehungsweise nicht vorhanden. |
+| SRV173 | error | Proposal-Inhaltsbindung oder nach Projektpolicy erforderliche Freigabe ist nicht aktuell beziehungsweise nicht vorhanden. |
 | SRV174 | error | Change-Plan-Metadatenpolicy ist unbekannt, für die Operation unzulässig oder widerspricht den Zielbytes. |
 | SRV175 | error | Bewertungsdescriptor, Standbindung, Pflichtschlüssel oder Ablösungsstruktur ist ungültig; unzulässige Akteursentscheidung wird als Sicherheitsverweigerung behandelt. |
 | SRV176 | warning | Bewertungsauswahl ist unvollständig oder eine Laufablösung ist nicht mehr wirksam; reason unterscheidet fehlende Auswahl, fehlenden Nachweis und geänderte Bindung. |
@@ -8121,7 +8114,7 @@ Für einen vollständigen Abschluss über mehrere Aufrufe sind ein endlicher zul
 | SR-RISK-0001 | Modell- und CLI-Komplexität | Zu viele Pflichtfelder oder Befehle könnten Nutzer zu freier Dateibearbeitung treiben. | Draft-Minima, `command describe`, Dry-Runs, verständliche Diagnosen und Aliase. |
 | SR-RISK-0002 | Falsch-positive Qualitätsdiagnosen | Heuristische Regeln können korrekte Aussagen beanstanden. | Deterministische Regelcodes, Profil-Schweregrade, begründete Waiver; keine KI als Pass/Fail-Instanz. |
 | SR-RISK-0003 | Doppelte Source of Truth | Gerenderte Dokumente könnten manuell gepflegt werden. | Generierungsbanner, getrennter Ausgabeordner und keine Rückübernahme. |
-| SR-RISK-0004 | KI-Halluzinationen | Plausible, aber unbelegte Inhalte könnten vorgeschlagen werden. | Proposal-Basis, Quellenpflicht, Check, menschliche Freigabe und Evidence-Gates. |
+| SR-RISK-0004 | KI-Halluzinationen | Plausible, aber unbelegte Inhalte könnten vorgeschlagen werden. | Proposal-Basis, Quellenpflicht, Check, Reviewer-Policy mit optionalem Menschenquorum und Evidence-Gates. |
 | SR-RISK-0005 | Veraltete Beziehungen und Nachweise | Änderungen können bisher gültige Traces oder Evidence entwerten. | Endpunkthashes, suspect Relations, stale Evidence und Readiness-Gates. |
 | SR-RISK-0006 | Unterbrochene Publikation | Stromausfall, Signal oder I/O-Fehler hinterlassen möglicherweise Teilbytes. | Dauerhafter Marker vor Dateiwirkung, Synchronisation, Prozess-/Fehlerinjektion und Projektsperre; manueller Git-Wiederanlauf. |
 | SR-RISK-0007 | Migrationsverlust | Schemawechsel können unbekannte oder nicht abbildbare Informationen verlieren. | Pre-Bundle, Plan, Verlust-IDs, explizites `--accept-loss` und Verify. |
@@ -12212,6 +12205,8 @@ Die spezifizierte Referenz ist `py3langid==0.4.0` mit dessen mitgeliefertem Mode
 
 Die ausführbare Zusatzdistribution heißt funktional **SpecRoad Language Detection**. Lokal kann sie über das deklarierte Extra `specroad[language]` installiert werden; das ist ein zu implementierender Packagingvertrag, keine Aussage über ein heute bereits veröffentlichtes SpecRoad-Paket. Jede Freigabe liefert zusätzlich ein nach Python-ABI und Linux-x86-64-Plattform getrenntes Offlinepaket mit Adapter, py3langid, passendem NumPy-Wheel, Modell, Lizenzen und Hashmanifest. Die Paketkombinationen für CPython 3.10 bis 3.14 werden jeweils getestet; ein einziger NumPy-Pin muss nicht für alle Interpreter behauptet werden. Ein nicht vorhandenes passendes Paket wird ausdrücklich gemeldet. Die Core-Zipapp enthält kein verdecktes NumPy-Binary.
 
+Der GitHub-Releaseworkflow MUSS die Artefakte des getaggten Quellstands vollständig bereitstellen. Tag und Programmversion müssen übereinstimmen, wahlweise mit führendem `v` im Tag. SpecRoad und die gebundene PatchHarbor-Laufzeit stehen jeweils separat als ausführbare PYZ bereit. Hinzu kommen das installierbare SpecRoad-Wheel, das Installationsskript, ein Offline-Wheelhouse für die deklarierte Pythonmatrix, die vollständige portable Distribution und die fünf einzeln ladbaren Sprachpakete mit Modell und Lizenzdaten. Der GNU-Quellanhang bleibt separat. Eine SHA-256-Liste bindet sämtliche übrigen Anhänge. Der Workflow prüft die Vollständigkeit vor dem Upload, die Tagbindung und die tatsächlichen Größen und SHA-256 auf GitHub. Eine Wiederaufnahme ergänzt fehlende Dateien und kann bereits vorhandene identische Dateien verwenden. Abweichende Bytes sind ein Fehler. Die Veröffentlichung eines zuvor bestückten Entwurfs bleibt eine gesonderte Entscheidung.
+
 Bei `analyzer run` wird der bekannte Worker über einen kontrollierten Subprozess gestartet. Interpreter und Workerpfad stammen aus der vertrauenswürdigen Distribution beziehungsweise aus einer ausdrücklich vom lokalen Nutzer gewählten Installationsumgebung, niemals aus Projektinhalt. Start ohne Shell, ohne fremde entry-point-Autodiscovery und ohne Imports aus dem Projekt-CWD. Der Adapter wird erst für die explizite Analyse initialisiert; `help`, `version`, `validate`, `show` und `analyzer list` laden weder NumPy noch das Sprachmodell. Der Worker erhält den datentragenden Request über stdin und liefert genau einen JSON-Bericht über stdout; Laufzeitdiagnosen gehen nach stderr. Das Protokoll enthält keine Netzadresse oder ausführbare Projektdatei.
 
 Netzwerk, Telemetrie, Modelltraining, Webservice-Modus, URL-Klassifikation, automatische Paketinstallation, beliebige Fremdmodelle und Hintergrundworker sind im ausgelieferten Adapter deaktiviert beziehungsweise nicht exponiert. Es wird ausschließlich das hashgeprüfte mitgelieferte Modell geladen. Ein Projekt kann keinen alternativen deserialisierten Modellblob einschleusen. Die Kontrollgrenze ist keine allgemeine Betriebssystem-Sandbox für beliebigen untrusted Code: ausgeführt wird nur der ausgelieferte vertrauenswürdige Adapter. Fremde Analyzer werden im ersten Release ausschließlich außerhalb von SpecRoad vom Nutzer/Agenten betrieben und über Dateien angebunden.
@@ -12389,7 +12384,9 @@ Für 19.t ist die in 19.t.W eingefrorene Ausgabe mit 225 Beispielen verbindlich 
 
 Für das feste lange Korpus müssen mit der Defaultpolicy je Label mindestens 18 von 20 erwartete Grundsprachen entschieden korrekt erkannt werden; die übrigen Fälle dürfen nur als Nichtentscheidung, nicht als entschiedene andere Sprache enden. Dies ist ein **Abnahmeziel auf dem veröffentlichten Testkorpus**, keine generelle Genauigkeitszusage. Ein verfehltes Ziel verlangt Modell-/Policy-Review und neu gebundene Tests; es darf nicht nachträglich durch heimlichen Korpuswechsel bestanden werden. Kurze, mehrsprachige, Code-, Zitat-, Leer- und reine Zifferntexte werden mit ausgewiesener Fehl-/Nichtentscheidungsquote geprüft; sie müssen insbesondere ohne Absturz und ohne gefälschte Sicherheit verarbeitet werden.
 
-Auf der bestehenden Referenzplattform wird zusätzlich ein serieller Lauf mit 1000 Strings von jeweils 100–500 Codepoints gemessen: maximal 120 CPU-Sekunden und 512 MiB gleichzeitig gemessener Gesamt-RSS von Parent und Worker nach dokumentierter Messmethode. Core-Startziele aus 14.6 schließen Modellinitialisierung weiterhin aus. Das sind Zielwerte an die spätere Implementierung; diese Spezifikationsfassung behauptet keine erfolgte Bibliotheks-, Sprachkorpus-, CPU- oder RSS-Abnahme.
+Für einen technischen Messnachweis wird auf der bestehenden Referenzplattform ein serieller Lauf mit 1000 Strings von jeweils 100–500 Codepoints gemessen: maximal 120 CPU-Sekunden und 512 MiB gleichzeitig gemessener Gesamt-RSS von Parent und Worker nach dokumentierter Messmethode. Core-Startziele aus 14.6 schließen Modellinitialisierung weiterhin aus. Das sind Zielwerte an die spätere Implementierung; diese Spezifikationsfassung behauptet keine erfolgte Bibliotheks-, Sprachkorpus-, CPU- oder RSS-Abnahme.
+
+Die Freigabe eines Builds mit fehlender Analyzer-CPU-/RSS-Messung für reguläre Apply-Läufe ist in 2.5.9 geregelt.
 
 ---
 
@@ -13197,7 +13194,7 @@ Sie veröffentlicht seine fachlichen Zieländerungen nicht. Kollidierende IDs
 oder unpassende Basisdaten werden nicht überschrieben. Fremde Reviewbehauptungen
 werden nicht als lokale menschliche Zustimmung übernommen. Der anschließend
 sichtbare Zustand heißt `proposal_received`; `applied` wird erst nach lokalem
-`proposal validate`, `proposal check`, gültigem menschlichem `proposal review`
+`proposal validate`, `proposal check`, gültigem `proposal review` nach 10.3
 und erfolgreichem transaktionalem `proposal apply` ausgegeben. Diese Trennung
 verhindert, dass vorab eingebrachte normative Dateien das Review umgehen.
 
@@ -13323,7 +13320,7 @@ Veröffentlichung nach erfolgreicher Fachänderung wird als genau dieser
 Teilzustand berichtet und darf keinen ungeprüften zweiten Apply auslösen.
 
 Maschinenlesbare Resultate unterscheiden Paketprüfung, Transportempfang,
-Proposalprüfung, menschliche Freigabe, Fachanwendung und Result-Veröffentlichung.
+Proposalprüfung, Freigabe nach Projektpolicy, Fachanwendung und Result-Veröffentlichung.
 Sie binden jeweils die tatsächlich verwendeten Paket-, Projekt-, Runtime- und
 Zustandswerte. SpecRoad-Exitcodes folgen 11.8: inkompatible API/Optionen 2,
 ungültige Daten 3, I/O/Host/Projektsperre 5, stale-/Replay-/Zielkonflikt 6 und
@@ -14790,6 +14787,8 @@ bereits vorgeschriebenen expliziten `unknown`-Werte samt Grund, keine erfundenen
 Modellangaben. Identische Request-Wiederholung prüft originale Receipts und
 Intentdaten vor neuer Identitätsvergabe. Geänderte Inhalte unter derselben
 Request-ID sind Code 6, keine stillschweigende Wiederholung.
+
+`proposal change add-batch <PROP> --expected-revision <N> --input <FILE|->` verwendet dieselben Actor-, Request-, Vorschau- und Ausgabeoptionen wie das einzelne Anhängen. Die strukturierte Befehls-ID lautet `proposal.change.add-batch`. Die Eingabe ist ein nichtleeres JSON-Array genau solcher `proposal-operation-v1`-Objekte. Eine ID oder ein verwalteter Pfad benennt genau ein Proposal. Der unveränderte Präfix und alle neuen Operationen bilden einen gemeinsamen gebundenen Change Plan. Der Befehl validiert Einträge, Erklärungen und das gemeinsame Ziel vor der Publikation. Ein gültiger Batch erzeugt eine Transaktion, genau eine physische und eine Inhaltsrevision sowie ein `changed_change_ids`-Element pro Eintrag in derselben Reihenfolge. Eine einem Eintrag zuordenbare Fehlermeldung enthält nullbasierten `operation_index` und `pointer`; jeder Eingabe- oder Planfehler verhindert eine Teilveröffentlichung. Ein exakter Retry liefert die ursprünglich vergebenen IDs. Änderungen an Reihenfolge, Daten oder Erklärungen unter derselben Request-ID sind Konflikte. Das Anhängen öffnet oder entscheidet keinen Review.
 
 `coverage` und `release readiness` dürfen ergänzend zum bestehenden
 `--evaluation <FILE>` einen ausdrücklich benannten Eingabensatz durch

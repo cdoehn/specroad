@@ -10,7 +10,7 @@ from support.targets import ACTOR, TIME
 
 READERS = ('lint', 'relation.status', 'coverage', 'release.readiness',
            'baseline.show', 'baseline.verify', 'baseline.compare', 'proposal.show')
-PROPOSALS = ('proposal.create', 'proposal.change.add', 'proposal.change.update',
+PROPOSALS = ('proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update',
              'proposal.change.remove', 'proposal.change.move')
 COMMANDS = (*READERS, *PROPOSALS, 'import.plan', 'import.apply')
 
@@ -79,21 +79,25 @@ def example(root, command):
         request['options']['--dry-run'] = True
     elif name.startswith('proposal.'):
         from support.proposal_validation import validation_project
-        model, original = validation_project(root, changed=name not in ('proposal.show', 'proposal.change.add'))
+        model, original = validation_project(root, changed=name not in ('proposal.show', 'proposal.change.add', 'proposal.change.add-batch'))
         request['arguments']['proposal'] = original.binding.proposal_id
         if name != 'proposal.show':
             request['options']['--dry-run'] = True
             request['options']['--expected-revision'] = str(original.data['revision'])
-            if name != 'proposal.change.add':
+            if name not in ('proposal.change.add', 'proposal.change.add-batch'):
                 request['arguments']['change_id'] = original.data['changes'][0]['change_id']
-            if name in ('proposal.change.add', 'proposal.change.update'):
+            if name in ('proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update'):
                 from support.folds import edit
                 goal = next(a for a in model.artifacts if a['artifact_type'] == 'goal')
                 document = dict(format_version='proposal-operation-v1', operation=edit(goal, 'Explicit CLI edit.'),
                     explanation=dict(rationale='Synthetic CLI intent', requirement_or_issue_ids=[],
                         sources=[], assumptions=[], confidence=None))
-                put(root, 'operation.json', jcs(document))
-                request['options']['--operation'] = str(root/'operation.json')
+                if name == 'proposal.change.add-batch':
+                    put(root, 'operations.json', jcs([document]))
+                    request['options']['--input'] = str(root/'operations.json')
+                else:
+                    put(root, 'operation.json', jcs(document))
+                    request['options']['--operation'] = str(root/'operation.json')
     elif name.startswith('baseline.'):
         from test_baseline_comparison import stored_comparison
         import tempfile

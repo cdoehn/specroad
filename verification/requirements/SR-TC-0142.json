@@ -71,7 +71,7 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Evidence MUSS ihren Erzeuger als `human`, `tool`, `ci`, `monitoring` oder `ai` kennzeichnen, ohne dass diese Herkunft das deterministische Prüfergebnis ersetzt.",
-    "scope": "Passive record-field contracts and lexical reference constraints only. No graph closure, payload hash verification, document rendering, successful verification or write authorization. Step 12.d.W adds complete immutable recorded/approved value construction with explicit origin, producer, run metadata and computed subject/contract/test bindings. New measurements use fresh native identity allocations. Deterministic reconstruction is not a durable request-replay proof. Step 12.d.R preserves unknown run provenance as null with explicit reason, refuses inference and inconsistent check/test inputs, and demonstrates immutable update/format/identity boundaries and no approval from AI metadata. Step 12.d.C separates construction-input validation, immutable record assembly and shared subject-hash projection from context freshness assessment; all existing W/R contracts and test identities remain unchanged."
+    "scope": "Passive record-field contracts and lexical reference constraints only. No graph closure, payload hash verification, document rendering, successful verification or write authorization. Step 12.d.W adds complete immutable recorded/approved value construction with explicit origin, producer, run metadata and computed subject/contract/test bindings. New measurements use fresh native identity allocations. Deterministic reconstruction is not a durable request-replay proof. Step 12.d.R preserves unknown run provenance as null with explicit reason, refuses inference and inconsistent check/test inputs, and demonstrates immutable update/format/identity boundaries and no approval from AI metadata. Step 12.d.C separates construction-input validation, immutable record assembly and shared subject-hash projection from context freshness assessment; all existing W/R contracts and test identities remain unchanged. A proposal review request carrying evidence or another unrelated operation is refused for both eligible reviewer roles."
   },
   "preconditions": [
     "Owned current-schema records and read-only model APIs; synthetic actors and hashes are not actual approvals or external test evidence."
@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Construct immutable Evidence from a fresh identity reservation and complete explicit measurement inputs; compare actual subject, contract, optional test and configuration bindings without publishing files.",
@@ -98,6 +98,8 @@
   "test_case_id": "SR-TC-0142",
   "test_ids": [
     "test_record_schemas.RecordWorkTests.test_producer_including_monitoring_is_not_an_approval",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[ai]",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[human]",
     "tests/test_evidence_construction.py::test_declared_producer_does_not_replace_result_or_audit_actor[ai]",
     "tests/test_evidence_construction.py::test_declared_producer_does_not_replace_result_or_audit_actor[ci]",
     "tests/test_evidence_construction.py::test_declared_producer_does_not_replace_result_or_audit_actor[human]",

@@ -29,8 +29,12 @@ class ProposalContext:
 
     @property
     def minimum_approvals(self):
-        return self.basis.configuration.data['validation_policy'].get(
-            'minimum_human_proposal_approvals', 1)
+        return self.review_policy.minimum_human
+
+    @property
+    def review_policy(self):
+        from .review_policy import ReviewPolicy
+        return ReviewPolicy.from_configuration(self.basis.configuration)
 
     @property
     def sha256(self):

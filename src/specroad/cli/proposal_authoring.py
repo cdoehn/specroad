@@ -11,7 +11,7 @@ def command(invocation):
     from ..bundles.errors import BundleError
     from ..security import SafetyViolation
     from ..authoring.inputs import _read_input
-    from ..storage.json_syntax import parse_json_object
+    from ..storage.json_syntax import parse_json_array, parse_json_object
     from ..proposals.command_authoring import author
     from .native_authoring import _integer
     name, options, args = invocation.command.command_id, invocation.options, invocation.arguments
@@ -38,6 +38,8 @@ def command(invocation):
                 intent['change_id'] = args['change_id']
             if '--position' in options:
                 intent['position'] = _integer(options['--position'])
+            if name == 'proposal.change.add-batch':
+                intent['operations'] = parse_json_array(_read_input(options['--input'], cwd, None))
             if '--operation' in options:
                 intent['operation'] = parse_json_object(_read_input(options['--operation'], cwd, None))
         common = dict(actor={'actor_type': options['--actor-type'], 'actor_id': options['--actor-id']},
@@ -57,8 +59,15 @@ def command(invocation):
         return CommandResult(name, result=value)
     except (ModelError, BundleError, SafetyViolation, OSError) as error:
         code = 7 if isinstance(error, SafetyViolation) else 5 if isinstance(error, OSError) else getattr(error, 'exit_code', 3)
+        details = {'authoring_attempt': getattr(error, 'authoring_attempt', None)}
+        pointer = getattr(error, 'pointer', '')
+        if name == 'proposal.change.add-batch' and pointer:
+            details['pointer'] = pointer
+            first = pointer.removeprefix('/').split('/', 1)[0]
+            if first.isdecimal():
+                details['operation_index'] = int(first)
         raise OperationFailure(FailureKind(code), getattr(error, 'reason', 'Proposal authoring failed'),
-            details={'authoring_attempt':getattr(error,'authoring_attempt',None)}) from error
+                               details=details) from error
 
 
 def show(invocation):
@@ -114,9 +123,12 @@ def commands():
         else:
             options += [OptionSpec('--expected-revision', takes_value=True, required=True)]
             example['--expected-revision'] = '1'
-            if action != 'add':
+            if action not in ('add', 'add-batch'):
                 positionals += (PositionalSpec('change_id'),)
                 args['change_id'] = 'CHG-' + '0' * 26
+            if action == 'add-batch':
+                options.append(OptionSpec('--input', takes_value=True, required=True))
+                example['--input'] = 'operations.json'
             if action in ('add', 'update'):
                 options += [OptionSpec('--operation', takes_value=True, required=True)]
                 example['--operation'] = 'operation.json'

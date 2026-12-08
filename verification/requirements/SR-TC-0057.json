@@ -91,7 +91,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Validate supplied source records, compute the specific graph operation, inspect identities and errors without writes.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."

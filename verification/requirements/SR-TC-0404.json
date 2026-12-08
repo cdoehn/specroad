@@ -104,7 +104,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Compare nested parent defaults and overrides, reject invalid inherited values and cycles on either side, preserve full dependency paths, and check actual source/CLI/Work parity, owned inputs, final currentness and read-only operation.",
     "Rerun unchanged W/R variant comparison reference cases after extracting the original-byte ownership and variant-scope classifiers into the existing general Diff classifier module."

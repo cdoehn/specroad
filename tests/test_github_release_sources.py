@@ -2,7 +2,9 @@
 from hashlib import sha256
 from io import BytesIO
 import json
+from pathlib import Path
 import subprocess
+import sys
 from zipfile import ZipFile, ZipInfo
 
 import pytest
@@ -10,6 +12,32 @@ import pytest
 import attach_github_sources as upload
 import prepare_github_sources as fetch
 from language_packaging import gnu_sources as gnu
+
+
+def test_importing_release_tools_preserves_the_callers_search_path(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    # A worker may already have imported these tools while collecting other tests.
+    script = """\
+import importlib.util
+from pathlib import Path
+import sys
+
+tools = Path(sys.argv[1])
+original = sys.path.copy()
+spec = importlib.util.spec_from_file_location('standalone_core_builder', tools / 'build_core.py')
+spec.loader.exec_module(importlib.util.module_from_spec(spec))
+if sys.path != original:
+    raise RuntimeError('Loading the Core builder by filename changed the import search path')
+
+sys.path[:0] = sys.argv[1:]
+expected = sys.path.copy()
+for module in ('prepare_github_release', 'prepare_github_sources', 'attach_github_sources'):
+    importlib.import_module(module)
+    if sys.path != expected:
+        raise RuntimeError(f'{module} changed the import search path')
+"""
+    subprocess.run([sys.executable, '-IB', '-c', script, root / 'tools', root / 'src'],
+                   cwd=tmp_path, check=True)
 
 
 @pytest.fixture
@@ -69,7 +97,7 @@ def test_changed_remote_asset_is_never_replaced(tmp_path, monkeypatch, originals
     path.write_bytes(expected)
     monkeypatch.setattr(upload, 'find_release', lambda tag, rid: {'id': 42})
     bad = dict(state='uploaded', size=len(expected), digest='sha256:' + '0'*64)
-    monkeypatch.setattr(upload, 'source_asset', lambda rid: bad)
+    monkeypatch.setattr(upload, 'release_assets', lambda rid: {path.name: bad})
     monkeypatch.setattr(upload, 'gh', lambda *args: pytest.fail('unexpected GitHub mutation'))
     with pytest.raises(ValueError, match='different bytes'):
         upload.attach(path, 'v1')
@@ -82,8 +110,8 @@ def test_matching_asset_after_racing_upload_is_success(tmp_path, monkeypatch, or
     monkeypatch.setattr(upload, 'find_release', lambda tag, rid: {'id': 42})
     ready = dict(state='uploaded', size=len(expected), digest='sha256:' + gnu.ARCHIVE_SHA256,
                  browser_download_url='https://github.com/example/releases/download/v1/sources.zip')
-    replies = iter((None, ready))
-    monkeypatch.setattr(upload, 'source_asset', lambda rid: next(replies))
+    replies = iter(({}, {path.name: ready}, {path.name: ready}))
+    monkeypatch.setattr(upload, 'release_assets', lambda rid: next(replies))
     calls = []
     def race(*args):
         calls.append(args)
@@ -91,3 +119,134 @@ def test_matching_asset_after_racing_upload_is_success(tmp_path, monkeypatch, or
     monkeypatch.setattr(upload, 'gh', race)
     assert upload.attach(path, 'v1') == ready['browser_download_url']
     assert calls == [('release', 'upload', 'v1', str(path), '--repo', upload.PROJECT)]
+
+
+@pytest.fixture
+def release_downloads(tmp_path, originals):
+    from release_packaging.github_assets import download_names, release_inventory, release_version
+    from specroad._metadata import __version__
+
+    version = release_version('v' + __version__)
+    for name in download_names(version):
+        raw = originals[1] if name == gnu.ARCHIVE_NAME else name.encode('ascii')
+        (tmp_path / name).write_bytes(raw)
+    expected = release_inventory(tmp_path, version, seal=True)
+    return tmp_path, version, expected
+
+
+def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(release_downloads):
+    from release_packaging.github_assets import release_inventory
+
+    directory, version, expected = release_downloads
+    abis = ('cp310', 'cp311', 'cp312', 'cp313', 'cp314')
+    assert set(expected) == {'specroad.pyz', 'patchharbor-2.0.1.pyz', 'install_specroad.py',
+        f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
+        f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
+        *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis)}
+    assert release_inventory(directory, version) == expected
+    pyz = directory / 'specroad.pyz'
+    original = pyz.read_bytes()
+    pyz.unlink()
+    with pytest.raises(ValueError, match='missing'):
+        release_inventory(directory, version)
+    pyz.write_bytes(original + b'!')
+    with pytest.raises(ValueError, match='SHA256SUMS'):
+        release_inventory(directory, version)
+    pyz.write_bytes(original)
+    (directory / 'unlisted.zip').touch()
+    with pytest.raises(ValueError, match='extra'):
+        release_inventory(directory, version)
+
+
+def test_release_retries_only_missing_builds_and_checks_sources_before_binaries(release_downloads, monkeypatch):
+    directory, version, expected = release_downloads
+    tag = 'v' + version
+    remote = {}
+    calls = []
+    interrupted = True
+    monkeypatch.setattr(upload, 'find_release', lambda ref, rid: {'id': 42, 'tag_name': ref})
+    monkeypatch.setattr(upload, 'release_assets', lambda rid: dict(remote))
+
+    def publish(*args):
+        nonlocal interrupted
+        verb, action, ref, filename, repo_option, repository = args
+        assert (verb, action, ref, repo_option, repository) == ('release', 'upload', tag, '--repo', upload.PROJECT)
+        path = directory / filename
+        if interrupted and path.name == 'specroad.pyz':
+            interrupted = False
+            raise subprocess.CalledProcessError(1, args)
+        assert path.name not in remote
+        calls.append(path.name)
+        raw = path.read_bytes()
+        remote[path.name] = dict(state='uploaded', size=len(raw),
+            digest='sha256:' + sha256(raw).hexdigest(), browser_download_url=path.name)
+
+    monkeypatch.setattr(upload, 'gh', publish)
+    with pytest.raises(subprocess.CalledProcessError):
+        upload.attach_files(directory, expected, tag, 42, False)
+    assert 'specroad.pyz' not in remote and 'SHA256SUMS' not in remote
+    assert calls[0] == gnu.ARCHIVE_NAME
+    urls = upload.attach_files(directory, expected, tag, 42, False)
+    assert set(urls) == set(expected) == set(calls)
+    assert calls[-1] == 'SHA256SUMS'
+    assert upload.attach_files(directory, expected, tag, 42, False) == urls
+    assert len(calls) == len(expected)
+
+
+def test_conflicting_asset_or_incomplete_immutable_release_fails_before_upload(release_downloads, monkeypatch):
+    directory, version, expected = release_downloads
+    release = {'id': 42, 'immutable': True}
+    remote = {}
+    monkeypatch.setattr(upload, 'find_release', lambda *args: release)
+    monkeypatch.setattr(upload, 'release_assets', lambda rid: remote)
+    monkeypatch.setattr(upload, 'gh', lambda *args: pytest.fail('unexpected release mutation'))
+    with pytest.raises(ValueError, match='immutable'):
+        upload.attach_files(directory, expected, version, 42, False)
+    release['immutable'] = False
+    remote['specroad.pyz'] = dict(state='uploaded', size=expected['specroad.pyz'][0],
+                                  digest='sha256:' + '0' * 64)
+    with pytest.raises(ValueError, match='different bytes'):
+        upload.attach_files(directory, expected, version, 42, False)
+
+
+def test_release_tag_must_match_package_version_and_resolve_to_the_built_commit(monkeypatch):
+    from release_packaging.github_assets import release_version
+    from specroad._metadata import __version__
+
+    tag = 'v' + __version__
+    commit = 'a' * 40
+    tag_object = 'b' * 40
+    root = 'repos/' + upload.PROJECT + '/git/'
+    rows = {root + 'ref/tags/' + tag: {'object': {'type': 'tag', 'sha': tag_object}},
+            root + 'tags/' + tag_object: {'object': {'type': 'commit', 'sha': commit}}}
+    monkeypatch.setattr(upload, 'api', rows.__getitem__)
+    assert release_version(tag) == release_version(__version__) == __version__
+    with pytest.raises(ValueError, match='Tag'):
+        release_version('v999.9.9')
+    upload.check_tag(tag, commit)
+    rows[root + 'ref/tags/' + tag] = {'object': {'type': 'commit', 'sha': commit}}
+    upload.check_tag(tag, commit)
+    with pytest.raises(ValueError, match='built commit'):
+        upload.check_tag(tag, 'c' * 40)
+
+
+def test_offline_installer_media_contains_all_seven_wheels_and_the_installer(tmp_path):
+    from language_packaging.inventory import LANGID, NUMPY
+    from prepare_github_release import write_wheelhouse
+    from release_packaging.github_assets import wheel_name, wheelhouse_name
+
+    version = '0.2.0'
+    upstream = tmp_path / 'upstream'
+    upstream.mkdir()
+    contents = {'wheels/' + wheel_name(version): b'core', 'install_specroad.py': b'installer'}
+    (tmp_path / wheel_name(version)).write_bytes(b'core')
+    (tmp_path / 'install_specroad.py').write_bytes(b'installer')
+    for row in [LANGID, *NUMPY.values()]:
+        name = row['filename']
+        contents['wheels/' + name] = name.encode('ascii')
+        (upstream / name).write_bytes(contents['wheels/' + name])
+    (upstream / 'unrelated.whl').touch()
+    write_wheelhouse(tmp_path, upstream, version)
+    with ZipFile(tmp_path / wheelhouse_name(version)) as archive:
+        assert len(archive.namelist()) == len(contents) == 8
+        assert {name: archive.read(name) for name in archive.namelist()} == contents

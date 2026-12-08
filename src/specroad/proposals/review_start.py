@@ -97,7 +97,7 @@ def review_start_project(root, operand, *, expected_revision, actor, planned_at,
         snapshot, original, operation, checked, gates = prepare()
         _preflight(source)
         snapshot.verify_current()
-        return _result(operation, None, dry_run=True)
+        return _result(operation, None, snapshot.model.configuration, dry_run=True)
     with project_lock(source.boundary.root, kind='writer', command='change apply',
             project_id=source.configuration.project_id, request_id=request_id,
             transaction_id=transaction_id) as held:
@@ -107,7 +107,7 @@ def review_start_project(root, operand, *, expected_revision, actor, planned_at,
         snapshot, original, operation, checked, gates = prepare()
         completion = _publish(snapshot, checked, gates, policy=POLICY, held=held,
                               transaction_id=transaction_id, authority=authority)
-        return _result(operation, completion)
+        return _result(operation, completion, snapshot.model.configuration)
 
 
 def _command(invocation):

@@ -144,7 +144,10 @@ def compile_target(sources, intent, actor, time, decisions, *, services=None):
         require(intent.get('decision') in ('approved', 'rejected', 'withdrawn'), 'proposal_review_decision_invalid', exit_code=2)
         require(intent.get('comment') is None or type(intent['comment']) is str, 'proposal_review_comment_invalid', exit_code=2)
         status = 'in_review' if intent['decision'] == 'withdrawn' else intent['decision']
-        decisions.decide(actor['actor_type'] == 'human', gate_id='review:explicit_human_decision',
+        from .review_policy import ReviewPolicy
+        policy = ReviewPolicy.from_configuration(sources.model.configuration) if sources.native is not None else ReviewPolicy('human_only', 1)
+        gate = 'review:explicit_human_decision' if policy.mode == 'human_only' else 'review:explicit_project_reviewer'
+        decisions.decide(policy.permits(actor, before.get('created_by')), gate_id=gate,
             diagnostic_code='CORE_SECURITY', subject=before['id'], operation=command,
             observed_binding=actor, requested_binding=intent['decision'], effect='record_requested_label_without_human_approval')
     after.update(proposal_status=status, maturity=status)

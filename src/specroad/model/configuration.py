@@ -76,11 +76,13 @@ def _closed_object(value, allowed, pointer):
 
 def _policy_shapes(data):
     validation = data["validation_policy"]
-    _closed_object(validation, ("fail_on", "minimum_human_proposal_approvals", "required_relation_review"), "/validation_policy")
+    _closed_object(validation, ("fail_on", "minimum_human_proposal_approvals", "proposal_reviewers", "required_relation_review"), "/validation_policy")
     if "fail_on" in validation and validation["fail_on"] not in ("info", "warning", "error"):
         raise ModelError("invalid_policy_value", pointer="/validation_policy/fail_on")
     approvals = validation.get("minimum_human_proposal_approvals", 1)
-    if type(approvals) is not int or approvals < 1:
+    if validation.get("proposal_reviewers", "human_only") not in ("human_only", "human_or_ai", "human_or_independent_ai"):
+        raise ModelError("invalid_policy_value", pointer="/validation_policy/proposal_reviewers")
+    if type(approvals) is not int or approvals < (0 if "proposal_reviewers" in validation else 1):
         raise ModelError("invalid_policy_value", pointer="/validation_policy/minimum_human_proposal_approvals")
     if "required_relation_review" in validation and validation["required_relation_review"] != "current":
         raise ModelError("invalid_policy_value", pointer="/validation_policy/required_relation_review")

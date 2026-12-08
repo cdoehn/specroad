@@ -1,4 +1,4 @@
-"""Deferred observations stay open; final stages require real matching evidence."""
+"""Development and explicitly evidence-only checks preserve the real measurement status."""
 import json
 from pathlib import Path
 import shutil
@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from analyzer_benchmark.acceptance import POLICY, POLICY_PATH, PLAN_PATH, evaluate, final_required
+from analyzer_benchmark.acceptance import LEGACY_POLICY, POLICY, POLICY_PATH, PLAN_PATH, WAIVED, evaluate, final_required
 from plan_location import ARCHIVED_PLAN_PATH, progress_file
 from test_analyzer_resources import EVIDENCE, ROOT
 from verification_support.bundle_apply import NativeApply
@@ -16,10 +16,10 @@ from verification_support.identity import source_identity
 BUILD = '797fa5577f38ce87e0e62df7cecbe03fca370f1bbfa65efb7781b9592575663f'
 
 
-def inputs(root, *, state='in_progress', completed=900, total=996, last='21.d.C'):
+def inputs(root, *, state='in_progress', completed=900, total=996, last='21.d.C', policy=LEGACY_POLICY):
     for path in (POLICY_PATH, PLAN_PATH):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
-    (root / POLICY_PATH).write_text(json.dumps(POLICY))
+    (root / POLICY_PATH).write_text(json.dumps(policy))
     (root / PLAN_PATH).write_text('```yaml\nimplementation_state: ' + state
         + '\nimplementation_plan_commits_completed: ' + str(completed)
         + '\nimplementation_plan_commits_total: ' + str(total)
@@ -68,6 +68,10 @@ def test_explicit_final_check_requires_the_exact_build_and_preserves_old_evidenc
     assert passed['status'] == 'passed' and passed['measurement_status'] == 'passed'
     assert passed['final_obligation'] == 'satisfied'
     assert passed['release_approved'] is passed['human_corpus_review_completed'] is False
+    inputs(root, state='completed', last='20.n.C', policy=POLICY)
+    current = evaluate(root, expected_build=BUILD)
+    assert current['status'] == 'passed' and current['measurement'] == passed['measurement']
+    assert current['final_obligation'] == 'satisfied'
     assert before == {p.relative_to(directory): p.read_bytes() for p in directory.rglob('*') if p.is_file()}
 
 
@@ -275,3 +279,67 @@ def test_license_maintenance_rejects_an_invalid_supplied_record(tmp_path):
     result = evaluate(root, expected_build=build, commit_id='OFFPLAN-LICENSE-GITHUB-R')
     assert result['final_required'] and result['status'] == result['measurement_status'] == 'blocked'
     assert result['final_obligation'] == 'pending' and result['release_approved'] is False
+
+
+
+def test_owner_decision_covers_current_and_future_unmeasured_builds(tmp_path):
+    assert json.loads((ROOT / POLICY_PATH).read_bytes()) == POLICY
+    root = inputs(tmp_path, state='completed', completed=999, total=999, last='20.n.C', policy=POLICY)
+    for build, stage in [('1'*64, 'OFFPLAN-PROPOSALS-911'), ('2'*64, 'FUTURE-CHANGE'),
+                         ('3'*64, None), ('4'*64, '20.n.C')]:
+        result = evaluate(root, expected_build=build, commit_id=stage)
+        assert result['status'] == result['final_obligation'] == WAIVED
+        assert result['measurement_status'] == 'missing' and result['measurement'] is None
+        assert result['expected_build_sha256'] == build and not result['final_required']
+        assert result['release_approved'] is result['human_corpus_review_completed'] is False
+    proof = evaluate(root, expected_build='2'*64, final=True)
+    assert proof['status'] == 'blocked' and proof['final_required'] and proof['measurement_status'] == 'missing'
+    root = inputs(root, last='21.e2.W', policy=POLICY)
+    assert evaluate(root, expected_build='5'*64, commit_id='21.e2.W')['status'] == WAIVED
+    (root / POLICY_PATH).write_text(json.dumps({**POLICY, 'missing_measurement_decision': {'by': 'ci'}}))
+    with pytest.raises(ValueError, match='invalid_resource_measurement_policy'):
+        evaluate(root, expected_build='5'*64)
+
+
+def test_owner_waiver_cannot_mask_supplied_evidence_or_bind_a_foreign_receipt(tmp_path):
+    from verification_support.common import CatalogError
+    from verification_support.final_inputs import bind_analyzer_receipt
+    root = inputs(tmp_path, state='completed', last='20.n.C', policy=POLICY)
+    build = 'd'*64
+    waived = evaluate(root, expected_build=build)
+    bind_analyzer_receipt(root, build, {}, None, waived)
+    for invalid in [dict(waived, measurement={}), dict(waived, measurement_status='passed'),
+                    dict(waived, expected_build_sha256='0'*64)]:
+        with pytest.raises(CatalogError):
+            bind_analyzer_receipt(root, build, {}, None, invalid)
+    with pytest.raises(CatalogError):
+        bind_analyzer_receipt(root, build, {}, '1'*64, waived)
+    directory = root / 'verification/fixtures/analyzer-resources-builds' / build
+    directory.parent.mkdir(parents=True)
+    directory.symlink_to(directory.parent/'absent')
+    assert evaluate(root, expected_build=build)['status'] == 'blocked'
+    directory.unlink()
+    directory.mkdir()
+    (directory/'receipt.json').write_text('{}')
+    corrupt = evaluate(root, expected_build=build)
+    assert corrupt['status'] == corrupt['measurement_status'] == 'blocked'
+    assert corrupt['final_obligation'] == 'pending' and corrupt['final_required']
+
+
+def test_native_apply_waiver_still_runs_and_enforces_the_behavior_gate(tmp_path, monkeypatch):
+    root = native_gate_inputs(inputs(tmp_path/'apply', state='completed', last='20.n.C', policy=POLICY))
+    python = root/'.venv/bin/python'
+    python.parent.mkdir(parents=True)
+    python.symlink_to(sys.executable)
+    (root/'tools/run_apply_tests.py').write_text(
+        'import sys\nfrom pathlib import Path\n'
+        'Path("behavior-stage").write_text(sys.argv[sys.argv.index("--commit-id") + 1])\n'
+        'raise SystemExit(1)\n')
+    monkeypatch.chdir(root)
+    backend = NativeApply({})
+    backend.report_dir = root/'build'
+    backend.report_dir.mkdir()
+    stage = 'OFFPLAN-FUTURE'
+    with pytest.raises(ValueError, match='Apply tests failed before commit'):
+        backend.test({'commit_id': stage, 'test_plan': {}}, 'a'*40)
+    assert (root/'behavior-stage').read_text() == stage

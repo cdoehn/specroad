@@ -16,12 +16,14 @@ from .model import put
 
 
 class ReviewCase:
-    def __init__(self, root, *, minimum=2, changed=True, start=True, plan_factory=None):
+    def __init__(self, root, *, minimum=2, reviewers=None, changed=True, start=True, plan_factory=None):
         from test_proposal_basis import project, fields, planned_change
         self.root = root
         model = project(root)
         configuration = model.configuration.data
         configuration['validation_policy']['minimum_human_proposal_approvals'] = minimum
+        if reviewers is not None:
+            configuration['validation_policy']['proposal_reviewers'] = reviewers
         put(root, 'specroad.json', canonical_json_bytes(configuration))
         model = InspectionSnapshot(root, None).model
         supplied = plan_factory(model) if plan_factory is not None else (planned_change(model) if changed else fields(model))

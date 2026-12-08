@@ -74,7 +74,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Der Mensch-KI-Roundtrip aus `SR-SCN-0013` MUSS KI-erzeugte normative Änderungen über die Folge `proposal create`, `proposal change`, `proposal validate`, `proposal check`, menschliches `proposal review` und `proposal apply` führen.",
+    "requirement_contract": "Der Mensch-KI-Roundtrip aus `SR-SCN-0013` MUSS KI-erzeugte normative Änderungen über die Folge `proposal create`, `proposal change`, `proposal validate`, `proposal check`, ausdrückliches `proposal review` nach 10.3 und `proposal apply` führen.",
+    "reviewer_policy_expected": "New projects admit an explicit AI decision on the author’s own draft. Independent and human-only policies deny ineligible reviewers. A declared human minimum always counts distinct real human actors separately. Apply verifies current approval and original provenance.",
     "scope": "Actual registered commands, native schemas, bound structured examples, distinct human decisions and current reviews, and variant-specific side effects. Python capabilities do not fabricate CLI handlers."
   },
   "preconditions": [
@@ -92,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence."
@@ -107,6 +108,9 @@
     "tests/test_agent_contracts_right.py::test_declared_human_only_review_really_refuses_nonhuman_requests[ci]",
     "tests/test_agent_contracts_right.py::test_description_mutation_never_creates_permission_or_registers_a_command",
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
-    "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors"
+    "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
+    "tests/test_proposal_batch_policy.py::test_human_only_with_zero_floor_still_requires_a_real_human",
+    "tests/test_proposal_batch_policy.py::test_independent_ai_and_human_quorum_use_distinct_typed_identities"
   ]
 }

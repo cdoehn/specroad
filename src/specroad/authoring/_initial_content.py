@@ -50,7 +50,7 @@ def project_configuration(project_name, project_id, registry, packages):
         'project_name': project_name, 'id_prefix': 'SR', 'default_locale': 'de-DE',
         'managed_paths': ['spec', 'profiles', 'rules', 'mappings', 'attachments', 'archive'],
         'profiles': ['core@0.2.0', 'software-de@0.2.0'], 'generated_path': 'generated',
-        'validation_policy': {'fail_on': 'error', 'minimum_human_proposal_approvals': 1,
+        'validation_policy': {'fail_on': 'error', 'proposal_reviewers': 'human_or_ai', 'minimum_human_proposal_approvals': 0,
                               'required_relation_review': 'current'},
         'transaction_policy': {'retain_receipts': True},
         'language_policy': resolve_language_policy({}),

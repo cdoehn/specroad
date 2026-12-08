@@ -56,7 +56,7 @@ def test_declared_human_only_review_really_refuses_nonhuman_requests(tmp_path,ac
         'synthetic-agent-review-host','1',unexpected_authorization))
     before=inventory(root)
     response=execute_request(request,context_builder=builder).result
-    assert description['authorization']['human_decision_required']
+    assert description['authorization']['reviewer_policy'] == 'validation_policy.proposal_reviewers'
     assert response.exit_code == 7 and inventory(root) == before
     assert response.details['reason'] == 'human_review_required'
     assert not authority_calls

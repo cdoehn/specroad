@@ -41,13 +41,15 @@ def put_model(model, *values):
         artifact_path(v['artifact_type'], v['id'], 'SR'), jcs(v)) for v in values))
 
 
-def planned_change(model):
+def planned_change(model, *, actor=None, request_id=None):
     from specroad.changes.lifecycle import prepare_change_lifecycle
     from support.change_plans import result
     from support.folds import edit
     supplied = fields(model)
     goal = next(a for a in model.artifacts if a['artifact_type'] == 'goal')
     plan = document([edit(goal, 'Native proposed change')], [])
+    if actor is not None:
+        plan.update(actor=actor, request_id=request_id)
     plan['base'] = build_proposal_basis(model).data
     folded = prepare_change_lifecycle(model.artifacts, plan['operations'],
         metadata_policy_version=plan['metadata_policy_version'], actor=plan['actor'],
@@ -59,7 +61,7 @@ def planned_change(model):
     supplied['change_plan'] = prepare_change_plan(plan)
     supplied['changes'] = [{'change_id': 'CHG-' + '0' * 26, 'targets': [goal['id']],
         'rationale': 'Native synthetic edit', 'requirement_or_issue_ids': [],
-        'sources': [], 'assumptions': [], 'confidence': None}]
+        'sources': [], 'assumptions': [], 'confidence': 0.9 if plan['actor']['actor_type'] == 'ai' else None}]
     return supplied
 
 

@@ -32204,6 +32204,27 @@
     "tests/test_ci_packages.py::test_singleton_must_fit_both_the_execution_step_and_the_whole_job[11500-2600]",
     "tests/test_ci_packages.py::test_singleton_must_fit_both_the_execution_step_and_the_whole_job[12001-900]",
     "tests/test_ci_packages_right.py::test_export_reads_migrated_runtime_history_without_changing_it[2]",
-    "tests/test_ci_packages_right.py::test_export_reads_migrated_runtime_history_without_changing_it[3]"
+    "tests/test_ci_packages_right.py::test_export_reads_migrated_runtime_history_without_changing_it[3]",
+    "tests/test_change_authoring.py::test_ai_proposal_exceptions_require_specialist[proposal change add-batch]",
+    "tests/test_legacy_cli_completion.py::test_proposal_authoring_dry_run_uses_ordered_native_change_plan[proposal.change.add-batch]",
+    "tests/test_legacy_cli_completion.py::test_proposal_commands_cannot_supply_their_own_host_authority[proposal.change.add-batch]",
+    "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[proposal.change.add-batch]",
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[proposal.change.add-batch]",
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
+    "tests/test_proposal_batch_policy.py::test_human_only_with_zero_floor_still_requires_a_real_human",
+    "tests/test_proposal_batch_policy.py::test_independent_ai_and_human_quorum_use_distinct_typed_identities",
+    "tests/test_proposal_batch_policy.py::test_invalid_batch_item_identifies_its_index_and_leaves_no_partial_write",
+    "tests/test_proposal_batch_policy.py::test_ordered_batch_commits_one_revision_and_replays_its_original_ids",
+    "tests/test_analyzer_resource_acceptance.py::test_native_apply_waiver_still_runs_and_enforces_the_behavior_gate",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_decision_covers_current_and_future_unmeasured_builds",
+    "tests/test_analyzer_resource_acceptance.py::test_owner_waiver_cannot_mask_supplied_evidence_or_bind_a_foreign_receipt",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[ai]",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[human]",
+    "tests/test_github_release_sources.py::test_conflicting_asset_or_incomplete_immutable_release_fails_before_upload",
+    "tests/test_github_release_sources.py::test_offline_installer_media_contains_all_seven_wheels_and_the_installer",
+    "tests/test_github_release_sources.py::test_release_retries_only_missing_builds_and_checks_sources_before_binaries",
+    "tests/test_github_release_sources.py::test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums",
+    "tests/test_github_release_sources.py::test_release_tag_must_match_package_version_and_resolve_to_the_built_commit",
+    "tests/test_github_release_sources.py::test_importing_release_tools_preserves_the_callers_search_path"
   ]
 }

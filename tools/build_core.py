@@ -5,18 +5,21 @@ Core sources are packaged; neither project data nor the development environment
 is part of a distribution. Existing destinations are never overwritten.
 """
 
-from pathlib import Path
 import argparse
+from importlib.util import module_from_spec, spec_from_file_location
 import os
+from pathlib import Path
 import shutil
 import stat
 import tempfile
 import zipapp
-import sys
 
-# Load only the tool shipped beside this script, never the caller's source tree.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from core_build_metadata import build_record_source
+# A caller can load this builder by filename without adding tools to its import path.
+_metadata_spec = spec_from_file_location(
+    "core_build_metadata", Path(__file__).with_name("core_build_metadata.py"))
+_metadata = module_from_spec(_metadata_spec)
+_metadata_spec.loader.exec_module(_metadata)
+build_record_source = _metadata.build_record_source
 
 
 ARCHIVE_MAIN = "from specroad.cli import main\nraise SystemExit(main())\n"

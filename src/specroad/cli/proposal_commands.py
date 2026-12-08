@@ -83,7 +83,7 @@ def review_start_schema():
         'proposal_status': {'const': 'in_review'}, 'maturity': {'const': 'in_review'},
         'changed_change_ids': {'const': []},
         'review_validity': _object({'current_approval': {'const': False},
-                                    'human_decision_required': {'const': True}}),
+                                    'human_decision_required': {'type': 'boolean'}}),
         **{key: {'type': 'boolean'} for key in ('dry_run', 'replayed', 'project_writes_performed')},
         'approval_granted': {'const': False}, 'write_authorized': {'const': False},
         'completion': _nullable({'type': 'object'})})
@@ -127,8 +127,8 @@ def _review_spec():
                 '--expected-revision': '2', '--decision': 'approved', '--actor-type': 'human',
                 '--actor-id': 'reviewer'}}, handler_exit_codes=(0, 2, 3, 4, 5, 6, 7),
             diagnostic_codes=('CORE_USAGE', 'CORE_MODEL', 'CORE_ENVIRONMENT', 'CORE_CONFLICT', 'CORE_SECURITY'),
-            lock_kind='writer', work=WorkContract('native_proposal_human_review',
-                ('proposal_original', 'complete_native_basis', 'human_decision', 'host_authority'))))
+            lock_kind='writer', work=WorkContract('native_proposal_review',
+                ('proposal_original', 'complete_native_basis', 'project_reviewer_policy', 'explicit_review_decision', 'host_authority'))))
 
 
 def review_schema():
@@ -140,9 +140,11 @@ def review_schema():
     fields['approval_granted'] = {'type': 'boolean'}
     fields['decision'] = {'enum': ['approved', 'rejected', 'withdrawn']}
     fields['comment'] = _nullable({'type': 'string'})
-    fields['review_validity'] = _object({'current_approval': {'type': 'boolean'},
+    validity = _object({'current_approval': {'type': 'boolean'},
         'effective_human_approvals': {'type': 'integer', 'minimum': 0},
-        'minimum_human_approvals': {'type': 'integer', 'minimum': 1}})
+        'minimum_human_approvals': {'type': 'integer', 'minimum': 0}})
+    validity['properties']['effective_ai_approvals'] = {'type': 'integer', 'minimum': 0}
+    fields['review_validity'] = validity
     schema['required'] = list(fields)
     return schema
 
@@ -170,4 +172,4 @@ def _apply_spec():
             handler_exit_codes=(0, 2, 3, 4, 5, 6, 7),
             diagnostic_codes=('CORE_USAGE', 'CORE_MODEL', 'CORE_ENVIRONMENT', 'CORE_CONFLICT', 'CORE_SECURITY'),
             lock_kind='writer', work=WorkContract('native_approved_proposal_apply',
-                ('proposal_original', 'complete_native_basis', 'current_human_reviews', 'host_authority'))))
+                ('proposal_original', 'complete_native_basis', 'project_reviewer_policy', 'current_proposal_approval', 'host_authority'))))

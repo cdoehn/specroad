@@ -4,7 +4,7 @@ import gzip
 from pathlib import Path
 
 from analyzer_benchmark.verify import assess, digest, load, object_bytes, process_inventory, verify_process_samples
-from analyzer_benchmark.acceptance import evaluate
+from analyzer_benchmark.acceptance import WAIVED, evaluate
 from build_core import build_core
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,13 +44,15 @@ def test_measured_full_adapter_stays_within_total_cpu_and_memory_limits(tmp_path
     assert result['rss_upper_bound_bytes'] == 381419520 <= 512 * 1024**2
     assert result['release_approved'] is result['human_corpus_review_completed'] is False
 
-    # Development may defer measurement, never pass an unmeasured build.
-    # Final plan progress automatically restores the exact-build obligation;
-    # the native entrypoint also checks the active final stage before N=3.
+    # The current build carries either its own observations or the explicit policy outcome.
     stage = getattr(pytestconfig, 'workerinput', {}).get(
         'sr_apply_commit_id', pytestconfig.getoption('sr_apply_commit_id'))
     result = evaluate(ROOT, expected_build=build, commit_id=stage)
-    if result['final_required']:
+    if result['status'] == WAIVED:
+        assert result['final_obligation'] == WAIVED and not result['final_required']
+        assert result['measurement_status'] == 'missing' and result['measurement'] is None
+        assert not (BUILD_EVIDENCE / build).exists()
+    elif result['final_required']:
         assert result['status'] == 'passed' and result['final_obligation'] == 'satisfied'
         assert result['measurement']['cpu_max_seconds'] + 0.02 <= 120
         assert result['measurement']['sampled_simultaneous_rss_max_bytes'] <= result['measurement']['rss_upper_bound_bytes'] <= 512 * 1024**2

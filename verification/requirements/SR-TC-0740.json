@@ -77,7 +77,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen menschlichen Review und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten.",
+    "requirement_contract": "Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen Review nach der Projektpolicy und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten.",
+    "reviewer_policy_expected": "New projects admit an explicit AI decision on the author’s own draft. Independent and human-only policies deny ineligible reviewers. A declared human minimum always counts distinct real human actors separately. Apply verifies current approval and original provenance.",
     "scope": "OFFPLAN-INSTALL-PH201. Verify the guarded native 2.0.1 proposal return, authorization, exact destination and typed failures. Prior receipts retain their original scope."
   },
   "preconditions": [
@@ -96,7 +97,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Create, validate and check the native Proposal in an isolated Python-only process, then export through public argv and structured commands; verify exact bytes, original four-value binding and no_changes.",
     "Inspect and validate the exact native task, require explicit local transport authorization under execute_guarded before payload, then native PublicationAuthority for a draft only; compare unchanged Fachbytes.",
@@ -109,6 +110,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0740",
   "test_ids": [
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
     "tests/test_transport_receive.py::test_explicit_transport_refusal_precedes_all_native_payload_writes",
     "tests/test_transport_receive.py::test_native_roundtrip_then_separate_actual_fixture_review_and_apply",
     "tests/test_transport_receive.py::test_receive_preserves_all_fachbytes_and_requires_later_local_review[False-module]",

@@ -3,6 +3,7 @@
 Native receipt/completion originals are mandatory. Stored roots identify the
 historical request; they are never claimed as current target verification.
 """
+from ..proposals.review_policy import pending_review
 from ..changes import prepare_authoring_request
 from ..changes._lock_files import LockFiles
 from ..changes.receipt_read import _read_confirmed_request, _CompletionProof
@@ -55,4 +56,4 @@ def replay_proposal(plan, model, *, command_id, proposal_fields):
     return {**result, 'proposal': requested.data, 'proposal_path': requested.original.path,
         'embedded_plan': requested.data['change_plan'], 'direct_plan_sha256': plan.sha256,
         'publication_kind': 'proposal_draft',
-        'review_validity': {'current_approval': False, 'human_decision_required': True}}
+        'review_validity': pending_review(model.configuration)}

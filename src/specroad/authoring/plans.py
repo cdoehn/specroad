@@ -184,7 +184,8 @@ def preview_authoring_request(model, command_id, operations, *, actor, planned_a
         from .proposals import prepare_authoring_proposal
         proposal = prepare_authoring_proposal(checked.plan, model, command_id=command_id,
             proposal_fields=proposal_fields, gates=original_gates, strict=strict)
+        from ..proposals.review_policy import pending_review
         result = {**result, 'proposal': proposal.data, 'publication_kind': 'proposal_draft',
-                  'human_decision_required': True}
+                  'human_decision_required': pending_review(model.configuration)['human_decision_required']}
     return {**result, 'command_id': command_id,
         'audit': _audit(checked.plan, command_id, dry_run=True, write_state='not_committed')}

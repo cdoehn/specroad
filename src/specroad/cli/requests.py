@@ -7,6 +7,7 @@ Keys in options are the same full flags declared by each CommandSpec.
 
 from dataclasses import dataclass, field
 import re
+from .command_id import is_command_id
 from types import MappingProxyType
 from typing import Mapping
 
@@ -32,8 +33,7 @@ class CommandRequest:
     arguments: Mapping[str, object] = field(default_factory=dict)
 
     def __post_init__(self):
-        if not isinstance(self.command_id, str) or not re.fullmatch(
-                r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*", self.command_id):
+        if not is_command_id(self.command_id):
             raise CommandUsageError("A canonical command ID is required")
         if not isinstance(self.options, Mapping):
             raise CommandUsageError("Structured options must be a mapping")

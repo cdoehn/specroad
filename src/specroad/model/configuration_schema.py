@@ -31,7 +31,8 @@ def configuration_json_schema(version=SCHEMA_VERSION):
         "language_packages": {"type": "array", "items": versioned},
         "language_policy": language_policy_schema(),
         "validation_policy": obj({"fail_on": {"enum": ["info", "warning", "error"]},
-            "minimum_human_proposal_approvals": {"type": "integer", "minimum": 1, "default": 1},
+            "minimum_human_proposal_approvals": {"type": "integer", "minimum": 0},
+            "proposal_reviewers": {"enum": ["human_only", "human_or_ai", "human_or_independent_ai"]},
             "required_relation_review": {"const": "current"}}),
         "transaction_policy": obj({"retain_receipts": {"const": True, "default": True}}),
         "srx_policy": obj({"numeric_policy_version": {"const": "srx-decimal-v1", "default": "srx-decimal-v1"},
@@ -43,6 +44,10 @@ def configuration_json_schema(version=SCHEMA_VERSION):
             "sha256": {"type": "string", "pattern": r"^[0-9a-f]{64}(?![\s\S])"}}),
             "required": ["registry_id", "registry_version", "path", "sha256"]},
     })
+    fields["validation_policy"]["anyOf"] = [
+        {"required": ["proposal_reviewers"]},
+        {"properties": {"minimum_human_proposal_approvals": {"minimum": 1}}},
+    ]
     assert set(fields) == REQUIRED_FIELDS | OPTIONAL_FIELDS
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:specroad:schema:" + version + ":project-configuration",
         "description": "Project configuration field contract; paths, duplicate bindings and safety policy require the Core validator.",

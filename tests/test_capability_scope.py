@@ -83,6 +83,7 @@ class CapabilityScopeTests(unittest.TestCase):
                           for c in proposals], [
             ('proposal.apply', 'normative_write', 'proposal-apply-v1'),
             ('proposal.change.add', 'normative_write', 'proposal-authoring-v1'),
+            ('proposal.change.add-batch', 'normative_write', 'proposal-authoring-v1'),
             ('proposal.change.move', 'normative_write', 'proposal-authoring-v1'),
             ('proposal.change.remove', 'normative_write', 'proposal-authoring-v1'),
             ('proposal.change.update', 'normative_write', 'proposal-authoring-v1'),

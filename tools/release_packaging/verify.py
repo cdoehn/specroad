@@ -59,7 +59,7 @@ def members(raw):
     return payload
 
 
-def verify_candidate(path, *, expected_sha256):
+def verify_candidate(path, *, expected_sha256, expected_version='0.2.0'):
     if not _contract.valid_digest(expected_sha256):
         raise ValueError('Independent full candidate hash required')
     raw = read_candidate(path)
@@ -68,12 +68,12 @@ def verify_candidate(path, *, expected_sha256):
     try:
         payload = members(raw)
         del raw
-        return _verify(payload)
+        return _verify(payload, expected_version=expected_version)
     except (KeyError, TypeError, SyntaxError, UnicodeError, BadZipFile) as error:
         raise ValueError('Invalid candidate structure') from error
 
 
-def _verify(payload):
+def _verify(payload, *, expected_version='0.2.0'):
     manifest_raw = payload.pop('candidate.json'); manifest = json.loads(manifest_raw)
     fields = {'format_version','kind','program_version','core_build','distributions','python_support',
         'language_packages','language_registry','label_packages','patchharbor','resource_acceptance',
@@ -84,7 +84,7 @@ def _verify(payload):
             raise ValueError('Candidate GNU source archive identity differs')
     if (set(manifest) != fields or encoded(manifest) != manifest_raw
             or type(manifest['format_version']) is not int or manifest['format_version'] not in (1, 2)
-            or manifest['kind'] != 'specroad-release-candidate' or manifest['program_version'] != '0.2.0'
+            or manifest['kind'] != 'specroad-release-candidate' or manifest['program_version'] != expected_version
             or manifest['distributions'] != ['module','zipapp'] or manifest['release_approved'] is not False
             or manifest['human_acceptance'] != 'pending' or manifest['resource_acceptance'] != 'pending'
             or manifest['python_support'] != dict(implementation='cpython',declared_minors=list(NUMPY),
@@ -102,7 +102,7 @@ def _verify(payload):
     if (any(not (name in allowed or name == '__main__.py' or
             name.startswith('specroad/') and name.endswith('.py')) for name in core)
             or core.get('__main__.py') != ARCHIVE_MAIN.encode()
-            or literal(core['specroad/_metadata.py'],'__version__') != '0.2.0'
+            or literal(core['specroad/_metadata.py'],'__version__') != expected_version
             or not {'specroad/__init__.py','specroad/__main__.py'} <= core.keys()
             or not allowed <= core.keys()
             or core != members(payload['core/specroad.pyz'])

@@ -47,11 +47,14 @@ def rows(original, operation, *, actor, planned_at, context):
         'proposal_control_context_mismatch', exit_code=6)
     require(len(report['history']['reviews']) == len(original.data.get('reviews', [])),
             'proposal_review_assessment_history_incomplete')
-    status, count, events = outcome(operation, actor)
+    require(report['history'].get('proposal_reviewers', 'human_only') == context.review_policy.mode,
+            'proposal_control_context_mismatch', exit_code=6)
+    context.review_policy.check(actor, original.data['created_by'])
+    status, _, events = outcome(operation, actor)
     require(operation['events'] == events, 'proposal_control_events_mismatch')
     shared = dict(binding=original.binding.data, observed_revision=original.data['revision'],
         result_sha256=sha256(raw).hexdigest(), result_bytes_base64=b64encode(raw).decode('ascii'))
-    version = ROW_VERSION if operation['review_decision']['format_version'] == 'proposal-review-decision-v1' else 'proposal-review-v2'
+    version = operation['review_decision']['format_version'].replace('review-decision-', 'review-')
     review = dict(shared, format_version=version, reviewer=actor, reviewed_at=planned_at,
         decision=operation['review_decision']['decision'], comment=operation['review_decision']['comment'])
     controls = [dict(shared, format_version=CONTROL_VERSION, actor=actor, occurred_at=planned_at,
@@ -63,7 +66,6 @@ def prepare_review_candidates(model, operations, *, metadata_policy_version, act
     require(review_mode(operations), 'proposal_review_decision_required')
     operation = ChangeOperation(operations[0]).data
     metadata = bind_policy(metadata_policy_version, actor, planned_at)
-    require(metadata['actor']['actor_type'] == 'human', 'human_review_required', exit_code=7)
     base = prepare_change_lifecycle(model.artifacts, [], **metadata, preconditions=preconditions,
                                    source_files=model.source_files, **model.reservations)
     originals = {parse_json_object(d.content)['id']: d for d in model.documents}
@@ -112,7 +114,7 @@ def read_review_observations(original, context):
     row = values[index]
     fields = {'format_version', 'binding', 'reviewer', 'reviewed_at', 'observed_revision', 'decision',
               'comment', 'result_sha256', 'result_bytes_base64'}
-    require(set(row) == fields and row['format_version'] in (ROW_VERSION, 'proposal-review-v2')
+    require(set(row) == fields and row['format_version'] in (ROW_VERSION, 'proposal-review-v2', 'proposal-review-v3')
         and type(row['reviewer']) is dict and set(row['reviewer']) == {'actor_type', 'actor_id'}
         and type(row['observed_revision']) is int, 'proposal_review_row_schema_invalid')
     from ._decision_evidence import decode

@@ -7,6 +7,8 @@ from .context import ProposalContext, reconstruct_proposal_target, specification
 from .observations import (ProposalReviewObservation, ProposalControlObservation,
     ProposalVerifier, ProposalVerificationInput, verify_observation)
 from .values import ProposalOriginal, require
+from .quorum import approvals as select_approvals
+from .review_policy import quorum_met
 
 
 @dataclass(frozen=True)
@@ -97,6 +99,19 @@ def _chain(originals):
         previous = value
 
 
+def _finding(item, frame, observations, policy):
+    actor = item.reviewer.as_fields()
+    row = {'review_index': item.index, 'actor_id': actor['actor_id'], 'decision': item.decision,
+           'binding_current': item.binding == frame.binding,
+           'decision_current': observations['reviews', item.index].decision_current,
+           'human': actor['actor_type'] == 'human'}
+    if policy.mode != 'human_only':
+        creator = frame.data['created_by']
+        row.update(actor_type=actor['actor_type'], eligible=(
+            policy.permits(actor, creator) and item.context.review_policy.permits(actor, creator)))
+    return row
+
+
 @owned_checks
 def assess_proposal(original, inputs, current_model, *, services=None):
     """Historical validity and current approval are separate, neither is a grant."""
@@ -150,10 +165,9 @@ def assess_proposal(original, inputs, current_model, *, services=None):
     if value['revision'] not in qualified:
         native_check(contexts[value['revision']], services=services)
 
-    review_findings = []
-    eligible = set()
     for revision, frame in by_revision.items():
         row = frame.data
+        policy = contexts[revision].review_policy
         findings = []
         for item in inputs.reviews[:len(row.get('reviews', []))]:
             origin = item.context.original
@@ -164,21 +178,10 @@ def assess_proposal(original, inputs, current_model, *, services=None):
                 continue
             require(item.decision != 'approved' or origin.data['proposal_status'] == 'in_review',
                     'proposal_review_state_invalid')
-            findings.append({'review_index': item.index, 'actor_id': item.reviewer.actor_id,
-                'decision': item.decision, 'binding_current': True,
-                'decision_current': observations['reviews', item.index].decision_current,
-                'human': item.reviewer.actor_type == 'human'})
-        from .quorum import approvals as select_approvals
-        approvals = select_approvals(findings)
-        minimum = contexts[revision].minimum_approvals
+            findings.append(_finding(item, frame, observations, policy))
         if row['proposal_status'] in ('approved', 'applied'):
-            require(len(approvals) >= minimum, 'proposal_historical_quorum_not_met')
-        if revision == value['revision']:
-            eligible = {actor for actor, effective in approvals.items() if effective}
-            review_findings = [{'review_index': item.index, 'actor_id': item.reviewer.actor_id,
-                'decision': item.decision, 'binding_current': item.binding == frame.binding,
-                'decision_current': observations['reviews', item.index].decision_current,
-                'human': item.reviewer.actor_type == 'human'} for item in inputs.reviews]
+            require(quorum_met(len(select_approvals(findings)), len(select_approvals(findings, 'ai')),
+                               policy.minimum_human), 'proposal_historical_quorum_not_met')
 
     previous = None
     for frame in inputs.originals:
@@ -206,9 +209,11 @@ def assess_proposal(original, inputs, current_model, *, services=None):
     status = value['proposal_status']
     current_basis = specification_manifest(current_model).sha256
     basis_matches = current_basis == original.binding.base_model_root_sha256
-    minimum = current_model.configuration.data['validation_policy'].get(
-        'minimum_human_proposal_approvals', 1)
-    approved = status == 'approved' and basis_matches and len(eligible) >= minimum
+    policy = current.review_policy
+    review_findings = [_finding(item, original, observations, policy) for item in inputs.reviews]
+    humans = sum(select_approvals(review_findings).values())
+    agents = sum(select_approvals(review_findings, 'ai').values())
+    approved = status == 'approved' and basis_matches and quorum_met(humans, agents, policy.minimum_human)
     if status == 'approved':
         require(basis_matches, 'proposal_current_basis_stale', exit_code=6)
         require(approved, 'proposal_current_quorum_not_met')
@@ -222,5 +227,7 @@ def assess_proposal(original, inputs, current_model, *, services=None):
     return {'proposal_id': value['id'], 'original_sha256': original.sha256,
         'observed_status': status, 'historical_valid': True,
         'current_basis_matches': basis_matches, 'current_approval': approved,
-        'effective_human_approvals': len(eligible), 'minimum_human_approvals': minimum,
+        'effective_human_approvals': humans, 'minimum_human_approvals': policy.minimum_human,
+        **({'effective_ai_approvals': agents, 'proposal_reviewers': policy.mode}
+           if policy.mode != 'human_only' else {}),
         'reviews': review_findings, 'write_authorized': False, 'apply_performed': False}

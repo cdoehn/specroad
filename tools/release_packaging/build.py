@@ -64,12 +64,12 @@ def language_member(adapter, wheelhouse, minor, record):
     return archive_bytes(content, compression=ZIP_DEFLATED)
 
 
-def candidate_contents(source_root, wheelhouse, runtime_directory):
+def candidate_contents(source_root, wheelhouse, runtime_directory, *, expected_version='0.2.0'):
     adapter = core_contents(source_root)
     core = {name[len('adapter/'):]:raw for name,raw in adapter.items()}
     version = literal(core['specroad/_metadata.py'], '__version__')
-    if version != '0.2.0':
-        raise ValueError('A 0.2.0 candidate source is required')
+    if version != expected_version:
+        raise ValueError('Candidate source version differs from the requested distribution')
     record = literal(core['specroad/_build.py'], 'BUILD_METADATA')
     payload = {'core/module/' + name: raw for name, raw in core.items()}
     payload['core/specroad.pyz'] = archive_bytes(core)
@@ -99,11 +99,11 @@ def candidate_contents(source_root, wheelhouse, runtime_directory):
     return payload
 
 
-def build_candidate(source_root, wheelhouse, runtime_directory, output):
+def build_candidate(source_root, wheelhouse, runtime_directory, output, *, expected_version='0.2.0'):
     # Refuse pre-existing destinations before expensive preparation.
     if Path(output).exists() or Path(output).is_symlink():
         raise FileExistsError(output)
-    payload = candidate_contents(source_root, wheelhouse, runtime_directory)
+    payload = candidate_contents(source_root, wheelhouse, runtime_directory, expected_version=expected_version)
     from .verify import _verify
-    _verify(dict(payload))
+    _verify(dict(payload), expected_version=expected_version)
     return publish(archive_bytes(payload), output)

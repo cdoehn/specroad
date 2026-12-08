@@ -160,7 +160,7 @@ def test_ai_origin_keeps_ai_audit_and_cannot_authorize_record_or_human_review(or
     assert record.data['maturity'] == 'approved' and record.data['result'] == 'passed'
     for command, reason in (('evidence record', 'ai_requires_proposal'),
                             ('relation review', 'human_review_required'),
-                            ('proposal review', 'human_review_required')):
+                            ('proposal review', 'proposal_review_decision_required')):
         with no_write_attempts(), pytest.raises(AuthoringError) as caught:
             prepare_authoring_request(command_id=command, actor=args['actor'], request_id='evidence-1',
                 operations=[{'op': 'evidence_record', 'evidence': record.data}])

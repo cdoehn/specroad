@@ -29,9 +29,10 @@ def test_human_review_and_approved_apply_have_distinct_machine_prerequisites():
     review=describe_command(registry,'proposal.review')['authorization']
     apply=describe_command(registry,'proposal.apply')['authorization']
     start=describe_command(registry,'proposal.review.start')['authorization']
-    assert review['human_decision_required'] and review['host_authority_required']
+    assert not review['human_decision_required'] and review['host_authority_required']
+    assert review['reviewer_policy'] == apply['reviewer_policy'] == 'validation_policy.proposal_reviewers'
     assert not review['current_human_reviews_required']
-    assert apply['current_human_reviews_required'] and apply['host_authority_required']
+    assert not apply['current_human_reviews_required'] and apply['host_authority_required']
     assert not apply['human_decision_required']
     assert start['host_authority_required'] and not start['human_decision_required']
 

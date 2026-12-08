@@ -177,6 +177,7 @@ def _proposal_replay(source, plan, fields):
         request = prepare_authoring_request(command_id='proposal create', actor=value['actor'],
             request_id=value['request_id'], operations=ops)
         proof.check()
+    from ..proposals.review_policy import pending_review
     result = _replay(source, request, 'proposal.create')
     return {**result, 'proposal': record, 'publication_kind': 'proposal_draft',
-        'review_validity': {'current_approval': False, 'human_decision_required': True}}
+        'review_validity': pending_review(source.configuration)}

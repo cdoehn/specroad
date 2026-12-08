@@ -21,7 +21,7 @@ from ._review_control import ControlCandidates
 from ._change_sequence import changed_sequence
 
 GATE = 'extension:proposal-change'
-ACTIONS = ('add', 'update', 'remove', 'move')
+ACTIONS = ('add', 'add-batch', 'update', 'remove', 'move')
 
 
 def change_record(operation):
@@ -35,7 +35,8 @@ def change_record(operation):
     proposal = Proposal(canonical_json_bytes(record), path=identity.path)
     require(operation['target'] == record['id'], 'proposal_change_target_mismatch')
     ids = operation['changed_change_ids']
-    require(type(ids) is list and len(ids) <= 1, 'proposal_changed_ids_invalid')
+    require(type(ids) is list and (bool(ids) if operation['action'] == 'add-batch' else len(ids) <= 1),
+            'proposal_changed_ids_invalid')
     for identity in ids:
         change_id(identity)
     return proposal

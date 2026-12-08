@@ -93,11 +93,12 @@
   ],
   "oracle": {
     "apply_expected": "An approved currently qualified exact inner plan publishes together with one applied Proposal control revision and native receipt; stale/unqualified inputs do not change normative bytes. Dry-run and confirmed replay perform no new normative write. Audit lists actual bound identities and safe observed input; historical evidence never creates authority.",
-    "expected": "Each explicit review creates exactly one physical revision with identical content revision/hash, basis and plan. Before quorum status remains in_review with no artificial self-transition; distinct effective human actors reach approved. Repetition cannot add a human, AI/CI are refused, current provenance is reobserved, and pre-publication failures leave the Proposal unchanged. Human input alone supplies the decision, never a technical detector.",
+    "expected": "Each explicit review creates exactly one physical revision with identical content revision/hash, basis and plan. Before quorum status remains in_review with no artificial self-transition; distinct effective human actors reach approved. Repetition cannot add a human, ineligible roles are refused under the active project policy, current provenance is reobserved, and pre-publication failures leave the Proposal unchanged. Only an explicit decision by an eligible reviewer supplies approval, never a technical detector.",
     "kind": "behavior",
-    "negative_review_expected": "Only explicit human negative decisions change control history with one physical revision and stable content binding. Unproven/foreign/old decisions cannot authorize withdrawal. Withdrawn, outdated or externally ineffective reviews never become a new approval; native write failures retain real evidence.",
+    "negative_review_expected": "Only explicit negative decisions by an eligible reviewer change control history with one physical revision and stable content binding. Unproven/foreign/old decisions cannot authorize withdrawal. Withdrawn, outdated or externally ineffective reviews never become a new approval; native write failures retain real evidence.",
     "negative_review_scope": "18.j negative decisions and own withdrawal through the existing native writer, retained history and read-only qualification; no public 18.k Apply or release gate is claimed.",
-    "requirement_contract": "`specroad proposal apply <FILE>` MUSS mindestens die konfigurierte Anzahl gültiger menschlicher Freigaben nach dem Inhaltsbindungsvertrag aus Kapitel 10.3 und 11.10 verlangen.",
+    "requirement_contract": "`specroad proposal apply <FILE>` MUSS mindestens eine aktuelle zulässige Zustimmung und die konfigurierte Anzahl gültiger menschlicher Freigaben nach 10.3 und 11.10 verlangen.",
+    "reviewer_policy_expected": "New projects admit an explicit AI decision on the author’s own draft. Independent and human-only policies deny ineligible reviewers. A declared human minimum always counts distinct real human actors separately. Apply verifies current approval and original provenance.",
     "scope": "Native public 18.k Proposal Apply and existing shared writer/recovery on the configured supported Linux environment; all runtime evidence is supplied by each actual Apply gate."
   },
   "preconditions": [
@@ -117,7 +118,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Invoke the native proposal review writer with an explicit human decision and optional comment, retaining content binding and every prior history row.",
     "Observe distinct human actor_ids reaching the configured quorum, an insufficient count remaining in_review, original canonical assessment bytes and actual writer completion.",
@@ -182,6 +183,9 @@
     "tests/test_proposal_apply_right.py::test_publication_race_is_detected_without_overwriting_foreign_bytes[target]",
     "tests/test_proposal_apply_right.py::test_real_process_loss_requires_native_recovery_then_exactly_one_apply[prepared]",
     "tests/test_proposal_apply_right.py::test_real_process_loss_requires_native_recovery_then_exactly_one_apply[published]",
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
+    "tests/test_proposal_batch_policy.py::test_human_only_with_zero_floor_still_requires_a_real_human",
+    "tests/test_proposal_batch_policy.py::test_independent_ai_and_human_quorum_use_distinct_typed_identities",
     "tests/test_proposal_decisions.py::test_argv_and_structured_review_share_real_host_context_and_dry_run_contract",
     "tests/test_proposal_decisions.py::test_distinct_humans_reach_quorum_with_exactly_one_revision_per_decision",
     "tests/test_proposal_decisions.py::test_explicit_rejection_is_a_human_decision_and_keeps_content_binding",

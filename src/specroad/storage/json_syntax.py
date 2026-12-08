@@ -42,6 +42,15 @@ def _materialize(value, pointer=""):
 
 def parse_json_object(raw, *, path=None):
     """Parse exactly one object; keep original bytes and positions unchanged."""
+    return _parse(raw, path, array=False)
+
+
+def parse_json_array(raw, *, path=None):
+    """Decode one JSON array with the same strict number, key and UTF-8 rules."""
+    return _parse(raw, path, array=True)
+
+
+def _parse(raw, path, *, array):
     if not isinstance(raw, bytes):
         raise ModelError("bytes_required", path=path)
     try:
@@ -51,7 +60,9 @@ def parse_json_object(raw, *, path=None):
     try:
         value = json.loads(text, object_pairs_hook=_ObjectPairs, parse_constant=_Number,
                            parse_int=_Number, parse_float=_Number)
-        if not isinstance(value, _ObjectPairs):
+        if array and type(value) is not list:
+            raise ModelError("array_required", path=path)
+        if not array and not isinstance(value, _ObjectPairs):
             raise ModelError("object_required", path=path)
         return _materialize(value)
     except json.JSONDecodeError as error:

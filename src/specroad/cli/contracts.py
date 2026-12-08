@@ -9,6 +9,7 @@ from enum import Enum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Callable, Mapping
 import re
+from .command_id import is_command_id
 import inspect
 
 if TYPE_CHECKING:
@@ -152,7 +153,7 @@ class CommandSpec:
     configuration_schema_required: bool = False
 
     def __post_init__(self) -> None:
-        if not isinstance(self.command_id, str) or not re.fullmatch(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*", self.command_id):
+        if not is_command_id(self.command_id):
             raise CommandUsageError("Invalid canonical command ID")
         for name, cls in (("command_class", CommandClass), ("preflight_profile", PreflightProfile), ("effect_scope", EffectScope)):
             try:

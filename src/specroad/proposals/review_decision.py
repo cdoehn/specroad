@@ -1,7 +1,7 @@
-"""Explicit human review decisions through the native transaction writer.
+"""Explicit project-authorized review decisions through the native transaction writer.
 
 The report/observation service, deterministic control reducer and native writer
-adapter have separate responsibilities. No technical check supplies the explicit human decision.
+adapter have separate responsibilities. The reviewer supplies the explicit decision.
 """
 from ..qualification.owned import owned_checks
 from ..authoring._inspection_snapshot import InspectionSnapshot
@@ -49,8 +49,13 @@ def review_project(root, operand, *, expected_revision, decision, actor, planned
     require(type(dry_run) is bool, 'proposal_dry_run_boolean_required', exit_code=2)
     from ..changes.authoring import normalize_authoring_actor
     normalized_actor = normalize_authoring_actor(actor)
-    require(normalized_actor.actor_type == 'human',
+    require(normalized_actor.actor_type in ('human', 'ai'),
             'human_review_required', exit_code=7)
+    source = ProjectSource(root) if normalized_actor.actor_type == 'ai' else None
+    if source is not None and (dry_run or request_id is None or type(authority) is not PublicationAuthority):
+        from .review_policy import ReviewPolicy
+        require(ReviewPolicy.from_configuration(source.configuration).mode != 'human_only',
+                'human_review_required', exit_code=7)
     require(dry_run or type(authority) is PublicationAuthority,
             'proposal_host_publication_authority_required', exit_code=2)
     require(decision in ('approved', 'rejected', 'withdrawn'), 'proposal_review_decision_invalid', exit_code=2)
@@ -65,7 +70,7 @@ def review_project(root, operand, *, expected_revision, decision, actor, planned
     request = prepare_authoring_request(command_id='proposal review', actor=actor,
         operations=[], request_id=request_id, dry_run=dry_run)
     actor, request_id = request.data['actor'], request.data['request_id']
-    source = ProjectSource(root)
+    source = source if source is not None else ProjectSource(root)
     _preflight(source)
     supplied = ProposalInput(source, operand, cwd)
     initial = supplied.original()
@@ -75,6 +80,8 @@ def review_project(root, operand, *, expected_revision, decision, actor, planned
         result = _replay(source, initial.data['id'], expected_revision, actor, request_id, decision, comment)
         if result is not None:
             return result
+    from .review_policy import ReviewPolicy
+    ReviewPolicy.from_configuration(source.configuration).check(actor, initial.data['created_by'])
     require(initial.data['revision'] == expected_revision, 'proposal_revision_conflict', exit_code=6)
     decision_state(initial.data['proposal_status'], decision)
 

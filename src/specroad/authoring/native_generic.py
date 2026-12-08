@@ -1,4 +1,5 @@
 """Production discovery and raw-input adapter for the existing authoring core."""
+from ..proposals.review_policy import pending_review
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
@@ -55,7 +56,7 @@ def _replay(root, intent, actor, request_id, *, as_proposal, proposal_fields, ex
     result = saved_replay(source, request, 'proposal.create' if as_proposal else intent['command_id'])
     result = _created_paths(result, source.configuration.id_prefix)
     return {**result, 'proposal': record, 'publication_kind': 'proposal_draft',
-        'review_validity': {'current_approval': False, 'human_decision_required': True}} if as_proposal else result
+        'review_validity': pending_review(source.configuration)} if as_proposal else result
 
 
 def _fold(model, operations, actor, time):

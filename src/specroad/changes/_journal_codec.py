@@ -127,7 +127,7 @@ def validate_building_document(value, *, historical_proposal=False):
         # command restriction; a historical object is not an executable journal.
         command, route = ('proposal apply', 'approved_proposal_apply') if historical_proposal else ('change apply', 'direct')
         if not historical_proposal and authoring.get('command_id') in (
-                'proposal change add', 'proposal change update', 'proposal change remove', 'proposal change move'):
+                'proposal change add', 'proposal change add-batch', 'proposal change update', 'proposal change remove', 'proposal change move'):
             from ..proposals._change_control import change_mode
             if not change_mode(authoring['operations']):
                 raise JournalError('proposal_change_operation_required')
@@ -141,7 +141,8 @@ def validate_building_document(value, *, historical_proposal=False):
             # Rebuilding above checks the closed isolated native control evidence.
             command, route = 'proposal review start', 'proposal_management'
         if not historical_proposal and authoring.get('command_id') == 'proposal review':
-            command, route = 'proposal review', 'human_review'
+            command = 'proposal review'
+            route = 'ai_proposal_review' if authoring['actor']['actor_type'] == 'ai' else 'human_review'
         if not historical_proposal and authoring.get('command_id') == 'proposal apply':
             from ..proposals._apply_control import apply_mode, operation_proof
             if not apply_mode(authoring['operations']):

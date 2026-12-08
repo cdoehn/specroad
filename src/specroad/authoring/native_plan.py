@@ -3,6 +3,7 @@
 Actor declarations are audit data. Actual writes require the host's typed
 PublicationAuthority; passively stored options cannot manufacture one.
 """
+from ..proposals.review_policy import pending_review
 from copy import deepcopy
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -82,7 +83,7 @@ def _replay(root, intent, actor, request_id, *, as_proposal=False, proposal_fiel
         proof.check()
     result = saved_replay(source, request, 'proposal.create' if as_proposal else intent['command_id'])
     return {**result, 'proposal': record, 'publication_kind': 'proposal_draft',
-        'review_validity': {'current_approval': False, 'human_decision_required': True}} if as_proposal else result
+        'review_validity': pending_review(source.configuration)} if as_proposal else result
 
 
 from .native_attempt import audited

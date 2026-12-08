@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Exercise the single-root read boundary and reject prohibited execution before any handler.",
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance."

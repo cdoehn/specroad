@@ -1,6 +1,5 @@
 """20.m: original deliverables, isolated offline starts and a small native W route."""
 from hashlib import sha256
-from io import BytesIO
 import json
 from pathlib import Path
 import sys
@@ -41,6 +40,10 @@ def test_actual_candidate_resources_and_separate_abi_packages_start_offline(cand
     assert manifest['human_acceptance'] == manifest['resource_acceptance'] == 'pending'
     assert manifest['python_support']['tested_minors'] == []
     assert manifest['python_support']['fully_verified_minors'] == []
+    from prepare_github_release import export_candidate
+    from release_packaging.github_assets import language_name
+    version = manifest['program_version']
+    assert export_candidate(package, tmp_path, version) == manifest['core_build']['build_sha256']
     with ZipFile(package) as archive:
         assert set(archive.namelist()) == set(manifest['files']) | {'candidate.json'}
         for name, row in manifest['files'].items():
@@ -48,7 +51,9 @@ def test_actual_candidate_resources_and_separate_abi_packages_start_offline(cand
             assert row == dict(size=len(raw), sha256=sha256(raw).hexdigest())
         assert set(manifest['language_packages']) == set(NUMPY)
         for minor, row in manifest['language_packages'].items():
-            with ZipFile(BytesIO(archive.read(row['path']))) as addon:
+            released = tmp_path / language_name(version, row['abi'])
+            assert sha256(released.read_bytes()).hexdigest() == manifest['files'][row['path']]['sha256']
+            with ZipFile(released) as addon:
                 data = json.loads(addon.read('manifest.json'))
                 assert data['python_minor'] == minor and data['abi'] == NUMPY[minor]['abi']
                 assert data['core_build'] == manifest['core_build']

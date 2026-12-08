@@ -3,6 +3,7 @@
 The host supplies allocated identities and trusted live services. Proposal
 metadata never supplies authority, gates, a reviewer or executable adapters.
 """
+from ..proposals.review_policy import pending_review
 from ..changes import ChangePlan, TargetModel, TargetPolicy, assess_change_target, prepare_authoring_request
 from ..changes.core import prepare_change_plan
 from ..changes._target_materialization import materialize_target
@@ -108,4 +109,4 @@ def publish_authoring_proposal(plan, model, *, command_id, proposal_fields,
     return {**result, 'proposal': proposal.data,
         'proposal_path': proposal.original.path, 'embedded_plan': proposal.data['change_plan'],
         'direct_plan_sha256': plan.sha256, 'publication_kind': 'proposal_draft',
-        'review_validity': {'current_approval': False, 'human_decision_required': True}}
+        'review_validity': pending_review(model.configuration)}

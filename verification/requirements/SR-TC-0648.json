@@ -91,7 +91,7 @@
   "oracle": {
     "expected": "Ordered complete plan retained; content edits advance both revisions once and reset draft while preserving ineffective historical reviews. Canonical no-op preserves original bytes and current review effect; terminal versions require a separate new Proposal identity.",
     "kind": "behavior",
-    "negative_review_expected": "Only explicit human negative decisions change control history with one physical revision and stable content binding. Unproven/foreign/old decisions cannot authorize withdrawal. Withdrawn, outdated or externally ineffective reviews never become a new approval; native write failures retain real evidence.",
+    "negative_review_expected": "Only explicit negative decisions by an eligible reviewer change control history with one physical revision and stable content binding. Unproven/foreign/old decisions cannot authorize withdrawal. Withdrawn, outdated or externally ineffective reviews never become a new approval; native write failures retain real evidence.",
     "negative_review_scope": "18.j negative decisions and own withdrawal through the existing native writer, retained history and read-only qualification; no public 18.k Apply or release gate is claimed.",
     "requirement_contract": "Eine Änderung des Proposal-Fachinhalts MUSS sämtliche Freigaben älterer Inhaltsbindungen unwirksam machen.",
     "scope": "18.p public native draft/check/review/content revision/renewed approval/apply dialogue with actual original bytes, transactions and explicit synthetic host provenance. Content operations never apply their embedded specification plan. Each prepared stage still needs its own Apply gate. 21.v.R: Registered native Proposal create/change add/update/remove/move/show, closed explanation inputs, exact ordered inner plans, actual content revisions, receipt replay, stale revision refusal and unchanged human approval requirements."
@@ -112,7 +112,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Prepare the four ordered authoring actions and reset changed open Proposals to draft with one physical/content revision.",
     "Recompute the native target and requalify preserved synthetic review history; old approvals lose effect on actual content change.",

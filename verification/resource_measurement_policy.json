@@ -1,10 +1,10 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "policy_id": "RESOURCE-FINAL-809",
   "scope": "analyzer_total_process_cpu_rss",
   "intermediate_builds": "deferred",
   "final_plan_group": "20.n",
-  "final_obligation": "required_for_exact_final_build",
+  "final_obligation": "require_exact_build_for_measured_acceptance",
   "obsolete_intermediate_builds": "no_retrospective_measurement",
   "license_packaging_deferral": {
     "after_plan_commit": "20.n.R",
@@ -14,5 +14,11 @@
       "OFFPLAN-LICENSE-GITHUB-R",
       "OFFPLAN-LICENSE-GITHUB-C"
     ]
+  },
+  "missing_measurement_decision": {
+    "by": "project_owner",
+    "date": "2026-12-08",
+    "applies_to": "current_and_future_development_runs",
+    "status": "waived_by_owner"
   }
 }

@@ -29,7 +29,7 @@ def described_fixture(handler):
             'options': {'--mode': 'a'}}))
 
 
-NATIVE_WRITERS = ('format', 'proposal.create', 'proposal.change.add', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
+NATIVE_WRITERS = ('format', 'proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
 
 
 class DescriptionWorkTests(unittest.TestCase):
@@ -346,7 +346,7 @@ class DescriptionRobustnessTests(unittest.TestCase):
                 self.assertEqual(document['write_effects']['scope'], 'normative_transaction')
                 self.assertFalse(document['work']['continuation_supported'])
                 rejected = ('--work-dir', '--resume', '--as-proposal')
-            elif command.command_id in ('proposal.create', 'proposal.change.add',
+            elif command.command_id in ('proposal.create', 'proposal.change.add', 'proposal.change.add-batch',
                     'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply'):
                 required = {option['flag'] for option in document['options'] if option['required']}
                 self.assertTrue({'--actor-type', '--actor-id'} <= required)

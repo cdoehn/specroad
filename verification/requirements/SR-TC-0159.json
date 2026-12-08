@@ -82,6 +82,7 @@
     "New public/input integration has executable native oracles and is pending this stage's own Apply gate. It is not accepted by the source Result."
   ],
   "oracle": {
+    "batch_expected": "Native CLI appends the exact ordered input, with one revision and stable returned IDs. Invalid items leave no partial publication. Matching retries recover the original IDs, changed input or a stale revision is rejected.",
     "expected": "Exact ordered operations and paired explanations, unique stable IDs, closed index bounds, no source mutation or implicit write authority.",
     "kind": "behavior",
     "requirement_contract": "Ein Proposal MUSS Änderungen als geordnete Operationen des gemeinsamen Change-Plan-Modells beschreiben.",
@@ -102,7 +103,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Append/insert at the specified zero-based position and retain old identities.",
     "Address get/update/remove/move by stable CHG identity; remove before insertion on move.",
@@ -146,6 +147,8 @@
     "tests/test_legacy_cli_completion.py::test_registered_readers_observe_native_results_without_writes[release.readiness]",
     "tests/test_legacy_cli_completion.py::test_unchanged_inner_edit_still_reports_the_new_proposal_draft",
     "tests/test_legacy_cli_completion.py::test_validate_accepts_multiple_explicit_ids_and_configuration",
+    "tests/test_proposal_batch_policy.py::test_invalid_batch_item_identifies_its_index_and_leaves_no_partial_write",
+    "tests/test_proposal_batch_policy.py::test_ordered_batch_commits_one_revision_and_replays_its_original_ids",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[0-CAB]",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[1-ACB]",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[2-ABC]",

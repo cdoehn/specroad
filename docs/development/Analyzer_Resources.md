@@ -90,37 +90,28 @@ Reports mit den nativen Parsern und wertet Ressourcen aus. `check` meldet
 fehlende oder unbekannte Daten als `blocked`. `passed` bedeutet nur diese
 historische Referenzmessung, niemals Release oder menschliche Abnahme.
 
-Nach dem ausdrücklichen Auftrag [RESOURCE-FINAL-809](archive/implementation/decisions/resource-final-809.md)
-gilt Spezifikation 2.5.9: neue Ressourcenmessungen entfallen während der
-Zwischenentwicklung. `verification/resource_measurement_policy.json` hält
-stattdessen die Pflicht zur echten finalen Messung offen. Der aktuelle Core
-wird weiterhin nativ gebaut; seine Identität wählt ausschließlich seinen
-eigenen Beleg. Fehlende Zwischenbuild-Belege ergeben `status=deferred`,
-`measurement_status=missing` und `final_obligation=pending`, keinen Messpass.
-Historische Originale und sämtliche Negativprüfungen bleiben erhalten.
-Vorhandene ungültige Belege werden auch während der Aufschiebung abgewiesen.
+Seit der Entscheidung des Projektinhabers vom 8. Dezember 2026 kann Apply
+auch einen ungemessenen Analyzer-Build prüfen. Die versionierte Entscheidung
+steht in `verification/resource_measurement_policy.json` und gilt für diesen
+und künftige Läufe. Der Prüfer baut den Core, bestimmt dessen SHA-256 und
+sucht den zugehörigen Beleg vor dem Verhaltenstestgate.
 
-`tools/check_analyzer_resources.py --commit-id <ID>` prüft diese Verpflichtung
-vor dem eigenen Apply-Testgate; es startet keine Messung. Bei 20.n.W/R/C oder
-finalem/abgeschlossenem Planfortschritt verlangt es automatisch gültige,
-bestandene Messungen genau des aktuellen Builds. `--final` erzwingt denselben
-strikten Abschlusscheck jederzeit. Fehlende oder fremde Belege, überschrittene
-Grenzen und unbestimmte RSS-Obergrenzen bleiben dann Abschlussfehler. Die
-Endabnahme misst nur den tatsächlich endgültigen Build; nach nötiger Optimierung
-ist dessen neuer Build erneut zu messen. Kein Nachmessen überholter Builds.
+| Aufruf | Ohne Messbeleg für diesen Build | Mit Messbeleg |
+| --- | --- | --- |
+| `tools/check_analyzer_resources.py --commit-id <ID>` oder ohne Argument | `waived_by_owner`, Exit 0. Das Verhaltenstestgate folgt. | Der Prüfer bewertet den vorhandenen Beleg. |
+| `tools/check_analyzer_resources.py --final` | `blocked`, Exit 2. | Ein bestandener exakter Messnachweis ergibt `passed`. |
 
-Für die Lizenzlieferung zwischen 20.n.R und 20.n.C enthält die Policy den
-Core-Hash und die drei berechtigten Apply-Stufen. Ihr fehlender Beleg ergibt
-`deferred`, `missing` und `pending`. Der Verhaltenstest erhält die Kennung
-aus demselben gebundenen Testplan wie das vorgelagerte Gate. Eine Abfrage
-ohne diese Kennung oder mit `--final` verlangt am selben Stand weiterhin den
-exakten Messbeleg. Die vollständige Regel steht in §2.5.9.
+Im freigegebenen Fall stehen `measurement_status=missing`,
+`measurement=null` und `final_obligation=waived_by_owner` im Bericht.
+Die Prüfung liest vorhandene Belege und startet keinen Benchmark. Ungültige
+Daten blockieren weiterhin. Die Ressourcenprüfung erteilt keine
+Produktfreigabe. Die Regeln für §14 und das Verhaltenstestgate gelten weiter.
+[Spezifikation §2.5.9](../specification/SpecRoad_Spezifikation.md#259-ressourcenmessungen-zum-entwicklungsabschluss--resource-final-809)
 
-Die Analyzer-Auswertung erfüllt nicht die separaten Core- und Gesamtprodukt-
-Budgets aus §14. Auch diese Pflichtmessungen werden in der Endabnahme nachgeholt.
-W/R/C-Verhaltenstests, N=3-Auswahl und Testlaufzeithistorie laufen unverändert.
-Alle Messwerkzeuge bleiben unter `tools/`, außerhalb produktiver Abhängigkeiten.
-
+Für historische Quellen mit Policy-Version 1 bleiben die frühere
+Zwischenbuild-Aufschiebung, die buildgebundene Lizenz-Ausnahme und die
+strikte Abschlussprüfung nachvollziehbar.
+[Ursprüngliche Entscheidung](archive/implementation/decisions/resource-final-809.md)
 
 ## Beobachter v2: eigene neue Kindprozesse
 

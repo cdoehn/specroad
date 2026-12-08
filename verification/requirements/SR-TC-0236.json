@@ -79,8 +79,9 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Ein direkter normativer Authoring-Befehl eines KI-Akteurs MUSS ohne `--as-proposal` mit Exit Code 7 abgewiesen werden, ausgenommen die in Kapitel 11.10 ausdrücklich erlaubte Proposal-Verwaltung und Übernahme eines bereits menschlich freigegebenen Proposals.",
-    "scope": "The actual shared prepared-authoring route preserves complete normal plans and defaults; isolated draft publication uses the native guarded writer, full qualification, authority and receipts. Scope and human review remain mandatory. PLAN-AUTHORING-798 adds the complete assigned 21.c native raw/public integration, physical plan-carrier writes, complete target qualification and historical identity binding; original normal-mode oracles remain mandatory."
+    "requirement_contract": "Ein direkter normativer Authoring-Befehl eines KI-Akteurs MUSS ohne `--as-proposal` mit Exit Code 7 abgewiesen werden, ausgenommen die in Kapitel 11.10 ausdrücklich erlaubte Proposal-Verwaltung, projektgemäß zugelassene KI-Reviewentscheidung und Übernahme eines bereits ausreichend freigegebenen Proposals.",
+    "reviewer_policy_expected": "New projects admit an explicit AI decision on the author’s own draft. Independent and human-only policies deny ineligible reviewers. A declared human minimum always counts distinct real human actors separately. Apply verifies current approval and original provenance.",
+    "scope": "The actual shared prepared-authoring route preserves complete normal plans and defaults; isolated draft publication uses the native guarded writer, full qualification, authority and receipts. Scope and project-policy review remain mandatory. PLAN-AUTHORING-798 adds the complete assigned 21.c native raw/public integration, physical plan-carrier writes, complete target qualification and historical identity binding; original normal-mode oracles remain mandatory."
   },
   "preconditions": [
     "Explicit owned plan inputs and a test-only publisher; no persistent receipt store.",
@@ -99,7 +100,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
@@ -265,6 +266,9 @@
     "tests/test_native_specialist_authoring.py::test_raw_specialist_publishes_declared_semantics_and_exact_retry[section.remove]",
     "tests/test_native_specialist_authoring.py::test_raw_specialist_publishes_declared_semantics_and_exact_retry[view.create]",
     "tests/test_native_standard_approval.py::test_incomplete_gate_and_untrusted_actor_label_do_not_approve",
-    "tests/test_native_standard_approval.py::test_native_standard_approval_requires_target_fields_and_replays"
+    "tests/test_native_standard_approval.py::test_native_standard_approval_requires_target_fields_and_replays",
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
+    "tests/test_proposal_batch_policy.py::test_human_only_with_zero_floor_still_requires_a_real_human",
+    "tests/test_proposal_batch_policy.py::test_independent_ai_and_human_quorum_use_distinct_typed_identities"
   ]
 }

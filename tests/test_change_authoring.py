@@ -90,7 +90,7 @@ def test_ai_as_proposal_is_not_a_direct_permission():
     assert not r.data['write_authorized']
 
 
-@pytest.mark.parametrize('command',['proposal create','proposal change add','proposal review start','proposal apply'])
+@pytest.mark.parametrize('command',['proposal create','proposal change add','proposal change add-batch','proposal review start','proposal apply'])
 def test_ai_proposal_exceptions_require_specialist(command):
     r=request(actor=actor('ai'),command_id=command)
     assert r.data['route'] in ['proposal_management','approved_proposal_apply']
@@ -99,8 +99,20 @@ def test_ai_proposal_exceptions_require_specialist(command):
 
 @pytest.mark.parametrize('command',['relation review','proposal review'])
 def test_ai_cannot_make_human_review(command):
+    if command == 'proposal review':
+        prepared = request(actor=actor('ai'), command_id=command)
+        assert prepared.data['route'] == 'ai_proposal_review' and not prepared.data['write_authorized']
+        return
     with pytest.raises(AuthoringError) as e:request(actor=actor('ai'),command_id=command)
     assert e.value.exit_code==7
+
+
+@pytest.mark.parametrize('kind', ['human', 'ai'])
+def test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer(kind):
+    with pytest.raises(AuthoringError) as caught:
+        request(actor=actor(kind), command_id='proposal review', operations=[edit(goal(), 'Changed')])
+    assert caught.value.exit_code == 7
+    assert (caught.value.reason, caught.value.pointer) == ('proposal_review_decision_required', '/operations')
 
 
 def test_ai_dry_run_is_only_a_preview_without_request_receipt():

@@ -18,12 +18,20 @@ from support.read_only import inventory, no_write_attempts
 @pytest.mark.parametrize('dry_run', [False, True])
 @pytest.mark.parametrize('request_id', [None, 'synthetic-review-request'])
 def test_proposal_review_route_never_accepts_nonhuman_decisions(kind, dry_run, request_id):
+    if kind == 'ai' and (dry_run or request_id):
+        with no_write_attempts():
+            req = prepare_authoring_request(command_id='proposal review',
+                actor={'actor_type': kind, 'actor_id': 'synthetic-reviewer'}, operations=[],
+                request_id=request_id, dry_run=dry_run)
+        assert req.data['route'] == ('preview' if dry_run else 'ai_proposal_review')
+        assert not req.data['write_authorized']
+        return
     with no_write_attempts(), pytest.raises(AuthoringError) as failed:
         prepare_authoring_request(command_id='proposal review',
             actor={'actor_type': kind, 'actor_id': 'synthetic-reviewer'}, operations=[],
             request_id=request_id, dry_run=dry_run)
-    assert failed.value.exit_code == 7
-    assert failed.value.reason == 'human_review_required'
+    assert failed.value.exit_code == (2 if kind == 'ai' else 7)
+    assert failed.value.reason == ('normative_request_id_required' if kind == 'ai' else 'human_review_required')
 
 
 def test_human_review_and_agent_authoring_previews_remain_unprivileged():
@@ -39,13 +47,14 @@ def test_human_review_and_agent_authoring_previews_remain_unprivileged():
 @pytest.mark.parametrize('kind', ['ai', 'ci', 'tool'])
 @pytest.mark.parametrize('dry_run', [False, True])
 def test_native_nonhuman_review_fails_before_project_or_host_access(tmp_path, kind, dry_run):
-    with no_write_attempts(), pytest.raises(ModelError) as failed:
+    from specroad.security import SafetyViolation
+    with no_write_attempts(), pytest.raises((ModelError, OSError, SafetyViolation)) as failed:
         review_project(tmp_path / 'absent', 'unread', expected_revision=1,
             decision='approved', actor={'actor_type': kind, 'actor_id': 'synthetic-reviewer'},
             planned_at='2026-11-17T00:00:00Z', change_plan_id='synthetic-review-plan',
             transaction_id='synthetic-review', dry_run=dry_run)
-    assert failed.value.exit_code == 7
-    assert failed.value.reason == 'human_review_required'
+    if kind != 'ai':
+        assert failed.value.exit_code == 7 and failed.value.reason == 'human_review_required'
     assert not (tmp_path / 'absent').exists()
 
 

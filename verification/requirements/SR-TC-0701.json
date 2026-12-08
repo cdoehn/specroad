@@ -79,8 +79,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Jede Veröffentlichung MUSS die Offline-Zusatzpakete, ABI-/Pythonmatrix, Modellhashes und Lizenzdaten nach Anhang T.6 bereitstellen.",
-    "scope": "Exact complete offline file inventory, pinned original wheels/model/licenses, optional dependency separation, unchanged Core module/zipapp identity and explicit incompatible/missing ABI errors."
+    "requirement_contract": "Jeder GitHub-Release MUSS die beiden ausführbaren PYZ, das Wheel, die vollständigen Offline- und ABI-Pakete, deren Modell- und Lizenzdaten sowie die Quellen und Prüfsummen nach Anhang T.6 bereitstellen.",
+    "scope": "Exact complete offline file inventory, pinned original wheels/model/licenses, optional dependency separation, unchanged Core module/zipapp identity and explicit incompatible/missing ABI errors. GitHub release assets bind the two executable PYZs, wheel, offline wheelhouse, installer, five ABI packages, portable distribution and GNU sources to the version tag and checked SHA-256 inventory."
   },
   "preconditions": [
     "Exact original offline wheels and an explicit independently trusted Core build.",
@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
@@ -106,16 +106,23 @@
     "Evaluate the same reviewed T.10 bytes independently with each native CPython 3.10–3.14 interpreter and its verified offline wheels. Compare the separate bare Core build with the observed adapter model, runtime and case results.",
     "Keep native observations separate by interpreter, distribution, regression and primary verification. Stale or incomplete evidence cannot confirm a missing job.",
     "Install the actual verified offline ABI member into an empty directory and bind its isolated runtime, license and model to every original T.10 decision. The separate candidate integration checks the delivered member.",
-    "Require the matching emitted package, actual ABI and exact observed engine. Missing wheels or substituted NumPy/model/identity cannot yield a language classification proof."
+    "Require the matching emitted package, actual ABI and exact observed engine. Missing wheels or substituted NumPy/model/identity cannot yield a language classification proof.",
+    "Inspect the complete download set, exercise digest conflicts, immutable releases and resumable uploads, and verify offline wheels and separately downloadable ABI bytes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0701",
   "test_ids": [
     "tests/test_analyzer_matrix_evidence.py::test_a_current_core_observation_does_not_cover_another_runtime_or_distribution",
     "tests/test_github_release_sources.py::test_changed_remote_asset_is_never_replaced",
+    "tests/test_github_release_sources.py::test_conflicting_asset_or_incomplete_immutable_release_fails_before_upload",
     "tests/test_github_release_sources.py::test_download_binds_two_originals_and_reuses_the_finished_asset",
     "tests/test_github_release_sources.py::test_existing_archive_with_extra_bytes_is_preserved_and_rejected",
+    "tests/test_github_release_sources.py::test_importing_release_tools_preserves_the_callers_search_path",
     "tests/test_github_release_sources.py::test_matching_asset_after_racing_upload_is_success",
+    "tests/test_github_release_sources.py::test_offline_installer_media_contains_all_seven_wheels_and_the_installer",
+    "tests/test_github_release_sources.py::test_release_retries_only_missing_builds_and_checks_sources_before_binaries",
+    "tests/test_github_release_sources.py::test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums",
+    "tests/test_github_release_sources.py::test_release_tag_must_match_package_version_and_resolve_to_the_built_commit",
     "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset",
     "tests/test_language_packaging.py::test_existing_destination_preserves_original_bytes",
     "tests/test_language_packaging.py::test_extra_is_optional_and_pins_the_reference_backend",

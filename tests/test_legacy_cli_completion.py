@@ -61,7 +61,7 @@ def test_proposal_authoring_dry_run_uses_ordered_native_change_plan(tmp_path, na
     assert value['approval_granted'] is False and not value['review_validity']['current_approval']
     assert proposal['proposal_status'] == 'draft'
     assert len(proposal['changes']) == len(proposal['change_plan']['operations'])
-    expected={'proposal.create':0,'proposal.change.add':1,'proposal.change.update':1,
+    expected={'proposal.create':0,'proposal.change.add':1,'proposal.change.add-batch':1,'proposal.change.update':1,
               'proposal.change.remove':0,'proposal.change.move':1}[name]
     assert len(proposal['changes']) == expected
     assert inventory(root)==before

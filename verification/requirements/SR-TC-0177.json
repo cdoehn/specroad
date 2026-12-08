@@ -75,7 +75,8 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Eine KI-Aussage oder KI-Review DARF NICHT als Evidence oder menschliche Freigabe für ein berechnetes Verification Result oder eine Readiness-Bedingung gelten.",
-    "scope": "Nonhuman Proposal reviews are refused, including previews and calls without a host authority. Approved agent Apply preserves real human review evidence and distinct current host authorization; parsed control evidence is never write authority. Historical original Proposal receipts remain read-only under their original contract and cannot substitute for current Apply proof or grant writes."
+    "reviewer_policy_expected": "New projects admit an explicit AI decision on the author’s own draft. Independent and human-only policies deny ineligible reviewers. A declared human minimum always counts distinct real human actors separately. Apply verifies current approval and original provenance.",
+    "scope": "The human-only configuration refuses AI reviews, including previews. AI-enabled projects require an explicit eligible decision. Approved agent Apply preserves real human review evidence and distinct current host authorization; parsed control evidence is never write authority. Historical original Proposal receipts remain read-only under their original contract and cannot substitute for current Apply proof or grant writes. A proposal review request carrying evidence or another unrelated operation is refused for both eligible reviewer roles."
   },
   "preconditions": [
     "Owned complete native projects; declared synthetic actors and trusted test hosts. Only actual native review writes supply test history; execution evidence comes from Apply gates.",
@@ -93,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Invoke actual native requests and observe policy refusals, current review requirements, exact original file effects and durable receipts.",
     "Compare owned external resources and Git bytes/modes where present; observe forbidden execution attempts.",
@@ -126,6 +127,11 @@
     "tests/test_authoring_proposals_right.py::test_native_refusals_cannot_be_bypassed_by_proposal_metadata[collision]",
     "tests/test_authoring_proposals_right.py::test_native_refusals_cannot_be_bypassed_by_proposal_metadata[metadata]",
     "tests/test_authoring_proposals_right.py::test_native_refusals_cannot_be_bypassed_by_proposal_metadata[scope]",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[ai]",
+    "tests/test_change_authoring.py::test_proposal_review_refuses_unrelated_writes_for_each_permitted_reviewer[human]",
+    "tests/test_proposal_batch_policy.py::test_default_ai_self_review_is_explicit_replayable_and_qualifies_for_apply",
+    "tests/test_proposal_batch_policy.py::test_human_only_with_zero_floor_still_requires_a_real_human",
+    "tests/test_proposal_batch_policy.py::test_independent_ai_and_human_quorum_use_distinct_typed_identities",
     "tests/test_proposal_completion.py::test_completed_label_and_rehashed_foreign_receipts_do_not_prove_apply[authoring_controls]",
     "tests/test_proposal_completion.py::test_completed_label_and_rehashed_foreign_receipts_do_not_prove_apply[authoring_grant]",
     "tests/test_proposal_completion.py::test_completed_label_and_rehashed_foreign_receipts_do_not_prove_apply[authoring_proof]",

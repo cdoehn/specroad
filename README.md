@@ -32,7 +32,7 @@ A SpecRoad project contains typed records, structured documents, relationships, 
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Release downloads](#release-downloads) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -40,7 +40,9 @@ A SpecRoad project contains typed records, structured documents, relationships, 
 <a id="install" name="install"></a>
 ### Install for your own account
 
-On Linux x86-64, you need CPython 3.10–3.14 and the uv tool manager. Open a terminal and check `python3 --version` and `uv --version`. If you have not downloaded SpecRoad yet, get the source for the same branch or tag as this README and open its directory. Core has no third-party Python runtime dependencies. [Get SpecRoad](https://github.com/cdoehn/specroad) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+On Linux x86-64, check `python3 --version` for CPython 3.10–3.14. The portable CLI needs only this interpreter. For a managed installation, use uv or pipx. To build from source, open the checkout for the same branch or tag as this README. [Get SpecRoad](https://github.com/cdoehn/specroad) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+**Run the portable CLI.** Download `specroad.pyz` and `SHA256SUMS` from the same release. From their directory run `sha256sum --check --ignore-missing SHA256SUMS`, then `python3 specroad.pyz --help`. For project exchange, the same release provides the standalone `patchharbor-2.0.1.pyz`. [GitHub Releases](https://github.com/cdoehn/specroad/releases) · [Choose release downloads](#release-downloads)
 
 **From a source checkout with uv**, run the following in the directory containing `pyproject.toml`. The first command builds and installs the checkout into a personal tool environment. The second prints its version and build identity.
 
@@ -231,7 +233,7 @@ SRX is SpecRoad’s declarative rule and query-expression language. `--filter FI
 3. For proposal work, create a draft, add or revise ordered operations, validate its structure and run the prospective check. Open review and record the actual reviewer’s decision for the current revision. Apply the reviewed proposal with the required host authority.
 4. Save the outcome and receipt. After a lost response, inspect the evidence for the original request before issuing a write. Reusing an ID with changed bytes is a conflict. An earlier success records that historical action, even if the project has since changed.
 
-The standalone CLI and an embedding host have the same model rules. Commands that publish normative state require the trusted host’s registered write authority. Actor strings identify who made a request. AI, CI and human roles have different allowed operations; a reviewer entry must describe a decision that actually occurred. For AI authoring, inspect the proposal route and the model-provenance fields advertised by the selected command. When an override targets a registered operational owner, `--force-owner PATH=SHA256` binds the exact observed owner bytes. Forcing a result records the override, affected scope and diagnostics. Inspect `summary.force` and `validation_status` before treating the operation as acceptable.
+The standalone CLI and an embedding host have the same model rules. Commands that publish normative state require the trusted host’s registered write authority. Actor strings identify who made a request. AI, CI and human roles have different allowed operations; a reviewer entry must describe a decision that actually occurred. New projects allow explicit AI review, including self-approval. See [proposal review](#cmd-proposal-review) for the opt-out and human quorum. For AI authoring, inspect the proposal route and the model-provenance fields advertised by the selected command. When an override targets a registered operational owner, `--force-owner PATH=SHA256` binds the exact observed owner bytes. Forcing a result records the override, affected scope and diagnostics. Inspect `summary.force` and `validation_status` before treating the operation as acceptable.
 
 <a id="plans-evidence" name="plans-evidence"></a>
 ### Plans, documents, verification and baselines
@@ -2434,7 +2436,7 @@ Prepare operations and move a particular proposal revision through review and pu
   - [`apply`](#cmd-change-apply)
 - [**proposal**](#group-proposal) — Prepare, validate, review and apply a proposed change.
   - [`create`](#cmd-proposal-create) · [`show`](#cmd-proposal-show) · [`validate`](#cmd-proposal-validate) · [`check`](#cmd-proposal-check) · [`review`](#cmd-proposal-review) · [`apply`](#cmd-proposal-apply)
-  - [`proposal change`](#group-proposal-change) — [`add`](#cmd-proposal-change-add) · [`update`](#cmd-proposal-change-update) · [`remove`](#cmd-proposal-change-remove) · [`move`](#cmd-proposal-change-move)
+  - [`proposal change`](#group-proposal-change) — [`add`](#cmd-proposal-change-add) · [`add-batch`](#cmd-proposal-change-add-batch) · [`update`](#cmd-proposal-change-update) · [`remove`](#cmd-proposal-change-remove) · [`move`](#cmd-proposal-change-move)
   - [`proposal review`](#group-proposal-review) — [`start`](#cmd-proposal-review-start)
 
 <a id="group-change" name="group-change"></a>
@@ -2456,7 +2458,7 @@ Prepare, validate, review and apply a proposed change. Use `specroad proposal --
 
 Edit the individual operations in a draft proposal. Use `specroad proposal change --help` to browse this level.
 
-**Topics** · [`proposal change add`](#cmd-proposal-change-add) · [`proposal change move`](#cmd-proposal-change-move) · [`proposal change remove`](#cmd-proposal-change-remove) · [`proposal change update`](#cmd-proposal-change-update)
+**Topics** · [`proposal change add`](#cmd-proposal-change-add) · [`proposal change add-batch`](#cmd-proposal-change-add-batch) · [`proposal change move`](#cmd-proposal-change-move) · [`proposal change remove`](#cmd-proposal-change-remove) · [`proposal change update`](#cmd-proposal-change-update)
 
 <a id="group-proposal-review" name="group-proposal-review"></a>
 #### Command group `proposal review`
@@ -2546,6 +2548,33 @@ specroad proposal change add --actor-type human --actor-id author --expected-rev
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--operation`](#opt-operation)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--position`](#opt-position), [`--request-id`](#opt-request-id)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+[Back to Changes, proposals and review](#family-changes)
+
+<a id="cmd-proposal-change-add-batch" name="cmd-proposal-change-add-batch"></a>
+#### `specroad proposal change add-batch`
+
+Append several operations to **one proposal** in one transaction. Supply the proposal ID or managed original, its current revision and a nonempty JSON array. Each array entry has the same shape as the single-operation input to `proposal change add`. SpecRoad preserves the array order, assigns each new row a stable change ID and advances the proposal revision and content revision once. Existing rows keep their identities. An edit to previously reviewed content returns the proposal to `draft`.
+
+```sh
+# Combine two existing proposal-operation-v1 input files in order.
+jq -s '.' first-operation.json second-operation.json > operations.json
+specroad proposal change add-batch "$PROPOSAL" --expected-revision 1 \
+  --input operations.json --actor-type ai --actor-id planner \
+  --request-id plan-ops-1 --dry-run --format json
+```
+
+Set `PROPOSAL` to the ID from `proposal create` or `proposal show` and use the revision reported by `proposal show`. Each input object supplies `format_version` (`proposal-operation-v1`), `operation` (the native change operation with its target and guards) and `explanation` (`rationale`, `requirement_or_issue_ids`, `sources`, `assumptions` and `confidence`). A proposal created by AI requires numeric confidence for each row. Pipe the array to `--input -` to avoid an intermediate file.
+
+Remove `--dry-run` to publish through the authorized host. An invalid entry leaves the draft untouched. Item-specific errors report a zero-based `operation_index` and JSON `pointer`. For example, `/1/operation` refers to the second entry. A stale revision or reuse of a request ID for different operations produces a conflict. After a lost response, retry with the **original** request ID, revision and identical ordered input. The receipt returns the original change IDs. Review and apply are separate commands.
+
+**Structured command** `proposal.change.add-batch`. **Result** `proposal-authoring-v1`, including `changed_change_ids` in input order. Output formats are `pretty` (default) and `json`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--input`](#opt-input)
+- Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id). A publishing AI or CI actor must supply a request ID.
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
@@ -2754,7 +2783,27 @@ specroad proposal review start --expected-revision 1 --actor-type human --actor-
 <a id="cmd-proposal-review" name="cmd-proposal-review"></a>
 #### `specroad proposal review`
 
-Record the actual decision on the reviewed proposal revision and attach a comment when useful. A request labelled human does not provide authority by itself. Use `proposal show` to confirm the recorded state.
+Record the reviewer's explicit `approved`, `rejected` or `withdrawn` decision against the bound proposal content. Use `proposal show` to confirm the outcome. A withdrawal needs a comment and belongs to the reviewer who made the approval. Review start, a successful check and a submitted batch each leave the approval decision open.
+
+**Who can approve a proposal?** Set `validation_policy.proposal_reviewers` in `specroad.json`. The project keeps authorship and reviewer identity in its audit history.
+
+| Project setting | Eligible reviewers |
+| --- | --- |
+| `human_or_ai` | Humans and AI. The AI that authored the proposal can approve its own draft. This is the setting for new projects. |
+| `human_or_independent_ai` | Humans and AI. An AI reviewer must have a different host-verified actor identity from the proposal's creator. |
+| `human_only` | Humans only. Use this to disable AI approval. Existing projects that omit the setting also use this policy. |
+
+A proposal requires at least one current, eligible approval. `validation_policy.minimum_human_proposal_approvals` sets a separate human quorum. A new project starts at `0`. Set it to `1` or higher to require that many distinct humans even when AI review is enabled. In human-only mode the effective minimum is at least one. To opt an existing project into self-approval by AI alone, **set both keys** to `human_or_ai` and `0`. Proposal review policy applies only to proposals. Relation reviews, verification evidence and explicit human sign-offs retain their own requirements.
+
+After `proposal review start`, read the current revision and have the reviewer assess the actual changes. An authorized host can record the author's explicit decision using its real AI identity:
+
+```sh
+specroad proposal review "$PROPOSAL" --expected-revision 3 --decision approved \
+  --actor-type ai --actor-id planner --request-id review-ops-1 \
+  --comment "Reviewed both operations against the requested behavior."
+```
+
+A dry run shows the projected status without granting approval. The result distinguishes effective human and AI approvals when AI review is enabled. Approval remains bound to the reviewed content, plan and base. A subsequent content edit requires review of the new revision. Historical author and reviewer evidence and the host's write authority still matter when applying it.
 
 **Usage** `specroad proposal review --actor-id <actor-id> --actor-type <actor-type> --decision <decision> --expected-revision <expected-revision> <proposal> [options]`
 
@@ -2768,7 +2817,7 @@ specroad proposal review --expected-revision 2 --decision approved --actor-type 
 | --- | --- |
 | `proposal` (required) | Identity of the proposal to inspect or edit. |
 
-**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, human decision, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.review`, result schema `proposal-review-v1`.
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, project reviewer policy, explicit review decision, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.review`, result schema `proposal-review-v1`.
 
 **Output formats** · `pretty`, `json`. Default `pretty`.
 
@@ -2785,7 +2834,7 @@ specroad proposal review --expected-revision 2 --decision approved --actor-type 
 <a id="cmd-proposal-apply" name="cmd-proposal-apply"></a>
 #### `specroad proposal apply`
 
-Select the reviewed revision and verify that the human decisions and host authority are still current. Preview first. Retain the resulting receipt and created or changed identities after successful publication.
+Select the reviewed revision and verify that the project’s required approvals and host authority are still current. Preview first. Retain the resulting receipt and created or changed identities after successful publication.
 
 **Usage** `specroad proposal apply --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> <proposal> [options]`
 
@@ -2799,7 +2848,7 @@ specroad proposal apply --expected-revision 3 --actor-type human --actor-id publ
 | --- | --- |
 | `proposal` (required) | Identity of the proposal to inspect or edit. |
 
-**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, current human reviews, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.apply`, result schema `proposal-apply-v1`.
+**Inputs and effects.** Requires the current project, its native writer checks and the applicable authority. Inputs: proposal original, complete native basis, project reviewer policy, current proposal approval, host authority. Publishes normative project changes through the native writer. Structured command ID `proposal.apply`, result schema `proposal-apply-v1`.
 
 **Output formats** · `pretty`, `json`. Default `pretty`.
 
@@ -3743,16 +3792,16 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-title" name="opt-title"></a>`--title` (value) | Give a proposal a short name that a reviewer can recognize when listing drafts. For typed draft records the title field belongs to that record. |
 | <a id="opt-rationale" name="opt-rationale"></a>`--rationale` (value) | Explain the reason for the proposed change or for the relationship between the two specified endpoints. In an artifact input, consult the kind-specific field. |
 | <a id="opt-decision" name="opt-decision"></a>`--decision` (value) | For a review, supply the outcome reached by the actual reviewer. Inspect the effect on the current revision. In a decision artifact this is the content of a distinct stored field. |
-| <a id="opt-actor-type" name="opt-actor-type"></a>`--actor-type` (value) | Declare human, ai, ci or tool as appropriate to the actual caller. An audit label carries no host authority. AI-authored proposals and human review have distinct roles. |
+| <a id="opt-actor-type" name="opt-actor-type"></a>`--actor-type` (value) | Declare human, ai, ci or tool as appropriate to the actual caller. An audit label carries no host authority. An AI reviewer uses `ai` even when reviewing its own proposal. |
 | <a id="opt-actor-id" name="opt-actor-id"></a>`--actor-id` (value) | Supply the stable identity responsible for this operation. Use the same real actor throughout a related series of changes and preserve its provenance. |
-| <a id="opt-input" name="opt-input"></a>`--input` (value) | Read the command’s authoring intent, field draft or selection input. Its schema follows the selected operation. Use stdin only for the forms whose input contract advertises stdin. |
+| <a id="opt-input" name="opt-input"></a>`--input` (value) | Read the command’s authoring intent, field draft or selection input. For `proposal change add-batch`, supply a nonempty array of operation documents. Use stdin only for the forms whose input contract advertises stdin. |
 | <a id="opt-dry-run" name="opt-dry-run"></a>`--dry-run` (switch) | Compute and validate the proposed change against actual inputs. Inspect identities, revisions and effects in the preview. Only a separate authorized publication yields a committed receipt. |
 | <a id="opt-request-id" name="opt-request-id"></a>`--request-id` (value) | Assign a stable idempotency key before the first publication where supported. Reuse it only for a replay of the exact request. Changed inputs require a new decision. |
 | <a id="opt-expected-revision" name="opt-expected-revision"></a>`--expected-revision` (value) | Require this previously observed revision on the target or proposal. On mismatch, read the current record and review the edit instead of replacing the revision blindly. |
 | <a id="opt-expected-sha256" name="opt-expected-sha256"></a>`--expected-sha256` (value) | Bind the exact object named by the operation, such as a relation being removed or an archive being verified. Use the complete digest of the original input. |
 | <a id="opt-set" name="opt-set"></a>`--set` (value) | Give a JSON Pointer, an equals sign and one JSON value, for example `--set '/title="Offline use"'`. Quote the entire argument in the shell. Use distinct pointers for independent edits. |
 | <a id="opt-unset" name="opt-unset"></a>`--unset` (value) | Remove the field named by this JSON Pointer. Required fields still have to satisfy the record schema. Review a preview to catch unintended removals. |
-| <a id="opt-as-proposal" name="opt-as-proposal"></a>`--as-proposal` (switch) | Prepare changes for an explicit proposal and human review workflow. Inspect the resulting draft and revision before submitting it for review. |
+| <a id="opt-as-proposal" name="opt-as-proposal"></a>`--as-proposal` (switch) | Prepare changes for an explicit proposal and project-configured review workflow. Inspect the resulting draft and revision before submitting it for review. |
 | <a id="opt-proposal-input" name="opt-proposal-input"></a>`--proposal-input` (value) | Read a JSON file with the proposal fields used when preparing a proposal. Keep that metadata separate from the operation being proposed. |
 | <a id="opt-reason" name="opt-reason"></a>`--reason` (value) | Provide a durable explanation for this transition, removal or cancellation. Say what changed and why the requested action is warranted. |
 | <a id="opt-to" name="opt-to"></a>`--to` (value) | For lifecycle transitions this is the intended target state. For migration it is the target data-format version. Check the permitted transition from the observed source. |
@@ -4011,6 +4060,23 @@ Use the list to prepare an input file. It lists the schema obligations before co
 <a id="operations" name="operations"></a>
 ## 7. Installation details and troubleshooting
 
+<a id="release-downloads" name="release-downloads"></a>
+### Choose GitHub Release downloads
+
+Use the assets on the tag you intend to run. The two executable Python zipapps start with an installed CPython 3.10–3.14 on Linux x86-64. [GitHub Releases](https://github.com/cdoehn/specroad/releases)
+
+| What you want to do | What to download |
+| --- | --- |
+| Run SpecRoad directly | `specroad.pyz`. Run `python3 specroad.pyz --help`. |
+| Run the transport directly | `patchharbor-2.0.1.pyz`. Run `python3 patchharbor-2.0.1.pyz --help`. Both standalone zipapps are also included in the SpecRoad wheel. |
+| Install the Core using uv or pipx | `specroad-<version>-py3-none-any.whl`. |
+| Install offline, including language detection | `specroad-<version>-wheelhouse-linux-x86_64.zip`. Extract it and run `python3 install_specroad.py install --manager uv --scope user --wheelhouse ./wheels --language`. The archive contains the installer, SpecRoad, py3langid and the pinned NumPy wheels for all five supported Python minors. The installer is also available individually. |
+| Transfer the complete portable distribution | `specroad-<version>-offline-linux-x86_64.zip` contains the Core module tree and zipapp, the PatchHarbor runtime, its license, and all five language packages with their manifests. |
+| Obtain one language add-on | `specroad-language-<version>-cp310-linux-x86_64.zip` through `cp314`. Choose the ABI matching your Python interpreter. Each archive contains the adapter, model, original wheels, licenses and hashes. |
+| Check integrity or retrieve corresponding sources | `SHA256SUMS` lists the SHA-256 of every other release asset, including `specroad-gnu-runtime-sources-v1.zip`. Use the source archive from the same tag. |
+
+A pushed version tag matching the package version (for example `v0.2.0` for `0.2.0`) prepares a GitHub Release draft with the checked downloads. Maintainers can also dispatch the release workflow for an existing tag and draft. Publish the draft after the upload check succeeds. On a published release the workflow verifies the set and can supply missing files when GitHub still permits it. A retry reuses matching files and reports a conflict if an existing file has different bytes. [Release workflow](.github/workflows/release-sources.yml) · [GitHub immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+
 <a id="install-management" name="install-management"></a>
 ### Install from wheels, upgrade or remove SpecRoad
 
@@ -4071,6 +4137,8 @@ The command reference above describes the operator interface. The normative prod
 Download or copy the single browser-help file from the checkout and open it directly on a phone or another computer. Its buttons browse all help topics and switch between pretty, plain text and JSON offline. The file is generated from the same registry as the terminal help. Directly in the terminal, use `specroad --help` or append `--help` to a topic. [Standalone offline help](docs/help/SpecRoad-Hilfe.html)
 
 **Development status and review evidence.** The review dashboard lists accepted, open and stale items against their original modules. It distinguishes human reviews, AI language reviews and the owner’s license grant. The owner’s hands-on approval identifies the build that was reviewed. The implementation plan closed on 8 December 2026 with all 999 positions complete. The `20.n.C` gate passed all 30,306 tests. Product release approval is still pending. The [closeout report](docs/development/archive/history/bundle-908-planabschluss.md) records the remaining evidence. [Review dashboard](reviews/README.md) · [Offline review form](reviews/index.html) · [Review procedure](docs/development/reviews/Contributing.md) · [Recorded operator acceptance](docs/development/archive/history/bundle-900-bedienabnahme.md) · [Final milestone](docs/development/archive/implementation/milestones/M20.md#step-20-n)
+
+**Analyzer performance evidence.** The project owner permits current and future Apply runs to proceed when the exact Core build has no analyzer CPU/RSS measurement. The gate reports `waived_by_owner` and `measurement_status=missing`, then runs the required behavior tests. A measured performance pass requires actual observations for that build. [Analyzer resource checks](docs/development/Analyzer_Resources.md)
 
 SpecRoad-owned code, documentation, examples, tests and build tools use the MIT license. The 225 language-corpus texts have a separate MIT grant. Original conditions continue to apply to third-party material. For a GitHub Release that distributes the language packages, use the matching release’s `specroad-gnu-runtime-sources-v1.zip` attachment for the five packages. Consult the release you actually received, including prereleases. [MIT license](LICENSE) · [Corpus license](reviews/licenses/language-corpus-MIT.txt) · [Third-party notices](THIRD_PARTY.md) · [Original-source mapping](tools/distribution_assets/gnu-runtime/SOURCES.md) · [GitHub Releases](https://github.com/cdoehn/specroad/releases)
 

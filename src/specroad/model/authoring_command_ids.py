@@ -1,5 +1,5 @@
 """Passive public authoring command metadata; no project/engine imports."""
-PROPOSAL_COMMANDS = ('proposal.create', 'proposal.change.add', 'proposal.change.update',
+PROPOSAL_COMMANDS = ('proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update',
                      'proposal.change.remove', 'proposal.change.move')
 BASIC_COMMANDS = ('artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove')
 SPECIAL_COMMANDS = ('view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import')

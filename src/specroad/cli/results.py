@@ -11,6 +11,7 @@ from pathlib import Path
 import stat
 import math
 import re
+from .command_id import is_command_id
 
 
 FORMAT_VERSION = "2.1.0"
@@ -286,7 +287,7 @@ class CommandResult:
     force: Mapping = field(default_factory=lambda: {"requested": False, "used": False, "reason": None, "overrides": []})
 
     def __post_init__(self):
-        if not isinstance(self.command, str) or not re.fullmatch(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*", self.command):
+        if not is_command_id(self.command):
             raise ResultContractError("Invalid canonical result command")
         try:
             object.__setattr__(self, "status", ResultStatus(self.status))

@@ -4,7 +4,6 @@ from pathlib import Path
 import importlib.util
 import os
 import stat
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -12,13 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def _load_builder():
     spec = importlib.util.spec_from_file_location("specroad_dev_build", ROOT / "tools/build_core.py")
     builder = importlib.util.module_from_spec(spec)
-    previous_path = list(sys.path)
-    try:
-        spec.loader.exec_module(builder)
-    finally:
-        # The standalone build script temporarily prepends its tools directory.
-        # Importing it as a fixture must not leak that change to the next test.
-        sys.path[:] = previous_path
+    spec.loader.exec_module(builder)
     return builder
 
 

@@ -17,6 +17,7 @@ from ..authoring.project_sources import AuthoringSources
 from .authoring import Proposal, prepare_proposal
 from .basis import build_proposal_basis
 from .values import require
+from .review_policy import pending_review
 
 from ..model.authoring_command_ids import PROPOSAL_COMMANDS as COMMANDS
 
@@ -73,8 +74,7 @@ def _located(source, intent):
 
 def _ordered(model, proposal, intent):
     from .change_order import ProposalChanges
-    from .editing import prepare_proposal_change_for_model
-    from ..changes.values import ChangeOperation
+    from .batch import batch_inputs, bind_batch_plan, unpack
     action = intent['command_id'].split('.')[-1]
     ordered = ProposalChanges(proposal)
     operations = ordered.change_plan.data['operations']
@@ -84,12 +84,12 @@ def _ordered(model, proposal, intent):
         index = ordered._index(intent['change_id'])
     if 'position' in intent:
         fields['position'] = intent['position']
+    if action == 'add-batch':
+        appended, explanations = batch_inputs(intent['operations'])
+        plan = bind_batch_plan(_inner, model, ordered.change_plan.data, operations, appended)
+        return action, plan, {'explanations': explanations}
     if action in ('add', 'update'):
-        document = intent['operation']
-        require(type(document) is dict and set(document) == {'format_version', 'operation', 'explanation'}
-            and document['format_version'] == 'proposal-operation-v1', 'proposal_operation_input_required')
-        operation = ChangeOperation(document['operation']).data
-        fields['explanation'] = document['explanation']
+        operation, fields['explanation'] = unpack(intent['operation'])
         if action == 'add':
             index = ordered._position(intent.get('position', len(operations)), len(operations))
             operations.insert(index, operation)
@@ -108,6 +108,7 @@ def _ordered(model, proposal, intent):
 
 def _edited(model, proposal, intent, actor, time, request_id, dry_run):
     from .editing import prepare_proposal_change_for_model
+    require(proposal.data['revision'] == intent['expected_revision'], 'proposal_revision_conflict', exit_code=6)
     action, inner, fields = _ordered(model, proposal, intent)
     return prepare_proposal_change_for_model(model, proposal, action=action, change_plan=inner,
         expected_revision=Revision(intent['expected_revision']), actor=typed_actor(actor),
@@ -160,37 +161,41 @@ def _replay(source, intent, actor, request_id):
                 and _matches_record(source, intent, record), 'proposal_request_conflict', exit_code=6)
             action = op['action']
             changed = op['changed_change_ids']
-            key = changed[0] if action == 'add' else intent['change_id']
-            require(action == 'add' or not changed or changed == [key], 'proposal_request_conflict', exit_code=6)
-            rows = record['changes']
-            if action != 'remove':
-                indexes = [i for i, row in enumerate(rows) if row['change_id'] == key]
-                require(len(indexes) == 1, 'proposal_request_conflict', exit_code=6)
-                index = indexes[0]
-                if action in ('add', 'move'):
-                    require(index == intent.get('position', len(rows) - 1), 'proposal_request_conflict', exit_code=6)
-                if action in ('add', 'update'):
-                    document = intent['operation']
-                    require(type(document) is dict and set(document) == {'format_version', 'operation', 'explanation'}
-                        and document['format_version'] == 'proposal-operation-v1'
-                        and record['change_plan']['operations'][index] == document['operation']
-                        and {k: v for k, v in rows[index].items() if k not in ('change_id', 'targets')}
-                            == document['explanation'], 'proposal_request_conflict', exit_code=6)
+            if action == 'add-batch':
+                from .batch import matches_batch
+                require(matches_batch(record, changed, intent['operations']), 'proposal_request_conflict', exit_code=6)
             else:
-                require(changed == [key], 'proposal_request_conflict', exit_code=6)
+                key = changed[0] if action == 'add' else intent['change_id']
+                require(action == 'add' or not changed or changed == [key], 'proposal_request_conflict', exit_code=6)
+                rows = record['changes']
+                if action != 'remove':
+                    indexes = [i for i, row in enumerate(rows) if row['change_id'] == key]
+                    require(len(indexes) == 1, 'proposal_request_conflict', exit_code=6)
+                    index = indexes[0]
+                    if action in ('add', 'move'):
+                        require(index == intent.get('position', len(rows) - 1), 'proposal_request_conflict', exit_code=6)
+                    if action in ('add', 'update'):
+                        document = intent['operation']
+                        require(type(document) is dict and set(document) == {'format_version', 'operation', 'explanation'}
+                            and document['format_version'] == 'proposal-operation-v1'
+                            and record['change_plan']['operations'][index] == document['operation']
+                            and {k: v for k, v in rows[index].items() if k not in ('change_id', 'targets')}
+                                == document['explanation'], 'proposal_request_conflict', exit_code=6)
+                else:
+                    require(changed == [key], 'proposal_request_conflict', exit_code=6)
         request = prepare_authoring_request(command_id=command.replace('.', ' '),
             actor=actor, request_id=request_id, operations=ops)
         proof.check()
     result = native_replay(source, request, command)
-    return result_document(record, result, changed_change_ids=op.get('changed_change_ids', []))
+    return result_document(record, result, source.configuration, changed_change_ids=op.get('changed_change_ids', []))
 
 
-def result_document(record, outcome, *, changed_change_ids=()):
+def result_document(record, outcome, configuration, *, changed_change_ids=()):
     return dict(format_version='proposal-authoring-v1', proposal_id=record['id'],
         **{key: record[key] for key in ('revision', 'content_revision', 'content_sha256',
             'proposal_status', 'maturity')}, base_model_root_sha256=record['base']['model_root_sha256'],
         change_plan_sha256=record['change_plan']['change_plan_sha256'], changed_change_ids=list(changed_change_ids),
-        review_validity=dict(current_approval=False, human_decision_required=True),
+        review_validity=pending_review(configuration),
         proposal=record, outcome=outcome, approval_granted=False, write_authorized=False)
 
 
@@ -219,7 +224,7 @@ def author(root, intent, *, actor, request_id=None, dry_run=False, authority=Non
         from .change import publish_proposal_change
         outcome = publish_proposal_change(edit, sources.model, change_plan_id=plan_id,
             planned_at=time, transaction_id=transaction_id, authority=authority, services=services)
-        return result_document(edit.proposal.data, outcome, changed_change_ids=edit.changed_change_ids)
+        return result_document(edit.proposal.data, outcome, sources.model.configuration, changed_change_ids=edit.changed_change_ids)
     proposal = _created(sources, intent, actor, time, plan_id, request_id)
     from ._draft_qualification import publication_gates
     from ._create_control import GATE
@@ -238,7 +243,7 @@ def author(root, intent, *, actor, request_id=None, dry_run=False, authority=Non
         from ..authoring.execution import _apply_saved_plan
         outcome = _apply_saved_plan(checked.plan, sources.model, command_id=command,
             transaction_id=transaction_id, authority=authority, gates=gates, bound_policy=policy)
-    return result_document(proposal.data, outcome)
+    return result_document(proposal.data, outcome, sources.model.configuration)
 
 
 def force_target(sources, intent, actor, time, decisions, services):
@@ -266,6 +271,8 @@ def force_target(sources, intent, actor, time, decisions, services):
             sequence = ProposalChanges(before)
             if action == 'add':
                 sequence = sequence.add(inner, **fields)
+            elif action == 'add-batch':
+                sequence = sequence.add_batch(inner, **fields)
             elif action == 'update':
                 sequence = sequence.update(change_plan=inner, **fields)
             elif action == 'remove':

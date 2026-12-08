@@ -79,10 +79,11 @@
     "21.w/x retain the planned independent combined E2E/regression and actual supported Python/distribution proof; 20.n retains the final complete current-build release gate. Selected-scope success is not whole-requirement acceptance."
   ],
   "oracle": {
+    "batch_expected": "Native CLI appends the exact ordered input, with one revision and stable returned IDs. Invalid items leave no partial publication. Matching retries recover the original IDs, changed input or a stale revision is rejected.",
     "expected": "Exact ordered operations and paired explanations, unique stable IDs, closed index bounds, no source mutation or implicit write authority.",
     "kind": "behavior",
-    "requirement_contract": "`specroad proposal change add` MUSS die Operation ohne `--position` anhängen und mit `--position N` am nullbasierten Index N der bestehenden Änderungsliste einfügen.",
-    "scope": "18.c ordered planning value and native reconstruction. No completed public CLI or human approval is claimed."
+    "requirement_contract": "`specroad proposal change add` MUSS die Operation ohne `--position` anhängen und mit `--position N` am nullbasierten Index N der bestehenden Änderungsliste einfügen. `proposal change add-batch` MUSS alle Eingaben nach X.14.1 atomar in Originalreihenfolge anhängen.",
+    "scope": "Ordered native planning, append/insert bounds, batch CLI, transaction receipts and verified reconstruction."
   },
   "preconditions": [
     "Complete owned native Proposal and supplied rebound native ChangePlan; no writer authority."
@@ -99,7 +100,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "563462f71494d6a27adf3a702489d6a9483b64a1629109779c53c049d81ca8c8",
+  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
   "steps": [
     "Append/insert at the specified zero-based position and retain old identities.",
     "Address get/update/remove/move by stable CHG identity; remove before insertion on move.",
@@ -108,6 +109,8 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0427",
   "test_ids": [
+    "tests/test_proposal_batch_policy.py::test_invalid_batch_item_identifies_its_index_and_leaves_no_partial_write",
+    "tests/test_proposal_batch_policy.py::test_ordered_batch_commits_one_revision_and_replays_its_original_ids",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[0-CAB]",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[1-ACB]",
     "tests/test_proposal_changes.py::test_append_and_insert_follow_normative_vector_and_keep_existing_identities[2-ABC]",

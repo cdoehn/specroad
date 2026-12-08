@@ -116,11 +116,18 @@ class ProposalChanges:
         # Reject changed/missing/extra old operations or a substituted basis
         # before drawing an identity, even when the entropy source is blocked.
         self._check_plan(change_plan, operations)
+        row = self._addition_row(operation, explanation)
+        changes = self.changes
+        identity = allocate_change_id(self.change_ids)
+        row['change_id'] = identity
+        changes.insert(index, row)
+        return self._replace(change_plan, changes, operations, (identity,))
+
+    def _addition_row(self, operation, explanation):
         require(type(explanation) is dict and set(explanation) == {
             'rationale', 'requirement_or_issue_ids', 'sources', 'assumptions', 'confidence'},
             'proposal_change_explanation_required', pointer='/explanation')
         targets = _targets(operation)
-        changes = self.changes
         row = {**explanation, 'change_id': 'CHG-' + '0' * 26, 'targets': targets}
         # Validate the input before requesting entropy; the temporary identity
         # is never returned. Uniqueness is checked on the final allocated row.
@@ -131,10 +138,30 @@ class ProposalChanges:
         if parse_json_object(self._creator)['actor_type'] == 'ai':
             require(type(row['confidence']) in (int, float), 'proposal_confidence_required',
                     pointer='/explanation/confidence')
-        identity = allocate_change_id(self.change_ids)
-        row['change_id'] = identity
-        changes.insert(index, row)
-        return self._replace(change_plan, changes, operations, (identity,))
+        return row
+
+    def add_batch(self, change_plan, *, explanations):
+        from ..model.errors import ModelError
+        from .batch import at_item
+        require(type(explanations) is list and explanations, 'proposal_batch_nonempty_array_required')
+        operations = _operations(change_plan)
+        prefix = self.change_plan.data['operations']
+        require(len(operations) == len(prefix) + len(explanations)
+                and canonical_json_bytes(operations[:len(prefix)]) == canonical_json_bytes(prefix),
+                'proposal_change_order_mismatch')
+        self._check_plan(change_plan, operations)
+        rows = []
+        for index, (operation, explanation) in enumerate(zip(change_plan.operations[len(prefix):], explanations)):
+            try:
+                rows.append(self._addition_row(operation, explanation))
+            except ModelError as error:
+                raise at_item(index, error, '/explanation' if not error.pointer.startswith('/explanation') else '') from error
+        used = set(self.change_ids)
+        for row in rows:
+            identity = allocate_change_id(used)
+            used.add(identity)
+            row['change_id'] = identity
+        return self._replace(change_plan, self.changes + rows, operations, [row['change_id'] for row in rows])
 
     def move(self, change_id, position, *, change_plan):
         """Remove first, then insert at an index of the remaining sequence."""

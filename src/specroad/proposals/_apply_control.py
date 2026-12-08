@@ -37,8 +37,8 @@ def operation_proof(operation):
     require(type(proof) is dict and set(proof) == {'format_version', 'assessment_bytes_base64'}
         and proof['format_version'] == 'proposal-apply-evidence-v1',
         'proposal_apply_evidence_required')
-    from ._decision_evidence import decode
-    raw, report = decode(proof['assessment_bytes_base64'], versions=(VERSION,))
+    from ._decision_evidence import APPLY_VERSIONS, decode
+    raw, report = decode(proof['assessment_bytes_base64'], versions=APPLY_VERSIONS)
     require(report['history']['observed_status'] == 'approved'
         and report['history']['current_approval'] is True, 'proposal_current_approval_required')
     return raw, report
@@ -71,7 +71,8 @@ def applied_original(original, control, *, context, actor, planned_at):
     require(control == operation(original, raw)
         and report['binding'] == original.binding.data and report['proposal_sha256'] == original.sha256
         and report['context_sha256'] == context.sha256
-        and report['history']['minimum_human_approvals'] == context.minimum_approvals,
+        and report['history']['minimum_human_approvals'] == context.minimum_approvals
+        and report['history'].get('proposal_reviewers', 'human_only') == context.review_policy.mode,
         'proposal_apply_original_binding_changed', exit_code=6)
     row = dict(format_version='proposal-control-v1', binding=original.binding.data,
         actor=actor, occurred_at=planned_at, observed_revision=original.data['revision'],

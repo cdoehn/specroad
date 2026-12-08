@@ -79,6 +79,14 @@ NOTES = {
                     "Review stale context before rebinding it.",),
     "plan.rebind": ("Supply the binding_ids to renew and a reason in the JSON file. "
                     "Review the new context separately.",),
+    "proposal.change.add-batch": ("Supply a nonempty JSON array of proposal-operation-v1 objects with --input FILE or --input -. "
+                                  "All entries append to one proposal in order and advance its content revision once. "
+                                  "An invalid entry prevents the whole edit. Item errors identify the zero-based operation_index. "
+                                  "Use --dry-run to preview or retry the same input with the original --request-id.",),
+    "proposal.review": ("New projects allow an AI to approve its own proposal through an explicit decision. "
+                        "In specroad.json, validation_policy.proposal_reviewers accepts human_or_ai, human_or_independent_ai "
+                        "or human_only. Existing projects without this key require human review. "
+                        "Only human reviewers satisfy minimum_human_proposal_approvals. Actual AI writes require --request-id.",),
     "proposal": ("Retain the proposal identity and revision. Validate, check, open review, record the actual "
                  "review decision, then apply against the reviewed revision with the required authority.",),
     "query": ("Repeat one filter to select any of its values. Different filters and SRX filter files are "
@@ -100,6 +108,8 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
+                                  "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",
                       "specroad plan progress SR-PENTRY-00000000000000000000000002 --format json"),
     "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),

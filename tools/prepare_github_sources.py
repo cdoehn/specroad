@@ -6,7 +6,9 @@ import tempfile
 from urllib.request import urlopen
 from zipfile import BadZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from language_packaging import gnu_sources as gnu
 
 ORIGIN = 'https://vault.centos.org/7.9.2009/os/Source/SPackages/'

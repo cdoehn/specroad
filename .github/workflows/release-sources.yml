@@ -1,4 +1,4 @@
-name: Release source archive
+name: Release builds and sources
 
 on:
   push:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   attach:
     if: github.repository == 'cdoehn/specroad'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:
@@ -31,17 +31,38 @@ jobs:
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
-      - name: Fetch and verify the corresponding source
-        run: python3 -IB tools/prepare_github_sources.py --output-directory "$RUNNER_TEMP"
-      - name: Attach the source to the matching GitHub Release
+      - name: Build the tagged installable wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/release-venv"
+          python="$RUNNER_TEMP/release-venv/bin/python"
+          "$python" -m pip install --only-binary=:all: --require-hashes -r tools/release_packaging/build-requirements.txt
+          export SOURCE_DATE_EPOCH
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          "$python" -m pip wheel --no-build-isolation --no-deps --no-index --no-cache-dir --wheel-dir "$RUNNER_TEMP/wheels" .
+      - name: Prepare and verify the complete download set
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          wheels=("$RUNNER_TEMP"/wheels/specroad-*.whl)
+          [[ ${#wheels[@]} == 1 ]]
+          python3 -IB tools/prepare_github_sources.py --output-directory "$RUNNER_TEMP"
+          python3 -IB tools/prepare_github_release.py \
+            --tag "$RELEASE_TAG" --wheel "${wheels[0]}" \
+            --gnu-archive "$RUNNER_TEMP/specroad-gnu-runtime-sources-v1.zip" \
+            --output-directory "$RUNNER_TEMP/release-assets"
+      - name: Attach and verify all assets on the matching GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ github.event.release.id }}
         shell: bash
         run: |
+          set -euo pipefail
           options=()
           if [[ -n "$RELEASE_ID" ]]; then options+=(--release-id "$RELEASE_ID"); fi
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then options+=(--create-draft); fi
           python3 -IB tools/attach_github_sources.py \
-            --archive "$RUNNER_TEMP/specroad-gnu-runtime-sources-v1.zip" \
-            --tag "$RELEASE_TAG" "${options[@]}"
+            --assets-directory "$RUNNER_TEMP/release-assets" \
+            --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)" "${options[@]}"
