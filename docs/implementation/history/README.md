@@ -1,5 +1,6 @@
 # Entscheidungen und Ausführungsnachweise
 
+- [Bundle 908 — Planabschluss ohne Release](bundle-908-planabschluss.md)
 - [Bundle 903 — Abschlussprüfung in 20.n.R](bundle-903-abschlusspruefung.md)
 - [Bundle 902 — Erste Abschlussbilanz](bundle-902-abschlussnachweis.md)
 

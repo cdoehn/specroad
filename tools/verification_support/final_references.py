@@ -42,3 +42,20 @@ def reference_matrix(directory, records, build, declared_minors):
     return {'expected_cells': len(expected), 'observed_cells': [observed[k] for k in sorted(observed)],
             'unmeasured_cells': sorted(pending), 'cells_within_targets': sorted(within_targets),
             'all_cells_reported_within_targets': within_targets == expected}
+
+
+def plan_duration_decision(directory, expected_sha, candidate, matrix):
+    """Attach the owner's build-specific disposition to the plan record."""
+    decision, digest = read_object(directory / 'section14-plan-decision.json')
+    checks = sorted(row['native_check_sha256'] for row in matrix['observed_cells'])
+    cell = decision.get('interrupted_cell')
+    if (digest != expected_sha or decision.get('plan_commit') != '20.n.C'
+            or decision.get('scope') != 'section14_duration_for_plan_completion'
+            or decision.get('decision') != 'accepted_by_project_owner'
+            or decision.get('release_approved') is not False
+            or decision.get('core_build_sha256') != candidate['core_build_sha256']
+            or decision.get('candidate_sha256') != candidate['candidate_sha256']
+            or decision.get('native_check_sha256') != checks
+            or not isinstance(cell, list) or cell not in [list(key) for key in matrix['unmeasured_cells']]):
+        raise CatalogError('Final plan duration decision differs from the candidate or its measurements')
+    return {**decision, 'record_sha256': digest}

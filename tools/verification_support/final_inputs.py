@@ -62,8 +62,11 @@ def assessed_inputs(root, cases, commit_id):
             candidate['addon_sha256'][resource['measurement']['python_minor']]):
         raise CatalogError('Candidate, analyzer package and resource receipt must describe one build')
 
-    from .final_references import reference_matrix
+    from .final_references import plan_duration_decision, reference_matrix
     measurements = reference_matrix(directory, inputs['section14'], build, candidate['declared_minors'])
+    if commit_id == '20.n.C' and 'section14_plan_decision_sha256' in inputs:
+        measurements['plan_decision'] = plan_duration_decision(
+            directory, inputs['section14_plan_decision_sha256'], candidate, measurements)
     operator = operator_coverage(root, inputs['operator_review'], cases, build)
     _, corpus = load_repository(root / 'reviews')
     return {

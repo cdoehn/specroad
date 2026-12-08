@@ -32195,6 +32195,8 @@
     "tests/test_github_release_sources.py::test_download_binds_two_originals_and_reuses_the_finished_asset",
     "tests/test_github_release_sources.py::test_existing_archive_with_extra_bytes_is_preserved_and_rejected",
     "tests/test_github_release_sources.py::test_matching_asset_after_racing_upload_is_success",
-    "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset"
+    "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset",
+    "tests/test_analyzer_resources_observer.py::test_rss_roles_during_fork_and_exec_use_the_observed_launch_tree",
+    "tests/test_final_inputs_right.py::test_plan_duration_decision_matches_candidate_and_preserves_native_findings"
   ]
 }

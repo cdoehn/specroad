@@ -109,3 +109,20 @@ def test_environment_keeps_a_late_unprovable_process_as_competing(observer):
     add(41, 400, 11, b'python benchmark.py')
     result = functions['environment'](set(), root)
     assert result['competing_processes'] == [{'pid': 41, 'comm': 'python'}]
+
+
+def test_rss_roles_during_fork_and_exec_use_the_observed_launch_tree():
+    script = Path(__file__).parents[1] / 'tools/analyzer_benchmark/measured_v3/benchmark.py.gz'
+    parsed = ast.parse(gzip.decompress(script.read_bytes()))
+    role, = [node for node in parsed.body if isinstance(node, ast.FunctionDef) and node.name == 'measured_role']
+    namespace = {}
+    exec(compile(ast.Module(body=[role], type_ignores=[]), str(script), 'exec'), namespace)
+    classify = namespace['measured_role']
+    rows = {pid: {'pid': pid, 'ppid': pid - 1, 'comm': name} for pid, name in
+            ((40, 'time'), (41, 'python'), (42, 'python'), (43, 'time'))}
+    expected = ['gnu-time-observer', 'parent', 'gnu-time-observer', 'worker']
+    assert [classify(row, rows, 40) for row in rows.values()] == expected
+    rows[42]['comm'], rows[43]['comm'] = 'time', 'python'
+    assert [classify(row, rows, 40) for row in rows.values()] == expected
+    with pytest.raises(ValueError, match='Unexpected process'):
+        classify({'pid': 44, 'ppid': 43}, rows, 40)

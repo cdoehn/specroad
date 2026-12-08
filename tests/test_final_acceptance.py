@@ -76,6 +76,12 @@ def test_final_assessment_keeps_plan_progress_evidence_and_owner_decision_indepe
         'candidate_integrity', 'complete_suite', 'requirements_complete', 'all_automated_scenarios',
         'all_technical_integrations', 'section14_reference_matrix', 'current_manual_reviews'}
     assert actual['release']['release_approved'] is False
+    decision = {'decision': 'accepted_by_project_owner', 'release_approved': False}
+    final_inputs = dict(inputs, section14=dict(inputs['section14'], plan_decision=decision))
+    final = final_assessment(dict(behavior, commit_id='20.n.C'), final_inputs,
+                             dict(plan, last_completed_plan_commit='20.n.C'))
+    assert final['plan']['section14_duration_decision'] == decision
+    assert final['release'] == actual['release']
     with pytest.raises(CatalogError):
         final_assessment(behavior, inputs, dict(plan, last_completed_plan_commit='20.n.R'))
 

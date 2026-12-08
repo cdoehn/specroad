@@ -102,3 +102,27 @@ def test_only_independently_bound_reference_cells_can_complete_the_matrix(tmp_pa
     first['native_check_sha256'] = write_json(path, original)
     legacy = reference_matrix(tmp_path, records, build, MINORS)
     assert not legacy['all_cells_reported_within_targets'] and len(legacy['cells_within_targets']) == 59
+
+
+def test_plan_duration_decision_matches_candidate_and_preserves_native_findings(tmp_path):
+    from verification_support.final_references import plan_duration_decision
+
+    candidate = {'candidate_sha256': 'a' * 64, 'core_build_sha256': 'b' * 64}
+    matrix = {'observed_cells': [{'native_check_sha256': 'c' * 64}],
+              'unmeasured_cells': [('plans-overlap', '3.14', 'module')],
+              'all_cells_reported_within_targets': False}
+    decision = dict(candidate, plan_commit='20.n.C', scope='section14_duration_for_plan_completion',
+                    decision='accepted_by_project_owner', release_approved=False,
+                    interrupted_cell=['plans-overlap', '3.14', 'module'], native_check_sha256=['c' * 64])
+    path = tmp_path / 'section14-plan-decision.json'
+    digest = write_json(path, decision)
+    assert plan_duration_decision(tmp_path, digest, candidate, matrix) == dict(decision, record_sha256=digest)
+    assert not matrix['all_cells_reported_within_targets']
+    with pytest.raises(CatalogError):
+        plan_duration_decision(tmp_path, '0' * 64, candidate, matrix)
+    for change in ({'candidate_sha256': '0' * 64}, {'core_build_sha256': '0' * 64},
+                   {'native_check_sha256': []}, {'interrupted_cell': ['plans-deep', '3.14', 'module']},
+                   {'plan_commit': '20.n.R'}, {'scope': 'product_release'}, {'release_approved': True}):
+        other = write_json(path, dict(decision, **change))
+        with pytest.raises(CatalogError):
+            plan_duration_decision(tmp_path, other, candidate, matrix)

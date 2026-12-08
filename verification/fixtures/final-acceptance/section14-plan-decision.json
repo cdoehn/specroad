@@ -1,0 +1,18 @@
+{
+  "candidate_sha256": "138a1c020b4091b0e53f5725de760931aa1387198a8f1c04c1994d51a6e44d15",
+  "core_build_sha256": "112275dd2b4b7db0a726414721c3273d7c6e579c1057fadc108182cb7d5b7139",
+  "date": "2026-12-08",
+  "decision": "accepted_by_project_owner",
+  "interrupted_cell": [
+    "plans-overlap",
+    "3.14",
+    "module"
+  ],
+  "native_check_sha256": [
+    "4e4f42f5bdf6e99df3e118d2b3f255d5043c9a76a98be81d44e5e7792ba01363",
+    "bf465902848e7a566132349a7eee561d9066bab71e17d3f1654d5d10212014de"
+  ],
+  "plan_commit": "20.n.C",
+  "release_approved": false,
+  "scope": "section14_duration_for_plan_completion"
+}

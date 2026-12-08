@@ -65,10 +65,11 @@ def test_measured_sources_and_all_original_hash_chains_are_preserved():
     names = ('benchmark.py', 'prepare.py', 'parent.py', 'worker.py')
     v1 = {name: scripts / 'measured_v1' / (name + '.gz') for name in names}
     v2 = {**v1, 'benchmark.py': scripts / 'measured_v2/benchmark.py.gz'}
-    # Admit exactly the preserved v1 set or its recorded v2 observer revision.
+    v3 = {**v1, 'benchmark.py': scripts / 'measured_v3/benchmark.py.gz'}
+    # Accept only explicitly archived, complete measurement scripts.
     # No partial inventories, arbitrary script digests or modified old sources.
     published = [{name: digest(gzip.decompress(path.read_bytes()))
-                  for name, path in version.items()} for version in (v1, v2)]
+                  for name, path in version.items()} for version in (v1, v2, v3)]
     for directory in (EVIDENCE, *sorted(BUILD_EVIDENCE.iterdir())):
         records = load(directory)
         summary = object_bytes(records['summary.json'])

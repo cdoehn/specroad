@@ -122,10 +122,13 @@ def final_assessment(behavior, inputs, plan):
             'policy_excluded_case_ids': [r['test_case_id'] for r in rows if r['test_case_id'] in excluded],
         }
     obligations = release_obligations(behavior, inputs)
+    plan_record = {'stage': behavior['commit_id'], 'gate_parent_commit': behavior['base_commit'],
+                   'position_if_committed': plan['implementation_plan_commits_completed'],
+                   'total_positions': plan['implementation_plan_commits_total']}
+    if 'plan_decision' in inputs['section14']:
+        plan_record['section14_duration_decision'] = inputs['section14']['plan_decision']
     return {
-        'plan': {'stage': behavior['commit_id'], 'gate_parent_commit': behavior['base_commit'],
-                 'position_if_committed': plan['implementation_plan_commits_completed'],
-                 'total_positions': plan['implementation_plan_commits_total']},
+        'plan': plan_record,
         'verification': {'source_sha256': behavior['source_sha256'], 'suite': behavior['suite'],
                          'original_report_sha256': behavior['original_report_sha256'],
                          'by_verification_id': reports},
