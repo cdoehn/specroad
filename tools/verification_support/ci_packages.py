@@ -9,10 +9,23 @@ from .worker_order import worker_order as _worker_order
 from .host_execution import validate_resources, verify_resources
 from .common import json_bytes
 from .selected_contract import verify_observation
+from .ci_package_summary import package_summary
 
 PYTHONS = ('3.10', '3.11', '3.12', '3.13', '3.14')
+TEST_STEP_SECONDS = 300 * 60
+JOB_SECONDS = 330 * 60
+NS = 1_000_000_000
 DEFAULT_RULES = dict(workers=4, target_seconds=10800, overhead_seconds=900,
-                     duration_factor=1.5, unknown_seconds=300, max_matrix_jobs=256)
+                     duration_factor=1.5, unknown_seconds=300, max_matrix_jobs=256,
+                     single_test_step_seconds=TEST_STEP_SECONDS)
+
+
+class PackagePlanningError(ValueError):
+    """A complete collection could not be assigned within its bound limits."""
+
+    def __init__(self, message, summary):
+        super().__init__(message)
+        self.summary = summary
 
 
 def digest(value):
@@ -41,12 +54,18 @@ def checked_context(value):
 
 
 def checked_rules(rules):
-    require(type(rules) is dict and set(rules) == set(DEFAULT_RULES), 'Invalid package rules')
+    historical = DEFAULT_RULES.keys() - {'single_test_step_seconds'}
+    require(type(rules) is dict and rules.keys() in (historical, DEFAULT_RULES.keys()),
+            'Invalid package rules')
     for key in set(rules) - {'duration_factor'}:
         require(type(rules[key]) is int and rules[key] > 0, 'Positive integer rule required')
     require(rules['max_matrix_jobs'] <= 256
-            and rules['overhead_seconds'] < rules['target_seconds'] <= 18000,
+            and rules['overhead_seconds'] < rules['target_seconds'] <= TEST_STEP_SECONDS,
             'Invalid worker, matrix or time budget')
+    if 'single_test_step_seconds' in rules:
+        require(rules['target_seconds'] - rules['overhead_seconds']
+                <= rules['single_test_step_seconds'] <= TEST_STEP_SECONDS,
+                'Invalid single-test step limit')
     factor = rules['duration_factor']
     require(type(factor) in (int, float) and math.isfinite(factor) and factor >= 1,
             'Invalid duration factor')
@@ -72,31 +91,48 @@ def checked_estimates(value):
 
 def _packages(tests, rules):
     workers = rules['workers']
-    budget = (rules['target_seconds'] - rules['overhead_seconds']) * 1_000_000_000
-    require(max(t['estimate_ns'] for t in tests) <= budget,
-            'A single test exceeds the estimated job target; more packages cannot divide it')
-    maximum = min(len(tests), rules['max_matrix_jobs'] // len(PYTHONS))
-    count = max(1, math.ceil(sum(t['estimate_ns'] for t in tests) / (workers * budget)))
+    overhead = rules['overhead_seconds']
+    budget = (rules['target_seconds'] - overhead) * NS
+    maximum = rules['max_matrix_jobs'] // len(PYTHONS)
     ordered = sorted(range(len(tests)), key=lambda i: (-tests[i]['estimate_ns'], tests[i]['nodeid']))
-    while count <= maximum:
+    dedicated = []
+    for index in ordered:
+        test = tests[index]
+        if test['estimate_ns'] <= budget:
+            break
+        require('single_test_step_seconds' in rules,
+                'A single test exceeds the estimated job target; more packages cannot divide it')
+        seconds = (test['estimate_ns'] + NS - 1) // NS
+        require(seconds <= rules['single_test_step_seconds'] and seconds + overhead <= JOB_SECONDS,
+                f"A single test exceeds the CI time limit: {test['nodeid']} needs {seconds} s "
+                f"of testing and {seconds + overhead} s including overhead "
+                f"(limits {rules['single_test_step_seconds']} s and {JOB_SECONDS} s)")
+        dedicated.append(dict(shard=len(dedicated), tests=[index], estimated_seconds=seconds + overhead))
+    regular = ordered[len(dedicated):]
+    if not regular and len(dedicated) <= maximum:
+        return dedicated
+    count = max(1, math.ceil(sum(tests[i]['estimate_ns'] for i in regular) / (workers * budget)))
+    while count <= min(len(regular), maximum - len(dedicated)):
         heap = [(0, j, w) for j in range(count) for w in range(workers)]
         heapq.heapify(heap)
         groups = [[] for _ in range(count)]
-        for index in ordered:
+        for index in regular:
             load, group, worker = heapq.heappop(heap)
             groups[group].append(index)
             heapq.heappush(heap, (load + tests[index]['estimate_ns'], group, worker))
         result = []
-        for shard, indices in enumerate(groups):
+        for shard, indices in enumerate(groups, start=len(dedicated)):
             if not indices:
                 break
             order, load = _worker_order(indices, tests, workers)
             result.append(dict(shard=shard, tests=order,
                                estimated_seconds=math.ceil(load / 1e9) + rules['overhead_seconds']))
         if len(result) == count and max(p['estimated_seconds'] for p in result) <= rules['target_seconds']:
-            return result
+            return dedicated + result
         count += 1
-    raise ValueError('The estimated target requires more than 256 matrix jobs; no tests were omitted')
+    raise ValueError(f'The package plan exceeds {maximum} packages per Python version '
+                     f'({rules["max_matrix_jobs"]} matrix jobs across {len(PYTHONS)} versions, '
+                     f'{len(dedicated)} dedicated packages required)')
 
 
 def make_plan(collection, estimates, context, *, rules=None, host_resources=None):
@@ -124,7 +160,11 @@ def make_plan(collection, estimates, context, *, rules=None, host_resources=None
         require(type(v) is str and re.fullmatch('[0-9a-f]{64}', v), 'Invalid collection binding')
     plan = dict(format_version=1, kind='specroad-ci-package-plan-v1', context=context,
                 bindings=bindings, rules=rules, runtime_estimates_sha256=digest(estimates),
-                tests=tests, shards=_packages(tests, rules))
+                tests=tests)
+    try:
+        plan['shards'] = _packages(tests, rules)
+    except ValueError as error:
+        raise PackagePlanningError(str(error), package_summary(plan, error=str(error))) from error
     if host_resources is not None:
         validate_resources(host_resources)
         require(host_resources['workers'] == rules['workers']
@@ -197,7 +237,11 @@ def matrix(plans):
         validate_plan(plan)
         context = dict(plan['context']); version = context.pop('python')
         versions.append(version); contexts.append(context)
-        include.extend(dict(python=version, shard=s['shard']) for s in plan['shards'])
+        for shard in plan['shards']:
+            job = dict(python=version, shard=shard['shard'])
+            if shard['estimated_seconds'] > plan['rules']['target_seconds']:
+                job['dedicated'] = True
+            include.append(job)
     require(sorted(versions) == list(PYTHONS) and all(c == contexts[0] for c in contexts),
             'Mixed, duplicate or missing Python plans')
     def planning_policy(plan):

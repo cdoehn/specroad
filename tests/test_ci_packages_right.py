@@ -89,21 +89,44 @@ def test_durable_backup_keeps_partial_attempts_and_rejects_source_or_links(tmp_p
     with pytest.raises(ValueError): preserve_history(root,tmp_path/'link/unsafe.sqlite3')
 
 
+@pytest.mark.parametrize('version', [2, 3])
+def test_export_reads_migrated_runtime_history_without_changing_it(tmp_path, version):
+    from verification_support import runtime_attempts, runtime_copies
+    from verification_support.ci_package_runtime import export_estimates
+    from verification_support.runtime_history import RuntimeHistory
+    from test_runtime_history import complete
+    with RuntimeHistory(tmp_path) as history:
+        complete(history, history.begin('a'*64, 4), 'measured', seconds=2)
+        history.start(history.begin('a'*64, 4), 'tests/test_a.py::partial', 'partial', 'gw0')
+        (runtime_copies if version == 3 else runtime_attempts).upgrade(history.db)
+        path = history.path
+    before = path.read_bytes()
+    rows = export_estimates(path, ['measured', 'partial', 'new'])['tests']
+    assert {r['test_id']: r['duration_ns'] for r in rows} == {
+        'measured': 6_000_000_000, 'partial': None, 'new': None}
+    assert path.read_bytes() == before
+    with sqlite3.connect(path) as db:
+        db.execute('UPDATE metadata SET version=4 WHERE id=1')
+    with pytest.raises(ValueError, match='Unknown runtime history version'):
+        export_estimates(path, ['measured'])
+
+
 def test_three_real_packages_merge_to_full_evidence_and_observer_rejects_missing_receipts(tmp_path,monkeypatch):
     from verification_support import ci_package_runtime as runtime
     from ci_support.contract import Request, CIObservationError
     from ci_support.evidence import inspect_report_archive
     from test_ci_wait import zip_bytes
-    source = '\n'.join(f'def test_{i}():\n    assert {i} >= 0\n' for i in range(12))
-    ids = [f'tests/test_subject.py::test_{i}' for i in range(12)]
+    source = '\n'.join(f'def test_{i}():\n    assert {i} >= 0\n' for i in range(9))
+    ids = [f'tests/test_subject.py::test_{i}' for i in range(9)]
     root = make_catalog_project(tmp_path/'fixture',ids=ids,source=source)
     code,catalog = check(root); assert code == 0
     ctx = context(f'{sys.version_info.major}.{sys.version_info.minor}')
     estimates = dict(format_version=1,kind='specroad-ci-runtime-estimates-v1',tests=[
-        dict(test_id=t,duration_ns=100_000_000_000) for t in ids])
+        dict(test_id=t,duration_ns=(150 if t == ids[0] else 100)*10**9) for t in ids])
     p = make_plan(catalog,estimates,ctx,rules={**DEFAULT_RULES,
         'duration_factor':1,'target_seconds':101,'overhead_seconds':1})
     assert len(p['shards']) == 3
+    assert p['shards'][0]['tests'] == [0]
     plan_path = root/'build/plan.json'; plan_path.write_text(json.dumps(p))
     monkeypatch.setattr(runtime,'execution_context',lambda *args: ctx)
     paths = []
@@ -111,20 +134,20 @@ def test_three_real_packages_merge_to_full_evidence_and_observer_rejects_missing
         out = root/f'build/package-{s["shard"]}'
         receipt = runtime.run_package(root,plan_path,s['shard'],out)
         assert receipt['selected_passed'] and receipt['full_suite_passed'] is None
-        assert receipt['observation']['tests_run'] == 4
+        assert receipt['observation']['tests_run'] == len(s['tests'])
         paths.append(out/'package-result.json')
     merged = root/'build/full'
     report = runtime.aggregate(root,plan_path,paths,merged)
-    assert report['suite_passed'] and report['tests_run'] == 12
+    assert report['suite_passed'] and report['tests_run'] == len(ids)
     request = Request(ctx['test_commit_sha'],525,p['bindings']['source_sha256'],
         expected_mode='parallel',workflow_commit=ctx['workflow_commit_sha'])
     files = {f.name:f.read_bytes() for f in merged.glob('*.json')}
     result = inspect_report_archive(zip_bytes(files),request,ctx['python'],run_id=123,attempt=1)
-    assert result['tests_run'] == 12 and result['source_bound']
+    assert result['tests_run'] == len(ids) and result['source_bound']
     backup = root/'build/history.sqlite3'; runtime.preserve_history(root,backup)
     with sqlite3.connect(backup) as db:
-        assert db.execute('SELECT COUNT(*) FROM attempts WHERE complete=1').fetchone() == (12,)
-        assert db.execute('SELECT COUNT(*) FROM phases').fetchone() == (36,)
+        assert db.execute('SELECT COUNT(*) FROM attempts WHERE complete=1').fetchone() == (len(ids),)
+        assert db.execute('SELECT COUNT(*) FROM phases').fetchone() == (3*len(ids),)
     with pytest.raises(ValueError,match='Missing CI packages'):
         runtime.aggregate(root,plan_path,paths[:-1],root/'build/incomplete')
     assert not (root/'build/incomplete').exists()

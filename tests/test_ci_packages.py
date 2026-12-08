@@ -102,7 +102,61 @@ def test_matrix_rejects_plans_from_other_attempt_or_revision(change):
 
 
 def test_one_oversized_test_cannot_be_fixed_by_silently_exceeding_target():
-    with pytest.raises(ValueError,match='single test'):plan([8000])
+    # Historical plans carry no dedicated-package rule and retain their original bounds.
+    historical = dict(DEFAULT_RULES)
+    historical.pop('single_test_step_seconds')
+    p = make_plan(*inputs([6600]), context(), rules=historical)
+    assert validate_plan(p) == p
+    with pytest.raises(ValueError, match='single test'):
+        make_plan(*inputs([8000]), context(), rules=historical)
+
+
+def test_dedicated_jobs_are_singletons_ordered_first_and_bound_to_each_python():
+    durations = [6600, 6601, 12000, 6601, None]
+    plans = [plan(durations, version=v) for v in PYTHONS]
+    p = validate_plan(plans[-1])
+    assert [s['tests'] for s in p['shards'][:3]] == [[2], [1], [3]]
+    assert all(s['estimated_seconds'] <= 10800 for s in p['shards'][3:])
+    assert sorted(i for s in p['shards'] for i in s['tests']) == list(range(5))
+    jobs = matrix(plans)['include']
+    assert [(j['python'], j['shard']) for j in jobs if j.get('dedicated')] == [
+        (v, i) for v in PYTHONS for i in range(3)]
+    merged, _ = merge_shards(p, receipts(p))
+    assert merged['tests_run'] == len(durations)
+    with pytest.raises(ValueError, match='Missing CI packages'):
+        merge_shards(p, receipts(p)[1:])
+
+
+def test_dedicated_only_plans_obey_the_shared_matrix_budget():
+    p = plan([8000, 8000], max_matrix_jobs=10)
+    assert [s['tests'] for s in p['shards']] == [[0], [1]]
+    for durations in ([8000, 8000, 1], [8000, 8000, 8000]):
+        with pytest.raises(ValueError, match='2 packages per Python'):
+            plan(durations, max_matrix_jobs=10)
+
+
+@pytest.mark.parametrize(('duration', 'overhead'), [(12001, 900), (11500, 2600)])
+def test_singleton_must_fit_both_the_execution_step_and_the_whole_job(duration, overhead):
+    from verification_support.ci_packages import PackagePlanningError
+    with pytest.raises(PackagePlanningError, match='single test') as failed:
+        plan([duration, None], overhead_seconds=overhead)
+    info = failed.value.summary
+    assert info['packages'] is None and info['dedicated_packages'] is None
+    assert info['tests'] == 2 and info['fallback_tests'] == 1
+    assert info['longest_tests'][0]['nodeid'] in info['error']
+
+
+def test_plan_statistics_distinguish_measured_zero_fallbacks_and_reserved_time():
+    from verification_support.ci_package_summary import package_summary
+    p = plan([0, None, 8000, 1, 3, 2])
+    info = package_summary(p)
+    assert (info['python'], info['workers'], info['tests'], info['fallback_tests']) == ('3.14', 4, 6, 1)
+    assert info['packages'] == 2 and info['dedicated_packages'] == [0] and info['error'] is None
+    longest = info['longest_tests']
+    assert len(longest) == 5
+    assert longest[0] == dict(nodeid=p['tests'][2]['nodeid'], duration_ns=8000*10**9,
+                              estimated_seconds=12000, package=0)
+    assert longest[1]['duration_ns'] is None and longest[1]['estimated_seconds'] == 450
 
 
 def test_matrix_limit_rejects_instead_of_dropping_tests():

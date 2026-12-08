@@ -7,7 +7,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
-from verification_support.ci_packages import DEFAULT_RULES, matrix
+from verification_support.ci_packages import DEFAULT_RULES, PackagePlanningError, matrix
+from verification_support.ci_package_summary import package_summary, write_summary
 from verification_support.host_execution import add_worker_limit, DEFAULT_WORKER_LIMIT
 from verification_support.ci_reference import _load_report
 from verification_support.ci_package_runtime import (
@@ -51,9 +52,19 @@ def main(argv=None):
         elif args.action == 'plan':
             rules = {**DEFAULT_RULES, 'target_seconds':args.target_minutes*60,
                      'duration_factor':args.duration_factor}
-            value = plan_run(ROOT,args.outdir,args.estimates,rules=rules,worker_limit=args.worker_limit)
-            print(json.dumps({'python':value['context']['python'], 'packages':len(value['shards']),
-                              'tests':len(value['tests']), 'plan_sha256':value['plan_sha256'],
+            summary_path = os.environ.get('GITHUB_STEP_SUMMARY')
+            try:
+                value = plan_run(ROOT, args.outdir, args.estimates, rules=rules,
+                                 worker_limit=args.worker_limit)
+            except PackagePlanningError as error:
+                if summary_path:
+                    write_summary(Path(summary_path), error.summary)
+                print(json.dumps(error.summary))
+                raise
+            summary = package_summary(value)
+            if summary_path:
+                write_summary(Path(summary_path), summary)
+            print(json.dumps({**summary, 'plan_sha256':value['plan_sha256'],
                               'estimated_seconds':[s['estimated_seconds'] for s in value['shards']]}))
         elif args.action == 'matrix':
             paths = sorted(args.plans.glob('*/plan.json'))

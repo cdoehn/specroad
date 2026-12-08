@@ -32197,6 +32197,13 @@
     "tests/test_github_release_sources.py::test_matching_asset_after_racing_upload_is_success",
     "tests/test_github_release_sources.py::test_wrong_upstream_bytes_leave_no_asset",
     "tests/test_analyzer_resources_observer.py::test_rss_roles_during_fork_and_exec_use_the_observed_launch_tree",
-    "tests/test_final_inputs_right.py::test_plan_duration_decision_matches_candidate_and_preserves_native_findings"
+    "tests/test_final_inputs_right.py::test_plan_duration_decision_matches_candidate_and_preserves_native_findings",
+    "tests/test_ci_packages.py::test_dedicated_jobs_are_singletons_ordered_first_and_bound_to_each_python",
+    "tests/test_ci_packages.py::test_dedicated_only_plans_obey_the_shared_matrix_budget",
+    "tests/test_ci_packages.py::test_plan_statistics_distinguish_measured_zero_fallbacks_and_reserved_time",
+    "tests/test_ci_packages.py::test_singleton_must_fit_both_the_execution_step_and_the_whole_job[11500-2600]",
+    "tests/test_ci_packages.py::test_singleton_must_fit_both_the_execution_step_and_the_whole_job[12001-900]",
+    "tests/test_ci_packages_right.py::test_export_reads_migrated_runtime_history_without_changing_it[2]",
+    "tests/test_ci_packages_right.py::test_export_reads_migrated_runtime_history_without_changing_it[3]"
   ]
 }

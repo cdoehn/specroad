@@ -20,7 +20,7 @@ from .evidence import make_report
 from .identity import source_identity, platform_identity
 from .outcomes import ObservedExecution
 from .process_environment import test_environment
-from .runtime_history import latest_snapshot
+from .runtime_history import check_history_schema, latest_snapshot
 from .runtime_paths import policy, database_path
 from .runtime_store import journal_path
 from .selected_contract import new_report_directory, verify_observation
@@ -43,9 +43,8 @@ def export_estimates(database, identities):
     journal_path(database, database.parent / 'unused-source-root')
     with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as db:
         db.execute('PRAGMA query_only=ON')
-        require(db.execute('PRAGMA quick_check').fetchall() == [('ok',)]
-                and db.execute('SELECT version FROM metadata WHERE id=1').fetchall() == [(1,)],
-                'Invalid runtime database')
+        check_history_schema(db)
+        require(db.execute('PRAGMA quick_check').fetchall() == [('ok',)], 'Invalid runtime database')
         snapshot = latest_snapshot(db, identities)
     return dict(format_version=1, kind='specroad-ci-runtime-estimates-v1',
                 captured_at=datetime.now(timezone.utc).isoformat(),

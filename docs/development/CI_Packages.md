@@ -1,9 +1,8 @@
 # Laufzeitgewichtete manuelle CI
 
-CI-PACKAGES-525 setzt Spezifikation 2.5.1 um. Normale Dev-, Apply-, CI- und
-Messläufe verwenden `worksteal`. Vier Worker sind Prozesse; bei privaten
-GitHub-Ubuntu-Runnern stehen derzeit nur zwei CPUs zur Verfügung. Das
-Drei-Stunden-Ziel ist daher eine Schätzung mit Reserve, keine Garantie.
+Der manuelle GitHub-Workflow setzt Spezifikation 2.5.1 um. Jeder Runner plant
+mit der bei ihm verfügbaren und durch `worker_limit` begrenzten CPU-Anzahl.
+Die Paketjobs führen die Tests mit pytest-xdist und `worksteal` aus.
 
 ## Ablauf
 
@@ -34,13 +33,21 @@ können zusätzliche Vorbereitungszeit verursachen; diese steckt in den
 beobachteten Phasen und der Reserve. Es gibt keine Testabhängigkeit auf
 eine frühere Ausführung eines anderen Tests.
 
-Maximal 51 Pakete je Python-Version, insgesamt höchstens 256 Testjobs und
-maximal 20 gleichzeitig. Überlauf oder ein zu langer unteilbarer Einzeltest
-erzeugt eine konkrete Fehlermeldung vor den Tests. Keine stille Vergrößerung
-des Ziels, keine ausgelassenen Tests. Ziel- und Faktorwerte sind Parameter des
-Planers; die versionierten Workflow-Aufrufe benutzen die genannten Defaults.
-Testschritt-Timeout 300 Minuten, Job-Timeout 330 Minuten. Die verbleibende Zeit
-dient der Artefaktsicherung. Warteschlangen verlängern die Gesamtdauer.
+Sobald ein einzelner Test mit Reserve und Vorbereitung mehr als 180 Minuten
+benötigt, erhält er automatisch einen eigenen Job mit dem Zusatz
+`(single long test)`. Seine geschätzte Ausführung darf höchstens 300 Minuten,
+der gesamte Job einschließlich Vorbereitung höchstens 330 Minuten dauern.
+Diese Einzeljobs zählen zu den 51 Paketen je Python-Version. Die gemeinsame
+Matrix enthält höchstens 256 Testjobs, von denen bis zu 20 gleichzeitig laufen.
+Die unveränderten Testschritt- und Job-Timeouts lassen Zeit zur Artefaktsicherung.
+
+Unter **Actions → Full regression (manual) → Summary** zeigt jeder
+Planungsjob die Test- und Paketanzahl, die IDs der Langläuferpakete und die
+Zahl der Tests mit Ersatzschätzung. Für die fünf längsten Einzeltests stehen
+die gemessene Zeit, die Schätzung mit Reserve und die zugeordnete Paketnummer
+nebeneinander. Fehlt ein Messwert, erscheint `unknown`. Überschreitet die
+Planung eine Zeit- oder Matrixgrenze, zeigt sie den Grund und die betroffenen
+Laufzeitdaten. Erst ein vollständiger Paketplan ermöglicht die Ausführung.
 
 ## Vorhandene Laufzeiten verwenden
 
@@ -59,7 +66,7 @@ Mit einem aktuellen reinen Collection-Bericht und einem neuen Ausgabepfad:
   --catalog build/current-catalog.json --output build/ci-runtime-estimates.json
 ```
 
-Den geprüften Export bei einer Bundle-Erstellung als
+Die Datenbankformate 1 bis 3 werden lesend unterstützt. Den geprüften Export bei einer Bundle-Erstellung als
 `verification/ci_runtime_estimates.json` übernehmen. Das Werkzeug überschreibt
 keine vorhandene Datei. Es liest SQLite konsistent und ohne Schreibzugriff.
 Ein jüngerer fehlgeschlagener oder unvollständiger Versuch erzeugt einen

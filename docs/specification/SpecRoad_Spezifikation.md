@@ -1144,10 +1144,22 @@ Versionsunterschiede machen dies zu einer Schätzung, keiner Laufzeitzusage.
 Längste Tests werden deterministisch zuerst auf möglichst gleich belastete
 Pakete und die anfänglichen Worker-Warteschlangen verteilt. Testnummern und
 Apply-Rotation werden dabei nicht geändert. Jede Python-Version führt jeden
-aktuell gesammelten Test exakt einmal aus. Maximal 51 Pakete je Version und
-256 Testjobs insgesamt; Überschreitung oder ein allein zu langer Einzeltest
-MUSS vor Teststart konkret scheitern und DARF keine Tests entfernen oder das
-Zeitziel still erhöhen. Es gibt keinen eigenen Test-Scheduler oder Retry.
+aktuell gesammelten Test exakt einmal aus.
+
+Übersteigt die gewichtete Schätzzeit eines einzelnen Tests einschließlich
+Vorbereitung und Abschluss das reguläre Paketziel, MUSS er ein eigenes Paket
+erhalten. Dafür MUSS seine gewichtete Ausführungszeit in den Testschritt von
+300 Minuten und die gesamte Paketschätzung in den Job von 330 Minuten passen.
+Die Gleichheit mit einer Grenze ist zulässig. Solche Pakete zählen zum Limit
+von 51 Paketen je Version und 256 Testjobs insgesamt. Bei Überschreitung
+einer harten Grenze MUSS die Planung vor Teststart mit konkretem Grund scheitern.
+Historische Pläne ohne Einzeltestausnahme behalten ihr ursprüngliches Zeitziel.
+
+Die manuelle CI zeigt vor der Ausführung je Python-Version Paketanzahl,
+Einzelpakete für Langläufer, Zahl der Tests mit Ersatzschätzung und die längsten
+Einzeltests mit Mess- und Schätzzeit an. Scheitert die Aufteilung eines bereits
+vollständig gesammelten Bestands, weist die Übersicht die Ursache aus.
+Es gibt keinen eigenen Test-Scheduler oder Retry.
 
 Ein Paket weist ausschließlich seinen Teilumfang nach. Vollständiger CI-Erfolg
 setzt alle erwarteten erfolgreichen Pakete derselben gebundenen Version und
