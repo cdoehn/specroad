@@ -44,14 +44,17 @@ def native_check(context, *, services=None):
     from ..qualification.project import validate_project
     from ..storage.json_syntax import parse_json_object
     target = reconstruct_proposal_target(context)
-    for model in (context.basis, target):
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    basis = context.basis
+    preimage = proposal_refresh_preimage(basis, context.original, services)
+    for model, original_observation in ((basis, preimage), (target, None)):
         # First enforce the permanent exclusion through the native closure:
         # simply dropping a required control dependency would be unsound.
         specification_manifest(model)
         excluded = {d.path for d in model.documents if parse_json_object(d.content)[
             'artifact_type'] in ('proposal', 'baseline')}
         validate_project({p: raw for p, raw in model.source_files.items() if p not in excluded},
-                         services=services)
+                         services=services, _refresh_preimage=original_observation)
     return canonical_json_bytes({'context_sha256': context.sha256,
         'binding': context.original.binding.data,
         'base_manifest': specification_manifest(context.basis).data,

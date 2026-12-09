@@ -93,7 +93,7 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Eine Code-Relokation DARF nur durch genau einen exakten Byte- oder normalisierten Texttreffer außerhalb der gespeicherten Position festgestellt werden.",
+    "requirement_contract": "Eine Code-Relokation DARF nur durch genau einen exakten Byte- oder normalisierten Texttreffer außerhalb der gespeicherten Position festgestellt werden. Die explizite Aktualisierung nach H.4 MUSS Identitäten und Beziehungen erhalten.",
     "scope": "12.r.W/R supply inclusive H.2 selection and exact location evidence: stored_position takes precedence, exactly one different complete window yields relocated, zero or multiple yield selection_missing/selection_ambiguous without a preferred position. Text is strictly decoded and CRLF/CR normalized to LF; byte anchors explicitly select unchanged bytes. Existing arbitrary anchor data remain readable but unsupported for evaluation without code-anchor-v1; no migration or guessed encoding. Source and reference bytes remain unchanged. H.3 reference-state composition and consumers remain later steps; no full-suite or release pass is claimed."
   },
   "preconditions": [
@@ -111,7 +111,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
+  "specification_sha256": "0ff2648b3686a8f94ab16cc95756a7faf3171897412f802d7b082df387750d9e",
   "steps": [
     "Check the complete stored window first; otherwise hash all complete windows of the declared line/byte extent, including overlapping positions. Accept only one other match as relocated; report none versus multiple separately, with no saved position changes. Exercise normalized text, original bytes, final-newline sensitivity, missing/truncated old ranges, missing/invalid encoding, unknown and conflicting anchor profiles, detached values, historical Git parity and guarded fresh Core/PYZ runtimes."
   ],
@@ -230,6 +230,7 @@
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[three-matches-line_range]",
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[three-matches-text]",
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-line_range]",
-    "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-text]"
+    "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-text]",
+    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities"
   ]
 }

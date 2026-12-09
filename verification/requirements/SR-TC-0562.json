@@ -95,7 +95,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
+  "specification_sha256": "0ff2648b3686a8f94ab16cc95756a7faf3171897412f802d7b082df387750d9e",
   "steps": [
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance.",
     "20.f.R: export and restore every actual completed prefix, compare all manifest/object bytes, remove the old Work root and require unique advancing generations without an arbitrary retry ceiling."

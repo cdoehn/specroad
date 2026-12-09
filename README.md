@@ -2433,7 +2433,8 @@ specroad release readiness SR-REL-00000000000000000000000000
 Prepare operations and move a particular proposal revision through review and publication.
 
 - [**change**](#group-change) — Apply a previously described set of changes.
-  - [`apply`](#cmd-change-apply)
+  - [`apply`](#cmd-change-apply) · [`batch`](#cmd-change-batch)
+- [**code-ref**](#group-code-ref) — [`capture`](#cmd-code-ref-capture) · [`check`](#cmd-code-ref-check) · [`refresh`](#cmd-code-ref-refresh)
 - [**proposal**](#group-proposal) — Prepare, validate, review and apply a proposed change.
   - [`create`](#cmd-proposal-create) · [`show`](#cmd-proposal-show) · [`validate`](#cmd-proposal-validate) · [`check`](#cmd-proposal-check) · [`review`](#cmd-proposal-review) · [`apply`](#cmd-proposal-apply)
   - [`proposal change`](#group-proposal-change) — [`add`](#cmd-proposal-change-add) · [`add-batch`](#cmd-proposal-change-add-batch) · [`update`](#cmd-proposal-change-update) · [`remove`](#cmd-proposal-change-remove) · [`move`](#cmd-proposal-change-move)
@@ -2444,7 +2445,72 @@ Prepare operations and move a particular proposal revision through review and pu
 
 Apply a previously described set of changes. Use `specroad change --help` to browse this level.
 
-**Topics** · [`change apply`](#cmd-change-apply)
+**Topics** · [`change apply`](#cmd-change-apply) · [`change batch`](#cmd-change-batch)
+
+<a id="group-code-ref" name="group-code-ref"></a>
+#### Command group `code-ref`
+
+Use a code reference to say where a requirement is implemented or which source a test examines. The commands read a regular project-relative file or a locally available, explicitly selected Git commit. All three commands accept `--project`, `--format pretty|json`, `--quiet` and `--no-color`.
+
+<a id="cmd-code-ref-capture" name="cmd-code-ref-capture"></a>
+#### `specroad code-ref capture`
+
+`specroad code-ref capture PATH [--start-line N --end-line M] [--link ID ...] [--git-commit OID]` allocates the code-reference ID, calculates its checksums and creates all requested edges in one change. Omit the line options to bind the complete file, including binary files. For text, specify both bounds, counting from 1 through the last included line. The selector uses strict UTF-8 and normalizes CRLF and CR to LF. The file hash always covers the original bytes. Repeat `--link` once per requirement, test or verification. The relation points **from** the named artifact **to** the new reference.
+
+```sh
+specroad code-ref capture src/reader.py --start-line 8 --end-line 14 \
+  --link "$REQUIREMENT_ID" --link "$TEST_ID" \
+  --actor-type ai --actor-id editor --request-id reader-link-1 \
+  --as-proposal --proposal-input proposal.json --summary --format json
+```
+
+The actor identifies the requester. AI authors supply a request ID and use the normal proposal workflow. Use the [proposal metadata example](#cmd-proposal-create) to prepare `proposal.json`. People with publication authority can omit the proposal flags for a direct transaction. An optional full `--git-commit` binds both the commit and blob. A subsequent checkout cannot redirect that reference.
+
+<a id="cmd-code-ref-check" name="cmd-code-ref-check"></a>
+#### `specroad code-ref check`
+
+`specroad code-ref check ID --format json` reports `revision`, `path`, observed `file_sha256`, `state`, `reason`, `diagnostics` and `new_position`. Use the reported revision for refresh. `current` means the file or stored selection still matches. `relocated` identifies one exact new position. `stale` can mean changed file, lost selection or multiple possible matches. `missing` means the target is absent. These observations can all return exit 0. Read, decoding or boundary errors give a failing exit. A blob-only historical reference requires the explicit full `--git-commit`. Symbol hints alone give no currency decision.
+
+<a id="cmd-code-ref-refresh" name="cmd-code-ref-refresh"></a>
+#### `specroad code-ref refresh`
+
+`specroad code-ref refresh ID --expected-revision N` follows a unique relocation or records the new file hash when only surrounding text changed. It keeps the reference and edge IDs. For changed content, read the source, then pass the observed `--accept-file-sha256 HASH`. For a line reference also supply the reviewed inclusive `--start-line N --end-line M`. A changed full-file reference only needs the hash. An ambiguous automatic move, missing file, obsolete revision or mismatched confirmation stops the change.
+
+```sh
+specroad code-ref check "$CODE_ID" --format json
+specroad code-ref refresh "$CODE_ID" --expected-revision 1 \
+  --actor-type human --actor-id editor --dry-run --summary --format json
+```
+
+<a id="cmd-change-batch" name="cmd-change-batch"></a>
+#### `specroad change batch`
+
+Use one call for a group of authored records and edges. The input file or standard input (`--input -`) is an object containing an ordered, nonempty `operations` array. Use the usual [artifact type fields](#cmd-artifact-create). Here two goals and the link between them are prepared together.
+
+```json
+{"operations":[
+  {"command_id":"artifact.create","as":"old","artifact_type":"goal","fields":{"title":"First goal","statement":"Read local files","owner":"team"}},
+  {"command_id":"artifact.create","as":"next","artifact_type":"goal","fields":{"title":"Next goal","statement":"Read files offline","owner":"team"}},
+  {"command_id":"relation.add","source":"@next","type":"supersedes","target":"@old"}
+]}
+```
+
+```sh
+specroad change batch --input batch.json --actor-type ai --actor-id editor \
+  --request-id goals-1 --as-proposal --proposal-input proposal.json --summary --format json
+```
+
+| Row | Required fields and effect |
+|---|---|
+| `artifact.create` | `artifact_type`, `fields`; optional `as` defines a local name. SpecRoad allocates identity and audit metadata. |
+| `artifact.update` | `target`, ordered RFC 6902 `patch`, and `expected_revision` or `expected_sha256` (both may be supplied). Controlled fields retain their standard protections. |
+| `relation.add` | `source`, `type`, `target`; optional `rationale`, `position`. SpecRoad allocates the edge ID. |
+| `relation.remove` | `source`, `relation_id`, `expected_sha256` of the existing edge and a `reason`. |
+| `relation.replace` | All removal fields plus the new `type` and `target`; optional `rationale`, `position`. Removes the guarded edge and creates a new edge ID in the same transaction. |
+
+Use `@name` only in `source` and `target` after the corresponding create. Names start with an ASCII letter and contain up to 64 letters, digits, underscores or hyphens. Literal text and patch values are preserved. A bad row leaves the whole project unchanged. To amend an existing proposal using fully specified proposal operations and per-operation explanations, use [proposal change add-batch](#cmd-proposal-change-add-batch).
+
+**Shared write options.** Capture, refresh and batch accept `--actor-type`, `--actor-id`, `--request-id`, `--expected-model-root-sha256`, `--as-proposal`, `--proposal-input`, `--dry-run` and `--fail-on-change` with the [native write semantics](#cmd-artifact-update). With `--summary`, normal output includes the plan digest, publication state, proposal ID when present, allocated IDs and local alias map. Omit it for the complete operation audit. IDs in a dry run are previews. Keep the IDs returned by the published direct change or stored proposal. The existing [explicit force options](#opt-force) retain their separate audit output.
 
 <a id="group-proposal" name="group-proposal"></a>
 #### Command group `proposal`

@@ -102,10 +102,11 @@ def task_gate(model, services):
     return (task_done_read_gate(model, task_done(model.snapshot())),)
 
 
-def external_checks(model, services, subjects):
+def external_checks(model, services, subjects, *, refresh_preimage=None):
     from ..storage.record_artifact import RecordArtifact
-    from ..verification.code_reference_state import assess_code_reference
+    from ..verification.code_reference_state import CodeReferenceState, assess_code_reference
     from ..migration.model_inputs import is_original
+    preimage = refresh_preimage.data if type(refresh_preimage) is CodeReferenceState else None
     documents = {parse_json_object(d.content)['id']: d for d in model.documents if not is_original(model, d)}
     for identity in subjects:
         document = documents[identity]
@@ -137,6 +138,11 @@ def external_checks(model, services, subjects):
             continue
         record = RecordArtifact(document.content, expected_type='code_ref', path=document.path)
         code_source = _provider(services, 'code_source', path=identity)
-        source = code_source(model.snapshot(), record)
-        observation = assess_code_reference(source, record)
-        require(observation.data['state'] == 'current', 'restore_code_reference_not_current', path=identity)
+        from ..authoring.code_qualification import native_reader
+        commit = preimage['git_commit'] if preimage is not None and preimage['reference'] == record.data else None
+        observation = assess_code_reference(native_reader(code_source, model, record, commit), record)
+        if observation.data['state'] != 'current':
+            # A guarded repair may start with its exact observed preimage.
+            # All other records and the separately validated target must be current.
+            require(type(refresh_preimage) is CodeReferenceState and refresh_preimage.sha256 == observation.sha256,
+                    'restore_code_reference_not_current', path=identity)

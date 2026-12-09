@@ -8,7 +8,7 @@ class LockKind(str, Enum):
 
 
 COMMANDS = {
-    LockKind.WRITER: frozenset(('change apply', 'format', 'artifact create', 'artifact update',
+    LockKind.WRITER: frozenset(('change apply', 'change batch', 'code-ref capture', 'code-ref refresh', 'format', 'artifact create', 'artifact update',
         'relation add', 'relation remove', 'relation review', 'lifecycle transition',
         'document create', 'section add', 'section move', 'section remove',
         'block add', 'block update', 'block remove', 'view create', 'evidence record',

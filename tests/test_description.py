@@ -29,7 +29,7 @@ def described_fixture(handler):
             'options': {'--mode': 'a'}}))
 
 
-NATIVE_WRITERS = ('format', 'proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
+NATIVE_WRITERS = ('code-ref.capture', 'code-ref.refresh', 'change.batch', 'format', 'proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.rebind')
 
 
 class DescriptionWorkTests(unittest.TestCase):

@@ -58,9 +58,13 @@ class InvocationContextBuilder:
                 or current.command.preflight_for(current.options) is not PreflightProfile.BOOTSTRAP):
             from ..qualification.services import native_services
             services = native_services(self.restore_services)
-        return replace(current, publication_authority=self.publication_authority, migration_gates=self.migration_gates, restore_services=services, resolved=resolve(
-            current, cwd=cwd, profile_layers=profile_layers,
-            configuration_layer=configuration_layer))
+        resolved = resolve(current, cwd=cwd, profile_layers=profile_layers,
+                           configuration_layer=configuration_layer)
+        if current.command.command_id.startswith('proposal.') and resolved.project_root is not None:
+            from ..authoring.code_qualification import project_code_services
+            services = project_code_services(resolved.project_root, services)
+        return replace(current, publication_authority=self.publication_authority,
+                       migration_gates=self.migration_gates, restore_services=services, resolved=resolved)
 
 
 def prepare_invocation(invocation, **context_inputs):

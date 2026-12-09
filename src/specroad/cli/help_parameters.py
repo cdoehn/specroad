@@ -288,6 +288,16 @@ def option_note(command_id, flag):
         return "Existing absolute directory outside projects for the relative --output path."
     name = flag.removeprefix("--")
     field = name.replace("-", "_")
+    if command_id in ('code-ref.capture', 'code-ref.refresh', 'change.batch') and flag == '--summary':
+        return 'Return IDs, batch aliases and plan digest. Omit the full operation audit from normal output.'
+    if command_id.startswith('code-ref.'):
+        note = {'link':'Existing requirement, verification or test ID. Repeat to attach several artifacts.',
+                'git-commit':'Full locally available Git commit object ID.',
+                'accept-file-sha256':'Observed raw-file SHA-256 from check, confirming explicit reselection.',
+                'start-line':'First selected line, counting from 1, inclusive.',
+                'end-line':'Last selected line, inclusive.'}.get(name)
+        if note:
+            return note
     if command_id == "artifact.create" and field in FIELD_MEANINGS:
         return FIELD_MEANINGS[field]
     if name.endswith("sha256"):

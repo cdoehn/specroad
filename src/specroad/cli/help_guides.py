@@ -14,6 +14,10 @@ NOTES = {
     ),
     "analyzer": ("Choose an analyzer from analyzer list. An external language engine needs its verified "
                  "offline package for this Python ABI. An unavailable engine produces no classification.",),
+    "change.batch": ("Supply an object with a nonempty operations array using --input FILE or --input -. Use as on artifact.create and @name in later source or target fields. Use --as-proposal for AI authoring.",),
+    "code-ref.capture": ("Pass a project-relative path. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
+    "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. A stale or missing target is an observation.",),
+    "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
     "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
                         '"owner":"product","relations":[],"extensions":{}}. Supply this file with --input. '
                         'The authoring command allocates the identity. Field switches accept plain text for string '

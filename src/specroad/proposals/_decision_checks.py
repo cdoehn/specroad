@@ -46,6 +46,8 @@ def gates(snapshot, original, after, operation, actor, planned_at, services):
         return _initial_inputs(model, value, services)
 
     qualified = replace(services, proposal_inputs=provider)
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(snapshot.model, original, services)
     files = {**snapshot.raw, after.path: after.source_bytes}
     expected = {d.path: (after.source_bytes if d.path == after.path else d.content)
                 for d in snapshot.model.documents}
@@ -59,7 +61,7 @@ def gates(snapshot, original, after, operation, actor, planned_at, services):
         # Stored hashes alone cannot authenticate a past human or a fresh quorum.
         require(assessment(snapshot, original, services, version=report['format_version']) == raw,
                 'proposal_review_authority_changed', exit_code=6)
-        validate_project(files, services=qualified)
+        validate_project(files, services=qualified, _refresh_preimage=preimage)
         return context.result()
 
     return tuple(ModelGate(name, 'proposal-review-native-v1', dependencies, check,

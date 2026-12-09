@@ -57,7 +57,7 @@ def _project_bytes(files):
     return model_provenance(model, journals), native.sha256
 
 
-def project_validation_inputs(files, *, services=None):
+def project_validation_inputs(files, *, services=None, _refresh_preimage=None):
     """No user-supplied success callbacks, fake reviews or gate overrides.
 
     Full native model and specialist checks apply to the actual stored states.
@@ -65,11 +65,11 @@ def project_validation_inputs(files, *, services=None):
     a current review, source observation or approval invariant.
     """
     model, root = project_bytes(files)
-    gates, approvals = model_validation_inputs(model, files, services=services)
+    gates, approvals = model_validation_inputs(model, files, services=services, _refresh_preimage=_refresh_preimage)
     return model, root, gates, approvals
 
 
-def model_validation_inputs(model, files, *, services=None):
+def model_validation_inputs(model, files, *, services=None, _refresh_preimage=None):
     """Prepare native gates for this model, its effective profile and observed original bytes."""
     from .services import native_services
     services = native_services(services)
@@ -100,7 +100,7 @@ def model_validation_inputs(model, files, *, services=None):
     # these are never cached alongside immutable original-byte checks.
     external_subjects = tuple(a['id'] for a in model.artifacts
         if a['artifact_type'] in ('source', 'code_ref') or a.get('attachments'))
-    external_checks(model, services, external_subjects)
+    external_checks(model, services, external_subjects, refresh_preimage=_refresh_preimage)
 
     def dependencies(context):
         return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
@@ -180,16 +180,16 @@ def full_model_validation_options(model, gates, approvals):
                 plan_sources=model.plan_sources)
 
 
-def project_validation_report(files, *, services=None):
-    model, root, gates, approvals = project_validation_inputs(files, services=services)
+def project_validation_report(files, *, services=None, _refresh_preimage=None):
+    model, root, gates, approvals = project_validation_inputs(files, services=services, _refresh_preimage=_refresh_preimage)
     report = validate_model(model.documents, document_role_scope='full_project',
                             **full_model_validation_options(model, gates, approvals))
     return model, root, report
 
 
-def validate_project(files, *, services=None):
+def validate_project(files, *, services=None, _refresh_preimage=None):
     """Require the existing complete native gates; retain the original API."""
-    model, root, report = project_validation_report(files, services=services)
+    model, root, report = project_validation_report(files, services=services, _refresh_preimage=_refresh_preimage)
     for stage in report.data['stages']:
         if stage['status'] == 'unavailable':
             require(False, 'restore_' + stage['stage'] + '_provider_required')

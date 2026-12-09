@@ -53,6 +53,6 @@ RESULT_IDS += ('native-authoring-command-v1', 'plan-authoring-command-v1',)
 
 RESULT_IDS += ('plan-context-v1', 'plan-observation-command-v1',)
 
-RESULT_IDS += ('acceptance-read-v1', 'format-check-v1', 'native-lint-v1',
+RESULT_IDS += ('code-ref-check-v1', 'acceptance-read-v1', 'format-check-v1', 'native-lint-v1',
     'verification-coverage-v1', 'release-readiness-v1', 'proposal-authoring-v1',
     'proposal-show-v1', 'raw-import-command-v1', 'raw-import-execution-v1')

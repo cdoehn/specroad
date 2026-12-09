@@ -137,7 +137,11 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
                    expected_model_root=None, authority=None, services=None,
                    as_proposal=False, proposal_fields=None, force=False, force_reason=None, _attempt=None, _fail_on_change=False):
     from ..force import ForceRequest
+    from ..model.authoring_command_ids import LINKED_COMMANDS
+    from .code_qualification import project_code_services, refresh_preimage
     requested = ForceRequest(force, force_reason)
+    if type(intent) is dict and intent.get('command_id') in LINKED_COMMANDS:
+        services = project_code_services(root, services)
     if requested.requested:
         from .force_native import author_force
         return author_force(root, intent, actor=actor, request_id=request_id, dry_run=dry_run,
@@ -169,7 +173,13 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
     if expected_model_root is not None and model.manifest(model.artifacts, _default_scope()).sha256 != expected_model_root:
         raise AuthoringError('target_base_root_mismatch', exit_code=6)
     from ..qualification.project import validate_project
-    validate_project({**sources.snapshot.raw, **sources.receipts.payloads}, services=services)
+    preimage = None
+    if command == 'code-ref.refresh':
+        if not {'target', 'expected_revision'} <= intent.keys():
+            raise AuthoringError('guarded_code_reference_refresh_required')
+        preimage = refresh_preimage(model, intent, services)
+    validate_project({**sources.snapshot.raw, **sources.receipts.payloads}, services=services,
+                     _refresh_preimage=preimage)
     time = datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z')
     txid, planid = 'author-' + str(uuid4()), 'author-' + str(uuid4())
     policy = _execution_policy(command)

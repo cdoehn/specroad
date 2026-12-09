@@ -32225,6 +32225,25 @@
     "tests/test_github_release_sources.py::test_release_retries_only_missing_builds_and_checks_sources_before_binaries",
     "tests/test_github_release_sources.py::test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums",
     "tests/test_github_release_sources.py::test_release_tag_must_match_package_version_and_resolve_to_the_built_commit",
-    "tests/test_github_release_sources.py::test_importing_release_tools_preserves_the_callers_search_path"
+    "tests/test_github_release_sources.py::test_importing_release_tools_preserves_the_callers_search_path",
+    "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[change.batch]",
+    "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[code-ref.capture]",
+    "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[code-ref.refresh]",
+    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
+    "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation",
+    "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[change.batch]",
+    "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[code-ref.capture]",
+    "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[code-ref.refresh]",
+    "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[change.batch]",
+    "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[code-ref.capture]",
+    "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[code-ref.refresh]",
+    "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[change.batch]",
+    "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.capture]",
+    "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.check]",
+    "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.refresh]",
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[change.batch]",
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.capture]",
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.check]",
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.refresh]"
   ]
 }

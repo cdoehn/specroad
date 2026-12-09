@@ -3,7 +3,7 @@ from ..diagnostics.catalog import known_codes
 from .contracts import CommandProtocol, PositionalSpec, WorkContract
 from .registry import CommandClass, CommandSpec, EffectScope, OptionSpec, PreflightProfile
 from .results import CommandResult, OperationFailure, FailureKind
-from ..model.authoring_command_ids import COMMANDS, BASIC_COMMANDS, SPECIAL_COMMANDS, CREATE_KINDS, CREATE_FIELDS
+from ..model.authoring_command_ids import COMMANDS, BASIC_COMMANDS, SPECIAL_COMMANDS, LINKED_COMMANDS, CREATE_KINDS, CREATE_FIELDS
 
 
 def common_options():
@@ -36,6 +36,9 @@ def command(invocation):
             intent['plan_bytes'] = _read_input(invocation.arguments['plan_file'], cwd, None)
             from ..authoring.native_saved import apply_saved
             author_generic = apply_saved
+        elif name in LINKED_COMMANDS:
+            from .linked_authoring import intent as linked_intent
+            intent = linked_intent(invocation)
         elif name in SPECIAL_COMMANDS:
             fields = parse_json_object(_read_input(options['--input'], cwd, None)) if '--input' in options else {}
             if 'command_id' in fields:
@@ -103,7 +106,11 @@ def command(invocation):
             from .force_domain_result import result as force_result
             return force_result(name, result, payload={'format_version':'native-authoring-command-v1',
                 'command_id': name, 'outcome': result})
-        payload = {'format_version':'native-authoring-command-v1', 'command_id':name, 'outcome':result}
+        outcome = result
+        if name in LINKED_COMMANDS and options.get('--summary', False):
+            from .linked_authoring import compact_result
+            outcome = compact_result(intent, result)
+        payload = {'format_version':'native-authoring-command-v1', 'command_id':name, 'outcome':outcome}
         if options.get('--dry-run', False) and options.get('--fail-on-change', False) and result.get('would_change', not result.get('no_change', False)):
             from ..diagnostics import Diagnostic
             return CommandResult.failed(name, FailureKind.POLICY, complete=True, result=payload,

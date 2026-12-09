@@ -55796,6 +55796,18 @@
       "test_id": "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[block.update]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[change.batch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[code-ref.capture]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[code-ref.refresh]"
+    },
+    {
       "duration_ns": 7739247448,
       "test_id": "tests/test_force_domains.py::test_every_native_semantic_command_retains_explicit_ai_and_complete_target[document.create]"
     },
@@ -64828,6 +64840,14 @@
       "test_id": "tests/test_lifecycle_authoring_right.py::test_superseded_needs_real_incoming_acyclic_successor[outgoing-successor_required_in_final_model]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation"
+    },
+    {
       "duration_ns": 20577154,
       "test_id": "tests/test_live_status_pacing.py::test_close_flushes_final_snapshot_and_releases_owner"
     },
@@ -71748,6 +71768,18 @@
       "test_id": "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[block.update]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[change.batch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[code-ref.capture]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[code-ref.refresh]"
+    },
+    {
       "duration_ns": 3013355355,
       "test_id": "tests/test_native_authoring_cli.py::test_registered_raw_command_and_structured_dry_run_share_real_pipeline[document.create]"
     },
@@ -71858,6 +71890,18 @@
     {
       "duration_ns": 102305638,
       "test_id": "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[block.update]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[change.batch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[code-ref.capture]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_native_authoring_proposals.py::test_public_ai_authoring_refuses_direct_write_before_any_effect[code-ref.refresh]"
     },
     {
       "duration_ns": 111312703,
@@ -77036,6 +77080,22 @@
       "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[change.apply]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[change.batch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.capture]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.check]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[code-ref.refresh]"
+    },
+    {
       "duration_ns": 105116320,
       "test_id": "tests/test_plan_cli_output.py::test_every_command_early_usage_error_has_one_shared_result_and_no_writes[command.describe]"
     },
@@ -77438,6 +77498,22 @@
     {
       "duration_ns": 83364476,
       "test_id": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[change.apply]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[change.batch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.capture]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.check]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.refresh]"
     },
     {
       "duration_ns": 19251208,

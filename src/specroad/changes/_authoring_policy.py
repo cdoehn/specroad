@@ -1,7 +1,7 @@
 """Fixed normative command routing; independent of CLI/UI and analyzers."""
 from .request_ids import AuthoringError
 
-_DIRECT = frozenset({'change apply', 'format', 'artifact create', 'artifact update',
+_DIRECT = frozenset({'change apply', 'change batch', 'code-ref capture', 'code-ref refresh', 'format', 'artifact create', 'artifact update',
     'relation add', 'relation remove', 'lifecycle transition', 'document create',
     'section add', 'section move', 'section remove', 'block add', 'block update',
     'block remove', 'view create', 'evidence record', 'evidence import',

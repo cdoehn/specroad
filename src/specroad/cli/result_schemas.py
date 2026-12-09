@@ -143,6 +143,11 @@ def _fields(schema_id):
     if schema_id == 'plan-observation-command-v1':
         return _object({'format_version': {'const': schema_id},
             'command_id': {'enum': ['plan.progress','plan.coverage','plan.impact']}, 'observation': {'type': 'object'}})
+    if schema_id == 'code-ref-check-v1':
+        return _object({'format_version':{'const':schema_id}, 'id':nonempty, 'path':nonempty,
+            'revision':{'type':'integer','minimum':1}, 'state':{'enum':['current','relocated','stale','missing']},
+            'reason':_nullable(nonempty), 'diagnostics':_array(nonempty), 'new_position':_nullable({'type':'object'}),
+            'file_sha256':_nullable({'type':'string','pattern':'^[0-9a-f]{64}$'}), 'git_commit':_nullable(nonempty)})
     if schema_id == 'native-authoring-command-v1':
         from ..authoring.native_intents import COMMANDS
         return _object({'format_version': {'const': schema_id},

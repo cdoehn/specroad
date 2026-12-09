@@ -13,6 +13,8 @@ def publication_gates(model, proposal, *, services=None):
     from ..qualification.project import validate_project
     services = native_services(services)
     original = proposal.original
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(model, original, services)
     files = {**model.source_files, original.path: original.source_bytes}
     expected = {d.path: d.content for d in model.documents}
     expected[original.path] = original.source_bytes
@@ -26,7 +28,7 @@ def publication_gates(model, proposal, *, services=None):
     def check(context):
         require({d.path: d.content for d in context.documents} == expected,
                 'proposal_create_outer_target_changed', exit_code=6)
-        validate_project(files, services=actual_services)
+        validate_project(files, services=actual_services, _refresh_preimage=preimage)
         return context.result()
     def dependencies(context):
         return context.dependency_result({key: list(context.all_ids) for key in context.subjects})

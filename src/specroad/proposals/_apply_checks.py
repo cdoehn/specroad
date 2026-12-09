@@ -13,6 +13,8 @@ def gates(snapshot, original, target, after, operation, services):
     # has already happened. Persisted applied readers still need real receipts.
     read_apply_observation(after, ProposalContext(original, snapshot.model))
     expected = {d.path: d.content for d in target.documents}
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(snapshot.model, original, services)
     remainder = {p: b for p, b in target.source_files.items() if p != after.path}
 
     def dependencies(context):
@@ -26,7 +28,7 @@ def gates(snapshot, original, target, after, operation, services):
         # The old approved model proves all original controls. The complete
         # computed target proves all remaining artifacts and control histories.
         # No host callback can attest away a changed inner plan or target byte.
-        validate_project(snapshot.raw, services=services)
+        validate_project(snapshot.raw, services=services, _refresh_preimage=preimage)
         validate_project(remainder, services=services)
         return context.result()
 

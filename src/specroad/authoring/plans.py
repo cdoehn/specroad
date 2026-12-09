@@ -38,6 +38,23 @@ def _operations(command_id, operations):
         if type(operations) not in (list, tuple):
             raise AuthoringError('explicit_operation_sequence_required')
         return [ChangeOperation(value).data for value in operations]
+    if command_id in ('code-ref.capture', 'code-ref.refresh', 'change.batch'):
+        if type(operations) not in (list, tuple) or not operations:
+            raise AuthoringError('nonempty_batch_required')
+        values = [ChangeOperation(op).data for op in operations]
+        if command_id == 'change.batch':
+            valid = all(op['op'] in ('create', 'update', 'relation_add', 'relation_remove') for op in values)
+        elif command_id == 'code-ref.refresh':
+            from .code_links import is_refresh
+            valid = len(values) == 1 and is_refresh(values[0])
+        else:
+            first = values[0]
+            valid = (first['op'] == 'create' and first['artifact']['artifact_type'] == 'code_ref'
+                     and all(op['op'] == 'relation_add' and op['relation']['target'] == first['artifact']['id']
+                             for op in values[1:]))
+        if not valid:
+            raise AuthoringError('authoring_command_operation_mismatch')
+        return values
     if command_id == 'format':
         if type(operations) not in (list, tuple) or not operations:
             raise AuthoringError('format_current_scope_required')

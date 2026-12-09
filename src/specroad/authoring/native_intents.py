@@ -13,6 +13,17 @@ from ..model.authoring_command_ids import COMMANDS, BASIC_COMMANDS, SPECIAL_COMM
 
 def compile_intent(intent, sources, actor, time, *, recorded=None):
     command = intent['command_id']
+    if command == 'change.batch':
+        from .compact_batch import compile_batch
+        if set(intent) != {'command_id','operations'}:
+            raise AuthoringError('batch_operations_document_required')
+        return compile_batch(intent['operations'], sources, actor, time, recorded=recorded)
+    if command == 'code-ref.capture':
+        from .code_links import capture
+        return capture(intent, sources, actor, time, recorded)
+    if command == 'code-ref.refresh':
+        from .code_links import refresh
+        return refresh(intent, sources, recorded)
     if command == 'format':
         from .formatting import compile_intent as compile_format
         return compile_format(intent, sources, recorded=recorded)
@@ -100,7 +111,8 @@ def compile_intent(intent, sources, actor, time, *, recorded=None):
 
 
 def _artifact(sources, identity):
-    result = next((v for v in sources.model.artifacts if v['id'] == identity), None)
+    result = (sources.artifacts_by_id.get(identity) if hasattr(sources, 'artifacts_by_id') else
+              next((v for v in sources.model.artifacts if v['id'] == identity), None))
     if result is None:
         raise AuthoringError('authoring_target_missing', exit_code=3)
     if result['artifact_type'] in ('implementation_plan', 'plan_entry'):

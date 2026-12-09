@@ -60,6 +60,10 @@ def new_entry_fields():
 
 def example(root, command):
     name = command.command_id
+    from specroad.model.authoring_command_ids import LINKED_COMMANDS
+    if name in LINKED_COMMANDS:
+        from support.linked_authoring import example as linked_example
+        return linked_example(root, command)
     from specroad.authoring.native_intents import SPECIAL_COMMANDS
     if name in SPECIAL_COMMANDS:
         if name in ('evidence.record', 'evidence.import') and root.exists():

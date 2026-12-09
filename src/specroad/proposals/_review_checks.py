@@ -103,6 +103,8 @@ def _gates(snapshot, original, after, operation, actor, planned_at, services):
     qualified_services = _extended_services(snapshot, original, after, operation,
                                             actor, planned_at, services)
     files = {**snapshot.raw, after.path: after.source_bytes}
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(snapshot.model, original, services)
     expected_documents = {d.path: (after.source_bytes if d.path == after.path else d.content)
                           for d in snapshot.model.documents}
 
@@ -114,7 +116,7 @@ def _gates(snapshot, original, after, operation, actor, planned_at, services):
                 'proposal_review_target_changed', exit_code=6)
         # No positive-result cache: source/review providers can change between
         # native writer gates, including the post-publication target check.
-        validate_project(files, services=qualified_services)
+        validate_project(files, services=qualified_services, _refresh_preimage=preimage)
         return context.result()
 
     return tuple(ModelGate(name, 'proposal-review-start-native-v1', dependencies, check,

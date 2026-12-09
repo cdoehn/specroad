@@ -102,6 +102,10 @@ def command_example_inputs(root, command):
         from support.native_plan_authoring import example
         yield example(root, command)
         return
+    if command.command_id == 'code-ref.check':
+        from support.linked_authoring import example as linked_example
+        yield linked_example(root, command)
+        return
     if command.command_id == 'plan.context':
         from support.plan_coverage import requirement, project
         req = requirement(1)

@@ -41,7 +41,10 @@ def _isolated(snapshot, original, workspace, report, services):
     report['target_sources_sha256'] = actual.model._sources_sha256
     from ..changes.plan_impact import file_impacts
     report.update(file_impacts(private.model.source_files, actual.model.source_files, mode='expected'))
-    basis = _qualify(_specification_files(private.model, private.raw), report['checks'], 'basis', services)
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(private.model, original, services)
+    basis = _qualify(_specification_files(private.model, private.raw), report['checks'], 'basis', services,
+                     refresh_preimage=preimage)
     final = _qualify(_specification_files(actual.model, actual.raw), report['checks'], 'target', services)
     _services(basis, final, report)
     workspace.verify()

@@ -14,9 +14,9 @@ def _specification_files(model, files):
     return {p: raw for p, raw in files.items() if p not in excluded}
 
 
-def _qualify(files, checks, side, services):
+def _qualify(files, checks, side, services, *, refresh_preimage=None):
     from ..qualification.project import project_validation_report
-    model, _, report = project_validation_report(files, services=services)
+    model, _, report = project_validation_report(files, services=services, _refresh_preimage=refresh_preimage)
     checks.setdefault('validation', {})[side] = report.data
     for stage in report.data['stages']:
         require(stage['status'] != 'unavailable', 'proposal_' + stage['stage'] + '_provider_required')

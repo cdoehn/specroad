@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
+  "specification_sha256": "0ff2648b3686a8f94ab16cc95756a7faf3171897412f802d7b082df387750d9e",
   "steps": [
     "Persist target assessment and live publication preflight in separate calls; inspect exact project bytes and retained Work identities.",
     "Publish all original operations with the native writer and inspect the durable transaction/request receipts; replay their identical result without another writer.",

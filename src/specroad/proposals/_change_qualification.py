@@ -12,6 +12,8 @@ from .values import require
 def _gates(model, revision, services):
     from ..qualification.project import validate_project
     before, after = revision.before, revision.after
+    from ..authoring.code_qualification import proposal_refresh_preimage
+    preimage = proposal_refresh_preimage(model, after, services)
     files = {**model.source_files, after.path: after.source_bytes}
     expected = {d.path: (after.source_bytes if d.path == after.path else d.content)
                 for d in model.documents}
@@ -35,7 +37,7 @@ def _gates(model, revision, services):
     def check(context):
         require({d.path: d.content for d in context.documents} == expected,
                 'proposal_change_outer_target_changed', exit_code=6)
-        validate_project(files, services=selected)
+        validate_project(files, services=selected, _refresh_preimage=preimage)
         return context.result()
 
     def dependencies(context):

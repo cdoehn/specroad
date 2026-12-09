@@ -34,7 +34,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
+  "specification_sha256": "0ff2648b3686a8f94ab16cc95756a7faf3171897412f802d7b082df387750d9e",
   "steps": [
     "Execute the native selected gate, assemble its case inventory and verify exact original report bindings and no release claim.",
     "Prepare byte-bound build/fixture inputs; preserve each original measured phase and reject changed, incomplete or incomparable inputs."

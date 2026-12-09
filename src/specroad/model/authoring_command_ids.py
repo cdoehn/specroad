@@ -3,7 +3,8 @@ PROPOSAL_COMMANDS = ('proposal.create', 'proposal.change.add', 'proposal.change.
                      'proposal.change.remove', 'proposal.change.move')
 BASIC_COMMANDS = ('artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove')
 SPECIAL_COMMANDS = ('view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import')
-COMMANDS = ('format',) + BASIC_COMMANDS + SPECIAL_COMMANDS
+LINKED_COMMANDS = ('code-ref.capture', 'code-ref.refresh', 'change.batch')
+COMMANDS = ('format',) + BASIC_COMMANDS + SPECIAL_COMMANDS + LINKED_COMMANDS
 CREATE_KINDS = ('assumption', 'capability', 'code_ref', 'component', 'configuration', 'content_block', 'decision', 'document', 'goal', 'interface', 'issue', 'milestone', 'need', 'release', 'requirement', 'risk', 'scenario', 'section', 'source', 'task', 'term', 'test', 'verification', 'view')
 CREATE_FIELDS = (
     'acceptance_rationale',

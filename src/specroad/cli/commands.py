@@ -483,6 +483,8 @@ def builtin_registry() -> CommandRegistry:
     commands += context_commands()
     from .native_authoring import commands as native_authoring_commands
     commands += native_authoring_commands()
+    from .linked_authoring import commands as linked_commands
+    commands += linked_commands()
     from .document_commands import read_commands
     from .metadata_commands import metadata_commands
     commands += read_commands()

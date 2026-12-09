@@ -69,7 +69,7 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Operationen eines Change Plans MÜSSEN in deklarierter Reihenfolge gegen den jeweils vorherigen Zwischenstand ausgewertet werden.",
+    "requirement_contract": "Operationen eines Change Plans MÜSSEN in deklarierter Reihenfolge gegen den jeweils vorherigen Zwischenstand ausgewertet werden. Der kompakte CLI-Batch nach X.14.1 MUSS lokale Artefaktverweise auflösen und die gesamte Folge atomar planen.",
     "scope": "Ordered in-memory field candidates and fail-stop execution only. No metadata advancement, live file checks, specialized lifecycle/evidence/control planners, final target-model validation, declared final-root verification or publication. PLAN-AUTHORING-798 adds the complete assigned 21.c native raw/public integration, physical plan-carrier writes, complete target qualification and historical identity binding; original normal-mode oracles remain mandatory."
   },
   "preconditions": [
@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5d6269c1aeb87464123b577eccecf4506f435298c359013a65d9f1df9f64860d",
+  "specification_sha256": "0ff2648b3686a8f94ab16cc95756a7faf3171897412f802d7b082df387750d9e",
   "steps": [
     "Evaluate create/update/relation-add/relation-remove operations in their array order on intermediate private states; inspect folded candidates and instrument that no later operation executes after failure.",
     "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev."
@@ -96,6 +96,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0239",
   "test_ids": [
+    "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation",
     "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry",
     "tests/test_native_authoring_cli.py::test_raw_option_order_is_preserved_through_registry_execute",
     "tests/test_native_authoring_cli.py::test_registered_cli_never_treats_actor_label_as_authority",
