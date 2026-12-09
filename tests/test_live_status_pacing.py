@@ -18,7 +18,7 @@ def live_status(tmp_path, monkeypatch):
     pool.owner = Owner(root, {'host': 1}, {'host': 1}, home=home)
     node = Node('gw0')
     sched = SimpleNamespace(collection=['a', 'b'], node2pending={node: [0, 1]},
-        reclaimed={}, has_pending=False, denies_reclaimed=lambda *args: False)
+        reclaimed={}, pending=[], denies_reclaimed=lambda *args: False)
     pool.ds = SimpleNamespace(sched=sched, _active_nodes={node}, shuttingdown=False, shouldstop=False)
     try:
         yield pool, node, clock, root, home

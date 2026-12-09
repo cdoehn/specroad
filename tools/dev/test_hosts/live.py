@@ -152,9 +152,13 @@ class LivePool:
             # Only globally assignable originals justify replenishing workers.
             # A donor whose unstarted tail was returned still occupies its host
             # until its current attempt ends; another host can take the tail.
-            if sched.has_pending and (not getattr(self.moves, 'speculative', False)
-                    or self.moves.waiting() and bool(sched.pending)):
-                for _ in range(max(0, missing)):
+            if missing > 0 and sched.pending and (not getattr(self.moves, 'speculative', False)
+                    or self.moves.waiting()):
+                # A worker still collecting can take one original when it
+                # becomes ready. Repeated ticks must not fund that slot twice.
+                collecting = sum(node not in sched.node2collection
+                                 for node in self.ds._active_nodes if self.eligible(node))
+                for _ in range(min(missing, len(sched.pending) - collecting)):
                     template = next(r for r in self.rows.values() if r['host'] == host)
                     spec = execnet.XSpec(template['spec'])
                     # NodeManager rebuilds specs lacking this execmodel from

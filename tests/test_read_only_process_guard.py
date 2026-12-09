@@ -3,6 +3,7 @@ import builtins
 import errno
 import io
 import os
+from pathlib import Path
 import socket
 import subprocess
 import sys
@@ -131,6 +132,23 @@ def test_write_swallowed_after_successful_worker_is_still_reported(tmp_path):
             except AssertionError:
                 pass
     assert len(attempts) == 1 and inventory(tmp_path) == before
+
+
+def test_guard_intercepts_the_path_opener_even_if_it_cached_io_open(tmp_path, monkeypatch):
+    target = tmp_path / 'forbidden'
+    cached = io.open
+
+    def open_path(path, *args, **kwargs):
+        return cached(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', open_path)
+    with pytest.raises(AssertionError, match='swallowed'):
+        with no_write_attempts() as attempts:
+            with pytest.raises(AssertionError, match='Unexpected write'):
+                with target.open('wb') as stream:
+                    stream.write(b'forbidden')
+    assert len(attempts) == 1 and not target.exists()
+    assert Path.open is open_path
 
 
 def test_null_device_write_open_requires_process_permission():

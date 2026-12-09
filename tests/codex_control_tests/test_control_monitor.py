@@ -1,6 +1,8 @@
 """Monitor data contracts; no terminal layout or prose assertions."""
 import json
+from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, unquote, urlsplit
 from specroad_control import monitor_data
 from specroad_control.errors import ControlError
 from specroad_control.local import Paths, json_write
@@ -65,7 +67,16 @@ class MonitorDataTests(AutomationCase):
         native = monitor_history.sqlite3.connect
         with patch.object(monitor_history.sqlite3, 'connect', wraps=native) as opened:
             value = monitor_history.history(self.paths, self.config)
-        self.assertEqual(opened.call_args.args, (':memory:',))
+        self.assertEqual(opened.call_count, 1)
+        name, = opened.call_args.args
+        if name != ':memory:':
+            uri = urlsplit(name)
+            image = Path(unquote(uri.path))
+            self.assertTrue(opened.call_args.kwargs['uri'])
+            self.assertEqual(uri.scheme, 'file')
+            self.assertEqual(parse_qs(uri.query), {'mode': ['ro'], 'immutable': ['1']})
+            self.assertEqual(image.parent, Path('/dev/shm'))
+            self.assertFalse(image.exists())
         self.assertEqual(value['clarification_budgets']['remaining'], 2)
         self.assertEqual(value['job']['sha'], self.seed['sha256'])
         self.assertEqual((self.paths.state/'automation.sqlite3').read_bytes(), before)

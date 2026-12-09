@@ -1,4 +1,5 @@
 """One source-owned target identity across document reference projections."""
+import gc
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
 from hashlib import sha256
@@ -105,6 +106,8 @@ def test_owned_snapshot_resolution_neither_reopens_nor_changes_supplied_files(tm
     supplied = model(referenced_documents()); root = tmp_path / 'project'
     for name, raw in supplied.source_files.items():
         path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(raw)
+    # Finish unrelated temporary-directory finalizers before the global write guard.
+    gc.collect()
     before = inventory(root)
     with no_write_attempts(): result = resolve_artifact_reference(supplied, ref('BLOCK'))
     assert inventory(root) == before

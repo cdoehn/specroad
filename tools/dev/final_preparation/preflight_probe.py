@@ -59,11 +59,19 @@ def observe_accesses(root, events):
             if native in capabilities:
                 capabilities.add(wrapper)
                 advertised.append((capabilities, wrapper))
+    # On Python 3.10 Path.open uses an accessor captured at import. On
+    # later versions it goes through the instrumented io.open exactly once.
+    cached_path_opener = hasattr(Path, '_accessor')
+    native_path_open = Path.open
+    if cached_path_opener:
+        Path.open = stream(native_path_open)
     os.open=opening;builtins.open=stream(native_builtin);io.open=stream(native_io)
     os.scandir=scan;os.listdir=listing
     try:
         yield
     finally:
+        if cached_path_opener:
+            Path.open = native_path_open
         os.open=native_open;builtins.open=native_builtin;io.open=native_io
         os.scandir=native_scan;os.listdir=native_list
         for capabilities, wrapper in advertised:

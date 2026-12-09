@@ -135,8 +135,9 @@ class HandoffRebaseGuardTests(RebaseCase):
     {'repository_path': '/another/apply'}, {'patch_sha256': '1'*64},
 ])
 def test_rejection_proof_refuses_unproven_native_outcomes(changed):
-    case = RebaseCase('runTest'); case.setUp()
+    case = RebaseCase('runTest')
     try:
+        case.setUp()
         case.dispatch(); refused = case.refusal()
         value = {**refused, **changed}
         with pytest.raises((ControlError, ValueError)):

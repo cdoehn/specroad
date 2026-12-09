@@ -30,7 +30,8 @@ def starting_pool(tmp_path):
         return Node(spec.id)
 
     sched = SimpleNamespace(collection=['a', 'b'], pending=[1],
-        reclaimed=set(), has_pending=True, node2pending={node: [0, 1]},
+        reclaimed=set(), has_pending=True, node2pending={node: [0]},
+        node2collection={node: ['a', 'b']},
         denies_reclaimed=lambda *args: False, check_schedule=lambda: scheduled.append(True))
     pool.ds = SimpleNamespace(sched=sched, _active_nodes={node},
         shuttingdown=False, shouldstop=False, queue=Queue(),
@@ -39,6 +40,23 @@ def starting_pool(tmp_path):
         yield pool, node, failure, launches, scheduled
     finally:
         pool.close()
+
+
+def test_workers_only_launch_for_unassigned_tests(starting_pool):
+    pool, worker, _, launches, _ = starting_pool
+    sched = pool.ds.sched
+    sched.pending.clear()
+    sched.node2pending[worker] = [0, 1]
+    pool.reconcile()
+    assert not launches and pool.ds._active_nodes == {worker}
+
+    # The worker finishes its predecessor and returns one unstarted item.
+    pool.ds._active_nodes.remove(worker)
+    sched.node2pending.pop(worker)
+    sched.pending.append(1)
+    pool.reconcile()
+    pool.reconcile()  # gw1 is still collecting
+    assert launches == ['gw1'] and sched.pending == [1]
 
 
 @pytest.mark.parametrize('failure_kind', ['handshake', 'eof', 'disk', 'contract'])
@@ -61,7 +79,7 @@ def test_replacement_failure_stops_gate_without_replaying_attempts(starting_pool
     assert pool.ds._active_nodes == {node}
     assert pool.grants == {'retired': old_grants} and not pool.active
     assert pool.ds.sched.pending == [1]
-    assert pool.ds.sched.node2pending == {node: [0, 1]}
+    assert pool.ds.sched.node2pending == {node: [0]}
     # Even before xdist processes its shutdown, a second reconciliation must
     # not launch another interpreter or silently replay selected work.
     pool.reconcile()

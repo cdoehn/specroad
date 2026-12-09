@@ -7,6 +7,7 @@ import sqlite3
 import stat
 import time
 from .errors import ControlError
+from .sqlite_image import image_bytes
 from .retry_ledger import RetryHistory
 from .recovery_ledger import RecoveryHistory
 from .wait_ledger import WaitHistory
@@ -52,8 +53,8 @@ class Ledger(RetryHistory, RecoveryHistory, WaitHistory, DecisionHistory):
                 memory.execute("INSERT INTO jobs VALUES(?,?,?,'ready',NULL,NULL,?)",
                                (initial["run_id"], initial["sha256"], json.dumps(initial), time.time()))
                 memory.commit()
-                data = memory.serialize()
-            except (sqlite3.Error, AttributeError):
+                data = image_bytes(memory, path.parent)
+            except (sqlite3.Error, OSError):
                 raise ControlError("state_initialization_failed", "Initial state could not be built; no history was replaced.") from None
             finally:
                 memory.close()

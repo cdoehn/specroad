@@ -4,6 +4,7 @@ import sqlite3
 import stat
 import time
 from .errors import ControlError
+from .sqlite_image import open_image
 from .local import outside
 from .job_contract import scope
 
@@ -31,35 +32,36 @@ def history(paths, config):
         if signature(before) != signature(after) or len(raw) != before.st_size:
             raise ControlError('history_busy', 'History changed during the read.')
     quiet()
-    db = sqlite3.connect(':memory:')
     deadline = time.monotonic()+0.2
     try:
-        db.deserialize(raw)
-        db.row_factory = sqlite3.Row
-        db.execute('PRAGMA trusted_schema=OFF')
-        db.execute('PRAGMA query_only=ON')
-        db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
-        meta = db.execute('SELECT version,scope,current FROM meta WHERE id=1').fetchone()
-        if meta is None or meta['version'] != 1 or meta['scope'] != scope(config):
-            raise ControlError('ledger_scope_mismatch', 'History belongs to another configuration.')
-        job = db.execute('SELECT run_id,sha,stage,patch_sha,error,updated FROM jobs WHERE run_id=?',
-                         (meta['current'],)).fetchone()
-        if job is None:
-            raise ControlError('history_unavailable', 'No current job is present.')
-        known = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' LIMIT 128")}
-        report = {'observed_at': time.time(), 'evidence': 'unverified_snapshot', 'job': dict(job), 'receipts': {}}
-        for table, fields in (('request_contracts', 'version,allowed,output_kind'),
-                              ('clarification_budgets', 'maximum,remaining'),
-                              ('clarification_continuations', 'pending')):
-            if table in known:
-                row = db.execute('SELECT '+fields+' FROM '+table+' WHERE sha=?', (job['sha'],)).fetchone()
-                report[table] = dict(row) if row else None
-        for table in RECEIPTS:
-            if table in known:
-                report['receipts'][table] = [dict(row) for row in db.execute(
-                    'SELECT source_sha,state FROM '+table+' ORDER BY rowid DESC LIMIT 8')]
-        return report
-    except (sqlite3.Error, AttributeError, ValueError):
+        with open_image(raw) as db:
+            return _read_report(db, config, deadline)
+    except (sqlite3.Error, OSError, ValueError):
         raise ControlError('history_unavailable', 'History could not be inspected within its read budget.') from None
-    finally:
-        db.close()
+
+
+def _read_report(db, config, deadline):
+    db.row_factory = sqlite3.Row
+    db.execute('PRAGMA trusted_schema=OFF')
+    db.execute('PRAGMA query_only=ON')
+    db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+    meta = db.execute('SELECT version,scope,current FROM meta WHERE id=1').fetchone()
+    if meta is None or meta['version'] != 1 or meta['scope'] != scope(config):
+        raise ControlError('ledger_scope_mismatch', 'History belongs to another configuration.')
+    job = db.execute('SELECT run_id,sha,stage,patch_sha,error,updated FROM jobs WHERE run_id=?',
+                     (meta['current'],)).fetchone()
+    if job is None:
+        raise ControlError('history_unavailable', 'No current job is present.')
+    known = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' LIMIT 128")}
+    report = {'observed_at': time.time(), 'evidence': 'unverified_snapshot', 'job': dict(job), 'receipts': {}}
+    for table, fields in (('request_contracts', 'version,allowed,output_kind'),
+                          ('clarification_budgets', 'maximum,remaining'),
+                          ('clarification_continuations', 'pending')):
+        if table in known:
+            row = db.execute('SELECT '+fields+' FROM '+table+' WHERE sha=?', (job['sha'],)).fetchone()
+            report[table] = dict(row) if row else None
+    for table in RECEIPTS:
+        if table in known:
+            report['receipts'][table] = [dict(row) for row in db.execute(
+                'SELECT source_sha,state FROM '+table+' ORDER BY rowid DESC LIMIT 8')]
+    return report

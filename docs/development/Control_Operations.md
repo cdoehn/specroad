@@ -74,6 +74,10 @@ und öffnet keine schreibende SQLite-Verbindung.
 
 Budget, aktueller Job und die letzten Statuswerte von Acceptance-, Reconcile-
 und Freigabereceipts werden zusätzlich aus einer begrenzten Speicherkopie der
-Historie gelesen. Offene SQLite-Journale, geänderte Bytes oder ein überschrittenes
+Historie gelesen. Auf Python 3.10 verwendet der Linux-Monitor dafür eine private
+Kopie auf einem RAM-Dateisystem unter `/dev/shm`. Er öffnet sie schreibgeschützt
+und entfernt ihren Dateinamen vor der Abfrage. Ist dort kein RAM-Dateisystem
+verfügbar, meldet der Monitor einen Quellenfehler. Offene SQLite-Journale,
+geänderte Bytes oder ein überschrittenes
 Lesebudget ergeben einen Quellenfehler. Die Anzeige erteilt daraus keine neue
 Freigabe und verbindet SQLite niemals mit der Originaldatei.

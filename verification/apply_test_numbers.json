@@ -32250,6 +32250,11 @@
     "tests/test_linked_authoring_right.py::test_pinned_file_uses_git_bytes_and_survives_working_file_removal",
     "tests/test_linked_authoring_right.py::test_source_recheck_detects_changed_bytes_even_with_same_file_length",
     "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision",
-    "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it"
+    "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it",
+    "tests/codex_control_tests/test_sqlite_image.py::test_backup_only_image_preserves_committed_rows_and_closes_private_files",
+    "tests/codex_control_tests/test_sqlite_image.py::test_backup_only_monitor_refuses_disk_before_writing_history",
+    "tests/test_live_worker_start_failure.py::test_workers_only_launch_for_unassigned_tests",
+    "tests/test_low_resource_probe_access.py::test_probe_counts_one_access_through_a_cached_path_opener",
+    "tests/test_read_only_process_guard.py::test_guard_intercepts_the_path_opener_even_if_it_cached_io_open"
   ]
 }

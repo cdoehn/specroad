@@ -92,6 +92,8 @@ def no_write_attempts(*, allow_subprocess=False):
     with ExitStack() as stack:
         stack.enter_context(patch.object(builtins, "open", checked(open_builtin)))
         stack.enter_context(patch.object(io, "open", checked(open_io)))
+        # Path.open on 3.10 can use an opener cached before the guard began.
+        stack.enter_context(patch.object(Path, "open", checked(Path.open)))
         stack.enter_context(patch.object(os, "open", os_open))
         for name in ("mkdir", "makedirs", "unlink", "remove", "rename", "replace", "rmdir", "chmod", "truncate", "utime", "symlink", "link", "system"):
             stack.enter_context(patch.object(os, name, forbid))
