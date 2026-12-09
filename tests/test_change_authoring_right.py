@@ -91,8 +91,14 @@ def test_same_saved_plan_formatting_retains_semantic_authoring_binding():
 @pytest.mark.parametrize('kind',['ai','ci','tool'])
 @pytest.mark.parametrize('command',['relation review','proposal review'])
 def test_nonhuman_review_is_not_enabled_by_proposal_flag(kind,command):
-    with pytest.raises(AuthoringError) as e:request(actor=actor(kind),command_id=command,as_proposal=True)
-    assert e.value.exit_code==7
+    with pytest.raises(AuthoringError) as error:
+        request(actor=actor(kind), command_id=command, as_proposal=True)
+
+    if command == 'proposal review' and kind == 'ai':
+        expected = (2, 'as_proposal_not_applicable', '/as_proposal')
+    else:
+        expected = (7, 'human_review_required', '/actor')
+    assert (error.value.exit_code, error.value.reason, error.value.pointer) == expected
 
 
 @pytest.mark.parametrize('command',['proposal change update','proposal change remove','proposal change move'])

@@ -63,6 +63,8 @@ class ForceSources:
         return allocated.identity
 
     def verify_current(self):
+        if self.native is not None:
+            self.native.code_inputs.verify()
         from ..changes._lock_files import LockFiles
         from ..changes._schema_transition_io import project_files
         from ..bundles._receipts import receipt_path

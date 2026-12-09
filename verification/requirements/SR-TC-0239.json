@@ -97,6 +97,8 @@
   "test_case_id": "SR-TC-0239",
   "test_ids": [
     "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation",
+    "tests/test_linked_authoring_right.py::test_ai_batch_summary_and_replay_bind_one_isolated_draft",
+    "tests/test_linked_authoring_right.py::test_late_unknown_alias_rolls_back_and_names_the_row",
     "tests/test_native_authoring_cli.py::test_raw_create_update_lifecycle_and_relation_effects_with_retry",
     "tests/test_native_authoring_cli.py::test_raw_option_order_is_preserved_through_registry_execute",
     "tests/test_native_authoring_cli.py::test_registered_cli_never_treats_actor_label_as_authority",

@@ -32244,6 +32244,12 @@
     "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[change.batch]",
     "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.capture]",
     "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.check]",
-    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.refresh]"
+    "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters[code-ref.refresh]",
+    "tests/test_linked_authoring_right.py::test_ai_batch_summary_and_replay_bind_one_isolated_draft",
+    "tests/test_linked_authoring_right.py::test_late_unknown_alias_rolls_back_and_names_the_row",
+    "tests/test_linked_authoring_right.py::test_pinned_file_uses_git_bytes_and_survives_working_file_removal",
+    "tests/test_linked_authoring_right.py::test_source_recheck_detects_changed_bytes_even_with_same_file_length",
+    "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision",
+    "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it"
   ]
 }

@@ -231,6 +231,8 @@
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[three-matches-text]",
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-line_range]",
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-text]",
-    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities"
+    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
+    "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision",
+    "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it"
   ]
 }

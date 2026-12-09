@@ -340,6 +340,7 @@
     "tests/test_code_reference_state_right.py::test_text_extent_and_normalization_preserve_distinct_stale_reasons[text-truncated]",
     "tests/test_code_reference_state_right.py::test_text_extent_and_normalization_preserve_distinct_stale_reasons[text-unicode]",
     "tests/test_code_reference_state_right.py::test_user_body_file_not_found_remains_an_error_in_optional_guard",
-    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities"
+    "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
+    "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision"
   ]
 }

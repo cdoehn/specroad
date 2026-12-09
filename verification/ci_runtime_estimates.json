@@ -64848,6 +64848,30 @@
       "test_id": "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_ai_batch_summary_and_replay_bind_one_isolated_draft"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_late_unknown_alias_rolls_back_and_names_the_row"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_pinned_file_uses_git_bytes_and_survives_working_file_removal"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_source_recheck_detects_changed_bytes_even_with_same_file_length"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it"
+    },
+    {
       "duration_ns": 20577154,
       "test_id": "tests/test_live_status_pacing.py::test_close_flushes_final_snapshot_and_releases_owner"
     },

@@ -48,10 +48,8 @@ def _operations(command_id, operations):
             from .code_links import is_refresh
             valid = len(values) == 1 and is_refresh(values[0])
         else:
-            first = values[0]
-            valid = (first['op'] == 'create' and first['artifact']['artifact_type'] == 'code_ref'
-                     and all(op['op'] == 'relation_add' and op['relation']['target'] == first['artifact']['id']
-                             for op in values[1:]))
+            from .code_links import is_capture
+            valid = is_capture(values)
         if not valid:
             raise AuthoringError('authoring_command_operation_mismatch')
         return values

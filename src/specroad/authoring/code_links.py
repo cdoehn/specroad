@@ -22,6 +22,8 @@ def observe(project, target, git_commit=None):
     record = _record(project, target)
     reader = code_reader(project.boundary, record.data, git_commit)
     report = assess_code_reference(reader, record).data
+    if _record(project, target).source_bytes != record.source_bytes:
+        raise AuthoringError('code_reference_record_changed', exit_code=6)
     return record.data, report
 
 
@@ -45,8 +47,19 @@ def _selection(raw, start, end, encoding):
                 selection_sha256=selection_digest(selection_utf8(text[left:right])))
 
 
+_LINK_TYPES = {'requirement': 'implemented_by', 'verification': 'references', 'test': 'references'}
 _REFRESH_PATHS = {'/file_sha256', '/selection_sha256', '/git_commit', '/git_blob',
                   '/encoding', '/start_line', '/end_line', '/anchor', '/start_byte', '/byte_count'}
+
+
+def is_capture(operations):
+    first, *links = operations
+    if first['op'] != 'create' or first['artifact']['artifact_type'] != 'code_ref':
+        return False
+    target = first['artifact']['id']
+    return all(op['op'] == 'relation_add' and op['relation']['target'] == target
+               and _LINK_TYPES.get(_reference(op['source'], '/source').artifact_type) == op['relation']['type']
+               for op in links)
 
 
 def is_refresh(operation):
@@ -74,6 +87,8 @@ def capture(intent, sources, actor, time, recorded):
         else:
             raw, fields['git_commit'], fields['git_blob'] = read_git_source(reader, fields)
         fields['file_sha256'] = sha256(raw).hexdigest()
+        if commit is None:
+            sources.code_inputs.bind(path, fields['file_sha256'])
         if ranged:
             fields.update(_selection(raw, intent.get('start_line'), intent.get('end_line'), 'utf-8'))
     else:
@@ -93,11 +108,11 @@ def capture(intent, sources, actor, time, recorded):
     seen = set()
     for source in links:
         kind = _reference(source, '/links').artifact_type
-        if kind not in ('requirement', 'verification', 'test') or source in seen:
+        if kind not in _LINK_TYPES or source in seen:
             raise AuthoringError('invalid_or_duplicate_code_reference_link', pointer='/links')
         seen.add(source)
         rows.append(dict(command_id='relation.add', source=source, target='@ref',
-                         type='implemented_by' if kind == 'requirement' else 'references'))
+                         type=_LINK_TYPES[kind]))
     return compile_batch(rows, sources, actor, time, recorded=recorded)
 
 
@@ -169,6 +184,8 @@ def refresh(intent, sources, recorded):
     if set(intent) - allowed or not {'target','expected_revision'} <= intent.keys():
         raise AuthoringError('guarded_code_reference_refresh_required')
     target, revision = intent['target'], intent['expected_revision']
+    if type(revision) is not int or revision < 1:
+        raise AuthoringError('positive_code_reference_revision_required', pointer='/expected_revision')
     if recorded is not None:
         if len(recorded) != 1 or recorded[0].get('op') != 'update':
             raise AuthoringError('request_operations_conflict', exit_code=6)
@@ -178,6 +195,10 @@ def refresh(intent, sources, recorded):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         return recorded
     value, report = observe(sources.source, target, intent.get('git_commit'))
+    if value['revision'] != revision:
+        raise AuthoringError('code_reference_revision_changed', pointer='/expected_revision', exit_code=6)
     reader = code_reader(sources.source.boundary, value, intent.get('git_commit'))
     operation = observed_refresh(value, report, reader, intent)
+    if report['source_kind'] == 'file':
+        sources.code_inputs.bind(value['path'], report['source']['file_sha256'])
     return [operation]

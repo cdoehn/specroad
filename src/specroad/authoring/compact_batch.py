@@ -15,17 +15,20 @@ def _rows(row, aliases):
         raise AuthoringError('batch_operation_required')
     row = dict(row)
     action = row['command_id']
+    named = 'as' in row
     alias = row.pop('as', None)
-    if 'as' in row or alias is not None and (action != 'artifact.create' or type(alias) is not str
+    if named and (action != 'artifact.create' or type(alias) is not str
             or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', alias) or alias in aliases):
         raise AuthoringError('invalid_or_duplicate_batch_alias', pointer='/as')
     for key in ('source', 'target'):
         value = row.get(key)
+        if key in row and type(value) is not str:
+            raise AuthoringError('artifact_reference_required', pointer='/' + key)
         if isinstance(value, str) and value.startswith('@'):
             if value[1:] not in aliases:
                 raise AuthoringError('unknown_batch_alias', pointer='/' + key)
             row[key] = aliases[value[1:]]
-    if action == 'artifact.update' and 'options' in row:
+    if action == 'artifact.update' and ('options' in row or 'patch' not in row):
         raise AuthoringError('batch_json_patch_required', pointer='/patch')
     if action != 'relation.replace':
         return alias, [row]

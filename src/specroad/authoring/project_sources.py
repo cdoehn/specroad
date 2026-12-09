@@ -60,6 +60,8 @@ class AuthoringSources:
         self.snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
                                            include_plan_sources=True)
         self.source = self.snapshot.source
+        from .code_inputs import CodeInputs
+        self.code_inputs = CodeInputs(self.source.boundary)
         self.marker = _previous_manifest(self.source)
         self.receipts = ReceiptSnapshot(self.source, imported_manifest=self.marker)
         self.archive_paths = _archive_paths(self.source)
@@ -122,6 +124,7 @@ class AuthoringSources:
     def verify_history(self, *, transaction_id=None, request_id=None, new_archives=None,
                        normalized_configuration=None):
         """Allow only this writer's new receipts and exact normalization bytes."""
+        self.code_inputs.verify()
         source = self._history_source(normalized_configuration)
         current_archives = set(_archive_paths(source))
         new_archives = {} if new_archives is None else dict(new_archives)
