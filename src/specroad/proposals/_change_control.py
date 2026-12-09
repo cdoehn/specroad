@@ -39,6 +39,7 @@ def change_record(operation):
             'proposal_changed_ids_invalid')
     for identity in ids:
         change_id(identity)
+    require(len(set(ids)) == len(ids), 'proposal_changed_ids_invalid')
     return proposal
 
 

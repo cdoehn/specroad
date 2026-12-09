@@ -92,11 +92,18 @@ def proposal_create_schema():
 
 
 def proposal_change_schema():
-    return obj({'op': {'const': 'proposal_change'}, 'target': text(),
+    schema = obj({'op': {'const': 'proposal_change'}, 'target': text(),
         'expected_revision': revision(), 'expected_sha256': digest(),
         'action': {'enum': ['add', 'add-batch', 'update', 'remove', 'move']},
-        'changed_change_ids': {'type': 'array', 'items': text()},
+        'changed_change_ids': {'type': 'array', 'items': text(), 'uniqueItems': True},
         'record': {'type': 'object'}})
+    schema['anyOf'] = [
+        {'properties': {'action': {'const': 'add-batch'},
+                        'changed_change_ids': {'minItems': 1}}},
+        {'properties': {'action': {'not': {'const': 'add-batch'}},
+                        'changed_change_ids': {'not': {'minItems': 2}}}},
+    ]
+    return schema
 
 
 def proposal_control_schema():

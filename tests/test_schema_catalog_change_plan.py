@@ -54,7 +54,7 @@ class SchemaCatalogChangePlanTests(unittest.TestCase):
         schemas += [configuration_json_schema(), configuration_json_schema("0.3.0"), change_plan_schema(), change_plan_schema(version="1.3.0"), change_plan_schema(version="1.4.0"), change_plan_schema(version="1.5.0")]
         schemas += [request_schema(command) for command in builtin_registry().commands]
         schemas += [result_json_schema(name) for name in (
-            'acceptance-read-v1', 'format-check-v1', 'native-lint-v1',
+            'acceptance-read-v1', 'code-ref-check-v1', 'format-check-v1', 'native-lint-v1',
             'verification-coverage-v1', 'release-readiness-v1', 'proposal-authoring-v1',
             'proposal-show-v1', 'raw-import-command-v1', 'raw-import-execution-v1',
             'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-context-v1', 'plan-observation-command-v1',
@@ -206,24 +206,30 @@ class SchemaCatalogChangePlanTests(unittest.TestCase):
                         ChangeOperation(invalid)
                     self.assertEqual(value, before)
 
-        # The public schema and native parser must agree on the bounded
-        # edit list, including canonical no-op and a single allocated Change ID.
-        index = next(i for i, op in enumerate(operations) if op['op'] == 'proposal_change')
+        # Check the public schema and the native parser on a single proposal operation.
+        proposal = next(op for op in operations if op['op'] == 'proposal_change')
+        edit_plan = prepare_change_plan(document([proposal], [result(proposal['record'])]))
         first, second = 'CHG-' + '0' * 26, 'CHG-' + '1' * 26
-        for ids in ([], [first]):
-            with self.subTest(changed_change_ids=ids):
-                op = {**operations[index], 'changed_change_ids': ids}
-                value = plan.data
-                value['operations'][index] = op
+        valid = [('update', []), ('update', [first]),
+                 ('add-batch', [first]), ('add-batch', [second, first])]
+        for action, ids in valid:
+            with self.subTest(action=action, changed_change_ids=ids):
+                op = {**proposal, 'action': action, 'changed_change_ids': ids}
+                value = edit_plan.data
+                value['operations'][0] = op
                 before = copy.deepcopy(value)
                 self.catalog.validate(CHANGE_PLAN_ID, value)
                 self.assertEqual(ChangeOperation(op).data, op)
                 self.assertEqual(value, before)
-        for ids in ([first, second], [first, first], None, first, [0], ['']):
-            with self.subTest(invalid_changed_change_ids=ids):
-                op = {**operations[index], 'changed_change_ids': ids}
-                value = plan.data
-                value['operations'][index] = op
+        invalid = [('update', [first, second]), ('update', [first, first]),
+                   ('update', None), ('update', first), ('update', [0]), ('update', ['']),
+                   ('add', [first, second]), ('remove', [first, second]), ('move', [first, second]),
+                   ('add-batch', []), ('add-batch', [first, first])]
+        for action, ids in invalid:
+            with self.subTest(action=action, invalid_changed_change_ids=ids):
+                op = {**proposal, 'action': action, 'changed_change_ids': ids}
+                value = edit_plan.data
+                value['operations'][0] = op
                 before = copy.deepcopy(value)
                 with self.assertRaises(ModelError):
                     self.catalog.validate(CHANGE_PLAN_ID, value)
