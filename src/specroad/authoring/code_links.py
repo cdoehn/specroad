@@ -1,50 +1,12 @@
-"""CLI authoring for H.1–H.3. All writes are compiled to ordinary native operations."""
-from .code_qualification import code_reader
+"""Compile code-reference captures and guarded refreshes into native operations."""
 from hashlib import sha256
 
 from ..changes._common import _reference
 from ..changes.request_ids import AuthoringError
-from ..model.paths import artifact_path, project_path
-from ..storage.record_artifact import read_record_artifact
+from ..model.paths import project_path
 from ..verification._code_reference_sources import read_file_source, read_git_source
-from ..verification._code_selection_cursor import stored_line_span
-from ..verification._code_selection_hash import normalized_text, selection_digest, selection_utf8
-from ..verification.code_reference_state import assess_code_reference
-
-
-
-def _record(project, target):
-    path = artifact_path('code_ref', target, project.configuration.id_prefix)
-    return read_record_artifact(project, path, expected_type='code_ref')
-
-
-def observe(project, target, git_commit=None):
-    record = _record(project, target)
-    reader = code_reader(project.boundary, record.data, git_commit)
-    report = assess_code_reference(reader, record).data
-    if _record(project, target).source_bytes != record.source_bytes:
-        raise AuthoringError('code_reference_record_changed', exit_code=6)
-    return record.data, report
-
-
-def summary(project, target, git_commit=None):
-    value, report = observe(project, target, git_commit)
-    source = report['source']
-    return dict(format_version='code-ref-check-v1', id=target, revision=value['revision'],
-                path=value['path'], state=report['state'], reason=report['reason'],
-                diagnostics=report['diagnostics'], new_position=report['new_position'],
-                file_sha256=source['file_sha256'] if source else None, git_commit=report['git_commit'])
-
-
-def _selection(raw, start, end, encoding):
-    if type(start) is not int or type(end) is not int or not 1 <= start <= end:
-        raise AuthoringError('code_reference_inclusive_range_required')
-    text = normalized_text(raw, encoding)
-    left, right, _ = stored_line_span(text, start, end)
-    if left is None or right is None:
-        raise AuthoringError('code_reference_range_outside_file', exit_code=3)
-    return dict(start_line=start, end_line=end, encoding=encoding,
-                selection_sha256=selection_digest(selection_utf8(text[left:right])))
+from .code_observation import observe, select_lines
+from .code_qualification import code_reader
 
 
 _LINK_TYPES = {'requirement': 'implemented_by', 'verification': 'references', 'test': 'references'}
@@ -90,7 +52,7 @@ def capture(intent, sources, actor, time, recorded):
         if commit is None:
             sources.code_inputs.bind(path, fields['file_sha256'])
         if ranged:
-            fields.update(_selection(raw, intent.get('start_line'), intent.get('end_line'), 'utf-8'))
+            fields.update(select_lines(raw, intent.get('start_line'), intent.get('end_line'), 'utf-8'))
     else:
         if not recorded or recorded[0].get('op') != 'create' or recorded[0]['artifact']['artifact_type'] != 'code_ref':
             raise AuthoringError('request_operations_conflict', exit_code=6)
@@ -134,7 +96,7 @@ def _refresh_fields(value, report, reader, intent):
             raw = (read_git_source(reader, value)[0] if report['git_commit'] else read_file_source(reader, value))
             if sha256(raw).hexdigest() != observed:
                 raise AuthoringError('code_reference_observed_hash_changed', exit_code=6)
-            fields.update(_selection(raw, intent.get('start_line'), intent.get('end_line'), value['encoding']))
+            fields.update(select_lines(raw, intent.get('start_line'), intent.get('end_line'), value['encoding']))
     elif ranged:
         raise AuthoringError('explicit_file_hash_required_for_reselection')
     elif state == 'relocated':

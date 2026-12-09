@@ -18,12 +18,15 @@ def proposal_metadata(fields, sources, plan, *, recorded=None):
         raise AuthoringError('proposal_explicit_explanation_required')
     identity = (allocate_artifact_identity('proposal', sources.identities).identity if recorded is None
                 else artifact_identity(recorded))
-    rows=[]
+    rows = []
+    used = set()
+    operations = plan.operations
     from ..changes.plan_source_operation import explanation_targets
-    if recorded is not None and len(recorded['changes']) != len(plan.operations):
+    if recorded is not None and len(recorded['changes']) != len(operations):
         raise AuthoringError('proposal_request_conflict', exit_code=6)
-    for index, operation in enumerate(plan.operations):
-        change_id = allocate_change_id(tuple(row['change_id'] for row in rows)) if recorded is None else recorded['changes'][index]['change_id']
+    for index, operation in enumerate(operations):
+        change_id = allocate_change_id(used) if recorded is None else recorded['changes'][index]['change_id']
+        used.add(change_id)
         targets = (explanation_targets(operation.data) if operation.op == 'plan_edit' else
             [operation.data['path']] if operation.op in ('representation_normalize', 'external_registry_update') else list(operation.result_ids))
         rows.append({**deepcopy(explanation),'change_id':change_id,'targets':targets})

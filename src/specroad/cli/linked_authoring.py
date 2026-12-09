@@ -46,7 +46,7 @@ def compact_result(intent, result):
 
 
 def check(invocation):
-    from ..authoring.code_links import summary
+    from ..authoring.code_observation import summary
     from ..bundles.errors import BundleError
     from ..model.errors import ModelError
     from ..query._read_errors import read_details, read_failure

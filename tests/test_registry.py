@@ -11,6 +11,7 @@ from specroad.cli.registry import (
     CommandClass, CommandRegistry, CommandSpec, CommandUsageError,
     EffectScope, OptionSpec, PreflightProfile,
 )
+from support.command_ids import EXPECTED_COMMAND_IDS
 
 
 def read_command(handler, **changes):
@@ -66,9 +67,7 @@ class RegistryWorkTests(unittest.TestCase):
             replace(command, handler=None)
         with self.assertRaises(CommandUsageError):
             builtin_registry().resolve("init.unavailable")
-        self.assertEqual({c.command_id for c in builtin_registry().commands}, {"help", "version", "command.describe", "capabilities", "schema.list", "schema.show", "config.show", "environment.check", "init", "project.inspect", "artifact.show", "trace", "why", "impact", "query", "diff", "configuration.evaluate", "roadmap.explain", "export", "bundle.create", "bundle.verify", "bundle.extract", "render", "view.render", "diagram", "validate", "lock.status", "migrate.plan", "migrate.apply", "migrate.verify", "work.status", "work.resume", "work.prompt", "work.export", "work.restore", "work.cancel", "merge.conflicts", "merge.resolve", "merge.plan", "merge.apply", "proposal.validate", "proposal.check", "proposal.review.start", "proposal.review", "proposal.apply",
-            'analyzer.list', 'analyzer.describe', 'analyzer.request', 'analyzer.run', 'analyzer.import', 'analyzer.show', 'analyzer.evaluate',
-            'code-ref.capture', 'code-ref.check', 'code-ref.refresh', 'change.batch', 'format', 'lint', 'relation.status', 'coverage', 'release.readiness', 'baseline.show', 'baseline.verify', 'baseline.compare', 'proposal.show', 'proposal.create', 'proposal.change.add', 'proposal.change.add-batch', 'proposal.change.update', 'proposal.change.remove', 'proposal.change.move', 'import.plan', 'import.apply', 'artifact.create', 'artifact.update', 'lifecycle.transition', 'relation.add', 'relation.remove', 'view.create', 'document.create', 'section.add', 'section.move', 'section.remove', 'block.add', 'block.update', 'block.remove', 'baseline.create', 'relation.review', 'evidence.record', 'evidence.import', 'change.apply', 'plan.create', 'plan.update', 'plan.remove', 'plan.entry.add', 'plan.entry.update', 'plan.entry.move', 'plan.entry.remove', 'plan.entry.check', 'plan.entry.uncheck', 'plan.progress', 'plan.coverage', 'plan.impact', 'plan.rebind', 'plan.context'})
+        self.assertEqual({command.command_id for command in builtin_registry().commands}, EXPECTED_COMMAND_IDS)
 
     def test_side_effect_limits_cannot_contradict_read_only_or_bootstrap(self):
         command = read_command(lambda invocation: 0)

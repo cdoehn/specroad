@@ -3878,7 +3878,9 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-position" name="opt-position"></a>`--position` (value) | Supply a zero-based sibling or proposal-operation index. Reordering an operation can change whether its inputs exist when it runs. |
 | <a id="opt-target-plan" name="opt-target-plan"></a>`--target-plan` (value) | Supply the destination plan ID for an entry move. Provide the parent and sibling position in that destination together. |
 | <a id="opt-subtree" name="opt-subtree"></a>`--subtree` (switch) | Choose the removal policy for descendants. Inspect the native options and preview before removing a branch that still contains required work. |
-| <a id="opt-summary" name="opt-summary"></a>`--summary` (switch) | Return the compact plan progress view. It reports required checkbox counts and blockers while retaining the distinction between recorded checks and derived progress. |
+| <a id="opt-link" name="opt-link"></a>`--link ID` (repeatable) | Attach the captured code reference to this requirement, verification or test. Each ID creates one typed relationship. See [code-ref capture](#cmd-code-ref-capture). |
+| <a id="opt-accept-file-sha256" name="opt-accept-file-sha256"></a>`--accept-file-sha256 HASH` (value) | Supply the exact file digest you reviewed. For a changed line range, also supply both inclusive line numbers. See [code-ref refresh](#cmd-code-ref-refresh). |
+| <a id="opt-summary" name="opt-summary"></a>`--summary` (switch) | [Plan progress](#cmd-plan-progress) reports counts and blockers. Code-reference writes and [change batch](#cmd-change-batch) report the publication state, plan digest and allocated IDs, including the batch alias mapping. |
 
 <a id="options-files-formats-and-exchange" name="options-files-formats-and-exchange"></a>
 #### Files, formats and exchange
