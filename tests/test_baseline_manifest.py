@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from specroad import __version__
 from specroad.archive import BaselineManifest, SnapshotObjectStore, build_baseline_manifest
 from specroad.graph.closure_inputs import ClosureBindings, artifact_node, resource_node
 from specroad.graph.relations import SourceRelations
@@ -134,7 +135,7 @@ def test_every_manifest_row_has_exact_retained_bytes_hash_length_and_object_path
 
 def test_effective_configuration_profile_chain_versions_and_schema_are_retained():
     args = baseline_inputs(); result = build_baseline_manifest(**args); data = result.data
-    assert data['schema_version'] == '0.2.0' and data['tool_version'] == '0.2.0'
+    assert data['schema_version'] == '0.2.0' and data['tool_version'] == __version__
     assert data['profiles'] == args['effective_profile'].data['profiles']
     assert [p['profile_id'] for p in data['profiles']] == ['core', 'product']
     assert object_bytes(result, 'semantic_configuration') == canonical_json_bytes(

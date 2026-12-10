@@ -1,4 +1,4 @@
-"""Build an offline 0.2.0 candidate; no installation, test, tag or publication."""
+"""Build an offline release candidate from the current SpecRoad sources."""
 import argparse
 from hashlib import sha256
 import json

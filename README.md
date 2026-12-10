@@ -14,7 +14,7 @@ A SpecRoad project contains typed records, structured documents, relationships, 
 <a id="chatbot-start"></a>
 ## Use SpecRoad in a chatbot
 
-1. [Download specroad-chatbot.zip](https://github.com/cdoehn/specroad/releases/latest/download/specroad-chatbot.zip). Choose a chat with file uploads and a Linux Python workspace. The stable link starts with the first release carrying this asset. For v0.2.0 the two zipapps are individual [release downloads](#release-downloads).
+1. [Download specroad-chatbot.zip](https://github.com/cdoehn/specroad/releases/latest/download/specroad-chatbot.zip). Choose a chat with file uploads and a Linux Python workspace. SpecRoad v0.2.1 is the first release with this ZIP. For v0.2.0, use the two individual [release downloads](https://github.com/cdoehn/specroad/releases/tag/v0.2.0).
 2. Attach **the ZIP itself** to the chat. It supplies both tools. To open an existing project, also follow the [project round trip](#chatbot-round-trip).
 3. Copy and send this prompt.
 

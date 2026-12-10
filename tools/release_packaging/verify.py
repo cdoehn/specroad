@@ -14,6 +14,7 @@ from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
 from language_packaging.gnu_sources import companion_descriptor
 from language_packaging.verify import verify_package
+from specroad._metadata import __version__
 from specroad.transport import _contract
 from .build import RUNTIME_MANIFEST_SHA256, inventory, literal
 
@@ -59,7 +60,7 @@ def members(raw):
     return payload
 
 
-def verify_candidate(path, *, expected_sha256, expected_version='0.2.0'):
+def verify_candidate(path, *, expected_sha256, expected_version=None):
     if not _contract.valid_digest(expected_sha256):
         raise ValueError('Independent full candidate hash required')
     raw = read_candidate(path)
@@ -73,8 +74,10 @@ def verify_candidate(path, *, expected_sha256, expected_version='0.2.0'):
         raise ValueError('Invalid candidate structure') from error
 
 
-def _verify(payload, *, expected_version='0.2.0'):
+def _verify(payload, *, expected_version=None):
     manifest_raw = payload.pop('candidate.json'); manifest = json.loads(manifest_raw)
+    # Hash-only verification also supports archives from the first published release.
+    accepted_versions = ('0.2.0', __version__) if expected_version is None else (expected_version,)
     fields = {'format_version','kind','program_version','core_build','distributions','python_support',
         'language_packages','language_registry','label_packages','patchharbor','resource_acceptance',
         'human_acceptance','release_approved','files'}
@@ -84,7 +87,7 @@ def _verify(payload, *, expected_version='0.2.0'):
             raise ValueError('Candidate GNU source archive identity differs')
     if (set(manifest) != fields or encoded(manifest) != manifest_raw
             or type(manifest['format_version']) is not int or manifest['format_version'] not in (1, 2)
-            or manifest['kind'] != 'specroad-release-candidate' or manifest['program_version'] != expected_version
+            or manifest['kind'] != 'specroad-release-candidate' or manifest['program_version'] not in accepted_versions
             or manifest['distributions'] != ['module','zipapp'] or manifest['release_approved'] is not False
             or manifest['human_acceptance'] != 'pending' or manifest['resource_acceptance'] != 'pending'
             or manifest['python_support'] != dict(implementation='cpython',declared_minors=list(NUMPY),
@@ -102,7 +105,7 @@ def _verify(payload, *, expected_version='0.2.0'):
     if (any(not (name in allowed or name == '__main__.py' or
             name.startswith('specroad/') and name.endswith('.py')) for name in core)
             or core.get('__main__.py') != ARCHIVE_MAIN.encode()
-            or literal(core['specroad/_metadata.py'],'__version__') != expected_version
+            or literal(core['specroad/_metadata.py'],'__version__') != manifest['program_version']
             or not {'specroad/__init__.py','specroad/__main__.py'} <= core.keys()
             or not allowed <= core.keys()
             or core != members(payload['core/specroad.pyz'])

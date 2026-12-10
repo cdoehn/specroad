@@ -6,6 +6,7 @@ import sys
 from zipfile import ZipFile
 
 import pytest
+from specroad import __version__
 from release_packaging.build import build_candidate
 from language_packaging.inventory import NUMPY, MODEL_SHA256
 from language_packaging.verify import probe_package
@@ -33,7 +34,7 @@ def candidate(tmp_path_factory):
 
 def test_actual_candidate_resources_and_separate_abi_packages_start_offline(candidate, tmp_path):
     root, package, manifest = candidate
-    assert manifest['program_version'] == '0.2.0'
+    assert manifest['program_version'] == __version__
     assert manifest['patchharbor']['version'] == '2.0.1'
     assert manifest['patchharbor']['runtime']['sha256'] == '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
     assert manifest['release_approved'] is False
@@ -88,7 +89,7 @@ f = dispatch_result(['command','describe','plan.update','--format','json']).as_d
 print(json.dumps(dict(version=v, capabilities=c, schema=s, force=f)))
 ''', source=root/'core'/route)
         version = answer['version']['result']
-        assert version['program_version'] == '0.2.0'
+        assert version['program_version'] == __version__
         assert version['distribution_kind'] == ('module' if route=='module' else 'zipapp')
         assert version['build_sha256'] == manifest['core_build']['build_sha256']
         assert not version['release_approved'] and version['python_support']['tested_minors'] == []

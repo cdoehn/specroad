@@ -15,6 +15,7 @@ from language_packaging.archive import encoded
 from language_packaging.inventory import NUMPY
 from language_packaging.gnu_sources import companion_descriptor
 from language_packaging.wheels import regular_bytes
+from specroad._metadata import __version__
 from specroad.transport import _contract
 from .archive import archive_bytes, publish
 
@@ -64,7 +65,7 @@ def language_member(adapter, wheelhouse, minor, record):
     return archive_bytes(content, compression=ZIP_DEFLATED)
 
 
-def candidate_contents(source_root, wheelhouse, runtime_directory, *, expected_version='0.2.0'):
+def candidate_contents(source_root, wheelhouse, runtime_directory, *, expected_version=__version__):
     adapter = core_contents(source_root)
     core = {name[len('adapter/'):]:raw for name,raw in adapter.items()}
     version = literal(core['specroad/_metadata.py'], '__version__')
@@ -99,7 +100,7 @@ def candidate_contents(source_root, wheelhouse, runtime_directory, *, expected_v
     return payload
 
 
-def build_candidate(source_root, wheelhouse, runtime_directory, output, *, expected_version='0.2.0'):
+def build_candidate(source_root, wheelhouse, runtime_directory, output, *, expected_version=__version__):
     # Refuse pre-existing destinations before expensive preparation.
     if Path(output).exists() or Path(output).is_symlink():
         raise FileExistsError(output)
