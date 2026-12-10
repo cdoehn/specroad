@@ -12,6 +12,7 @@ gehören nicht in das Repository oder in Produkt-Payloads.
 
 - [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
 - [Normative Produktspezifikation](../specification/SpecRoad_Spezifikation.md)
+- [GitHub-Folgearbeiten nach 0.2.0](implementation/GitHub_922.md)
 - [Folgeplan für CLI-Codeverweise und Batch-Änderungen](implementation/CLI-915_Codeverweise_und_Batches.md)
 - [Abgeschlossener Implementierungsplan, 999 von 999 Positionen](archive/implementation/SpecRoad_Implementierungsplan.md)
 - [Abschluss von 20.n.C und Entscheidung zu den Messungen](archive/history/bundle-908-planabschluss.md)

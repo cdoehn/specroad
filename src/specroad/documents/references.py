@@ -3,14 +3,14 @@
 Resolution is a data projection of the target's actual bytes. It does not store
 a second artifact, render output, determine document ownership or grant approval.
 """
-from ._read_model import read_root, read_scope, plan_binding
+from ._read_model import read_scope, plan_binding
 from dataclasses import dataclass
 from hashlib import sha256
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
-from ._reference_sources import _resolve_reference_sources
+from ._reference_sources import ReferenceReads
 
 
 class ArtifactReferenceError(ModelError):
@@ -52,13 +52,15 @@ def resolve_artifact_reference(model, block_id):
     on disk. Only the selected block and target receive type-specific field
     validation. Document composition and full model validation remain separate.
     """
-    from ..changes.target_model import _default_scope
-    model, source, block, position, relation, target, value = _resolve_reference_sources(
-        model, block_id, ArtifactReferenceError)
+    return _resolve(ReferenceReads(model), block_id)
+
+
+def _resolve(reads, block_id):
+    model, source, block, position, relation, target, value = reads.sources(block_id, ArtifactReferenceError)
     descriptor = read_scope(model)
     data = {'format_version': 'artifact-reference-v1', 'project_id': model.binding.project_id,
         'scope_descriptor': descriptor,
-        'model_root_sha256': read_root(model, descriptor),
+        'model_root_sha256': reads.root(descriptor),
         'input_sha256': model._sources_sha256,
         'validation_scope': 'supplied_model_artifact_reference', 'reference_resolved': True,
         'block': block.binding,

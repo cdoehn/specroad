@@ -3,7 +3,8 @@ from ..changes.lifecycle import prepare_change_lifecycle
 from ..changes._metadata_policy import bind_policy
 from ..documents.blocks import ContentBlock
 from ..documents.prose import parse_prose
-from ..documents.references import resolve_artifact_reference
+from ..changes.target_model import TargetModel
+from ..documents.references import ReferenceReads, _resolve
 from ..documents.tables import resolve_table_block
 from ..model.canonical import canonical_json_sha256
 from ..storage.json_syntax import parse_json_object
@@ -11,6 +12,7 @@ from ..validation import ModelGate
 
 
 def _block_semantics(model):
+    reads = None
     for document in model.documents:
         if parse_json_object(document.content)['artifact_type'] != 'content_block':
             continue
@@ -18,7 +20,10 @@ def _block_semantics(model):
         if block.block_kind in ('prose', 'admonition'):
             parse_prose(block)
         elif block.block_kind == 'artifact_ref':
-            resolve_artifact_reference(model, block.data['id'])
+            # Partial reads reverify current membership on every resolution.
+            if reads is None or type(model) is not TargetModel:
+                reads = ReferenceReads(model)
+            _resolve(reads, block.data['id'])
         elif block.block_kind in ('table', 'query'):
             resolve_table_block(model, block.data['id'])
         # page_break is completely field-defined; include edges and cycles are

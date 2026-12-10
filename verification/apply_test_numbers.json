@@ -32255,6 +32255,26 @@
     "tests/codex_control_tests/test_sqlite_image.py::test_backup_only_monitor_refuses_disk_before_writing_history",
     "tests/test_live_worker_start_failure.py::test_workers_only_launch_for_unassigned_tests",
     "tests/test_low_resource_probe_access.py::test_probe_counts_one_access_through_a_cached_path_opener",
-    "tests/test_read_only_process_guard.py::test_guard_intercepts_the_path_opener_even_if_it_cached_io_open"
+    "tests/test_read_only_process_guard.py::test_guard_intercepts_the_path_opener_even_if_it_cached_io_open",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-cycle]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-duplicate]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-missing]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-multiple]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-one]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-paragraph]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-repeated]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-zero]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-cycle]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-duplicate]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-missing]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-multiple]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-one]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-paragraph]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-repeated]",
+    "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-zero]",
+    "tests/test_document_reference_pass.py::test_descriptor_cache_uses_canonical_values_and_only_successful_checks",
+    "tests/test_document_reference_pass.py::test_each_pass_builds_one_owned_index_and_checks_relations_once",
+    "tests/test_document_reference_pass.py::test_partial_reference_reads_match_the_oracle_and_recheck_membership",
+    "tests/test_document_reference_pass.py::test_separate_passes_and_single_reads_bind_new_bytes_at_the_same_target_id"
   ]
 }

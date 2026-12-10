@@ -47836,6 +47836,86 @@
       "test_id": "tests/test_document_prose_right.py::test_untrusted_parser_resources_fail_with_structured_errors_before_result_creation[work]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-cycle]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-duplicate]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-missing]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-multiple]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-one]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-paragraph]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-repeated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[False-zero]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-cycle]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-duplicate]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-missing]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-multiple]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-one]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-paragraph]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-repeated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_cli_reference_report_is_byte_identical_on_the_same_project[True-zero]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_descriptor_cache_uses_canonical_values_and_only_successful_checks"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_each_pass_builds_one_owned_index_and_checks_relations_once"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_partial_reference_reads_match_the_oracle_and_recheck_membership"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_document_reference_pass.py::test_separate_passes_and_single_reads_bind_new_bytes_at_the_same_target_id"
+    },
+    {
       "duration_ns": 41920741,
       "test_id": "tests/test_document_references.py::test_a_nonblock_artifact_cannot_be_used_as_the_reference_source"
     },
