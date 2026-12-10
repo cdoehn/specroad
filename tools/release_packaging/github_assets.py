@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 import stat
 
+from .chatbot import FILENAME as CHATBOT_ZIP, verify_chatbot
 from language_packaging import gnu_sources
 from language_packaging.inventory import NUMPY
 from specroad._metadata import __version__
@@ -33,7 +34,7 @@ def language_name(version, abi):
 
 def download_names(version):
     return {wheel_name(version), candidate_name(version), wheelhouse_name(version),
-            'specroad.pyz', ARTIFACT_FILENAME, 'install_specroad.py', gnu_sources.ARCHIVE_NAME,
+            'specroad.pyz', ARTIFACT_FILENAME, CHATBOT_ZIP, 'install_specroad.py', gnu_sources.ARCHIVE_NAME,
             *(language_name(version, row['abi']) for row in NUMPY.values())}
 
 
@@ -65,9 +66,12 @@ def release_inventory(directory, version, *, seal=False):
         raise ValueError('Empty release file')
     canonical = ''.join(f'{digest}  {name}\n' for name, (_, digest) in records.items()).encode('ascii')
     if seal:
+        verify_chatbot(directory, version)
         with sums.open('xb') as stream:
             stream.write(canonical)
     records[sums.name] = file_identity(sums)
     if records[sums.name] != (len(canonical), sha256(canonical).hexdigest()):
         raise ValueError('Release SHA256SUMS differs from the downloads')
+    if not seal:
+        verify_chatbot(directory, version)
     return records

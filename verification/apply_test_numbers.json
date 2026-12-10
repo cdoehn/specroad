@@ -32275,6 +32275,11 @@
     "tests/test_document_reference_pass.py::test_descriptor_cache_uses_canonical_values_and_only_successful_checks",
     "tests/test_document_reference_pass.py::test_each_pass_builds_one_owned_index_and_checks_relations_once",
     "tests/test_document_reference_pass.py::test_partial_reference_reads_match_the_oracle_and_recheck_membership",
-    "tests/test_document_reference_pass.py::test_separate_passes_and_single_reads_bind_new_bytes_at_the_same_target_id"
+    "tests/test_document_reference_pass.py::test_separate_passes_and_single_reads_bind_new_bytes_at_the_same_target_id",
+    "tests/test_chatbot_round_trip.py::test_concurrent_title_conflict_resolves_with_backup_and_preserves_local_edit",
+    "tests/test_chatbot_round_trip.py::test_return_to_unchanged_git_checkout_preserves_metadata_and_unrelated_paths",
+    "tests/test_github_release_sources.py::test_chatbot_download_runs_the_exact_release_runtimes_in_isolation",
+    "tests/test_github_release_sources.py::test_chatbot_sealing_rejects_mismatched_standalone_bytes[patchharbor-2.0.1.pyz]",
+    "tests/test_github_release_sources.py::test_chatbot_sealing_rejects_mismatched_standalone_bytes[specroad.pyz]"
   ]
 }

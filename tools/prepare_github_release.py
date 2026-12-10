@@ -18,6 +18,7 @@ from language_packaging.inventory import LANGID, NUMPY
 from language_packaging.wheelhouse import materialize_wheels
 from release_packaging.archive import archive_bytes
 from release_packaging.build import build_candidate
+from release_packaging.chatbot import build_chatbot, smoke_chatbot
 from release_packaging.github_assets import (ARTIFACT_FILENAME, candidate_name, language_name,
     release_inventory, release_version, wheel_name, wheelhouse_name)
 from specroad.transport._core_artifact import core_identity
@@ -94,9 +95,11 @@ def prepare(tag, wheel, gnu_archive, output):
         build_candidate(ROOT / 'src', wheels, ASSETS, candidate, expected_version=version)
         core_hash = export_candidate(candidate, assets, version)
         export_wheel(wheel, assets, version, core_hash)
+        build_chatbot(assets, version)
         write_wheelhouse(assets, wheels, version)
         shutil.copyfile(gnu_archive, assets / gnu_sources.ARCHIVE_NAME)
         release_inventory(assets, version, seal=True)
+        smoke_chatbot(assets, version)
         assets.rename(output)
     return output
 

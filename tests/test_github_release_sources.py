@@ -127,9 +127,11 @@ def release_downloads(tmp_path, originals):
     from specroad._metadata import __version__
 
     version = release_version('v' + __version__)
-    for name in download_names(version):
+    from release_packaging.chatbot import FILENAME, build_chatbot
+    for name in download_names(version) - {FILENAME}:
         raw = originals[1] if name == gnu.ARCHIVE_NAME else name.encode('ascii')
         (tmp_path / name).write_bytes(raw)
+    build_chatbot(tmp_path, version)
     expected = release_inventory(tmp_path, version, seal=True)
     return tmp_path, version, expected
 
@@ -139,7 +141,7 @@ def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(
 
     directory, version, expected = release_downloads
     abis = ('cp310', 'cp311', 'cp312', 'cp313', 'cp314')
-    assert set(expected) == {'specroad.pyz', 'patchharbor-2.0.1.pyz', 'install_specroad.py',
+    assert set(expected) == {'specroad-chatbot.zip', 'specroad.pyz', 'patchharbor-2.0.1.pyz', 'install_specroad.py',
         f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
         f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
         *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis)}
@@ -250,3 +252,47 @@ def test_offline_installer_media_contains_all_seven_wheels_and_the_installer(tmp
     with ZipFile(tmp_path / wheelhouse_name(version)) as archive:
         assert len(archive.namelist()) == len(contents) == 8
         assert {name: archive.read(name) for name in archive.namelist()} == contents
+
+
+def test_chatbot_download_runs_the_exact_release_runtimes_in_isolation(tmp_path):
+    from support.portable import build_distribution
+    from prepare_github_release import ASSETS
+    from release_packaging.chatbot import FILENAME, build_chatbot, verify_chatbot, smoke_chatbot
+    from specroad._metadata import __version__
+    from specroad.transport._contract import ARTIFACT_FILENAME
+
+    _, core = build_distribution(tmp_path / 'build')
+    (tmp_path / 'specroad.pyz').write_bytes(core.read_bytes())
+    (tmp_path / ARTIFACT_FILENAME).write_bytes((ASSETS / ARTIFACT_FILENAME).read_bytes())
+    build_chatbot(tmp_path, __version__)
+    verify_chatbot(tmp_path, __version__)
+    with ZipFile(tmp_path / FILENAME) as archive:
+        for name in ('specroad.pyz', ARTIFACT_FILENAME):
+            assert archive.read(name) == (tmp_path / name).read_bytes()
+    smoke_chatbot(tmp_path, __version__)
+
+
+@pytest.mark.parametrize('modified', ['specroad.pyz', 'patchharbor-2.0.1.pyz'])
+def test_chatbot_sealing_rejects_mismatched_standalone_bytes(release_downloads, modified):
+    from release_packaging.github_assets import release_inventory
+
+    directory, version, expected = release_downloads
+    replacement = b'another build'
+    (directory / modified).write_bytes(replacement)
+    sums = directory / 'SHA256SUMS'
+
+    # Bind the manifest to the replacement while the ZIP still contains the original.
+    original = sums.read_bytes()
+    old_line = f'{expected[modified][1]}  {modified}\n'.encode('ascii')
+    new_line = f'{sha256(replacement).hexdigest()}  {modified}\n'.encode('ascii')
+    assert original.count(old_line) == 1
+    updated = original.replace(old_line, new_line)
+    sums.write_bytes(updated)
+    with pytest.raises(ValueError, match='Chatbot download differs'):
+        release_inventory(directory, version)
+    assert sums.read_bytes() == updated
+
+    sums.unlink()
+    with pytest.raises(ValueError, match='Chatbot download differs'):
+        release_inventory(directory, version, seal=True)
+    assert not sums.exists()

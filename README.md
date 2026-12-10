@@ -11,6 +11,17 @@ A SpecRoad project contains typed records, structured documents, relationships, 
 
 **New to SpecRoad?** [Install it and inspect a new project](#quickstart). **Integrating an agent?** [Discover the command contract and read JSON results](#automation). **Looking up syntax?** [Browse commands by task](#command-reference).
 
+<a id="chatbot-start"></a>
+## Use SpecRoad in a chatbot
+
+1. [Download specroad-chatbot.zip](https://github.com/cdoehn/specroad/releases/latest/download/specroad-chatbot.zip). Choose a chat with file uploads and a Linux Python workspace. The stable link starts with the first release carrying this asset. For v0.2.0 the two zipapps are individual [release downloads](#release-downloads).
+2. Attach **the ZIP itself** to the chat. It supplies both tools. To open an existing project, also follow the [project round trip](#chatbot-round-trip).
+3. Copy and send this prompt.
+
+```text
+Extract the attached specroad-chatbot.zip into a fresh folder in your Python workspace and read START-HERE.md. From that folder, run `python3 specroad.pyz version` and use the guide to open the included PatchHarbor help. Tell me which SpecRoad version you actually ran. Then ask whether I want to create a new specification or work on an existing project. If this chat cannot run Python files, tell me that directly.
+```
+
 <a id="contents" name="contents"></a>
 ## Table of contents
 
@@ -21,7 +32,7 @@ A SpecRoad project contains typed records, structured documents, relationships, 
    - [Trace dependencies and evidence](#tutorial-trace) · [Follow and export a plan](#tutorial-plan)
 3. **[Operator’s guide](#operator-guide)**
    - [Project files and identity](#project-files) · [Record kinds](#record-kinds) · [Selection and validation](#selection-validation) · [Writing and approvals](#changes-approvals)
-   - [Plans, documents and evidence](#plans-evidence) · [Language analysis](#language-analysis) · [Exchange and recovery](#exchange-recovery)
+   - [Plans, documents and evidence](#plans-evidence) · [Language analysis](#language-analysis) · [Exchange and recovery](#exchange-recovery) · [Edit in a chatbot and return to Git](#chatbot-round-trip)
 4. **[Automation contract](#automation)**
    - [Discover the interface](#discover-interface) · [Read machine output](#machine-output) · [Exit codes](#exit-codes) · [Budgets and checkpoints](#checkpoints)
 5. **[Command reference](#command-reference)**
@@ -257,6 +268,8 @@ The optional language detector considers German (`de`), English (`en`), Spanish 
 ### Exchanges, comparisons and interrupted writes
 
 A complete project bundle and a scoped bundle have different inventories. Record the full SHA-256 from the producer and verify the original archive before extraction. Respect the scope, closure and any external boundary references. `export` produces interchange data according to a named mapping. `import plan` previews the mapping of incoming data; inspect losses before using `import apply`. `bundle create` also supports an AI-runtime handoff using separately trusted SpecRoad and PatchHarbor runtimes. A returned proposal enters the normal review process. An outbound handoff requires the independently bound release zipapps and a registered Git repository. The return binds the original reference package and includes a specific proposal. A return outcome of `no_changes` produces no patch. A received draft still needs its own review and publication.
+
+For a complete editing session against a fixed Git revision, follow the [chatbot round trip](#chatbot-round-trip).
 
 For three-way integration, retain base, ours and theirs, including revisions for Git sources. Inspect conflicts and record explicit resolutions before applying a bound merge plan. For a migration, retain the original backup, plan, exact hash and verification report. Following an interrupted normative write, preserve the affected project and its receipts. Choose a known, complete Git revision in a separate checkout and validate it with its referenced resources. `work restore` opens an exported Work checkpoint; it cannot resolve an interrupted project transaction.
 
@@ -2939,6 +2952,279 @@ Choose native transport when preserving a project or runtime, and interchange wh
 - [**import**](#group-import) — Plan and apply an import of external project data.
   - [`plan`](#cmd-import-plan) · [`apply`](#cmd-import-apply)
 
+<a id="chatbot-round-trip"></a>
+#### Edit a project in a chatbot and return it to the same Git checkout
+
+This walkthrough starts in a clean Git checkout registered with PatchHarbor. You keep the checkout at its exported state while the chatbot revises the specification. You will bring back the actual requirements, relationships and native Markdown implementation plan. You need Git and Bash on the host. The remote workspace needs CPython 3.10–3.14 on Linux x86-64. [Get the chatbot tools](#chatbot-start)
+
+**1. Export on the original host.** Start at the directory containing `specroad.json`. The project can be the repository root or a subdirectory. Put the release ZIP and the independently obtained `SHA256SUMS` from its trusted tag in a private directory **outside** the repository. The following commands share one Bash shell.
+
+```bash
+set -euo pipefail
+cd /path/to/my-project
+export PROJECT="$PWD" REPO="$(git rev-parse --show-toplevel)"
+git rev-parse HEAD
+git status --short --untracked-files=all
+# Continue with an empty status. Use a fresh directory, owned by your account.
+export X="$(mktemp -d)" TOOLS
+TOOLS="$X/tools"
+mkdir "$TOOLS" "$X/send" "$X/receive"
+cp /path/to/downloads/{specroad-chatbot.zip,SHA256SUMS} "$X/"
+(cd "$X" && sha256sum --check --ignore-missing SHA256SUMS)
+unzip -q "$X/specroad-chatbot.zip" -d "$TOOLS"
+PH="$(basename "$(find "$TOOLS" -maxdepth 1 -name 'patchharbor-*.pyz' -print -quit)")"
+export PH
+SR_HASH=$(awk '$2=="specroad.pyz" {print $1}' "$X/SHA256SUMS")
+PH_HASH=$(awk -v name="$PH" '$2==name {print $1}' "$X/SHA256SUMS")
+(cd "$TOOLS" && printf '%s  %s\n' "$SR_HASH" specroad.pyz "$PH_HASH" "$PH" | sha256sum -c -)
+sr() { python3 "$TOOLS/specroad.pyz" "$@"; }
+sr bundle create --project "$PROJECT" --profile ai-runtime --direction outbound \
+  --specroad-pyz "$TOOLS/specroad.pyz" --specroad-pyz-sha256 "$SR_HASH" \
+  --patchharbor-pyz "$TOOLS/$PH" --patchharbor-pyz-sha256 "$PH_HASH" \
+  --output-root "$X/send" --output outbound.zip --format json > "$X/export.json"
+export OUT_SHA="$(sha256sum "$X/send/outbound.zip" | cut -d' ' -f1)"
+sha256sum "$X/specroad-chatbot.zip" "$X/send/outbound.zip"
+```
+
+Retain the original `outbound.zip`. Its manifest binds the registered repository ID, base commit, working-tree fingerprint and fingerprint algorithm, the project’s location in that repository and its model root. The full archive digest identifies this particular handoff. Inspect the outbound scope before sharing a repository snapshot. Upload **specroad-chatbot.zip** and **outbound.zip**. Supply the four full digests for the starter ZIP, outbound ZIP and two PYZs separately from the uploaded files. The recipient checks them against these trusted values.
+
+**2. Open and edit in the external chatbot.** Start with a new directory containing the two uploads. As in the quickstart, verify the starter against the supplied digest, extract it under `tools/` and verify both PYZs. In the following Bash example set `IN` to that directory’s absolute path, `PH` to the versioned filename in the starter, and `PH_HASH` and `OUT_SHA` to the full digests supplied by the operator.
+
+```bash
+cd "$IN"
+tool() { python3 "$IN/tools/specroad.pyz" "$@"; }
+args=(--profile ai-runtime --patchharbor-pyz "$IN/tools/$PH"
+      --patchharbor-pyz-sha256 "$PH_HASH" --expected-sha256 "$OUT_SHA")
+tool bundle verify "${args[@]}" --runtime-workspace "$IN/check" "$IN/outbound.zip"
+tool bundle extract "${args[@]}" --runtime-workspace "$IN/open" \
+  --output "$IN/session" "$IN/outbound.zip"
+tool validate --project "$IN/session/project" --strict --format json
+```
+
+Use a fresh external workspace for each transport operation. The project is `session/project`; `session/reference` holds the originals. In a Python-only chat, call the same interface directly with `sys.path.insert(0, "/absolute/path/to/tools/specroad.pyz")`, `from specroad.cli import main`, then `main(["bundle", "verify", ...])` with the individual argument strings shown above. Check the returned exit code on each call.
+
+**Prompt for the editing session**
+
+```text
+Work in session/project. Show me the stable IDs and current wording of the two requirements I select, and the implementation-plan entry that covers them. Ask what I want changed. Preview the changes, including the entry's requirement bindings. Once I confirm, use the authorized SpecRoad writer to make the edits inside this workspace. Keep existing identities. Show the resulting wording and links and run strict validation. I may request a second revision. After I accept the result, return the complete edited project as edited-project.zip with its full SHA-256. Report a missing write capability or a failing check before claiming a change was saved.
+```
+
+Use the [authoring commands](#family-authoring) and the [plan entry commands](#cmd-plan-entry-update) to inspect revisions, bind the entry to the actual requirements and reread the saved records. A Python host performing a gated write supplies its own trusted publication authority. A chat with preview-only access needs that capability before promising saved edits. After the first edit, ask for a revision in the same chat, such as “Keep the first requirement as written. Make the second one say what happens on empty input. Show me both final statements, their revisions and the entry that covers them.”
+
+**In the chatbot workspace**, set `REQ_A`, `REQ_B` and `PLAN_ID` to the stable IDs displayed for this project. Reread the saved requirements and inspect the plan's coverage before accepting the result.
+
+```bash
+tool artifact show "$REQ_A" --project "$IN/session/project" --format json
+tool artifact show "$REQ_B" --project "$IN/session/project" --format json
+tool plan coverage "$PLAN_ID" --project "$IN/session/project" --format json
+```
+
+After the last revision, validate **the edited project** and create the return in the chatbot workspace.
+
+```bash
+mkdir "$IN/return"
+tool validate --project "$IN/session/project" --strict --format json
+tool bundle create --scope project --project "$IN/session/project" \
+  --output-root "$IN/return" --output edited-project.zip
+sha256sum "$IN/return/edited-project.zip"
+```
+
+Download **edited-project.zip** to the original host’s `$X/receive/` and record its digest as `EDIT_SHA`. A full project bundle carries all current model records, native plan files, normative resources, referenced attachments and archive objects, and portable completed receipts. Ordinary repository source, CI configuration, unreferenced files and Git history travel separately if you also asked the chatbot to edit them. This full return has a SpecRoad project manifest. The bound PatchHarbor proposal-return channel is described [below](#chatbot-proposal-return).
+
+**3. Verify and integrate on the unchanged original host.** In the original shell, verify the retained outbound, the returned bytes and their project scopes. Inspect the returned project in a fresh sibling directory. Keep both archives for comparison. Supply the actual `EDIT_SHA` received from the chatbot.
+
+```bash
+cd "$PROJECT"
+sr bundle verify --profile ai-runtime --runtime-workspace "$X/host-check" \
+  --patchharbor-pyz "$TOOLS/$PH" --patchharbor-pyz-sha256 "$PH_HASH" \
+  --expected-sha256 "$OUT_SHA" "$X/send/outbound.zip"
+sr bundle verify --expected-sha256 "$EDIT_SHA" "$X/receive/edited-project.zip"
+RETURNED=$(mktemp -d "$(dirname "$REPO")/specroad-return-XXXXXXXX")
+sr bundle extract --expected-sha256 "$EDIT_SHA" --output "$RETURNED" "$X/receive/edited-project.zip"
+sr validate --project "$RETURNED" --strict
+python3 - "$X/send/outbound.zip" "$X/base.zip" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive, open(sys.argv[2], "xb") as out:
+    out.write(archive.read("project/project.zip"))
+PY
+BASE_SHA=$(sha256sum "$X/base.zip" | cut -d' ' -f1)
+python3 -I "$TOOLS/project-diff.py" "$X/base.zip" "$BASE_SHA" \
+  "$X/receive/edited-project.zip" "$EDIT_SHA" > "$X/changes.patch"
+```
+
+The `project-diff.py` included in the starter verifies both complete archives and compares their declared payloads. The patch can add, modify and delete project files, including Markdown and binary attachments. Extraction markers, local locks, unrelated files and `.git` are outside that comparison. An empty patch means the project payloads are identical.
+
+Before writing, confirm the live repository still matches the outbound capture. Use the same registered account and trusted PatchHarbor runtime that produced the handoff. The following host check also works for a project in a subdirectory.
+
+```bash
+check_base() {
+  python3 -I - "$TOOLS/$PH" "$X/send/outbound.zip" "$REPO" "$PROJECT" <<'PY'
+import json, sys, zipfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from patchharbor import api
+with zipfile.ZipFile(sys.argv[2]) as z:
+    manifest = json.loads(z.read("handoff.json"))
+repo, project = map(Path, sys.argv[3:])
+live = api.context(repo, capture_mode="safe")
+fields = ("repo_id", "base_commit", "fingerprint_algorithm", "state_fingerprint")
+if live.dirty or project.relative_to(repo).as_posix() != manifest["project_path"] or any(
+        str(getattr(live, k)) != manifest["reference"][k] for k in fields):
+    raise SystemExit("Local state differs. Keep the patch and use the advanced workflow.")
+print("Matched", live.base_commit, live.state_fingerprint)
+PY
+}
+git -C "$REPO" rev-parse HEAD
+git -C "$REPO" status --short --untracked-files=all
+check_base
+```
+
+Review the actual patch before approving it. For a nonempty patch, **Git** performs the local integration. Run from the repository root, prefix paths when the project is nested, and keep the checkout idle between the check and the write.
+
+```bash
+cd "$REPO"
+prefix=$(git -C "$PROJECT" rev-parse --show-prefix)
+apply_args=(-p1 --whitespace=nowarn)
+if [[ -n "$prefix" ]]; then apply_args+=(--directory="${prefix%/}"); fi
+git apply "${apply_args[@]}" --stat "$X/changes.patch"
+less "$X/changes.patch"
+check_base && git apply "${apply_args[@]}" --check "$X/changes.patch" &&
+  git apply "${apply_args[@]}" "$X/changes.patch"
+git status --short --untracked-files=all
+git diff -- "$PROJECT"
+sr validate --project "$PROJECT" --strict
+```
+
+Inspect new files listed by `git status` as well. For a byte-level check, export the integrated checkout again and compare both full project payloads. Run on the original host.
+
+```bash
+sr bundle create --project "$PROJECT" --scope project --output-root "$X" --output integrated.zip
+python3 -I "$TOOLS/project-diff.py" "$X/receive/edited-project.zip" "$EDIT_SHA" \
+  "$X/integrated.zip" "$(sha256sum "$X/integrated.zip" | cut -d' ' -f1)" > "$X/remaining.patch"
+test ! -s "$X/remaining.patch"
+```
+
+The accepted changes are now in the original working tree for normal Git review and commit.
+
+<a id="chatbot-three-way"></a>
+##### Advanced · the local project also changed
+
+Use a separate example. Start both sides from the same outbound capture. The chatbot and a local editor change the same requirement title, and the local editor also changes a second requirement. Keep the chatbot’s new title and the local edit to the second requirement. Use the retained `base.zip` from the handoff, the current `$PROJECT` and the verified `edited-project.zip` as three distinct sources. Leave these sources stationary throughout planning and resolution.
+
+**On the local host**, obtain identity history from Git creation commits or authenticated creation receipts. The example below is for a small project whose tracked identities were all created together in a known commit, with only scalar edits on either side since export. Inspect that commit and both edit histories to establish this first. Set `CREATION_COMMIT` to its full commit hash. For projects with multiple creation events, supply each identity’s actual origin from your history provider. An ID match alone cannot establish shared ancestry.
+
+```bash
+git show --stat "$CREATION_COMMIT"
+export CREATION_COMMIT
+python3 -I - "$TOOLS/specroad.pyz" "$X" "$PROJECT" <<'PY'
+import json, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from specroad.merge import SourceRequest, load_merge_sources
+from specroad.model.canonical import canonical_json_bytes as jcs
+from specroad.snapshots.inventory import source_resource_rows
+x, local = map(Path, sys.argv[2:])
+roles = {"base": (x/"base.zip", "bundle"), "ours": (local, "local"),
+         "theirs": (x/"receive/edited-project.zip", "bundle")}
+inputs = {r: {"root": str(p), "kind": k, "reference": None} for r, (p, k) in roles.items()}
+sources = load_merge_sources(*(SourceRequest(**v) for v in inputs.values()))
+rows = []
+base_ids = set()
+for role in roles:
+    inventory, _ = source_resource_rows(getattr(sources, role))
+    ids = {key for key, (ident, _) in inventory.items() if ident["kind"] not in ("archive", "attachment")}
+    if role == "base":
+        base_ids = ids
+    elif ids != base_ids:
+        raise SystemExit("This scalar-edit example needs real creation history for the other identities.")
+    for key in sorted(ids):
+        ident, _ = inventory[key]
+        rows.append({"role": role, "identity": ident, "origin": {"namespace": "git-creation",
+                     "creation_event": os.environ["CREATION_COMMIT"] + "/" + key.decode()}})
+history = {"history_format_version": "merge-history-input-v1",
+           "source_bindings_sha256": sources.sha256, "observations": rows}
+(x/"history.json").write_bytes(jcs(history))
+(x/"inputs.json").write_bytes(jcs({"format_version": "merge-resolution-inputs-v1",
+                                   "sources": inputs, "history": history}))
+PY
+```
+
+**On the local host**, plan and inspect. The initial result contains the exact conflict-plan bytes in base64. Keep those bytes when a later command expects their hash. These examples use `jq` and GNU `base64`.
+
+```bash
+sides=(--base "$X/base.zip" --base-kind bundle --ours "$PROJECT"
+       --theirs "$X/receive/edited-project.zip" --theirs-kind bundle)
+plan=(--history "$X/history.json" --plan-id MP-00000000000000000000000001)
+sr merge plan "${sides[@]}" "${plan[@]}" --format json > "$X/preparation.json"
+jq -er '.result.plan_bytes_base64' "$X/preparation.json" | base64 -d > "$X/conflicts.json"
+sr merge conflicts "$X/conflicts.json" --format json
+```
+
+Choose the displayed conflict ID for the overlapping title and set `CONFLICT` to it. Verify the target ID and field pointer before taking the chatbot’s value. The separate local change should remain automatic. If more conflicts appear, resolve each against the latest resolution plan and hash.
+
+```bash
+hashfile() { sha256sum "$1" | cut -d' ' -f1; }
+sr merge resolve "$X/conflicts.json" --conflict "$CONFLICT" --take theirs \
+  --inputs "$X/inputs.json" --expected-plan-sha256 "$(hashfile "$X/conflicts.json")" \
+  --actor-type human --actor-id local-editor --resolved-at "$(date -u +%FT%TZ)" \
+  --format json > "$X/decision.json"
+# Write the native canonical object without jq's trailing newline.
+save_result() {
+  python3 -I - "$TOOLS/specroad.pyz" "$1" "$2" "$3" <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from specroad.model.canonical import canonical_json_bytes
+Path(sys.argv[4]).write_bytes(canonical_json_bytes(json.loads(Path(sys.argv[2]).read_bytes())["result"][sys.argv[3]]))
+PY
+}
+save_result "$X/decision.json" plan "$X/resolved.json"
+sr merge conflicts "$X/resolved.json" --format json
+sr merge plan "${sides[@]}" "${plan[@]}" --resolutions "$X/resolved.json" \
+  --expected-plan-sha256 "$(hashfile "$X/resolved.json")" --for-apply --project "$PROJECT" \
+  --change-plan-id CP-chatbot-merge --actor-type human --actor-id local-editor \
+  --planned-at "$(date -u +%FT%TZ)" --format json > "$X/publication.json"
+save_result "$X/publication.json" change_plan "$X/change-plan.json"
+CHANGE_SHA=$(jq -er '.result.change_plan_sha256' "$X/publication.json")
+mkdir "$X/backup"
+publish=(merge apply "$X/change-plan.json" "${sides[@]}" --project "$PROJECT"
+         --expected-plan-sha256 "$CHANGE_SHA" --backup-root "$X/backup"
+         --backup source.zip --transaction-id chatbot-merge)
+sr "${publish[@]}" --dry-run --format json
+```
+
+**On the authorized local host**, invoke the same `publish` arguments without `--dry-run` through your registered writer. For a Python host, pass the argument list to `specroad.cli.main(argv, context_builder=InvocationContextBuilder(publication_authority=host_authority))` using its real `PublicationAuthority`. Obtain this trusted object from the host’s existing authentication and authorization integration. The native writer creates or verifies `backup/source.zip`, rechecks the sources and records the transaction. Finish with `sr validate --project "$PROJECT" --strict`, show both requirements and inspect the Git diff for both intended edits. [Merge command reference](#family-integration)
+
+<a id="chatbot-proposal-return"></a>
+##### Optional · return a reviewable proposal
+
+Choose this path at the outset if you want a PatchHarbor-bound draft. Open the **original** outbound into a fresh sandbox. Prepare one explicit proposal in that copy; it may contain several operations. Apart from the new proposal, its project must match the outbound reference. Use the full-project route above for a workspace that already contains other completed edits.
+
+**In the chatbot workspace**, set `PROPOSAL` to the absolute path of the prepared proposal and use a fresh external output directory.
+
+```bash
+mkdir "$IN/proposals"
+tool bundle create --profile ai-runtime --direction return --project "$IN/session/project" \
+  --reference "$IN/session/reference/outbound.zip" --expected-sha256 "$OUT_SHA" \
+  --proposal "$PROPOSAL" --patchharbor-pyz "$IN/tools/$PH" --patchharbor-pyz-sha256 "$PH_HASH" \
+  --output-root "$IN/proposals" --output proposal-return.zip
+sha256sum "$IN/proposals/proposal-return.zip"
+```
+
+A `no_changes` outcome carries no ZIP. Otherwise download **proposal-return.zip** and communicate its SHA-256. **On the registered local Linux host**, use the receiving integration with a fresh external workspace. This Python example assumes the host has already supplied its trusted authorization callback and publication authority, and that the paths and hashes come from the operator.
+
+```python
+from specroad.transport.return_receive import ReturnReceiver
+
+receiver = ReturnReceiver(proposal_zip, expected_sha256=proposal_sha, reference=outbound_zip,
+    reference_sha256=outbound_sha, repository=repository, workspace=new_workspace,
+    patchharbor_pyz=trusted_patchharbor, patchharbor_pyz_sha256=patchharbor_sha,
+    authorize_transport=host_authorize_transport, authority=host_publication_authority)
+receipt = receiver.receive()
+```
+
+The host refuses a stale bound return. Preserve the package and original reference if the checkout changed. A `proposal_received` receipt establishes a local draft. Run `proposal validate` and `proposal check`, inspect its diff, obtain the reviews and approvals required by project policy, then run `proposal apply` through the local writer. [Proposal commands](#family-changes) · [Host receiver contract](docs/development/Transport_Return.md)
+
 <a id="group-bundle" name="group-bundle"></a>
 #### Command group `bundle`
 
@@ -4138,6 +4424,7 @@ Use the assets on the tag you intend to run. The two executable Python zipapps s
 | Run SpecRoad directly | `specroad.pyz`. Run `python3 specroad.pyz --help`. |
 | Run the transport directly | `patchharbor-2.0.1.pyz`. Run `python3 patchharbor-2.0.1.pyz --help`. Both standalone zipapps are also included in the SpecRoad wheel. |
 | Install the Core using uv or pipx | `specroad-<version>-py3-none-any.whl`. |
+| Start an external chatbot | `specroad-chatbot.zip` contains both tagged zipapps, the startup guide, the local Git diff helper and license notices. [Chatbot quickstart](#chatbot-start) |
 | Install offline, including language detection | `specroad-<version>-wheelhouse-linux-x86_64.zip`. Extract it and run `python3 install_specroad.py install --manager uv --scope user --wheelhouse ./wheels --language`. The archive contains the installer, SpecRoad, py3langid and the pinned NumPy wheels for all five supported Python minors. The installer is also available individually. |
 | Transfer the complete portable distribution | `specroad-<version>-offline-linux-x86_64.zip` contains the Core module tree and zipapp, the PatchHarbor runtime, its license, and all five language packages with their manifests. |
 | Obtain one language add-on | `specroad-language-<version>-cp310-linux-x86_64.zip` through `cp314`. Choose the ABI matching your Python interpreter. Each archive contains the adapter, model, original wheels, licenses and hashes. |
