@@ -33,7 +33,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a66443590a25ea56d5855fbfedf99d811afc5d839e7da18831f0f8b8d6cd2cf2",
+  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
   "steps": [
     "Run every assigned independent Plan merge oracle and native regression in the exact stage Apply gate. Bind Base/Ours/Theirs values and original bytes separately; compare precise targets, metadata, unresolved conflicts and absence of unauthorized side effects.",
     "Reobserve original local and pinned Git Plan carriers in every merge role; retain one physical file and native model root, reject stale membership/bytes, malformed carriers, missing migration and symlinks. Source capture grants no write or semantic approval."

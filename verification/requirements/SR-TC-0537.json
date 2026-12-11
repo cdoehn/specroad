@@ -97,7 +97,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a66443590a25ea56d5855fbfedf99d811afc5d839e7da18831f0f8b8d6cd2cf2",
+  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
   "steps": [
     "Compare one immutable computed observation across validation, impact, trace, diff, coverage and built-in verification/traceability views; refuse foreign, incomplete or untyped inputs without subject writes.",
     "Recompute saved complete currentness inputs from a bound native Work snapshot; compare single and resumed coverage/code/verification data and reject changed model, product, scope, time, trust or code bindings before producing a result."

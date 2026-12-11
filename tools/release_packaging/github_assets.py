@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 import stat
 
+from .ubuntu import REVISION, TARGETS, deb_name, tag_parts
 from .chatbot import FILENAME as CHATBOT_ZIP, verify_chatbot
 from language_packaging import gnu_sources
 from language_packaging.inventory import NUMPY
@@ -11,7 +12,7 @@ from specroad.transport._contract import ARTIFACT_FILENAME
 
 
 def release_version(tag):
-    if tag not in (__version__, 'v' + __version__):
+    if tag_parts(tag) != (__version__, REVISION):
         raise ValueError(f'Tag {tag!r} must match SpecRoad {__version__}')
     return __version__
 
@@ -35,6 +36,7 @@ def language_name(version, abi):
 def download_names(version):
     return {wheel_name(version), candidate_name(version), wheelhouse_name(version),
             'specroad.pyz', ARTIFACT_FILENAME, CHATBOT_ZIP, 'install_specroad.py', gnu_sources.ARCHIVE_NAME,
+            *(deb_name(version, target) for target in TARGETS),
             *(language_name(version, row['abi']) for row in NUMPY.values())}
 
 

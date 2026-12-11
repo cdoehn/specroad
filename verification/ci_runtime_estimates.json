@@ -112224,6 +112224,30 @@
       "test_id": "tests/test_transport_snapshots.py::test_snapshot_input_errors_preserve_upstream_facts[relative]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_apt_rejects_changed_bytes_and_wrong_series"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_archive_uses_stable_public_versions_in_debian_revision_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_generated_completion_resolves_real_group_and_leaf"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_repeatable_deb_uses_independent_packaging_revision"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_signed_indexes_bind_each_suite_and_reject_a_substituted_signer"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_ubuntu_distribution.py::test_three_full_packages_select_one_verified_abi_and_keep_transport_private"
+    },
+    {
       "duration_ns": 8714129,
       "test_id": "tests/test_validation_missing_references.py::test_ambiguous_source_index_retains_its_strict_boundary[duplicate]"
     },

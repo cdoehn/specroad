@@ -1,6 +1,6 @@
 """Static development metadata; importing it needs no build tooling."""
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 MINIMUM_PYTHON = (3, 10)
 
 # Declaration, not an assertion that these runtimes passed release verification.

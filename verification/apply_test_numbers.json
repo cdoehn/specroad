@@ -32286,6 +32286,12 @@
     "tests/test_verification_pass.py::test_one_snapshot_reference_check_and_report_root_for_all_pairs[True]",
     "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[first]",
     "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[project]",
-    "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[second]"
+    "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[second]",
+    "tests/test_ubuntu_distribution.py::test_apt_rejects_changed_bytes_and_wrong_series",
+    "tests/test_ubuntu_distribution.py::test_archive_uses_stable_public_versions_in_debian_revision_order",
+    "tests/test_ubuntu_distribution.py::test_generated_completion_resolves_real_group_and_leaf",
+    "tests/test_ubuntu_distribution.py::test_repeatable_deb_uses_independent_packaging_revision",
+    "tests/test_ubuntu_distribution.py::test_signed_indexes_bind_each_suite_and_reject_a_substituted_signer",
+    "tests/test_ubuntu_distribution.py::test_three_full_packages_select_one_verified_abi_and_keep_transport_private"
   ]
 }

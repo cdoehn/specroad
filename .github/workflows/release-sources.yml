@@ -22,8 +22,12 @@ jobs:
   attach:
     if: github.repository == 'cdoehn/specroad'
     runs-on: ubuntu-24.04
+    outputs:
+      publish_apt: ${{ steps.visibility.outputs.stable }}
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
     steps:
@@ -31,6 +35,13 @@ jobs:
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
+      - name: Check that the provenance ref identifies this checkout and install the manual builder
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/tags/$RELEASE_TAG" ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          command -v pandoc >/dev/null || { sudo apt-get update && sudo apt-get install -y pandoc; }
       - name: Build the tagged installable wheel
         shell: bash
         run: |
@@ -53,6 +64,18 @@ jobs:
             --tag "$RELEASE_TAG" --wheel "${wheels[0]}" \
             --gnu-archive "$RUNNER_TEMP/specroad-gnu-runtime-sources-v1.zip" \
             --output-directory "$RUNNER_TEMP/release-assets"
+      - name: Install the release DEBs offline on the three Ubuntu LTS versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IB tools/prepare_ubuntu_archive.py --previous-before "$RELEASE_TAG" "$RUNNER_TEMP/previous-debs"
+          bash tools/release_packaging/check_ubuntu_matrix.sh direct "$RUNNER_TEMP/release-assets" "$RUNNER_TEMP/previous-debs"
+      - name: Attest the three tested package files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release-assets/*.deb
+          create-storage-record: false
       - name: Attach and verify all assets on the matching GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,3 +89,50 @@ jobs:
           python3 -IB tools/attach_github_sources.py \
             --assets-directory "$RUNNER_TEMP/release-assets" \
             --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)" "${options[@]}"
+      - name: Read the verified release visibility
+        id: visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stable=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not')
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+
+  apt:
+    needs: attach
+    if: needs.attach.outputs.publish_apt == 'true'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: specroad-apt-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      attestations: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the published DEBs and sign the Ubuntu indexes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_SIGNING_FINGERPRINT: ${{ vars.APT_SIGNING_FINGERPRINT }}
+        run: python3 -IB tools/prepare_ubuntu_archive.py "$RUNNER_TEMP/site"
+      - name: Attest the public archive key for first-time installation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/site/specroad-archive-keyring.gpg
+          create-storage-record: false
+      - name: Check signed APT installation, upgrade and removal on fresh Ubuntu systems
+        run: bash tools/release_packaging/check_ubuntu_matrix.sh apt "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+      - name: Deploy verified APT archive
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

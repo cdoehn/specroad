@@ -43,10 +43,12 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Release downloads](#release-downloads) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
+
+**On Ubuntu 22.04, 24.04 or 26.04 LTS (amd64)**, use the [complete Debian package](#ubuntu-packages) for a system-wide installation with the analyzer and PatchHarbor. The personal installation follows below.
 
 <a id="install" name="install"></a>
 ### Install for your own account
@@ -4426,11 +4428,76 @@ Use the assets on the tag you intend to run. The two executable Python zipapps s
 | Install the Core using uv or pipx | `specroad-<version>-py3-none-any.whl`. |
 | Start an external chatbot | `specroad-chatbot.zip` contains both tagged zipapps, the startup guide, the local Git diff helper and license notices. [Chatbot quickstart](#chatbot-start) |
 | Install offline, including language detection | `specroad-<version>-wheelhouse-linux-x86_64.zip`. Extract it and run `python3 install_specroad.py install --manager uv --scope user --wheelhouse ./wheels --language`. The archive contains the installer, SpecRoad, py3langid and the pinned NumPy wheels for all five supported Python minors. The installer is also available individually. |
+| Install on Ubuntu LTS (amd64) | One complete DEB per Ubuntu series. Includes Core, PatchHarbor, language detection, Bash completion and the offline manual. [Install and update with APT](#ubuntu-packages) |
 | Transfer the complete portable distribution | `specroad-<version>-offline-linux-x86_64.zip` contains the Core module tree and zipapp, the PatchHarbor runtime, its license, and all five language packages with their manifests. |
 | Obtain one language add-on | `specroad-language-<version>-cp310-linux-x86_64.zip` through `cp314`. Choose the ABI matching your Python interpreter. Each archive contains the adapter, model, original wheels, licenses and hashes. |
 | Check integrity or retrieve corresponding sources | `SHA256SUMS` lists the SHA-256 of every other release asset, including `specroad-gnu-runtime-sources-v1.zip`. Use the source archive from the same tag. |
 
 A pushed version tag matching the package version (for example `v0.2.0` for `0.2.0`) prepares a GitHub Release draft with the checked downloads. Maintainers can also dispatch the release workflow for an existing tag and draft. Publish the draft after the upload check succeeds. On a published release the workflow verifies the set and can supply missing files when GitHub still permits it. A retry reuses matching files and reports a conflict if an existing file has different bytes. [Release workflow](.github/workflows/release-sources.yml) · [GitHub immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+
+<a id="ubuntu-packages" name="ubuntu-packages"></a>
+### Install on Ubuntu with APT
+
+Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-wide package for amd64. It installs the CLI, the pinned PatchHarbor runtime and all nine language candidates. The analyzer can also report an undetermined language. Choose the package that matches the host.
+
+| Ubuntu | Archive suite | System Python |
+| --- | --- | --- |
+| 22.04 LTS | jammy | 3.10 |
+| 24.04 LTS | noble | 3.12 |
+| 26.04 LTS | resolute | 3.14 |
+
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 0.2.2](https://github.com/cdoehn/specroad/releases/tag/v0.2.2)
+
+```bash
+set -e
+. /etc/os-release
+[[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
+case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
+tag=v0.2.2
+deb="specroad_0.2.2-1ubuntu${VERSION_ID}.1_amd64.deb"
+mkdir -p specroad-download && cd specroad-download
+gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify "./$deb" --repo cdoehn/specroad --source-ref "refs/tags/$tag"
+sudo apt install "./$deb"
+specroad version
+```
+
+**Receive updates through APT.** After the first stable archive is published, run these Bash commands once on each supported host. The release workflow attests the public signing key. Its primary OpenPGP fingerprint is `0D0BCB0B6C1C3EAC4BCFBFF38FE5FDA2E4907CA1`. A copy of the public certificate is in the tagged source tree. [Archive public key](tools/distribution_assets/ubuntu-archive.asc) The `Signed-By` entry restricts this key to the SpecRoad source.
+
+```bash
+set -e
+. /etc/os-release
+case "$ID:$VERSION_CODENAME:$(dpkg --print-architecture)" in
+  ubuntu:jammy:amd64|ubuntu:noble:amd64|ubuntu:resolute:amd64) ;;
+  *) echo "Unsupported Ubuntu series or architecture"; exit 1 ;;
+esac
+repo=https://cdoehn.github.io/specroad
+key=$(mktemp)
+curl -fsSL "$repo/specroad-archive-keyring.gpg" -o "$key"
+gh attestation verify "$key" --repo cdoehn/specroad \
+  --signer-workflow cdoehn/specroad/.github/workflows/release-sources.yml
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 "$key" /etc/apt/keyrings/specroad.gpg
+rm "$key"
+sudo tee /etc/apt/sources.list.d/specroad.sources >/dev/null <<EOF
+Types: deb
+URIs: $repo
+Suites: $VERSION_CODENAME
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/specroad.gpg
+EOF
+sudo apt update
+sudo apt install specroad
+specroad version
+```
+
+Use `sudo apt update && sudo apt upgrade` for subsequent updates. Use `sudo apt-mark hold specroad` to keep one host on its current package and `sudo apt-mark unhold specroad` to resume updates. `apt-cache policy specroad` shows the installed and candidate Debian versions. The revision after the first hyphen can increase independently of the Core version printed by `specroad version`. Pages keeps the two newest stable packaging versions per suite. Older release files remain on their GitHub tags.
+
+**Installed paths.** Run `specroad` or `man specroad`. Bash completion offers command groups, subcommands and their options. For explicit transport bindings, the Core PYZ and pinned PatchHarbor PYZ live under `/usr/lib/specroad/specroad/_installed/` alongside their `SHA256SUMS`. Invoke the private runtime directly with `python3 -ISB /usr/lib/specroad/specroad/_installed/patchharbor-2.0.1.pyz --help`. Read `/usr/share/doc/specroad/copyright` and its `licenses/` directory for component licenses and the matching GitHub source companion.
+
+**Remove the package.** `sudo apt remove specroad` uninstalls the tools. Your projects remain at the locations you created. To remove the update source as well, delete `/etc/apt/sources.list.d/specroad.sources` and `/etc/apt/keyrings/specroad.gpg`, then run `sudo apt update`. For installation under your own account, use the [uv instructions](#install).
 
 <a id="install-management" name="install-management"></a>
 ### Install from wheels, upgrade or remove SpecRoad

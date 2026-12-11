@@ -144,7 +144,8 @@ def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(
     assert set(expected) == {'specroad-chatbot.zip', 'specroad.pyz', 'patchharbor-2.0.1.pyz', 'install_specroad.py',
         f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
         f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
-        *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis)}
+        *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis),
+        *(f'specroad_{version}-1ubuntu{series}.1_amd64.deb' for series in ('22.04', '24.04', '26.04'))}
     assert release_inventory(directory, version) == expected
     pyz = directory / 'specroad.pyz'
     original = pyz.read_bytes()

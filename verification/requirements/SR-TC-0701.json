@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a66443590a25ea56d5855fbfedf99d811afc5d839e7da18831f0f8b8d6cd2cf2",
+  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
   "steps": [
     "Build and verify separate ABI-tagged offline artifacts and reject missing, changed or substituted package inputs.",
     "Keep each runtime observation bound to its actual interpreter and archive hash; require all five distinct probes for a matrix result.",
@@ -177,6 +177,8 @@
     "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.11]",
     "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.12]",
     "tests/test_t10_corpus_adapter.py::test_frozen_edition_on_other_supported_minors[3.13]",
-    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition"
+    "tests/test_t10_corpus_adapter.py::test_real_default_worker_on_the_entire_frozen_edition",
+    "tests/test_ubuntu_distribution.py::test_signed_indexes_bind_each_suite_and_reject_a_substituted_signer",
+    "tests/test_ubuntu_distribution.py::test_three_full_packages_select_one_verified_abi_and_keep_transport_private"
   ]
 }
