@@ -23,15 +23,15 @@ def required_checks(subject_id, contract_id, slots):
     return checks
 
 
-def resolution_data(model, source, contract, edges, tests, checks, *,
+def resolution_data(reads, source, contract, edges, tests, checks, *,
                     validation_scope, implicit_contract=None):
     """Project already checked inputs; no additional validation or authority."""
     from ..changes.target_model import _default_scope
     descriptor = _default_scope()
-    data = {'format_version': 'verification-contract-v1', 'project_id': model.binding.project_id,
+    data = {'format_version': 'verification-contract-v1', 'project_id': reads.model.binding.project_id,
             'scope_descriptor': descriptor,
-            'model_root_sha256': model.manifest(model.artifacts, descriptor).sha256,
-            'input_sha256': model._sources_sha256,
+            'model_root_sha256': reads.model_root_sha256,
+            'input_sha256': reads.model._sources_sha256,
             'validation_scope': validation_scope,
             'subject': record_binding(source.source_bytes, source.path), 'contract': contract,
             'relations': [{'relation_id': relation.identity.id,

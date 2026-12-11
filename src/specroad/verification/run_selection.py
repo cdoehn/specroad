@@ -12,8 +12,7 @@ from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .evaluation import VerificationEvaluation, VerificationEvaluationError
-from .required_checks import assess_required_check_coverage
-from .targets import resolve_verification_target
+from .required_checks import _required_resolution, _compare_resolution
 from ._run_candidates import candidate_check
 
 
@@ -51,9 +50,9 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
-    coverage = assess_required_check_coverage(model, evaluation,
-        configuration_id=configuration_id, scope_descriptor=scope_descriptor,
-        scope_bindings=scope_bindings)
+    contracts = {}
+    resolution = _required_resolution(model, configuration_id, scope_descriptor, scope_bindings, contracts)
+    coverage = _compare_resolution(resolution, evaluation)
     required = coverage.data
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     selected = None if evaluation is None else evaluation.data
@@ -81,13 +80,10 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     if eligible:
         expected = {(row['subject_artifact_id'], row['contract_id'], row['test_id'], row['check_id']):
                     row['run_ids'] for row in selected['required_runs']}
-        contracts = {}
         for key in required['required_set']['required_checks']:
             identity = tuple(key[field] for field in
                              ('subject_artifact_id', 'contract_id', 'test_id', 'check_id'))
             pair = identity[:2]
-            if pair not in contracts:
-                contracts[pair] = resolve_verification_target(model, *pair).data['contract']['record']
             snapshot = canonical_json_bytes({'key': key, 'expected_run_ids': expected[identity],
                 'contract': contracts[pair],
                 'evaluation_binding': {field: selected[field] for field in

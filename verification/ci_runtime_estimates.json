@@ -115572,6 +115572,30 @@
       "test_id": "tests/test_verification_evaluation_right.py::test_unknown_or_nonmatching_product_bytes_are_incomplete[unavailable-evaluation_input_bytes_required]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_a_new_pass_rejects_an_invalid_contract_after_a_valid_run"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_one_snapshot_reference_check_and_report_root_for_all_pairs[False]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_one_snapshot_reference_check_and_report_root_for_all_pairs[True]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[first]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[project]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_verification_pass.py::test_report_and_contract_digests_match_fresh_021_resolutions[second]"
+    },
+    {
       "duration_ns": 16794293,
       "test_id": "tests/test_verification_planning_context.py::test_each_shared_business_field_invalidates_old_bound_evidence[applicability-changed5-capability]"
     },

@@ -13,7 +13,7 @@ from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from ._projection import record_binding as _binding, required_checks, resolution_data
-from ._sources import contract_sources, verified_by_edges
+from ._sources import contract_sources
 
 
 @dataclass(frozen=True, init=False)
@@ -124,10 +124,15 @@ This first explicit-contract API rejects direct test targets. It does not infer
 an implicit contract, choose a subset of slots or execute referenced code. The
 supplied model is snapshotted and native relation identity/type checks apply.
 """
-    model, records, index, source, target = contract_sources(
-        model, subject_id, contract_id, target_field='contract_id')
+    reads, source, target = contract_sources(model, subject_id, contract_id, target_field='contract_id')
+    return _resolve_contract(reads, source, target)
+
+
+def _resolve_contract(reads, source, target):
+    index = reads.index
+    subject_id, contract_id = source.identity.id, target.identity.id
     contract = VerificationContract(target.source_bytes, path=target.path)
-    edges = verified_by_edges(records, source, contract_id)
+    edges = reads.verified_by_edges(source, contract_id)
     value = contract.data
     if subject_id not in value['subjects']:
         raise ModelError('verification_subject_not_declared', path=target.path, pointer='/subjects')
@@ -146,6 +151,6 @@ supplied model is snapshotted and native relation identity/type checks apply.
         test = index[test_id]
         tests[test_id] = VerificationTest(test.source_bytes, path=test.path).binding
     checks = required_checks(subject_id, contract_id, value['evidence_slots'])
-    return _resolved(resolution_data(model, source, contract.binding, edges,
+    return _resolved(resolution_data(reads, source, contract.binding, edges,
         [tests[key] for key in sorted(tests)], checks,
         validation_scope='supplied_model_explicit_subject_contract'))

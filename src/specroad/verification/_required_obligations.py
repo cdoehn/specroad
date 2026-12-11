@@ -4,32 +4,26 @@ The caller freezes this report before comparing any descriptor. All scope,
 configuration and contract checks retain their existing evaluation order.
 """
 from ..configurations import evaluate_applicability, resolve_configuration
-from ..graph.references import RelationReferences
+from ._sources import VerificationReads
 from ..graph.relation_types import relation_rules
-from ..graph.relations import SourceRelations
 from ..graph.scope_admission import ScopeConfigurationDependencyError
 from ..graph.scope_descriptors import ScopeDescriptor
 from ..model.canonical import canonical_json_sha256
 from ..model.domain_schemas import DOMAIN_TYPES
-from ..model.errors import ModelError
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.record_artifact import RecordArtifact
 from ._required_keys import _key
-from .targets import resolve_verification_target
+from .targets import _resolve_target
 from ._required_scope import resolve_required_scope
 
 
-def required_checks_report(model, *, configuration_id, scope_descriptor=None, scope_bindings=None):
+def required_checks_report(model, *, configuration_id, scope_descriptor, scope_bindings, contract_records):
     """Build the complete supplied-model obligation report before selection."""
-    from ..changes.target_model import TargetModel, _default_scope
-    if type(model) is not TargetModel:
-        raise ModelError('verification_target_model_required')
-    model = model.snapshot()
+    from ..changes.target_model import _default_scope
     scope = ScopeDescriptor({**_default_scope(), 'configuration_id': configuration_id})
-    from ..migration.model_inputs import records as model_records
-    records = model_records(model)
-    RelationReferences(records)
-    by_id = {record.identity.id: record for record in records}
+    reads = VerificationReads(model)
+    reads.check_references()
+    records, by_id = reads.records, reads.index
     configuration = (None if configuration_id is None else
                      resolve_configuration(records, configuration_id))
     closure = None
@@ -70,11 +64,13 @@ def required_checks_report(model, *, configuration_id, scope_descriptor=None, sc
         if not targets:
             without_checks.append(source.identity.id)
         for target_id in targets:
-            resolution = resolve_verification_target(model, source.identity.id, target_id)
+            resolution = _resolve_target(reads, source, by_id[target_id])
             pair = resolution.data
             dependency(source.identity.id, target_id)
             for test in pair['tests']:
                 dependency(target_id, test['artifact_id'])
+            if contract_records is not None:
+                contract_records[(source.identity.id, target_id)] = pair['contract']['record']
             checks.extend(pair['required_checks'])
             contracts.append({'subject_artifact_id': source.identity.id, 'contract_id': target_id,
                               'resolution_sha256': resolution.sha256})

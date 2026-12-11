@@ -40,8 +40,16 @@ def resolve_required_checks(model, *, configuration_id, scope_descriptor=None, s
     never exclusions. A missing contract or unresolved applicability prevents a
     complete-set claim. Plan status and waivers are later aggregation inputs.
     """
-    report = required_checks_report(model, configuration_id=configuration_id,
-        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+    from ..changes.target_model import TargetModel
+    from ..model.errors import ModelError
+    if type(model) is not TargetModel:
+        raise ModelError('verification_target_model_required')
+    return _required_resolution(model.snapshot(), configuration_id, scope_descriptor, scope_bindings)
+
+
+def _required_resolution(owned, configuration_id, scope_descriptor, scope_bindings, contract_records=None):
+    report = required_checks_report(owned, configuration_id=configuration_id,
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, contract_records=contract_records)
     result = object.__new__(RequiredChecksResolution)
     object.__setattr__(result, '_encoded', canonical_json_bytes(report))
     return result
@@ -93,6 +101,10 @@ def assess_required_check_coverage(model, evaluation, *, configuration_id,
     """
     resolution = resolve_required_checks(model, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+    return _compare_resolution(resolution, evaluation)
+
+
+def _compare_resolution(resolution, evaluation):
     required = resolution.data
     if evaluation is not None:
         if type(evaluation) is not VerificationEvaluation:

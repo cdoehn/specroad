@@ -7,9 +7,8 @@ from the test type. Evidence evaluation and execution remain separate.
 
 from ..model.errors import ModelError
 from ._projection import required_checks, resolution_data
-from ._sources import contract_sources, verified_by_edges
-from .contracts import (VerificationTest, _resolved,
-                        resolve_verification_contract)
+from ._sources import contract_sources
+from .contracts import VerificationTest, _resolved, _resolve_contract
 
 
 def resolve_verification_target(model, subject_id, target_id):
@@ -20,16 +19,20 @@ A direct Test target uses its own ID as contract_id and test_id and contributes
 exactly the overall slot. A lookup never uses titles, paths or external IDs in
 place of the relation's actual artifact identity.
 """
-    model, records, _, source, target = contract_sources(
-        model, subject_id, target_id, target_field='target_id')
+    reads, source, target = contract_sources(model, subject_id, target_id, target_field='target_id')
+    return _resolve_target(reads, source, target)
+
+
+def _resolve_target(reads, source, target):
+    subject_id, target_id = source.identity.id, target.identity.id
     if target.identity.artifact_type == 'verification':
-        return resolve_verification_contract(model, subject_id, target_id)
+        return _resolve_contract(reads, source, target)
     if target.identity.artifact_type != 'test':
         raise ModelError('verification_or_test_target_required', path=target.path, pointer='/target_id')
     test = VerificationTest(target.source_bytes, path=target.path)
-    edges = verified_by_edges(records, source, target_id)
+    edges = reads.verified_by_edges(source, target_id)
     implicit = {'contract_id': target_id, 'test_id': target_id, 'dimensions': ['overall'],
                 'evidence_slots': [{'check_id': 'overall', 'test_id': target_id, 'dimension': 'overall'}]}
     checks = required_checks(subject_id, target_id, implicit['evidence_slots'])
-    return _resolved(resolution_data(model, source, test.binding, edges, [test.binding], checks,
+    return _resolved(resolution_data(reads, source, test.binding, edges, [test.binding], checks,
         validation_scope='supplied_model_implicit_test_contract', implicit_contract=implicit))

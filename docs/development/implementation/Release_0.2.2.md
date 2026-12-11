@@ -1,0 +1,6 @@
+# Releaseplan 0.2.2
+
+1. **VERIFICATION-926 – Pflichtprüfungen.** Pro Aufruf gehört der Modellstand genau einer Auswertung. Modell, ID-Index, Referenzprüfung und Modellwurzel für die Paarberichte werden gemeinsam genutzt. Für jedes Subjekt und jeden Vertrag werden weiterhin alle vorgeschriebenen Checks bestimmt. Die Regel gilt für das Gesamtprojekt und jeden zulässigen Scope einschließlich beliebiger Releases. Die Laufselektion greift auf genau die Verträge dieser Auswertung zu. Abnahme durch vollständigen Berichts- und Hashvergleich mit dem bisherigen Paarresolver, Fehlervergleich, wiederholte Aufrufe mit veränderten Eingaben und strukturelle Aufrufzählung. Kleine Fixtures decken überlappende Releases, direkte Tests und explizite Verträge ab.
+2. **DEB-926 – Ubuntu-Pakete und signierte Paketquelle.** Ein vollständiges Installationspaket je Ubuntu-LTS-Ziel vorbereiten, gemäß [Issue 4](https://github.com/cdoehn/specroad/issues/4). Zuerst muss die Offlineinstallation für alle drei Paketdateien gelingen. Danach die Veröffentlichung derselben Bytes und den Bezug über die signierte Paketquelle prüfen. Der Releaseprozess erhebt die plattformspezifischen Nachweise am gebauten Paket.
+
+Beide Änderungen erhalten eigene Apply-Gates. Tag und Veröffentlichung erfolgen gesondert.
