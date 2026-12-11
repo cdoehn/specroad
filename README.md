@@ -4446,15 +4446,15 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 0.2.2](https://github.com/cdoehn/specroad/releases/tag/v0.2.2)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 0.2.2](https://github.com/cdoehn/specroad/releases/tag/v0.2.2-deb.2)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v0.2.2
-deb="specroad_0.2.2-1ubuntu${VERSION_ID}.1_amd64.deb"
+tag=v0.2.2-deb.2
+deb="specroad_0.2.2-2ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
@@ -4496,6 +4496,13 @@ specroad version
 Use `sudo apt update && sudo apt upgrade` for subsequent updates. Use `sudo apt-mark hold specroad` to keep one host on its current package and `sudo apt-mark unhold specroad` to resume updates. `apt-cache policy specroad` shows the installed and candidate Debian versions. The revision after the first hyphen can increase independently of the Core version printed by `specroad version`. Pages keeps the two newest stable packaging versions per suite. Older release files remain on their GitHub tags.
 
 **Installed paths.** Run `specroad` or `man specroad`. Bash completion offers command groups, subcommands and their options. For explicit transport bindings, the Core PYZ and pinned PatchHarbor PYZ live under `/usr/lib/specroad/specroad/_installed/` alongside their `SHA256SUMS`. Invoke the private runtime directly with `python3 -ISB /usr/lib/specroad/specroad/_installed/patchharbor-2.0.1.pyz --help`. Read `/usr/share/doc/specroad/copyright` and its `licenses/` directory for component licenses and the matching GitHub source companion.
+
+Minimized Ubuntu images can omit manuals and documentation when `dpkg` unpacks an archive. To retain these files, run the following command before installing or reinstalling the DEB.
+
+```bash
+printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/usr/share/doc/specroad/*' \
+  | sudo tee /etc/dpkg/dpkg.cfg.d/zz-specroad-docs >/dev/null
+```
 
 **Remove the package.** `sudo apt remove specroad` uninstalls the tools. Your projects remain at the locations you created. To remove the update source as well, delete `/etc/apt/sources.list.d/specroad.sources` and `/etc/apt/keyrings/specroad.gpg`, then run `sudo apt update`. For installation under your own account, use the [uv instructions](#install).
 

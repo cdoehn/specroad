@@ -62,7 +62,9 @@ as_operator specroad version --format json | /usr/bin/python3 -c \
   'import json,sys; assert json.load(sys.stdin)["result"]["program_version"] == sys.argv[1]' "${version%%-*}"
 as_operator bash /proof/check_installed_transport.sh
 as_operator bash -ec 'source /usr/share/bash-completion/completions/specroad; COMP_WORDS=(specroad proposal ch); COMP_CWORD=2; _specroad_complete; [[ " ${COMPREPLY[*]} " == *" change "* ]]'
-gzip -t /usr/share/man/man1/specroad.1.gz
+gzip -t /usr/share/man/man1/specroad.1.gz /usr/share/doc/specroad/README.md.gz
+test -s /usr/share/doc/specroad/copyright
+test -s /usr/share/doc/specroad/licenses/PatchHarbor.txt
 apt_local purge -y specroad
 test ! -e /usr/bin/specroad
 snapshot | cmp /tmp/project-before -

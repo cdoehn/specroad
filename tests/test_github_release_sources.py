@@ -126,7 +126,7 @@ def release_downloads(tmp_path, originals):
     from release_packaging.github_assets import download_names, release_inventory, release_version
     from specroad._metadata import __version__
 
-    version = release_version('v' + __version__)
+    version = release_version(f'v{__version__}-deb.2')
     from release_packaging.chatbot import FILENAME, build_chatbot
     for name in download_names(version) - {FILENAME}:
         raw = originals[1] if name == gnu.ARCHIVE_NAME else name.encode('ascii')
@@ -145,7 +145,7 @@ def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(
         f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
         f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
         *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis),
-        *(f'specroad_{version}-1ubuntu{series}.1_amd64.deb' for series in ('22.04', '24.04', '26.04'))}
+        *(f'specroad_{version}-2ubuntu{series}.1_amd64.deb' for series in ('22.04', '24.04', '26.04'))}
     assert release_inventory(directory, version) == expected
     pyz = directory / 'specroad.pyz'
     original = pyz.read_bytes()
@@ -216,14 +216,16 @@ def test_release_tag_must_match_package_version_and_resolve_to_the_built_commit(
     from release_packaging.github_assets import release_version
     from specroad._metadata import __version__
 
-    tag = 'v' + __version__
+    tag = f'v{__version__}-deb.2'
     commit = 'a' * 40
     tag_object = 'b' * 40
     root = 'repos/' + upload.PROJECT + '/git/'
     rows = {root + 'ref/tags/' + tag: {'object': {'type': 'tag', 'sha': tag_object}},
             root + 'tags/' + tag_object: {'object': {'type': 'commit', 'sha': commit}}}
     monkeypatch.setattr(upload, 'api', rows.__getitem__)
-    assert release_version(tag) == release_version(__version__) == __version__
+    assert release_version(tag) == release_version(tag[1:]) == __version__
+    with pytest.raises(ValueError, match='Tag'):
+        release_version('v' + __version__)
     with pytest.raises(ValueError, match='Tag'):
         release_version('v999.9.9')
     upload.check_tag(tag, commit)

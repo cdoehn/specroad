@@ -14,7 +14,7 @@ from specroad.transport._contract import ARTIFACT_FILENAME
 from .completion import bash_completion
 
 ROOT = Path(__file__).resolve().parents[2]
-REVISION = 1
+REVISION = 2
 PACKAGE_TAG = re.compile(r'v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-deb\.([1-9][0-9]*))?')
 EPOCH = 946684800
 

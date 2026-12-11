@@ -43,7 +43,8 @@ def test_three_full_packages_select_one_verified_abi_and_keep_transport_private(
     with ZipFile(wheel, 'w') as archive:
         for name in ('specroad.pyz', ubuntu.ARTIFACT_FILENAME, 'runtime-manifest.json', 'patchharbor-LICENSE', 'SHA256SUMS'):
             archive.writestr('specroad/_installed/' + name, name.encode())
-    ubuntu.build_packages(assets, '0.2.2', 'v0.2.2', core, wheel, lambda version, abi: abi + '.zip')
+    tag = 'v0.2.2-deb.2'
+    ubuntu.build_packages(assets, '0.2.2', tag, core, wheel, lambda version, abi: abi + '.zip')
     assert calls == [('jammy', '3.10'), ('noble', '3.12'), ('resolute', '3.14')]
     assert len(list(assets.iterdir())) == 3
     for target in ubuntu.TARGETS:
@@ -59,7 +60,7 @@ def test_three_full_packages_select_one_verified_abi_and_keep_transport_private(
         assert (site / 'specroad/_installed' / ubuntu.ARTIFACT_FILENAME).read_bytes() == ubuntu.ARTIFACT_FILENAME.encode()
         doc = unpacked / 'usr/share/doc/specroad'
         assert (doc / 'licenses/example/LICENSE').read_bytes() == b'example terms'
-        assert ('/download/v0.2.2/' + ubuntu.ARCHIVE_NAME) in (doc / 'copyright').read_text()
+        assert (f'/download/{tag}/' + ubuntu.ARCHIVE_NAME) in (doc / 'copyright').read_text()
         assert gzip.decompress((unpacked / 'usr/share/man/man1/specroad.1.gz').read_bytes()).startswith(b'.TH SPECROAD')
         assert (unpacked / 'usr/share/bash-completion/completions/specroad').stat().st_size
 
