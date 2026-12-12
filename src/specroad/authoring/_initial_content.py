@@ -2,12 +2,13 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from ..model.artifact_types import artifact_types
+from ..model.artifact_types import original_artifact_types
 from ..model.canonical import canonical_json_bytes
 from ..model.configuration import ProjectConfiguration
 from ..model.identities import IdentityInventory, allocate_artifact_identity
 from ..model.language_policy import resolve_language_policy
 from ..model.paths import artifact_path
+from ..model.versions import PROJECT_SCHEMA_VERSIONS
 from ..profiles.composition import compose_profiles
 from ..storage.language_packages import bundled_package_index, load_bundled_package
 from ..storage.language_registry import bundled_language_registry, registry_binding
@@ -36,17 +37,19 @@ def distribution_content():
 
 def initial_directories():
     directories = set(ROOT_DIRECTORIES)
-    directories.update('spec/' + item.directory for item in artifact_types()
-                       if item.schema_version == '0.2.0')
+    # The v1 bootstrap journal records this minimum layout. The writer creates
+    # the implementation-plans directory with the first saved plan.
+    directories.update('spec/' + item.directory for item in original_artifact_types())
     directories.update(('archive/objects', 'profiles/language-data', 'profiles/language-data/packages',
         '.specroad/cache', '.specroad/locks', '.specroad/tmp', '.specroad/transactions',
         '.specroad/transactions/receipts', '.specroad/requests', '.specroad/merge', '.specroad/recovery'))
     return directories
 
 
-def project_configuration(project_name, project_id, registry, packages):
+def project_configuration(project_name, project_id, registry, packages, *,
+                          schema_version=PROJECT_SCHEMA_VERSIONS[-1]):
     return ProjectConfiguration({
-        'schema_version': '0.2.0', 'project_id': project_id,
+        'schema_version': schema_version, 'project_id': project_id,
         'project_name': project_name, 'id_prefix': 'SR', 'default_locale': 'de-DE',
         'managed_paths': ['spec', 'profiles', 'rules', 'mappings', 'attachments', 'archive'],
         'profiles': ['core@0.2.0', 'software-de@0.2.0'], 'generated_path': 'generated',

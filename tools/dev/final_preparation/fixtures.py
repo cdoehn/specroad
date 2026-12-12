@@ -60,9 +60,8 @@ def generate(output, *, artifacts, relations, normative_bytes, plans=0, depth=0,
     values = records(artifacts, relations, normative_bytes)
     groups = plan_groups(values[1:], plans, depth, overlap)
     registry, _, packages, resources = distribution_content()
-    config = project_configuration('Synthetic benchmark', 'specroad-benchmark-v1', registry, packages).data
-    if plans:
-        config['schema_version'] = '0.3.0'
+    config = project_configuration('Synthetic benchmark', 'specroad-benchmark-v1', registry, packages,
+                                   schema_version='0.3.0' if plans else '0.2.0').data
     dimensions = dict(artifacts=artifacts, relations=relations, normative_bytes=normative_bytes,
                       plans=plans, depth=depth, overlap=overlap)
     with destination(output) as stage:

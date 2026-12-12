@@ -7,7 +7,7 @@ from specroad.model.paths import artifact_path, classify_path, PathClass
 from specroad.model.configuration import ProjectConfiguration
 from specroad.model.errors import ModelError
 from specroad.model.schema_catalog import SchemaCatalog
-from support.plan_models import PLAN, ENTRY, plan, entry, migration
+from support.plan_models import PLAN, ENTRY, plan, entry, initialize_legacy_project, migration
 from support.model import configuration_value, put
 from support.read_only import inventory, no_write_attempts
 
@@ -73,8 +73,13 @@ def test_additive_migration_runs_native_public_writer_backup_and_verification(tm
     from specroad.model.canonical import canonical_json_bytes
     from specroad.bundles.migration_source import verify_source_backup
     root=tmp_path/'project'
-    initial=dispatch_result(['init',str(root)])
-    assert initial.exit_code==0,initial.as_dict()
+    initial = initialize_legacy_project(root)
+    original = inventory(root)
+    with no_write_attempts():
+        repeated = dispatch_result(['init', str(root)])
+    assert repeated.exit_code == 0, repeated.as_dict()
+    assert repeated.as_dict()['result'] == initial.as_dict()['result']
+    assert inventory(root) == original
     source,_,check=_observe(root);check()
     original_journal='.specroad/recovery/init-bootstrap/journal.json'
     assert original_journal in source

@@ -83208,6 +83208,10 @@
       "test_id": "tests/test_project_initialization.py::test_existing_claimed_path_is_rejected_before_writes[symlink-specroad.json]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_project_initialization.py::test_fresh_project_can_publish_and_read_its_first_plan"
+    },
+    {
       "duration_ns": 991474871,
       "test_id": "tests/test_project_initialization.py::test_independent_initializations_allocate_new_random_identities"
     },

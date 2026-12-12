@@ -9,11 +9,13 @@ import pytest
 from specroad.authoring import _bootstrap_io as bootstrap
 from specroad.changes._lock_files import LockFiles
 from specroad.cli.application import dispatch_result, execute_request
+from specroad.cli.invocation_context import InvocationContextBuilder
 from specroad.cli.commands import builtin_registry
 from specroad.cli.result_schemas import validate_result_document
 from specroad.cli.self_description import describe_command
 from specroad.model.configuration import ProjectConfiguration
 from specroad.model.identities import artifact_identity
+from specroad.model.versions import PROJECT_SCHEMA_VERSIONS
 from specroad.profiles.composition import compose_profiles
 from specroad.profiles.values import ProfileResource
 from specroad.security import ProjectBoundary
@@ -48,12 +50,14 @@ def check_project(root, result):
     assert payload['project_root'] == str(root.resolve())
     assert configuration.project_id == payload['project_id']
     assert configuration.id_prefix == 'SR'
+    assert configuration.data['schema_version'] == PROJECT_SCHEMA_VERSIONS[-1]
     assert set(payload['directories']) == EXPECTED_DIRECTORIES
     assert all((root / p).is_dir() for p in EXPECTED_DIRECTORIES)
     documents = list((root / 'spec').rglob('*.json'))
     assert len(documents) == 1
     document = read_record_artifact(source, documents[0].relative_to(root).as_posix(), expected_type='document')
     assert document.id == payload['primary_document_id']
+    assert document.data['schema_version'] == '0.2.0'
     assert document.data['document_role'] == 'primary_specification'
     assert document.data['maturity'] == 'draft' and document.data['revision'] == 1
     assert document.data['relations'] == []
@@ -85,6 +89,31 @@ def check_project(root, result):
     with LockFiles(root) as files:
         assert files.journal_entries() == ()
     return payload
+
+
+def test_fresh_project_can_publish_and_read_its_first_plan(tmp_path):
+    from support.native_plan_authoring import ACTOR, ALLOW, new_plan_fields
+
+    root = tmp_path / 'project'
+    initialized = dispatch_result(['init', str(root)])
+    assert initialized.exit_code == 0, initialized.as_dict()
+    draft = tmp_path / 'plan.json'
+    fields = new_plan_fields()
+    draft.write_text(json.dumps(fields), encoding='utf-8')
+    created = dispatch_result([
+        'plan', 'create', '--input', str(draft), '--actor-type', ACTOR['actor_type'],
+        '--actor-id', ACTOR['actor_id'], '--request-id', 'first-plan',
+    ], cwd=root, context_builder=InvocationContextBuilder(publication_authority=ALLOW))
+    assert created.exit_code == 0, created.as_dict()
+    outcome = created.as_dict()['result']['outcome']
+    assert outcome['write_state'] == 'committed'
+    plan_id, = outcome['audit']['created_ids']
+    assert (root / 'spec' / 'implementation-plans' / (plan_id + '.md')).is_file()
+    shown = dispatch_result(['show', plan_id], cwd=root)
+    assert shown.exit_code == 0, shown.as_dict()
+    plan = shown.as_dict()['result']['artifact']
+    assert (plan['id'], plan['artifact_type'], plan['title']) == (
+        plan_id, 'implementation_plan', fields['title'])
 
 
 @pytest.mark.parametrize('route', ['cli', 'request', 'registry'])

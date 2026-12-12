@@ -10,7 +10,6 @@ from specroad.model.plan_inventory import PlanProjectionInventory
 from specroad.model.plan_projection import PlanProjection
 from specroad.model.errors import ModelError
 from specroad.model.identities import IdentityInventory, allocate_artifact_identity
-from specroad.model.canonical import canonical_json_bytes
 from support.plan_models import PLAN, ENTRY, plan, entry, migration
 from support.portable import build_distribution
 from support.read_only import inventory, no_write_attempts
@@ -82,11 +81,8 @@ def test_no_plan_project_remains_readable_exportable_and_snapshot_bound(tmp_path
     from specroad.cli.application import dispatch_result
     from specroad.bundles import prepare_project_bundle, verify_bundle
     from specroad.snapshots.sources import SourceSnapshot, SourceRequest
-    from support.model import put
     root=tmp_path/'project'
     result=dispatch_result(['init',str(root)]);assert result.exit_code==0,result.as_dict()
-    value=json.loads((root/'specroad.json').read_bytes());value['schema_version']='0.3.0'
-    put(root,'specroad.json',canonical_json_bytes(value))
     before=inventory(root)
     with no_write_attempts():
         bundle=prepare_project_bundle(root)

@@ -2,12 +2,11 @@
 from types import MappingProxyType
 import json
 import pytest
-from specroad.cli.application import dispatch_result
 from specroad.model.canonical import canonical_json_bytes
 from specroad.model.errors import ModelError
 from specroad.migration.planning import plan_migration
 from specroad.migration._backup_source import _observe
-from support.plan_models import migration
+from support.plan_models import initialize_legacy_project, migration
 from support.read_only import no_write_attempts
 
 JOURNAL = '.specroad/recovery/init-bootstrap/journal.json'
@@ -17,8 +16,7 @@ JOURNAL = '.specroad/recovery/init-bootstrap/journal.json'
 def initialized_source(tmp_path_factory):
     # One real native setup per module/worker; cases own independent byte maps.
     root = tmp_path_factory.mktemp('plan-migration-originals') / 'project'
-    result = dispatch_result(['init', str(root)])
-    assert result.exit_code == 0, result.as_dict()
+    initialize_legacy_project(root)
     files, _, check = _observe(root); check()
     assert JOURNAL in files
     return MappingProxyType(files)

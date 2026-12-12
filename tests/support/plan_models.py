@@ -22,6 +22,21 @@ def entry():
         entry_kind='commit', work_kind='implementation', children=[], prerequisites=[], requirement_bindings=[])
 
 
+def initialize_legacy_project(root):
+    """Create a pre-upgrade 0.2.0 root with its real file and receipt bindings."""
+    from functools import partial
+    from unittest.mock import patch
+    from specroad.authoring import _initial_content
+    from specroad.cli.application import dispatch_result
+
+    legacy = partial(_initial_content.project_configuration, schema_version='0.2.0')
+    with patch.object(_initial_content, 'project_configuration', legacy):
+        created = dispatch_result(['init', str(root)])
+    assert created.exit_code == 0, created.as_dict()
+    assert json.loads((root / 'specroad.json').read_bytes())['schema_version'] == '0.2.0'
+    return created
+
+
 def migration(files):
     configuration = json.loads(files['specroad.json'])
     raw = (json.dumps({**configuration, 'schema_version': '0.3.0'}, ensure_ascii=False, indent=2) + '\n').encode()

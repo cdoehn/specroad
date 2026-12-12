@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
+  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
   "steps": [
     "Compare actual generated ZIP bytes with an independently built canonical container, retaining exact XML, attachment, manifest-like and unused member bytes; derive the complete external transport manifest.",
     "Resolve each original URI reference relative to its selected XML member, preserve document identity separation and require exact actual bytes without basename/case fallback or a private mandatory ZIP manifest.",

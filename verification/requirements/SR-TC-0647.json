@@ -95,7 +95,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
+  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
   "steps": [
     "Compare direct native checks with split and portable Work through public requests and actual checkpoint stores.",
     "Apply the same bound checked content only with current real test-host review originals and authority; observe exact target bytes and unchanged inputs on refusal.",

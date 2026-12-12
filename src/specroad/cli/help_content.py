@@ -57,7 +57,7 @@ PURPOSE = {
     "import": "Plan and apply an import of external project data.",
     "import.apply": "Apply a verified import plan to its bound project and source.",
     "import.plan": "Inspect the explicit input and prepare an import plan with its losses.",
-    "init": "Create a new SpecRoad project at the requested destination.",
+    "init": "Create a new project with the latest stable project schema supported by this build.",
     "lifecycle": "Change an artifact's declared lifecycle state.",
     "lifecycle.transition": "Record a transition to a named state with an actor and reason.",
     "lint": "Run the project's lint checks and report findings in the selected scope.",

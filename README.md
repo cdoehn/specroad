@@ -79,9 +79,11 @@ specroad query --type document
 specroad validate --format json
 ```
 
-`init` creates `specroad.json`, an initial primary specification document and the resources selected for the project. `project inspect` shows the project identity and inventory. `query` lists matching records, including IDs you can use in later commands. The last line asks for a full machine result with diagnostics. Read `status` and `summary.complete` before using the result. A project can be read locally before you put it under Git. Git comparisons require a repository and a real comparison revision.
+`init` creates `specroad.json` with the latest stable project schema supported by your build, a primary specification document and the project's resources. The current schema, `0.3.0`, supports native implementation plans from the start.
 
-**See a result immediately.** Run `specroad project inspect --format json` and copy a document ID from the `result.semantic.primary_documents` list. Use it as `DOC_ID` below. These reads work with the specification seeded by `init`, before you author requirements or configure a publishing host.
+`query` lists matching records and their IDs. The last command above returns the full validation result with diagnostics. Read `status` and `summary.complete` before using it. You can read a project locally before putting it under Git. Git comparisons require a repository and a real comparison revision.
+
+**See a result immediately.** Run `specroad project inspect --format json`. Read the project schema from `result.semantic.schema_version` and copy a document ID from the `result.semantic.primary_documents` list. Use it as `DOC_ID` below. These reads work with the specification seeded by `init`, before you author requirements or configure a publishing host.
 
 ```sh
 DOC_ID='paste-the-primary-document-id-here'
@@ -184,7 +186,19 @@ After reviewing the preview, an authorized publication makes the observation ava
 <a id="tutorial-plan" name="tutorial-plan"></a>
 ### Follow a plan and share it
 
-Native plans require the plan-capable project schema `0.3.0`. A fresh `init` uses `0.2.0`. Use a project with an existing plan for this part, or prepare and review the additive migration with the [migration commands](#cmd-migrate-plan). Discover existing plans, copy one stable ID and inspect it:
+To create the first plan in your new `reading-list` project, save the [example plan input](#cmd-plan-create) as `fields.json` and preview it with a dry run.
+
+```sh
+specroad plan create --input fields.json --actor-type human --actor-id editor --dry-run --format json
+```
+
+On a host authorized to write, publish the reviewed plan using the same input file.
+
+```sh
+specroad plan create --input fields.json --actor-type human --actor-id editor --request-id reading-list-plan-01 --format json
+```
+
+Copy the stable plan ID from `result.outcome.audit.created_ids` of the published result. If you already have plans, the first command below lists them.
 
 ```sh
 specroad query --type implementation_plan --format json
@@ -194,7 +208,9 @@ specroad plan coverage "$PLAN_ID" --format json
 specroad render --plan "$PLAN_ID" --output reading-list-plan.html
 ```
 
-On success, open `generated/reading-list-plan.html` in a browser if the project uses the default generated directory. The summary gives the required-leaf counts and blockers. The full progress report includes the additional entry and prerequisite information. For a source with no plan yet, the [plan creation reference](#cmd-plan-create) includes an example of the JSON draft, and [entry creation](#cmd-plan-entry-add) shows how to add the first unit of work. Use coverage to find the requirements with current contributions. A checked box alone does not establish that the requirement passed a test.
+On success, open `generated/reading-list-plan.html` in a browser if the project uses the default generated directory. The summary gives the required-leaf counts and blockers. The full progress report includes the additional entry and prerequisite information. Use [entry creation](#cmd-plan-entry-add) to add the first unit of work, and coverage to find requirements with current contributions. A checked box alone does not establish that the requirement passed a test.
+
+**Existing projects.** The [0.2.2 release](https://github.com/cdoehn/specroad/releases/tag/v0.2.2-deb.2) created projects with schema `0.2.0`. If `project inspect` reports `0.2.0`, use the [migration commands](#cmd-migrate-plan) to plan, apply and verify the upgrade to `0.3.0` before creating a native plan. Running `init` again preserves the original project format.
 
 <a id="operator-guide" name="operator-guide"></a>
 ## 3. Operator’s guide
@@ -576,7 +592,7 @@ specroad schema show --format json json-envelope-v2
 <a id="cmd-init" name="cmd-init"></a>
 #### `specroad init`
 
-Choose a new project directory. Keep its configuration and seeded primary specification together when moving or putting it under version control. Run `project inspect` inside the new root to find the native identities.
+Choose a new project directory. SpecRoad selects the latest stable project schema supported by the installed build. The primary specification document and bundled profiles retain their own schema versions. Run `project inspect` inside the new root to see the project schema and native identities. To upgrade an existing project, use the [migration commands](#cmd-migrate-plan).
 
 **Usage** `specroad init [<path>] [options]`
 
@@ -1745,11 +1761,8 @@ Example input for `fields.json`.
   "language": "en",
   "scope": {
     "scope_version": "scope-v1",
-    "scope_kind": "explicit",
-    "selector": {
-      "artifact_ids": [],
-      "resource_ids": []
-    },
+    "scope_kind": "project",
+    "selector": {},
     "configuration_id": null,
     "closure_profile": "core-closure-v1",
     "boundary_policy": "closed"
@@ -3581,7 +3594,7 @@ specroad merge apply --project /ours --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaa
 <a id="cmd-migrate-plan" name="cmd-migrate-plan"></a>
 #### `specroad migrate plan`
 
-Identify the source project, target format and mapping inputs appropriate to that migration. Review losses and backup requirements and retain the emitted plan bytes and hashes. The target format is separate from the installed package version.
+Identify the source project, target format and mapping inputs appropriate to that migration. Review losses and backup requirements and retain the emitted plan bytes and hashes. For an existing project with schema `0.2.0`, pass `--to 0.3.0` to `migrate plan`, `migrate apply` and `migrate verify` to enable native plans. The target is a project schema version.
 
 **Usage** `specroad migrate plan [options]`
 

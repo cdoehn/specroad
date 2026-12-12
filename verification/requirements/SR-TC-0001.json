@@ -128,8 +128,8 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "Der Befehl `specroad init [PATH]` MUSS in `PATH` oder im aktuellen Verzeichnis ein neues SpecRoad-Projekt mit der in dieser Spezifikation definierten Mindeststruktur einschließlich genau eines Primärspezifikationsdokuments erzeugen.",
-    "scope": "Existing normal-mode oracles retained, extended by 21.a typed plan fields, explicit additive schema capability and read-only effective configuration. Legacy originals are not current approvals; complete Markdown loading/authoring and final integration remain separately planned."
+    "requirement_contract": "Der Befehl `specroad init [PATH]` MUSS in `PATH` oder im aktuellen Verzeichnis ein neues SpecRoad-Projekt mit der definierten Mindeststruktur und genau einem Primärspezifikationsdokument erzeugen. Für neue Projekte MUSS `specroad.json` die höchste von der installierten Distribution unterstützte stabile Projektschemaversion verwenden. Dokumente und Profile folgen ihren eigenen Schemaversionen. Vorhandene Projekte wechseln die Schemaversion ausschließlich durch ausdrückliche Migration.",
+    "scope": "Minimum project, latest supported project schema, typed plan fields, authorized native plan publication, read-only effective configuration and explicit additive migration."
   },
   "preconditions": [
     "Owned temporary directories; native Linux descriptor-relative reads, inode flock and renameat2 no-replace publication. Built module/zipapp cases use actual independently built distribution bytes in fresh isolated processes.",
@@ -149,14 +149,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
+  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
   "steps": [
     "Execute native init and bundle extraction on their allowed missing/existing targets; compare complete actual configuration, document, resources, bundle payload and retained foreign bytes.",
     "Before durable protection, refuse invalid input/collision without target changes. After protection, preserve the actual partial bytes and ownership markers; never roll back, finish or reuse the interrupted target.",
     "Kill a real isolated process at publication boundaries. Refuse all normal reentry, even when configuration is absent or target publication is already complete; an independently chosen permissible new root may be created.",
     "Reject altered/incomplete marker pairs, mismatching owners, unsafe links and changed inputs or target inventory. Successful original completion removes only its own marker after full native verification; completed passive receipt reads never publish files.",
     "Execute the exact bound tests in this stage-specific Apply gate; compare owned bytes, typed identities, native diagnostics and side effects.",
-    "Run the bound original regressions and native init-to-migration integration in this commit gate; verify original bytes, rejection diagnostics and unchanged write/approval boundaries."
+    "Run the bound original regressions and native init-to-migration integration in this commit gate; verify original bytes, rejection diagnostics and unchanged write/approval boundaries.",
+    "Initialize a new project, publish one native Markdown plan with host authority, and read it back by its allocated ID."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0001",
@@ -272,9 +273,11 @@
     "tests/test_plan_migration_originals.py::test_unknown_or_active_operational_input_is_never_hidden[.specroad-bootstrap/journal.json-bundle_unsupported_payload]",
     "tests/test_plan_migration_originals.py::test_unknown_or_active_operational_input_is_never_hidden[.specroad/recovery/unregistered/journal.json-migration_protected_path]",
     "tests/test_plan_migration_originals.py::test_unknown_or_active_operational_input_is_never_hidden[.specroad/transactions/active/journal.json-migration_protected_path]",
+    "tests/test_plan_model.py::test_additive_migration_runs_native_public_writer_backup_and_verification",
     "tests/test_project_initialization.py::test_built_distribution_initializes_without_project_imports_or_path[module]",
     "tests/test_project_initialization.py::test_built_distribution_initializes_without_project_imports_or_path[zipapp]",
     "tests/test_project_initialization.py::test_description_reports_root_creation_without_creating_it",
+    "tests/test_project_initialization.py::test_fresh_project_can_publish_and_read_its_first_plan",
     "tests/test_project_initialization.py::test_independent_initializations_allocate_new_random_identities",
     "tests/test_project_initialization.py::test_init_creates_real_bound_minimum_project[empty-cli]",
     "tests/test_project_initialization.py::test_init_creates_real_bound_minimum_project[empty-registry]",

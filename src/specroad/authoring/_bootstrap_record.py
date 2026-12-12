@@ -100,7 +100,8 @@ def _validated_values(content, document, name, registry, packages):
     configuration = ProjectConfiguration(parse_json_object(content['specroad.json']))
     project_id = UUID(configuration.project_id)
     if project_id.version != 4 or str(project_id) != configuration.project_id: _invalid()
-    expected = project_configuration(name, configuration.project_id, registry, packages)
+    expected = project_configuration(name, configuration.project_id, registry, packages,
+                                     schema_version=configuration.data['schema_version'])
     if content['specroad.json'] != canonical_json_bytes(expected.data): _invalid()
     record = RecordArtifact(content[document], expected_type='document', path=document)
     token = artifact_identity(record.data)

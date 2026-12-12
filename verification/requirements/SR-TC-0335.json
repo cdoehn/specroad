@@ -95,7 +95,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "4bad3b95b8cff0cdb89fb5f081eb7245033a14cf4a8928a31bc8ae433d741278",
+  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
   "steps": [
     "Resolve configured nonempty combinations of classname/name/file by exact decoded values to actual supplied target IDs, preserving testcase order and target revision/raw/canonical hashes.",
     "Classify no core outcome marker as passed, failure/error as failed and skipped as skipped; retain separate occurrences and ignore suite totals and passive output strings.",
