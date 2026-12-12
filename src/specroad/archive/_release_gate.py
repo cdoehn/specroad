@@ -105,7 +105,7 @@ def release_baseline_gates(model, operation, *, readiness_context, gates=(),
                                     'model_sources_sha256': owned._sources_sha256})
 
     def dependencies(target):
-        return target.dependency_result({key: list(target.all_ids) for key in target.subjects})
+        return target.all_model_dependencies()
 
     names = {g.gate_id for g in gates} | {'lifecycle', 'baseline_integrity', RELEASE_GATE}
     return tuple(ModelGate(name, 'native-release-baseline-v1', dependencies,

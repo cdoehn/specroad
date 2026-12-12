@@ -131,7 +131,7 @@ def requirement_approval_gates(model, operation, *, actor, planned_at, context,
         'verifier': [verifier.verifier_id, verifier.version],
         'provider': [prerequisite_provider.provider_id, prerequisite_provider.version]})
     def dependencies(target):
-        return target.dependency_result({key: list(target.all_ids) for key in target.subjects})
+        return target.all_model_dependencies()
     names = {APPROVAL_GATE, 'lifecycle', 'review_currentness'} - {g.gate_id for g in gates}
     return (*gates, *(ModelGate(name, APPROVAL_BINDING, dependencies,
         _RequirementApprovalCheck(owned, canonical_json_bytes(operation.data), canonical_json_bytes(metadata),

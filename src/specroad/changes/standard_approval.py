@@ -85,7 +85,7 @@ class _Check:
 
 def gate(model, operation, *, actor, planned_at, services, packages=()):
     def dependencies(context):
-        return context.dependency_result({i:list(context.all_ids) for i in context.subjects})
+        return context.all_model_dependencies()
     return ModelGate(GATE,VERSION,dependencies,_Check(model.snapshot(),jcs(operation),
         jcs(dict(metadata_policy_version='change-metadata-v1',actor=actor,planned_at=planned_at)),services,tuple(packages)),model._sources_sha256)
 

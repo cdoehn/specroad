@@ -61,7 +61,7 @@ def prepare_review_outcome_gates(model, operation, *, actor, planned_at):
                 and (not c.satisfied or any(statuses[key].status != 'current' for key in c.relation_ids))]
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(context):
         folded = fold()

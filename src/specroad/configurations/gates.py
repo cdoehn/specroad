@@ -11,7 +11,7 @@ from .evaluation import ConfigurationEvaluationError, evaluate_configuration
 
 
 def _dependencies(context):
-    return context.dependency_result({name: list(context.all_ids) for name in context.subjects})
+    return context.all_model_dependencies()
 
 
 def validate_configured_model(documents, *, configuration_id=None, profile=None,

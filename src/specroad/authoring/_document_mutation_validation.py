@@ -37,7 +37,7 @@ def _mutation_lifecycle(model, operations, *, actor, planned_at):
         'operations': operations, 'metadata': metadata})
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(context):
         folded = prepare_change_lifecycle(owned.artifacts, operations, **metadata,

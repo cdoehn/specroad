@@ -167,7 +167,7 @@ def prepare_evidence_gates(model, operation, *, actor, planned_at, gates=()):
     context_ids = {identity, *(item['artifact_id'] for item in value['evidence']['subjects'])}
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(context):
         folded = prepare_evidence_candidates(owned, [value], **metadata)

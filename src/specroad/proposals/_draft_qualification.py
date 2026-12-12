@@ -31,7 +31,7 @@ def publication_gates(model, proposal, *, services=None):
         validate_project(files, services=actual_services, _refresh_preimage=preimage)
         return context.result()
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
     return tuple(ModelGate(name, 'native-proposal-create-v1', dependencies, check,
         model._sources_sha256) for name in (
             *(name for name in HOOK_NAMES if name not in ('profile_lint', 'language_policy')),

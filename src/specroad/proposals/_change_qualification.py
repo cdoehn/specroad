@@ -41,7 +41,7 @@ def _gates(model, revision, services):
         return context.result()
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     return tuple(ModelGate(name, 'native-proposal-change-v1', dependencies, check,
         model._sources_sha256) for name in (

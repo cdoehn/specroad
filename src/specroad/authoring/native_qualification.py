@@ -18,7 +18,7 @@ def publication_gates(sources, target, *, services=None, transaction_id=None, re
         if target.configuration_bytes != normalized_configuration:
             raise ModelError('authoring_configuration_normalization_unbound')
     def dependencies(context):
-        return context.dependency_result({i: list(context.all_ids) for i in context.subjects})
+        return context.all_model_dependencies()
     def check(context):
         if ({i: context.artifact(i) for i in context.all_ids} != expected
                 or {d.path: d.content for d in context.documents} !=

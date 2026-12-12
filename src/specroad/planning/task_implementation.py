@@ -204,7 +204,7 @@ def task_done_read_gate(model, preparations):
         'preparations': [prepared[key].data for key in sorted(prepared)]})
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(target):
         if target.configuration_data is not None:

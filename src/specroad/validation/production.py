@@ -18,7 +18,7 @@ from .values import ModelGate
 def _dependencies(context):
     # Both project mixing and SRX graph queries may inspect outside the selected
     # component. W conservatively retains the entire supplied model dependency.
-    return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
+    return context.all_model_dependencies()
 
 
 def profile_applies(profile, artifact):

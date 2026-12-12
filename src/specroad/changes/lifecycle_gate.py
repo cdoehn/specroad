@@ -22,7 +22,7 @@ def _prepare_lifecycle_gate(model, operation, *, actor, planned_at):
         'operation': operation.data, 'metadata': metadata})
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(context):
         if context.subjects != (identity,) or context.artifact(identity)['maturity'] != maturity:

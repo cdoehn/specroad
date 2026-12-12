@@ -23,7 +23,7 @@ def _document_gates(model, command_id, operations, gates, *, block_semantics=Fal
         'command_id': command_id, 'operations': operations})
 
     def dependencies(context):
-        return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
+        return context.all_model_dependencies()
 
     def target(context):
         return TargetModel(owned.configuration_bytes, owned.binding, context.documents,

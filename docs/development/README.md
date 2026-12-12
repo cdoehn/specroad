@@ -11,6 +11,7 @@ gehören nicht in das Repository oder in Produkt-Payloads.
 ## Wegweiser
 
 - [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
+- [Prüfumfang und Speicherverbrauch der Modellvalidierung](Validation_Scope.md)
 - [Normative Produktspezifikation](../specification/SpecRoad_Spezifikation.md)
 - [Releaseplan 0.2.2](implementation/Release_0.2.2.md)
 - [GitHub-Folgearbeiten nach 0.2.0](implementation/GitHub_922.md)

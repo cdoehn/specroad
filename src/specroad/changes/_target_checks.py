@@ -57,7 +57,7 @@ def _empty_target_gates(report, registered, profile):
     Reuse the model's bound context/result contracts. Ordinary artifact gates
     remain not-applicable without artifacts; whole-target extension gates do not.
     """
-    from ..validation.values import GateContext, GateDependencies, GateResult, ValidationReport
+    from ..validation.values import GateContext, GateResult, ValidationReport
     data = report.data
     if data['source_count']:
         return report
@@ -69,10 +69,7 @@ def _empty_target_gates(report, registered, profile):
         phase = 'dependencies'
         try:
             context = GateContext._create((), (), profile, (), gate, phase, data['input_sha256'])
-            deps = gate.dependencies(context)
-            if (type(deps) is not GateDependencies or deps.input_sha256 != context.input_sha256
-                    or deps.by_artifact != {}):
-                raise ModelError('validation_gate_dependencies_unbound_or_incomplete')
+            context.dependency_targets(gate.dependencies(context))
             phase = 'check'
             context = GateContext._create((), (), profile, (), gate, phase, data['input_sha256'])
             outcome = gate.check(context)

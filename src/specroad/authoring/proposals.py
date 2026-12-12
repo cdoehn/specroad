@@ -91,7 +91,7 @@ def publish_authoring_proposal(plan, model, *, command_id, proposal_fields,
         if not callable(source_guard):
             raise AuthoringError('typed_source_guard_required')
         def dependencies(context):
-            return context.dependency_result({i:list(context.all_ids) for i in context.subjects})
+            return context.all_model_dependencies()
         def history(context):
             source_guard()
             return context.result()

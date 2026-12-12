@@ -124,7 +124,7 @@ def prepare_baseline_gates(model, operation, *, actor, planned_at, gates=()):
     bound = canonical_json_sha256({'sources': owned._sources_sha256, 'operation': value,
                                   'actor': actor, 'planned_at': planned_at})
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
     def check(context):
         if context.subjects != (identity,):
             return context.result([{'reason': 'baseline_existing_subjects_require_service', 'severity': 'error'}])

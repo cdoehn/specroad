@@ -1,5 +1,5 @@
 """Pinned Git comparison and current native dependency selections."""
-from collections import deque
+from itertools import chain
 from ..model.errors import ModelError
 from ..model.canonical import canonical_json_sha256
 from ..query.comparison_sources import ComparisonSourceSnapshot
@@ -61,7 +61,8 @@ def lint_dependency_scope(model, selected):
     from ..migration.model_inputs import records
     from ..graph.references import RelationReferences
     from ..validation._model_checks import _foreign_edges
-    from ..validation.values import GateContext, GateDependencies
+    from ..validation.values import GateContext
+    from ..validation.dependency_scope import DependencyScope
     from ..validation.production import production_gates, profile_applies
     from ..changes._target_materialization import validation_resources
     sources = records(model)
@@ -69,9 +70,10 @@ def lint_dependency_scope(model, selected):
     if set(selected) - index.keys():
         raise ModelError('core_lint_selected_id_missing')
     references = RelationReferences(sources)
-    adjacency = {i: set() for i in index}
-    edges = [(e.source.id, e.target.id) for e in references.relations]
-    edges.extend(_foreign_edges(sources, references))
+    scope = DependencyScope(index, selected)
+    relation_edges = ((edge.source.id, edge.target.id) for edge in references.relations)
+    foreign = _foreign_edges(sources, references)
+    declarations = []
     resources = validation_resources(model)
     for gate in production_gates(resources, model.profile):
         if gate.gate_id != 'profile_lint':
@@ -84,18 +86,9 @@ def lint_dependency_scope(model, selected):
         context = GateContext._create(sources, model.documents, model.profile,
             subjects, gate, 'dependencies', basis)
         observed = gate.dependencies(context)
-        if (type(observed) is not GateDependencies or observed.input_sha256 != context.input_sha256
-                or set(observed.by_artifact) != set(subjects)):
-            raise ModelError('validation_gate_dependencies_unbound_or_incomplete')
-        edges.extend((i, target) for i, targets in observed.by_artifact.items() for target in targets)
-    for a, b in edges:
-        if a not in index or b not in index:
-            raise ModelError('validation_gate_dependency_missing')
-        adjacency[a].add(b)
-        adjacency[b].add(a)
-    reached, pending = set(selected), deque(selected)
-    while pending:
-        for other in adjacency[pending.popleft()] - reached:
-            reached.add(other)
-            pending.append(other)
-    return tuple(sorted(reached))
+        declarations.append((subjects, context.dependency_targets(observed)))
+    for source, target in chain(relation_edges, foreign):
+        scope.add_edge(source, target)
+    for subjects, targets in declarations:
+        scope.add_dependencies(subjects, targets)
+    return tuple(sorted(scope.reached()))

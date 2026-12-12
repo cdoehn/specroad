@@ -112252,6 +112252,82 @@
       "test_id": "tests/test_ubuntu_distribution.py::test_three_full_packages_select_one_verified_abi_and_keep_transport_private"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_changed_lint_validates_declarations_for_empty_and_complete_seeds"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_cli_json_and_exit_code_for_full_and_changed_selection[lint]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_cli_json_and_exit_code_for_full_and_changed_selection[validate]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_compact_contract_preserves_detached_legacy_view_without_expansion_in_core"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_empty_target_runs_applicable_command_checks_and_rejects_spurious_sources"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_invalid_and_empty_models_or_selections_keep_their_outcomes"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_later_invalid_providers_keep_their_diagnostics_after_global_scope[all]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_later_invalid_providers_keep_their_diagnostics_after_global_scope[empty]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_later_invalid_providers_keep_their_diagnostics_after_global_scope[partial]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[global-empty]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[global-full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[global-outside-subject]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-all-seeds]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-empty]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-isolated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-multiple]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-transitive]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets"
+    },
+    {
       "duration_ns": 8714129,
       "test_id": "tests/test_validation_missing_references.py::test_ambiguous_source_index_retains_its_strict_boundary[duplicate]"
     },

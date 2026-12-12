@@ -22,7 +22,7 @@ def provenance_gate(model, *, independently_approved=()):
         return ()
     ids = affected(model)
     def dependencies(context):
-        return context.dependency_result({i: list(context.all_ids) for i in context.subjects})
+        return context.all_model_dependencies()
     def check(context):
         diagnostics = []
         for identity in sorted(ids):

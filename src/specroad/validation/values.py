@@ -96,9 +96,11 @@ class GateResult:
 
 @dataclass(frozen=True, init=False)
 class GateDependencies:
-    """Explicit empty lists count; omitted sources do not. No resources are fetched."""
+    """A complete dependency declaration bound to one gate observation."""
     input_sha256: str
-    _encoded: bytes
+    _encoded: bytes | None
+    _model_subjects: tuple | None
+    _model_ids: tuple | None
 
     def __init__(self, input_sha256, by_artifact):
         _text(input_sha256, "validation_binding_required")
@@ -110,10 +112,25 @@ class GateDependencies:
             owned[source] = list(_ids(targets))
         object.__setattr__(self, "input_sha256", input_sha256)
         object.__setattr__(self, "_encoded", canonical_json_bytes(owned))
+        object.__setattr__(self, "_model_subjects", None)
+        object.__setattr__(self, "_model_ids", None)
+
+    @classmethod
+    def _whole_model(cls, context):
+        observed = object.__new__(cls)
+        object.__setattr__(observed, "input_sha256", context.input_sha256)
+        object.__setattr__(observed, "_encoded", None)
+        object.__setattr__(observed, "_model_subjects", context.subjects)
+        object.__setattr__(observed, "_model_ids", context.all_ids)
+        return observed
 
     @property
     def by_artifact(self):
-        return parse_json_object(self._encoded)
+        """Detached explicit view for callers that request all individual pairs."""
+        if self._model_subjects is None:
+            return parse_json_object(self._encoded)
+        ids = sorted(self._model_ids)
+        return {source: list(ids) for source in self._model_subjects}
 
 
 @dataclass(frozen=True)
@@ -202,6 +219,30 @@ class GateContext:
 
     def dependency_result(self, by_artifact):
         return GateDependencies(self.input_sha256, by_artifact)
+
+    def all_model_dependencies(self):
+        """Declare every current subject dependent on the whole bound model."""
+        return GateDependencies._whole_model(self)
+
+    def dependency_targets(self, observed):
+        """Verify the binding and complete source set. None denotes the whole model."""
+        if type(observed) is not GateDependencies or observed.input_sha256 != self.input_sha256:
+            raise ModelError("validation_gate_dependencies_unbound_or_incomplete")
+        if observed._model_subjects is not None:
+            if observed._model_subjects != self.subjects:
+                raise ModelError("validation_gate_dependencies_unbound_or_incomplete")
+            model_ids = self.all_ids
+            if observed._model_ids != model_ids:
+                expected, declared = set(model_ids), set(observed._model_ids)
+                if declared - expected:
+                    raise ModelError("validation_gate_dependency_missing")
+                if declared != expected:
+                    raise ModelError("validation_gate_dependencies_unbound_or_incomplete")
+            return None
+        targets = observed.by_artifact
+        if targets.keys() != set(self.subjects):
+            raise ModelError("validation_gate_dependencies_unbound_or_incomplete")
+        return targets
 
 
 @dataclass(frozen=True, init=False)

@@ -1,0 +1,39 @@
+# Prüfumfang und Speicherverbrauch der Modellvalidierung
+
+Ein Prüfanbieter meldet über `GateContext.dependency_result(rows)` die Ziele für jede seiner Ausgangs-IDs. Benötigt **jede** dieser IDs das gesamte geladene Modell, verwendet der Anbieter `GateContext.all_model_dependencies()`. Die Deklaration bindet die Ausgangs-IDs und Modell-IDs an den bestehenden Prüf-Hash des Kontexts. Dieser berücksichtigt unter anderem die exakten Eingabedateien, die Auswahl, die Prüferkennung, die Version und die Phase. Die explizite Form eignet sich weiterhin für unterschiedliche Ziele je Ausgangs-ID.
+
+## Erreichbarkeit und fachliche Prüfungen
+
+Der Graph enthält strukturelle Beziehungen, Verweise aus Artefaktfeldern und die gemeldeten zusätzlichen Abhängigkeiten. Alle drei wirken in beiden Richtungen. Der Prüfkern bestimmt die Vereinigungsmenge der von den Start-IDs erreichbaren Zusammenhangskomponenten.
+
+- Bei Vollauswahl stehen alle Prüfkandidaten bereits fest. Eine ausdrücklich erlaubte leere Startauswahl bleibt leer.
+- Hat ein Anbieter mindestens eine Ausgangs-ID mit globaler Abhängigkeit, gibt es im geladenen Modell nur noch eine Komponente. Jede nichtleere gültige Startauswahl erreicht sie, auch wenn sie ausschließlich mit einem anderen Artefakt beginnt.
+- Für sonstige Teilmengen verbindet der Kern die Komponenten über die tatsächlichen Kanten. Er speichert pro ID höchstens einen Elternverweis und für Komponenten die Größe.
+- Der Kern prüft auch nach Festlegung der Auswahl die Rückgaben aller anwendbaren Anbieter und die Endpunkte jeder expliziten Kante. Auf erfolgreicher Ermittlung des Prüfumfangs folgen die bisherigen fachlichen Prüfungen in der bisherigen Reihenfolge. Anbieter für ein leeres Änderungsziel durchlaufen weiterhin ihren eigenen Prüfpfad.
+
+Für eine globale Deklaration beträgt der Speicheraufwand bei **N** Modell-IDs und **S** Ausgangs-IDs **O(N + S)**. Es gibt eine Folge der Ziel-IDs und eine Folge der Ausgangs-IDs. Das kartesische Produkt wird beim produktiven Validieren und Linten nicht materialisiert. Wer die Kompatibilitätseigenschaft `by_artifact` ausdrücklich ausliest, fordert damit die vollständige Tabelle an. Bei individuellen Deklarationen hängt deren eigene Größe weiterhin von der Zahl tatsächlich gemeldeter Ziele ab.
+
+## Vergleich und Messung
+
+Die Teilmengen-, Anbieter- und CLI-Tests in `tests/test_validation_dependency_scope.py` vergleichen die vollständigen JSON-Ausgaben, Bindungen und Exitcodes. Die dichte Referenz mit expliziter JSON-Kopie, beidseitigen Nachbarmengen und Breitensuche liegt in `tests/support/reference_dependency_scope.py`. Der produktive Einstiegspunkt verwendet den kompakten Algorithmus.
+
+Der folgende optionale Linux-Mikrobenchmark benötigt die Entwicklungsumgebung. Jeder Aufruf startet einen eigenen Prozess. `--full` setzt alle Start-IDs, der Standard setzt eine ID. Die ausgegebene Zeit umfasst Deklaration, Prüfung und Erreichbarkeit. Das Einlesen der identischen Modellwerte erfolgt vor der Zeitmessung. `peak_rss_kib` erfasst den ganzen Prozess einschließlich dieser Vorbereitung. `--trace` misst zusätzlich ausschließlich die während des untersuchten Abschnitts gleichzeitig belegten Python-Allokationen und sollte für Zeitvergleiche getrennt laufen.
+
+```bash
+export PYTHONPATH=src:tests
+for n in 512 1024 2048; do
+  .venv/bin/python -B -m support.benchmark_dependency_scope --method dense --size "$n"
+  .venv/bin/python -B -m support.benchmark_dependency_scope --method compact --size "$n"
+  .venv/bin/python -B -m support.benchmark_dependency_scope --method compact --size "$n" --trace
+done
+```
+
+Messbeispiel mit dem hier erzeugten synthetischen Modell, CPython 3.14 unter Linux, eine Start-ID und 15/16 der Modell-IDs als Ausgangs-IDs. Der SHA-256 der erreichten ID-Menge stimmte pro Größe überein.
+
+| Modell-IDs | Dicht, Spitzen-RSS | Kompakt, Spitzen-RSS | Dicht, Zeit | Kompakt, Zeit | Kompakt, Python-Allokationsspitze |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 | 109,3 MiB | 40,1 MiB | 1,96 s | 0,25 ms | 38.920 Byte |
+| 1.024 | 328,4 MiB | 40,6 MiB | 6,26 s | 0,24 ms | 75.784 Byte |
+| 2.048 | 1.203,4 MiB | 48,5 MiB | 21,11 s | 0,53 ms | 149.512 Byte |
+
+Der Messbereich umfasst nur die Ermittlung des Prüfumfangs. Die Laufzeit einer vollständigen Projektprüfung beinhaltet zusätzlich Laden, Semantikprüfungen und Berichtsausgabe.

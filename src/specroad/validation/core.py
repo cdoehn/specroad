@@ -5,7 +5,7 @@ An unavailable required service is not a successful stub or publication approval
 """
 from __future__ import annotations
 
-from collections import deque
+from itertools import chain
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..graph.plan_sources import own_sources, records as plan_records, check_references
@@ -26,6 +26,7 @@ from .values import (
     _document_bindings,
 )
 from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues
+from .dependency_scope import DependencyScope
 from .approval_values import ApprovalContext
 from .resources import ValidationResources
 from ._document_roles import _document_roles
@@ -273,10 +274,10 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
                         for identity in missing])
         stage("model_semantics", status="blocked")
         return report()
-    adjacency = {identity:set() for identity in index}
-    for source, target in [*( (e.source.id, e.target.id) for e in references.relations), *foreign]:
-        adjacency[source].add(target)
-        adjacency[target].add(source)
+    scope = DependencyScope(index, checked)
+    relation_edges = ((edge.source.id, edge.target.id) for edge in references.relations)
+    for source, target in chain(relation_edges, foreign):
+        scope.add_edge(source, target)
     # Discovery examines all applicable sources to avoid losing dependencies
     # arriving from an outside artifact. The result must be explicitly complete.
     dependency_errors = []
@@ -288,15 +289,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
                                       configuration=None if configuration is None else configuration.data, legacy=legacy)
         try:
             observation = gate.dependencies(context)
-            if (type(observation) is not GateDependencies or observation.input_sha256 != context.input_sha256
-                    or set(observation.by_artifact) != set(subjects)):
-                raise ModelError("validation_gate_dependencies_unbound_or_incomplete")
-            for source, targets in observation.by_artifact.items():
-                for target in targets:
-                    if target not in index:
-                        raise ModelError("validation_gate_dependency_missing")
-                    adjacency[source].add(target)
-                    adjacency[target].add(source)
+            scope.add_dependencies(subjects, context.dependency_targets(observation))
         except ModelError as error:
             dependency_errors.append({**_issue(error), "gate_id": gate.gate_id})
         except Exception:
@@ -305,11 +298,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         stage("scope", dependency_errors)
         stage("model_semantics", status="blocked")
         return report()
-    pending, visited = deque(checked), set(checked)
-    while pending:
-        for target in sorted(adjacency[pending.popleft()]):
-            if target not in visited:
-                visited.add(target);pending.append(target)
+    visited = scope.reached()
     checked = tuple(sorted(visited))
     stage("scope", ids=checked)
     if profile is None:

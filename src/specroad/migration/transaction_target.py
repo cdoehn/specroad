@@ -55,7 +55,7 @@ def validate_transaction_target(plan, source, target, *, gates=()):
         if path.startswith('spec/') and path.endswith('.json'))
     if not any(g.gate_id == 'document_model' for g in gates):
         def dependencies(context):
-            return context.dependency_result({i: list(context.all_ids) for i in context.subjects})
+            return context.all_model_dependencies()
         def document_model(context):
             from ..graph.references import RelationReferences
             from ..documents._structure_graph import _document_structure

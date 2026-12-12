@@ -27,7 +27,7 @@ def prepare_done_update(model, prepared, *, actor, planned_at):
     resources = canonical_json_sha256({'preparation_sha256': current.sha256, 'metadata': metadata})
 
     def dependencies(context):
-        return context.dependency_result({key: list(context.all_ids) for key in context.subjects})
+        return context.all_model_dependencies()
 
     def check(target):
         # One review certifies only its own Task, never an unreviewed neighbour

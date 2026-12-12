@@ -53,7 +53,7 @@ def gates(snapshot, original, after, operation, actor, planned_at, services):
                 for d in snapshot.model.documents}
 
     def dependencies(context):
-        return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
+        return context.all_model_dependencies()
 
     def check(context):
         require({d.path: d.content for d in context.documents} == expected,

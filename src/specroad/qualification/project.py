@@ -103,7 +103,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     external_checks(model, services, external_subjects, refresh_preimage=_refresh_preimage)
 
     def dependencies(context):
-        return context.dependency_result({identity: list(context.all_ids) for identity in context.subjects})
+        return context.all_model_dependencies()
 
     def documents(context):
         assess_document_roles(model).require_primary_document()

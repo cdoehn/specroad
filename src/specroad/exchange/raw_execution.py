@@ -24,7 +24,7 @@ def prepared(sources, raw, input_format, request_bytes, *, guard, services=None,
     native = publication_gates(sources, target, services=services, transaction_id=transaction_id,
         request_id=plan.data['request_id'] if transaction_id is not None else None)
     def dependencies(context):
-        return context.dependency_result({i: list(context.all_ids) for i in context.subjects})
+        return context.all_model_dependencies()
     def check(context):
         guard()
         return context.result()
