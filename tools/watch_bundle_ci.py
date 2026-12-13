@@ -20,6 +20,7 @@ from ci_support.evidence import (inspect_report_archive, collect_artifacts, pack
                                  emit_evidence, recover_evidence)
 from ci_support.observer import observe_ci
 from ci_support.runners import terminal_ci_status
+from verification_support.bundle_ci import CI_BRANCHES
 
 def show_progress(event):
     if event['phase'] == 'running':
@@ -39,13 +40,13 @@ def parse_recovery_binding(value):
               'run_id', 'run_attempt', 'source_sha256', 'trigger_event', 'expected_mode',
               'workflow_commit_sha'}
     if (type(value) is not dict or set(value) != fields
-            or value['repository'] != REPOSITORY or value['branch'] != 'dev'
+            or value['repository'] != REPOSITORY or value['branch'] not in CI_BRANCHES
             or value['workflow_path'] != WORKFLOW or value['source_sha256'] is None
             or any(type(value[key]) is not int or value[key] < 1 for key in ('run_id', 'run_attempt'))):
         raise CIObservationError('invalid_prior_ci_binding')
     request = Request(value['commit_sha'], value['bundle_number'], value['source_sha256'],
                       event=value['trigger_event'], expected_mode=value['expected_mode'],
-                      workflow_commit=value['workflow_commit_sha'])
+                      workflow_commit=value['workflow_commit_sha'], branch=value['branch'])
     return request, value['run_id'], value['run_attempt']
 
 
@@ -69,6 +70,7 @@ def attach_prior_evidence(summary, files, prior_summary, prior_files):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--branch', choices=CI_BRANCHES, default='dev')
     parser.add_argument('--bundle', type=int)
     parser.add_argument('--event', choices=('workflow_dispatch', 'push'), default='workflow_dispatch')
     parser.add_argument('--mode', choices=('both', 'parallel'), default='parallel')
@@ -96,7 +98,7 @@ def main(argv=None):
             from verification_support.identity import source_identity
             source = source_identity(ROOT)
         request = Request(args.commit, args.bundle, source, event=args.event,
-                          expected_mode=args.mode, workflow_commit=args.workflow_commit)
+                          expected_mode=args.mode, workflow_commit=args.workflow_commit, branch=args.branch)
     except (CIObservationError, OSError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     previous_binding = None

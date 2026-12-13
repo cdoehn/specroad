@@ -2,6 +2,15 @@
 import re
 
 SHA = re.compile(r"[0-9a-f]{40}\Z")
+CI_BRANCHES = ("dev", "main")
+
+
+def dispatch_branch(ref):
+    """Resolve the exact branch ref supplied by a manual workflow run."""
+    for branch in CI_BRANCHES:
+        if ref == f"refs/heads/{branch}":
+            return branch
+    raise ValueError("Select dev or main when dispatching this workflow")
 
 
 def commit_sha(value):

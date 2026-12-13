@@ -29,7 +29,7 @@ def observe_ci(request, *, client=None, progress=None, sleeper=None, discovery_p
     capture_started = False
     run_verified = False
     summary = {'format_version': 1, 'local_apply': 'not_observed', 'ci_status': 'unavailable',
-        'repository': REPOSITORY, 'workflow_path': WORKFLOW, 'branch': 'dev',
+        'repository': REPOSITORY, 'workflow_path': WORKFLOW, 'branch': request.branch,
         'commit_sha': request.commit, 'bundle_number': request.bundle, 'expected_mode': request.mode,
         'trigger_event': request.event, 'workflow_commit_sha': request.run_commit,
         'source_sha256': request.source_sha256, 'python_matrix': list(PYTHONS),

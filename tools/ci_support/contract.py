@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
+from verification_support.bundle_ci import CI_BRANCHES
 
 REPOSITORY = 'cdoehn/specroad'
 WORKFLOW = '.github/workflows/behavior.yml'
@@ -37,6 +38,7 @@ class Request:
     event: str = 'workflow_dispatch'
     expected_mode: str = 'parallel'
     workflow_commit: str | None = None
+    branch: str = 'dev'
 
     def __post_init__(self):
         if type(self.commit) is not str or re.fullmatch('[0-9a-f]{40}', self.commit) is None:
@@ -45,13 +47,15 @@ class Request:
             raise CIObservationError('positive_bundle_required')
         if self.source_sha256 is not None and (type(self.source_sha256) is not str or re.fullmatch('[0-9a-f]{64}', self.source_sha256) is None):
             raise CIObservationError('invalid_source_binding')
+        if self.branch not in CI_BRANCHES:
+            raise CIObservationError('invalid_ci_branch')
         if self.event not in ('workflow_dispatch', 'push'):
             raise CIObservationError('invalid_workflow_event')
         if self.expected_mode not in ('parallel', 'both'):
             raise CIObservationError('invalid_expected_mode')
         if self.workflow_commit is not None and (type(self.workflow_commit) is not str or re.fullmatch('[0-9a-f]{40}', self.workflow_commit) is None):
             raise CIObservationError('full_workflow_commit_required')
-        if self.event == 'push' and (self.bundle is None or self.run_commit != self.commit):
+        if self.event == 'push' and (self.branch != 'dev' or self.bundle is None or self.run_commit != self.commit):
             raise CIObservationError('invalid_historical_push_binding')
 
     @property
@@ -87,7 +91,7 @@ def decode_json(raw):
 def exact_run(run, request, *, run_id=None, attempt=None):
     if type(run) is not dict:
         raise CIObservationError('invalid_run_document')
-    if (run.get('head_sha') != request.run_commit or run.get('head_branch') != 'dev'
+    if (run.get('head_sha') != request.run_commit or run.get('head_branch') != request.branch
             or run.get('event') != request.event or run.get('path') != WORKFLOW
             or type(run.get('repository')) is not dict
             or type(run['repository'].get('full_name')) is not str

@@ -21,14 +21,14 @@ from test_ci_wait_right import ArtifactClient, SOURCE, report_zip
 WORKFLOW_SHA = 'b' * 40
 
 
-def manual_client(*, test_sha=SHA, workflow_sha=SHA):
-    client = ArtifactClient('both', run=run_value(event='workflow_dispatch', head_sha=workflow_sha))
+def manual_client(*, test_sha=SHA, workflow_sha=SHA, branch='dev'):
+    client = ArtifactClient('both', run=run_value(event='workflow_dispatch', head_sha=workflow_sha, head_branch=branch))
     for job in client.jobs:
         job['head_sha'] = workflow_sha
     for index, version in enumerate(('3.10', '3.11', '3.12', '3.13', '3.14'), 101):
         with zipfile.ZipFile(BytesIO(client.archives[index])) as archive:
             files = {name: archive.read(name) for name in archive.namelist()}
-        context = {'format_version': 1, 'repository': 'cdoehn/specroad', 'branch': 'dev',
+        context = {'format_version': 1, 'repository': 'cdoehn/specroad', 'branch': branch,
                    'event': 'workflow_dispatch', 'mode': 'both', 'python': version,
                    'test_commit_sha': test_sha, 'workflow_commit_sha': workflow_sha,
                    'run_id': 51, 'run_attempt': 1}
@@ -37,7 +37,7 @@ def manual_client(*, test_sha=SHA, workflow_sha=SHA):
         client.archives[index] = raw
         client.artifacts[index-101].update(name=f'behavior-{version}-{test_sha}-attempt-1',
             digest='sha256:' + sha256(raw).hexdigest(),
-            workflow_run={'id': 51, 'head_sha': workflow_sha, 'head_branch': 'dev'})
+            workflow_run={'id': 51, 'head_sha': workflow_sha, 'head_branch': branch})
     return client
 
 
@@ -56,8 +56,8 @@ def test_no_push_performs_git_runner_probe_or_tests(number):
     assert calls == []
 
 
-@pytest.mark.parametrize('ref', ['refs/heads/main', '', 'refs/tags/v1'])
-def test_manual_dispatch_requires_explicit_dev_branch(ref):
+@pytest.mark.parametrize('ref', ['refs/heads/feature', '', 'refs/tags/v1'])
+def test_manual_dispatch_requires_supported_branch(ref):
     with pytest.raises(ValueError):
         resolve_selection({'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_REF': ref,
             'GITHUB_SHA': SHA}, runner=lambda *a, **k: pytest.fail('must not run git'))
@@ -110,11 +110,12 @@ def test_complete_manual_dual_matrix_is_bound_to_test_and_workflow_sha_separatel
 
 
 def test_manual_discovery_filters_dispatch_revision_and_event_not_moving_branch():
-    client = manual_client(workflow_sha=WORKFLOW_SHA)
-    summary, _ = observe_ci(Request(SHA, None, SOURCE, expected_mode="both", workflow_commit=WORKFLOW_SHA),
+    client = manual_client(workflow_sha=WORKFLOW_SHA, branch='main')
+    summary, _ = observe_ci(Request(SHA, None, SOURCE, expected_mode="both", workflow_commit=WORKFLOW_SHA, branch='main'),
                             client=client, sleeper=lambda _:None)
-    assert summary['ci_status'] == 'success'
+    assert summary['ci_status'] == 'success' and summary['branch'] == 'main'
     discovery = next(p for p in client.calls if '/workflows/' in p)
+    assert 'branch=main' in discovery
     assert 'event=workflow_dispatch' in discovery and 'head_sha='+WORKFLOW_SHA in discovery
     assert 'head_sha='+SHA not in discovery
 

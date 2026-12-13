@@ -7,6 +7,7 @@ import subprocess
 import sys
 import uuid
 
+from .bundle_ci import dispatch_branch
 from .execution_policy import DEFAULT_DISTRIBUTION
 from .host_execution import DEFAULT_WORKER_LIMIT, select_workers, verify_resources, enabled
 from .catalog import load_catalog
@@ -54,11 +55,11 @@ def export_estimates(database, identities):
 
 def execution_context(root, environment):
     require(environment.get('GITHUB_ACTIONS') == 'true', 'CI execution requires GitHub Actions')
+    branch = dispatch_branch(environment.get('GITHUB_REF'))
     head = subprocess.run(['git','rev-parse','HEAD'], cwd=root, check=True,
                           capture_output=True, text=True).stdout.strip()
-    require(head == environment.get('SR_TEST_SHA')
-            and environment.get('GITHUB_REF') == 'refs/heads/dev', 'CI checkout differs from dispatch')
-    context = dict(format_version=1, repository=environment.get('GITHUB_REPOSITORY'), branch='dev',
+    require(head == environment.get('SR_TEST_SHA'), 'CI checkout differs from dispatch')
+    context = dict(format_version=1, repository=environment.get('GITHUB_REPOSITORY'), branch=branch,
                    event=environment.get('GITHUB_EVENT_NAME'), mode='parallel',
                    python=f'{sys.version_info.major}.{sys.version_info.minor}',
                    test_commit_sha=head, workflow_commit_sha=environment.get('GITHUB_SHA'),

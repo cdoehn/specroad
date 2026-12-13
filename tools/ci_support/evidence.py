@@ -27,7 +27,7 @@ def inspect_report_archive(raw, request, version, *, run_id=None, attempt=None):
     context = reports.get('run-context.json')
     if request.event == 'workflow_dispatch':
         if (type(context) is not dict or context.get('format_version') != 1
-                or context.get('repository') != REPOSITORY or context.get('branch') != 'dev'
+                or context.get('repository') != REPOSITORY or context.get('branch') != request.branch
                 or context.get('event') != request.event or context.get('mode') != request.mode
                 or context.get('test_commit_sha') != request.commit
                 or context.get('workflow_commit_sha') != request.run_commit
@@ -106,7 +106,7 @@ def collect_artifacts(client, request, run_id, attempt, files, *, retry=None):
             artifact = matches[0]
             binding = artifact.get('workflow_run', {})
             if (type(binding) is not dict or binding.get('id') != run_id
-                    or binding.get('head_sha') != request.run_commit or binding.get('head_branch') != 'dev'):
+                    or binding.get('head_sha') != request.run_commit or binding.get('head_branch') != request.branch):
                 raise CIObservationError('artifact_binding_mismatch')
             raw = retry(lambda: client.get(
                 f"repos/{REPOSITORY}/actions/artifacts/{artifact['id']}/zip"))

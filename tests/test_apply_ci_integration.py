@@ -6,6 +6,7 @@ import pytest
 
 import select_bundle_ci
 from verification_support.bundle_apply import NativeApply
+from verification_support.ci_package_runtime import execution_context
 
 
 @pytest.mark.parametrize("count", [1, 2, 3])
@@ -22,6 +23,8 @@ def test_actual_native_stage_commits_are_selectable_in_manual_ci(tmp_path, monke
     (root / "sample.py").write_text("VALUE = 0\n")
     git("add", "sample.py")
     git("commit", "-m", "fixture base")
+    release = git("rev-parse", "HEAD")
+    git("update-ref", "refs/remotes/origin/main", release)
     stages = [{"commit_id": "CI-FIX." + phase} for phase in "WRC"[-count:]]
     history = []
     data = {"bundle_number": "592", "stages": stages, "branch": "dev",
@@ -53,3 +56,17 @@ def test_actual_native_stage_commits_are_selectable_in_manual_ci(tmp_path, monke
         "SR_CI_RUNNER": "github-hosted"})
     assert selection["commit_sha"] == history[0]
     assert selection["bundle_final"] is (count == 1)
+
+    git("switch", "--detach", release)
+    main_env = {
+        "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "cdoehn/specroad",
+        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
+        "GITHUB_SHA": release, "GITHUB_RUN_ID": "51", "GITHUB_RUN_ATTEMPT": "1",
+        "SR_TEST_SHA": release, "SR_CI_RUNNER": "github-hosted",
+    }
+    main_selection = select_bundle_ci.resolve_selection(main_env)
+    assert main_selection["run_full"] and main_selection["commit_sha"] == release
+    context = execution_context(root, main_env)
+    assert context["branch"] == "main" and context["test_commit_sha"] == release
+    with pytest.raises(subprocess.CalledProcessError):
+        select_bundle_ci.resolve_selection({**main_env, "SR_COMMIT_SHA": history[0]})

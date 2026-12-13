@@ -65544,6 +65544,18 @@
       "test_id": "tests/test_manual_ci.py::test_manual_dispatch_requires_explicit_dev_branch[refs/tags/v1]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_manual_ci.py::test_manual_dispatch_requires_supported_branch[]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_manual_ci.py::test_manual_dispatch_requires_supported_branch[refs/heads/feature]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_manual_ci.py::test_manual_dispatch_requires_supported_branch[refs/tags/v1]"
+    },
+    {
       "duration_ns": 7536831,
       "test_id": "tests/test_manual_ci.py::test_manual_reports_require_context_but_explicit_historical_reports_remain_readable"
     },

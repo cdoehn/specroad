@@ -64,7 +64,7 @@ def records(client, path, field):
 
 def find_run(client, request):
     runs = records(client, 'repos/' + REPOSITORY + '/actions/workflows/behavior.yml/runs'
-        + '?branch=dev&event=' + request.event + '&head_sha=' + request.run_commit, 'workflow_runs')
+        + '?branch=' + request.branch + '&event=' + request.event + '&head_sha=' + request.run_commit, 'workflow_runs')
     candidates = []
     for run in runs:
         # API filtering is checked, not trusted to select an unrelated run.

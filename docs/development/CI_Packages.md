@@ -6,8 +6,12 @@ Die Paketjobs führen die Tests mit pytest-xdist und `worksteal` aus.
 
 ## Ablauf
 
-Der Benutzer startet weiterhin `behavior.yml` auf `dev` manuell. Der vorhandene
-Selektor bindet Testcommit und Workflowcommit und wählt den Runner. Danach:
+Der Benutzer startet `behavior.yml` manuell auf `dev` für die Entwicklung oder
+auf `main` für den veröffentlichten Stand. Ohne `commit_sha` wird der Commit
+des Workflowstarts geprüft. Eine ausdrücklich angegebene SHA muss vom gewählten
+Branch erreichbar sein. Testpakete und Ergebnisberichte sind an diesen Branch
+gebunden. Für einen Release-Lauf liest `tools/watch_bundle_ci.py --branch main`
+die Nachweise. Der Selektor bindet Testcommit und Workflowcommit und wählt den Runner.
 
 1. Jede Python-Version sammelt ihren vollständigen aktuellen Testbestand,
    liest `verification/ci_runtime_estimates.json` und erzeugt ihren eigenen Plan.

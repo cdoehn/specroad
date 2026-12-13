@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
-from verification_support.bundle_ci import commit_sha, select_ci
+from verification_support.bundle_ci import commit_sha, dispatch_branch, select_ci
 from ci_support.runners import probe_runner, runner_labels
 
 
@@ -28,8 +28,7 @@ def resolve_selection(environment, *, runner=None, probe=None):
         return {**select_ci(event, ref, sha, "", mode=mode),
                 "workflow_commit_sha": workflow_sha, "runner_choice": None,
                 "runner": "[]", "runner_selection": None}
-    if ref != "refs/heads/dev":
-        raise ValueError("Select dev when dispatching this workflow")
+    branch = dispatch_branch(ref)
     choice = environment.get("SR_CI_RUNNER") or "auto"
     if choice not in ("auto", "hetzner", "github-hosted"):
         raise ValueError("Unknown runner choice")
@@ -39,7 +38,7 @@ def resolve_selection(environment, *, runner=None, probe=None):
     resolved = git("rev-parse", "--verify", sha + "^{commit}").strip()
     if resolved != sha:
         raise ValueError("Revision did not resolve exactly")
-    git("merge-base", "--is-ancestor", sha, "origin/dev")
+    git("merge-base", "--is-ancestor", sha, "origin/" + branch)
     message = git("show", "-s", "--format=%B", sha)
     selection = select_ci(event, ref, sha, message, mode=mode)
     if choice == "github-hosted":

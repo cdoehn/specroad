@@ -4,6 +4,7 @@ import heapq
 import math
 import re
 
+from .bundle_ci import CI_BRANCHES
 from .execution_policy import DEFAULT_DISTRIBUTION
 from .worker_order import worker_order as _worker_order
 from .host_execution import validate_resources, verify_resources
@@ -42,7 +43,7 @@ def checked_context(value):
             'test_commit_sha', 'workflow_commit_sha', 'run_id', 'run_attempt'}
     require(type(value) is dict and keys <= value.keys(), 'Missing CI execution context')
     require(type(value['format_version']) is int and value['format_version'] == 1
-            and value['repository'] == 'cdoehn/specroad' and value['branch'] == 'dev'
+            and value['repository'] == 'cdoehn/specroad' and value['branch'] in CI_BRANCHES
             and value['event'] == 'workflow_dispatch' and value['mode'] == 'parallel'
             and value['python'] in PYTHONS, 'Invalid manual CI context')
     for key in ('test_commit_sha', 'workflow_commit_sha'):

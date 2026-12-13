@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: 'Optional full SHA reachable from dev; empty tests the exact dispatch revision'
+        description: 'Optional full SHA on the selected branch (dev or main). Defaults to the dispatch revision.'
         required: false
         type: string
       worker_limit:
