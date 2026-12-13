@@ -4459,15 +4459,15 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 0.2.3](https://github.com/cdoehn/specroad/releases/tag/v0.2.3)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 0.2.4](https://github.com/cdoehn/specroad/releases/tag/v0.2.4)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v0.2.3
-deb="specroad_0.2.3-1ubuntu${VERSION_ID}.1_amd64.deb"
+tag=v0.2.4
+deb="specroad_0.2.4-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS

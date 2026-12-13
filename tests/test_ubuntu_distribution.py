@@ -9,6 +9,7 @@ import pytest
 
 from release_packaging import apt_index, ubuntu
 from release_packaging.completion import bash_completion
+from specroad._metadata import __version__
 import prepare_ubuntu_archive as publisher
 
 
@@ -43,7 +44,7 @@ def test_three_full_packages_select_one_verified_abi_and_keep_transport_private(
     with ZipFile(wheel, 'w') as archive:
         for name in ('specroad.pyz', ubuntu.ARTIFACT_FILENAME, 'runtime-manifest.json', 'patchharbor-LICENSE', 'SHA256SUMS'):
             archive.writestr('specroad/_installed/' + name, name.encode())
-    version = '0.2.3'
+    version = __version__
     tag = f'v{version}' + (f'-deb.{ubuntu.REVISION}' if ubuntu.REVISION > 1 else '')
     ubuntu.build_packages(assets, version, tag, core, wheel, lambda version, abi: abi + '.zip')
     assert calls == [('jammy', '3.10'), ('noble', '3.12'), ('resolute', '3.14')]
