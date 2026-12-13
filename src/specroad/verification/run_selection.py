@@ -46,7 +46,7 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     hash is an explicit declaration, not proof of available product inputs.
     """
     from ..changes.target_model import TargetModel
-    from ..changes.evidence import _run_history
+    from ..changes._evidence_runs import RecordedRuns
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
@@ -70,9 +70,9 @@ def select_verification_runs(model, evaluation, *, configuration_id,
                         path=document.path, pointer='/run_context/run_id')
             evidence.append((record, value))
     evidence.sort(key=lambda pair: pair[1]['id'].encode('utf-8'))
-    history = {value['id']: value for _, value in evidence}
-    for value in history.values():
-        _run_history(history, value)
+    history = RecordedRuns({value['id']: value for _, value in evidence})
+    for _, value in evidence:
+        history.check(value)
     inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
                   'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
     checks, used = [], set()

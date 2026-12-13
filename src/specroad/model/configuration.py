@@ -183,8 +183,8 @@ def validate_configuration(data):
     except SafetyViolation as error:
         raise ModelError("unsafe_project_declaration") from error
     from .configuration_schema import configuration_json_schema
-    from ._schema import validate_builtin
-    validate_builtin(data, configuration_json_schema(data["schema_version"]))
+    from ._schema import _validate_native
+    _validate_native(data, configuration_json_schema, data["schema_version"])
 
 
 @dataclass(frozen=True, init=False)

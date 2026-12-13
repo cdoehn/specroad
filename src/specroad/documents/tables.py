@@ -1,15 +1,13 @@
 """Snapshot-bound query and literal table data, without templates or rendering."""
-from ._read_model import require_read_model, read_scope, read_root, partial_observation, local_references
+from ._read_model import read_scope, partial_observation, typed_value, plan_binding
+from ._reference_sources import ReferenceReads
 
 from dataclasses import dataclass
 from hashlib import sha256
 
-from ..graph.references import RelationReferences
-from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
 from ..query import NormalizedQuery, query_records
-from ..srx.pointers import resolve_tokens
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .blocks import ContentBlock
@@ -49,24 +47,19 @@ def resolve_table_block(model, block_id):
     relation graph and row values. General view grouping/relations and rendering
     remain separate providers. Missing providers fail before result creation.
     """
-    from ..changes.target_model import TargetModel, _default_scope
+    return _resolve_table(ReferenceReads(model), block_id)
+
+
+def _resolve_table(reads, block_id):
     projection = TableProjection(TableBlockError)
-    require_read_model(model)
-    if type(block_id) is not str:
-        raise TableBlockError('content_block_id_required', pointer='/block_id')
-    model = model.snapshot()
-    from ._read_model import read_records
-    records = read_records(model)
-    index = {record.identity.id: record for record in records}
-    source = index.get(block_id)
-    if source is None:
-        raise TableBlockError('content_block_not_found', pointer='/block_id')
+    source = reads.block_source(block_id, TableBlockError)
+    model, records, index = reads.snapshot, reads.records, reads.index
     if source.identity.artifact_type != 'content_block':
         projection._fail('table_content_block_required', source, '/block_id')
     block = ContentBlock(source.source_bytes, path=source.path)
     if block.block_kind not in ('query', 'table'):
         projection._fail('table_content_block_required', source, '/block_kind')
-    local_references(model, records)
+    reads.check_references()
     payload = block.payload; view = None; view_bytes = None
     query = None; descriptor = None; query_page = None; query_binding = None
     configuration_id = None; column_source = source
@@ -101,18 +94,18 @@ def resolve_table_block(model, block_id):
         rows = []
         for item in query_page['items']:
             record = index[item['id']]
-            from ._read_model import typed_value, plan_binding
             artifact = typed_value(record)
-            cells = projection._cells(artifact, columns, column_source, column_values, [r.data for r in records])
+            cells = projection._cells(artifact, columns, column_source, column_values, reads)
             rows.append({'artifact_id': item['id'], 'artifact_type': item['artifact_type'],
                 'revision': artifact['revision'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
                 'record_sha256': canonical_json_sha256(artifact), 'cells': cells, **plan_binding(record)})
     empty_policy = payload.get('empty_policy')
     if not rows and empty_policy == 'error':
         projection._fail('table_query_empty', source, '/payload/empty_policy')
+    scope = read_scope(model)
     data = {'format_version': 1, 'kind': 'table-block-data-v1', 'project_id': model.binding.project_id,
-        'scope_descriptor': read_scope(model),
-        'model_root_sha256': read_root(model),
+        'scope_descriptor': scope,
+        'model_root_sha256': reads.root(scope),
         'input_sha256': model._sources_sha256, 'block': block.binding, 'view': view,
         'columns': column_values, 'rows': rows, 'row_count': len(rows),
         'row_source': 'view' if view is not None else 'query' if query is not None else 'literal',

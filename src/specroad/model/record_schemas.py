@@ -8,7 +8,7 @@ Loading an approved/recorded value never means that its provenance is verified.
 import re
 
 from .._metadata import SRX_LANGUAGE_VERSION
-from ._schema import validate_builtin, _json_equal
+from ._schema import _validate_native, _json_equal
 from .artifact_schemas import artifact_common_schema, validate_common_fields
 from .artifact_types import original_artifact_types
 from .domain_fields import reference_schema
@@ -205,7 +205,7 @@ def validate_record_fields(value, *, expected_type=None):
     validate_common_fields(value, expected_type=expected_type)
     kind = value["artifact_type"]
     try:
-        validate_builtin(value, record_schema(kind, value["schema_version"]))
+        _validate_native(value, record_schema, kind, value["schema_version"], plan_references=True)
         if kind == "code_ref":
             _safe_path(value["path"], "/path")
         if kind == "test" and "path" in value["test_identity"]:

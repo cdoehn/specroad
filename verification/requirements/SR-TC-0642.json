@@ -299,6 +299,7 @@
     "tests/test_migration_work.py::test_writer_interruption_cannot_be_repaired_by_work_replay[effect_synced:0]",
     "tests/test_migration_work.py::test_writer_interruption_cannot_be_repaired_by_work_replay[marker_synced]",
     "tests/test_migration_work.py::test_writer_interruption_cannot_be_repaired_by_work_replay[receipts_synced]",
+    "tests/test_qualification_evidence.py::test_native_run_is_checked_against_the_qualified_historical_original",
     "tests/test_snapshot_guard.py::test_complete_publication_has_only_normal_proof_and_read_only_repeat[merge]",
     "tests/test_snapshot_guard.py::test_complete_publication_has_only_normal_proof_and_read_only_repeat[migration]",
     "tests/test_snapshot_guard.py::test_completed_proof_damage_is_rejected_without_repair[completion-merge]",

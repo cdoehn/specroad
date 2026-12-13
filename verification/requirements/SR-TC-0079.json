@@ -112,6 +112,7 @@
     "test_profiles_right.ProfileRightTests.test_rule_callbacks_are_not_resolved",
     "test_profiles_right.ProfileRightTests.test_incompatible_srx_version_is_rejected",
     "test_profiles_right.ProfileRightTests.test_invalid_relation_contract_cannot_hide_in_profile",
-    "test_profiles_right.ProfileRightTests.test_wrong_project_profile_hash_or_identity_fails"
+    "test_profiles_right.ProfileRightTests.test_wrong_project_profile_hash_or_identity_fails",
+    "tests/test_validation_preparation.py::test_field_diagnostics_follow_the_current_profile_for_every_artifact"
   ]
 }

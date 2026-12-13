@@ -32312,6 +32312,20 @@
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-isolated]",
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-multiple]",
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-transitive]",
-    "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets"
+    "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets",
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-state]",
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-subject]",
+    "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
+    "tests/test_qualification_evidence.py::test_native_run_is_checked_against_the_qualified_historical_original",
+    "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report",
+    "tests/test_validation_preparation.py::test_field_diagnostics_follow_the_current_profile_for_every_artifact",
+    "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[schema_error]",
+    "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[table_error]",
+    "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[valid]",
+    "tests/test_validation_preparation.py::test_native_schema_variants_are_private_and_public_schemas_are_rechecked",
+    "tests/test_validation_preparation.py::test_partial_tables_reverify_changed_member_before_the_second_block",
+    "tests/test_validation_preparation.py::test_table_results_share_one_inventory_and_root_and_bind_each_snapshot"
   ]
 }

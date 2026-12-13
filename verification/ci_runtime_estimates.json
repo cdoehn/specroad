@@ -88100,6 +88100,34 @@
       "test_id": "tests/test_python310_compatibility.py::test_portable_missing_copy_preserves_identity"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-state]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-subject]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_native_run_is_checked_against_the_qualified_historical_original"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report"
+    },
+    {
       "duration_ns": 66698720,
       "test_id": "tests/test_query_changed_only.py::test_added_artifact_is_selected_without_a_disconnected_unchanged_artifact"
     },
@@ -112358,6 +112386,34 @@
     {
       "duration_ns": 4744007,
       "test_id": "tests/test_validation_missing_references.py::test_unreadable_or_invalid_target_inventory_cannot_prove_absence[schema]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_field_diagnostics_follow_the_current_profile_for_every_artifact"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[schema_error]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[table_error]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[valid]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_native_schema_variants_are_private_and_public_schemas_are_rechecked"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_partial_tables_reverify_changed_member_before_the_second_block"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_preparation.py::test_table_results_share_one_inventory_and_root_and_bind_each_snapshot"
     },
     {
       "duration_ns": 27759421,

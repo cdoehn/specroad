@@ -1,4 +1,6 @@
-"""Source, edge and target reads on one owned document-validation snapshot."""
+"""Shared source, reference and table reads on one owned document snapshot."""
+from functools import cached_property
+
 from ..model.canonical import canonical_json_bytes
 from ._read_model import local_references, read_records, read_root, require_read_model, typed_value
 from .blocks import ContentBlock
@@ -13,7 +15,7 @@ class ReferenceReads:
         self.references_checked = False
         self.roots = {}
 
-    def sources(self, block_id, error_type):
+    def block_source(self, block_id, error_type):
         require_read_model(self.model)
         if type(block_id) is not str:
             raise error_type('content_block_id_required', pointer='/block_id')
@@ -26,14 +28,25 @@ class ReferenceReads:
         source = self.index.get(block_id)
         if source is None:
             raise error_type('content_block_not_found', pointer='/block_id')
+        return source
+
+    def check_references(self):
+        if not self.references_checked:
+            local_references(self.snapshot, self.records)
+            self.references_checked = True
+
+    @cached_property
+    def plan_progress_inputs(self):
+        return tuple(record.data for record in self.records)
+
+    def sources(self, block_id, error_type):
+        source = self.block_source(block_id, error_type)
         if source.identity.artifact_type != 'content_block':
             raise error_type('artifact_reference_block_required', path=source.path, pointer='/block_id')
         block = ContentBlock(source.source_bytes, path=source.path)
         if block.block_kind != 'artifact_ref':
             raise error_type('artifact_reference_block_required', path=source.path, pointer='/block_kind')
-        if not self.references_checked:
-            local_references(self.snapshot, self.records)
-            self.references_checked = True
+        self.check_references()
         position, relation = next((position, relation) for position, relation in enumerate(source.relations)
                                   if relation.type == 'references')
         target = self.index.get(relation.target)

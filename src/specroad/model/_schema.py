@@ -5,6 +5,7 @@ references fail closed; there is no network resolver or plugin mechanism.
 """
 
 import json
+from copy import deepcopy
 from functools import lru_cache
 import math
 from datetime import date
@@ -150,6 +151,22 @@ def _check_vocabulary(schema):
 def validate_builtin(instance, schema):
     """Assert a built-in JSON Schema subset, reporting instance JSON Pointers."""
     _check_vocabulary(schema)
+    _validate_instance(instance, schema)
+
+
+@lru_cache(maxsize=128, typed=True)
+def _checked_native_schema(factory, *variant, **options):
+    """Own one built-in definition per factory and variant. Public schema access stays detached."""
+    schema = deepcopy(factory(*variant, **options))
+    _check_vocabulary(schema)
+    return schema
+
+
+def _validate_native(instance, factory, *variant, **options):
+    _validate_instance(instance, _checked_native_schema(factory, *variant, **options))
+
+
+def _validate_instance(instance, schema):
     def visit(value, node, pointer="", references=()):
         if node is True:
             return

@@ -16,7 +16,7 @@ def _issue(error, artifact_id=None, path=None):
             "path": error.path if error.path is not None else path, "severity": "error"}
 
 
-def _applies(hook, data, profile):
+def _applies(hook, data):
     kind, maturity = data["artifact_type"], data["maturity"]
     if hook == "lifecycle":
         return maturity != "draft" or kind in ("proposal", "baseline", "evidence", "relation_review")
@@ -28,8 +28,6 @@ def _applies(hook, data, profile):
         return kind == "relation_review" or (kind == "requirement" and maturity == "approved")
     if hook == "task_done":
         return kind == "task" and data["implementation_status"] == "implemented"
-    if hook == "profile_lint":
-        return profile is not None and bool(profile.data["merge"]["lint_rules"])
     if hook == "language_policy":
         return "language" in data
     if hook == "document_model":

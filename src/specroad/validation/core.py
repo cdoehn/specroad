@@ -5,6 +5,7 @@ An unavailable required service is not a successful stub or publication approval
 """
 from __future__ import annotations
 
+from functools import cache
 from itertools import chain
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
@@ -12,7 +13,7 @@ from ..graph.plan_sources import own_sources, records as plan_records, check_ref
 from ..model.errors import ModelError
 from ..model.domain_schemas import DOMAIN_TYPES, validate_domain_fields
 from ..model.record_schemas import RECORD_TYPES, validate_record_fields
-from ..profiles.composition import check_composed_fields
+from ..profiles.fields import observe_profile_fields
 from ..profiles.composition_values import EffectiveProfile
 from ..storage.json_syntax import parse_json_object
 from ..graph.relations import SourceRelations
@@ -147,12 +148,21 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
                   for g in sorted(gates, key=lambda g:g.gate_id)]})
     stages, records, checked = [], [], ()
 
+    @cache
+    def profile_data():
+        # This detached copy belongs to this validation call and its built-in readers.
+        return profile.data
+
     def applies(name, value):
         if value["id"] in legacy_ids and not name.startswith("extension:"):
             return False
-        if name == "profile_lint" and resources is not None:
-            return profile is not None and profile_applies(profile.data, value)
-        return _applies(name, value, profile)
+        if name == "profile_lint":
+            if profile is None:
+                return False
+            if resources is None:
+                return bool(profile_data()["merge"]["lint_rules"])
+            return profile_applies(profile_data(), value)
+        return _applies(name, value)
 
     def stage(name, diagnostics=(), status=None, ids=()):
         diagnostics = list(diagnostics)
@@ -308,8 +318,9 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         for identity in checked:
             if identity in legacy_ids:
                 continue
-            field_errors.extend({**d,"artifact_id":identity,"path":index[identity].path}
-                                for d in check_composed_fields(profile, index[identity].data)["diagnostics"])
+            record = index[identity]
+            _, diagnostics = observe_profile_fields(profile_data()["merge"], record.data)
+            field_errors.extend({**d, "artifact_id": identity, "path": record.path} for d in diagnostics)
         stage("profiles", field_errors, ids=checked)
     rules = () if profile is None else profile.minimum_relation_rules()
     obligations = RelationObligations(records, profile_rules=rules, partial=partial)

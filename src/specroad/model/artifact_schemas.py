@@ -7,7 +7,7 @@ The resources are generated from trusted Python data so all Core distributions
 ship the exact same schemas without optional data-file installation steps.
 """
 
-from ._schema import validate_builtin
+from ._schema import _validate_native
 from .configuration import _json_values
 from .versions import SCHEMA_VERSION, PLAN_TYPES
 from .errors import ModelError
@@ -108,7 +108,7 @@ def validate_common_fields(value, *, expected_type=None):
     if expected_type is not None and item != artifact_type(expected_type):
         raise ModelError("artifact_type_mismatch", pointer="/artifact_type")
     try:
-        validate_builtin(value, artifact_common_schema(item.artifact_type))
+        _validate_native(value, artifact_common_schema, item.artifact_type, item.schema_version)
         if mutable_attachment_owner(item.artifact_type) and 'attachments' in value:
             declarations(value)
     except RecursionError as error:

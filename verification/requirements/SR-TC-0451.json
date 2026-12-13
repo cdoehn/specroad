@@ -102,6 +102,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0451",
   "test_ids": [
+    "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report",
     "tests/test_verification_context.py::test_configuration_selection_must_be_explicit_even_when_unconfigured",
     "tests/test_verification_context.py::test_context_and_configuration_failures_are_both_observed",
     "tests/test_verification_context.py::test_exact_configuration_difference_is_stale_even_with_identical_subject[None-linux]",

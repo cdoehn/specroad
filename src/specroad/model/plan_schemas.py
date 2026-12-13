@@ -6,7 +6,7 @@ No identifier, revision, audit stamp or absent optional proof is synthesized.
 import unicodedata
 from .artifact_schemas import artifact_common_schema, validate_common_fields
 from .artifact_types import artifact_type
-from ._schema import validate_builtin
+from ._schema import _validate_native
 from .errors import ModelError
 from .versions import PLAN_TYPES, PLAN_SCHEMA_VERSION
 from .paths import validate_artifact_address
@@ -79,7 +79,7 @@ def plan_schema(kind, version=PLAN_SCHEMA_VERSION):
 
 def validate_plan_fields(value, *, id_prefix=None):
     validate_common_fields(value)
-    validate_builtin(value, plan_schema(value['artifact_type']))
+    _validate_native(value, plan_schema, value['artifact_type'], value['schema_version'])
     prefix = value['id'].split('-')[0] if id_prefix is None else id_prefix
     validate_artifact_address(value['artifact_type'], value['id'], prefix)
     label = value['display_id']

@@ -78,8 +78,9 @@ def lint_dependency_scope(model, selected):
     for gate in production_gates(resources, model.profile):
         if gate.gate_id != 'profile_lint':
             continue
+        profile_data = model.profile.data
         subjects = tuple(sorted(i for i, r in index.items()
-            if profile_applies(model.profile.data, r.data)))
+            if profile_applies(profile_data, r.data)))
         if not subjects:
             continue
         basis = canonical_json_sha256([r.data for r in sources])
