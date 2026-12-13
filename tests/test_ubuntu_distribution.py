@@ -43,12 +43,13 @@ def test_three_full_packages_select_one_verified_abi_and_keep_transport_private(
     with ZipFile(wheel, 'w') as archive:
         for name in ('specroad.pyz', ubuntu.ARTIFACT_FILENAME, 'runtime-manifest.json', 'patchharbor-LICENSE', 'SHA256SUMS'):
             archive.writestr('specroad/_installed/' + name, name.encode())
-    tag = 'v0.2.2-deb.2'
-    ubuntu.build_packages(assets, '0.2.2', tag, core, wheel, lambda version, abi: abi + '.zip')
+    version = '0.2.3'
+    tag = f'v{version}' + (f'-deb.{ubuntu.REVISION}' if ubuntu.REVISION > 1 else '')
+    ubuntu.build_packages(assets, version, tag, core, wheel, lambda version, abi: abi + '.zip')
     assert calls == [('jammy', '3.10'), ('noble', '3.12'), ('resolute', '3.14')]
     assert len(list(assets.iterdir())) == 3
     for target in ubuntu.TARGETS:
-        package = assets / ubuntu.deb_name('0.2.2', target)
+        package = assets / ubuntu.deb_name(version, target)
         assert read('dpkg-deb', '-f', package, 'Architecture').strip() == b'amd64'
         assert read('dpkg-deb', '-f', package, 'Depends').decode().strip() == target.dependencies()
         unpacked = tmp_path / target.codename

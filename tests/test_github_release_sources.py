@@ -12,6 +12,11 @@ import pytest
 import attach_github_sources as upload
 import prepare_github_sources as fetch
 from language_packaging import gnu_sources as gnu
+from release_packaging.ubuntu import REVISION
+from specroad._metadata import __version__
+
+
+RELEASE_TAG = f'v{__version__}' + (f'-deb.{REVISION}' if REVISION > 1 else '')
 
 
 def test_importing_release_tools_preserves_the_callers_search_path(tmp_path):
@@ -124,10 +129,9 @@ def test_matching_asset_after_racing_upload_is_success(tmp_path, monkeypatch, or
 @pytest.fixture
 def release_downloads(tmp_path, originals):
     from release_packaging.github_assets import download_names, release_inventory, release_version
-    from specroad._metadata import __version__
-
-    version = release_version(f'v{__version__}-deb.2')
     from release_packaging.chatbot import FILENAME, build_chatbot
+
+    version = release_version(RELEASE_TAG)
     for name in download_names(version) - {FILENAME}:
         raw = originals[1] if name == gnu.ARCHIVE_NAME else name.encode('ascii')
         (tmp_path / name).write_bytes(raw)
@@ -145,7 +149,7 @@ def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(
         f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
         f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
         *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis),
-        *(f'specroad_{version}-2ubuntu{series}.1_amd64.deb' for series in ('22.04', '24.04', '26.04'))}
+        *(f'specroad_{version}-{REVISION}ubuntu{series}.1_amd64.deb' for series in ('22.04', '24.04', '26.04'))}
     assert release_inventory(directory, version) == expected
     pyz = directory / 'specroad.pyz'
     original = pyz.read_bytes()
@@ -214,9 +218,8 @@ def test_conflicting_asset_or_incomplete_immutable_release_fails_before_upload(r
 
 def test_release_tag_must_match_package_version_and_resolve_to_the_built_commit(monkeypatch):
     from release_packaging.github_assets import release_version
-    from specroad._metadata import __version__
 
-    tag = f'v{__version__}-deb.2'
+    tag = RELEASE_TAG
     commit = 'a' * 40
     tag_object = 'b' * 40
     root = 'repos/' + upload.PROJECT + '/git/'
@@ -225,7 +228,7 @@ def test_release_tag_must_match_package_version_and_resolve_to_the_built_commit(
     monkeypatch.setattr(upload, 'api', rows.__getitem__)
     assert release_version(tag) == release_version(tag[1:]) == __version__
     with pytest.raises(ValueError, match='Tag'):
-        release_version('v' + __version__)
+        release_version(f'v{__version__}-deb.2' if REVISION == 1 else f'v{__version__}')
     with pytest.raises(ValueError, match='Tag'):
         release_version('v999.9.9')
     upload.check_tag(tag, commit)
@@ -261,7 +264,6 @@ def test_chatbot_download_runs_the_exact_release_runtimes_in_isolation(tmp_path)
     from support.portable import build_distribution
     from prepare_github_release import ASSETS
     from release_packaging.chatbot import FILENAME, build_chatbot, verify_chatbot, smoke_chatbot
-    from specroad._metadata import __version__
     from specroad.transport._contract import ARTIFACT_FILENAME
 
     _, core = build_distribution(tmp_path / 'build')
