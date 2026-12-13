@@ -13,6 +13,12 @@ Der Graph enthält strukturelle Beziehungen, Verweise aus Artefaktfeldern und di
 
 Für eine globale Deklaration beträgt der Speicheraufwand bei **N** Modell-IDs und **S** Ausgangs-IDs **O(N + S)**. Es gibt eine Folge der Ziel-IDs und eine Folge der Ausgangs-IDs. Das kartesische Produkt wird beim produktiven Validieren und Linten nicht materialisiert. Wer die Kompatibilitätseigenschaft `by_artifact` ausdrücklich ausliest, fordert damit die vollständige Tabelle an. Bei individuellen Deklarationen hängt deren eigene Größe weiterhin von der Zahl tatsächlich gemeldeter Ziele ab.
 
+## Wiederverwendung bei der Nachweisprüfung
+
+Bei der Nachweisprüfung können mehrere Nachweise dieselbe Anforderung, denselben Test oder denselben Verifikationsvertrag betreffen. Innerhalb eines geladenen Modellstands berechnet SpecRoad den `VerificationContext` beim ersten Zugriff auf das jeweilige Prüfobjekt. Jeder Nachweis durchläuft mit seinen eigenen Originalbytes, seiner Konfigurationsbindung und jedem passenden aufgezeichneten Vertrag die Aktualitätsprüfung. Ein weiterer Aufruf berechnet die Kontexte aus den dann geladenen Originalbytes.
+
+Für die Prüfung der Laufidentität erfasst SpecRoad pro Lauf-ID das Paar aus `subject_id` und `subject_state_sha256`. Bei unterschiedlichen Paaren markiert der Index den Widerspruch. Die Prüfung meldet ihn in der bisherigen Reihenfolge beim ersten betroffenen nativen Nachweis. Die Einträge qualifizierter historischer Nachweise zählen beim Abgleich mit. Datensätze ohne Laufkontext tragen keine Lauf-ID bei. Verhindert ein fehlerhafter Datensatz den Indexaufbau, übernimmt der bisherige Vergleich die Prüfung in Originalreihenfolge.
+
 ## Vergleich und Messung
 
 Die Teilmengen-, Anbieter- und CLI-Tests in `tests/test_validation_dependency_scope.py` vergleichen die vollständigen JSON-Ausgaben, Bindungen und Exitcodes. Die dichte Referenz mit expliziter JSON-Kopie, beidseitigen Nachbarmengen und Breitensuche liegt in `tests/support/reference_dependency_scope.py`. Der produktive Einstiegspunkt verwendet den kompakten Algorithmus.

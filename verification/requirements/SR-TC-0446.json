@@ -128,6 +128,11 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0446",
   "test_ids": [
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-state]",
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-subject]",
+    "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
     "tests/test_verification_aggregation.py::test_all_observations_of_one_run_participate_without_a_newest_success_rule",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[not_planned]",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[planned]",

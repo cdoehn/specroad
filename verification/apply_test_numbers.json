@@ -32312,6 +32312,13 @@
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-isolated]",
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-multiple]",
     "tests/test_validation_dependency_scope.py::test_report_and_hook_subjects_for_full_partial_and_empty_seeds[sparse-transitive]",
-    "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets"
+    "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets",
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-state]",
+    "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-subject]",
+    "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
+    "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
+    "tests/test_qualification_evidence.py::test_native_run_is_checked_against_the_qualified_historical_original",
+    "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report"
   ]
 }

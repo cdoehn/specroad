@@ -1,5 +1,5 @@
 """Native historical Evidence assessments, not verification or readiness gates."""
-from ..changes.evidence import _run_history
+from ..changes._evidence_runs import RecordedRuns
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
@@ -24,6 +24,19 @@ def evidence_assessments(model):
             document = documents[identity]
             reader = VerificationContract if kind == 'verification' else VerificationTest
             subjects[identity] = reader(document.content, path=document.path)
+    contexts = {}
+
+    def subject_context(subject_id):
+        if subject_id not in contexts:
+            if subject_id in subjects:
+                subject = subjects[subject_id]
+            else:
+                document = documents[subject_id]
+                subject = DomainArtifact(document.content, path=document.path)
+            contexts[subject_id] = VerificationContext(subject, configuration=None)
+        return contexts[subject_id]
+
+    runs = RecordedRuns(state)
     reports = []
     for identity, value in sorted(state.items()):
         from ..migration.model_inputs import is_original
@@ -35,24 +48,18 @@ def evidence_assessments(model):
                 documents[identity].content, expected_type='evidence')
             for entry in value['subjects']:
                 subject_id = entry['artifact_id']
-                if subject_id not in subjects:
-                    subject = documents[subject_id]
-                    subjects[subject_id] = DomainArtifact(subject.content, path=subject.path)
-                context = VerificationContext(subjects[subject_id], configuration=None)
+                context = subject_context(subject_id)
                 reports.append(historical_evidence_assessment(context, original, model.legacy_manifest))
             continue
         document = documents[identity]
         record = RecordArtifact(document.content, expected_type='evidence', path=document.path)
         require(value.get('configuration_policy') in ('bound', 'independent') and 'configuration_hash' in value,
                 'restore_evidence_configuration_provider_required', path=document.path)
-        _run_history(state, value)
+        runs.check(value)
         for entry in value['subjects']:
             subject_id = entry['artifact_id']
             require(subject_id in documents, 'restore_evidence_subject_missing', path=document.path)
-            if subject_id not in subjects:
-                subject = documents[subject_id]
-                subjects[subject_id] = DomainArtifact(subject.content, path=subject.path)
-            context = VerificationContext(subjects[subject_id], configuration=None)
+            context = subject_context(subject_id)
             if value['configuration_policy'] == 'bound':
                 reports.append(assess_verification_context(context, record).data)
                 continue
