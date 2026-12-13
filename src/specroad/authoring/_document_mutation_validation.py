@@ -5,7 +5,7 @@ from ..documents.blocks import ContentBlock
 from ..documents.prose import parse_prose
 from ..changes.target_model import TargetModel
 from ..documents.references import ReferenceReads, _resolve
-from ..documents.tables import resolve_table_block
+from ..documents.tables import _resolve_table
 from ..model.canonical import canonical_json_sha256
 from ..storage.json_syntax import parse_json_object
 from ..validation import ModelGate
@@ -19,13 +19,14 @@ def _block_semantics(model):
         block = ContentBlock(document.content, path=document.path)
         if block.block_kind in ('prose', 'admonition'):
             parse_prose(block)
-        elif block.block_kind == 'artifact_ref':
+        elif block.block_kind in ('artifact_ref', 'table', 'query'):
             # Partial reads reverify current membership on every resolution.
             if reads is None or type(model) is not TargetModel:
                 reads = ReferenceReads(model)
-            _resolve(reads, block.data['id'])
-        elif block.block_kind in ('table', 'query'):
-            resolve_table_block(model, block.data['id'])
+            if block.block_kind == 'artifact_ref':
+                _resolve(reads, block.data['id'])
+            else:
+                _resolve_table(reads, block.data['id'])
         # page_break is completely field-defined; include edges and cycles are
         # checked by the mandatory whole-target document/include graph gate.
 

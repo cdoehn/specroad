@@ -19,6 +19,14 @@ Bei der Nachweisprüfung können mehrere Nachweise dieselbe Anforderung, denselb
 
 Für die Prüfung der Laufidentität erfasst SpecRoad pro Lauf-ID das Paar aus `subject_id` und `subject_state_sha256`. Bei unterschiedlichen Paaren markiert der Index den Widerspruch. Die Prüfung meldet ihn in der bisherigen Reihenfolge beim ersten betroffenen nativen Nachweis. Die Einträge qualifizierter historischer Nachweise zählen beim Abgleich mit. Datensätze ohne Laufkontext tragen keine Lauf-ID bei. Verhindert ein fehlerhafter Datensatz den Indexaufbau, übernimmt der bisherige Vergleich die Prüfung in Originalreihenfolge.
 
+## Profil, Dokumenttabellen und eingebaute Schemata
+
+Die Auswahl der Lintprüfungen und die Feldprüfung lesen innerhalb eines Validierungslaufs dieselbe private Kopie des effektiven Profils. Jedes Artefakt durchläuft die für es geltenden Regeln. Der öffentliche Profilzugriff liefert weiterhin getrennte Daten.
+
+Dokumentverweise und Tabellen teilen im vollständigen Modell eine Momentaufnahme, einen ID-Index und die Modellwurzel für den jeweiligen Geltungsbereich. Jede Tabelle wertet ihre eigenen Spalten, Zeilen und Abfragen aus. Die Daten für berechnete Planfortschrittsspalten werden erst bei deren Auswertung aufbereitet. Bei Teilmodellen prüft jede Auflösung die aktuelle Mitgliedschaft erneut.
+
+Für eingebaute Modellschemata bindet der Validator jeweils die native Schemafunktion, die Variantenargumente und die geprüfte Definition. Jede Instanz durchläuft denselben Feldvalidator wie beim Aufruf mit einem frei übergebenen Schema. Änderungen an einer öffentlichen Schemakopie sind auf den Aufrufer beschränkt.
+
 ## Vergleich und Messung
 
 Die Teilmengen-, Anbieter- und CLI-Tests in `tests/test_validation_dependency_scope.py` vergleichen die vollständigen JSON-Ausgaben, Bindungen und Exitcodes. Die dichte Referenz mit expliziter JSON-Kopie, beidseitigen Nachbarmengen und Breitensuche liegt in `tests/support/reference_dependency_scope.py`. Der produktive Einstiegspunkt verwendet den kompakten Algorithmus.

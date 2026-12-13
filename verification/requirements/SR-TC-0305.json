@@ -239,6 +239,10 @@
     "tests/test_document_tables_right.py::test_view_binding_requires_one_actual_reference_and_its_exact_stored_target[wrong_target_type-query_view]",
     "tests/test_document_tables_right.py::test_view_binding_requires_one_actual_reference_and_its_exact_stored_target[wrong_target_type-table_view]",
     "tests/test_document_tables_right.py::test_view_columns_cannot_hide_missing_declarations_behind_query_shorthand[query_view]",
-    "tests/test_document_tables_right.py::test_view_columns_cannot_hide_missing_declarations_behind_query_shorthand[table_view]"
+    "tests/test_document_tables_right.py::test_view_columns_cannot_hide_missing_declarations_behind_query_shorthand[table_view]",
+    "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[table_error]",
+    "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[valid]",
+    "tests/test_validation_preparation.py::test_partial_tables_reverify_changed_member_before_the_second_block",
+    "tests/test_validation_preparation.py::test_table_results_share_one_inventory_and_root_and_bind_each_snapshot"
   ]
 }

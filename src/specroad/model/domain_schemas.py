@@ -5,7 +5,7 @@ relations, profiles, language registry, evidence, review or release readiness.
 A parsed record is never an authorization to create, approve or publish data.
 """
 
-from ._schema import validate_builtin
+from ._schema import _validate_native
 from .artifact_schemas import artifact_common_schema, validate_common_fields
 from .domain_fields import (
     IMPLEMENTATION_STATUSES, VERIFICATION_PLAN_STATUSES, REQUIREMENT_KINDS,
@@ -132,7 +132,7 @@ def _milestone_release(value):
     index = next(index for index, item in enumerate(value["relations"]) if item is relation)
     target = relation.get("target")
     try:
-        validate_builtin(target, _reference("REL"))
+        _validate_native(target, _reference, "REL")
     except ModelError as error:
         raise ModelError("milestone_release_reference", pointer="/relations/" + str(index) + "/target") from error
 
@@ -142,7 +142,7 @@ def validate_domain_fields(value, *, expected_type=None):
     validate_common_fields(value, expected_type=expected_type)
     kind = value["artifact_type"]
     try:
-        validate_builtin(value, domain_schema(kind, value["schema_version"]))
+        _validate_native(value, domain_schema, kind, value["schema_version"])
         if kind == "milestone":
             _milestone_release(value)
     except RecursionError as error:

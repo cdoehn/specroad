@@ -63,7 +63,7 @@ class TableProjection:
         return result
 
 
-    def _cells(self, artifact, columns, source, column_values, values):
+    def _cells(self, artifact, columns, source, column_values, reads):
         from ..graph.plan_progress import plan_progress
         from ..srx.pointers import resolve_tokens
         computed = None
@@ -74,7 +74,7 @@ class TableProjection:
                 if artifact['artifact_type'] not in ('implementation_plan', 'plan_entry'):
                     cells.append(self._cell(MISSING, column, source)); continue
                 if computed is None:
-                    computed = plan_progress(values, artifact['id'])
+                    computed = plan_progress(reads.plan_progress_inputs, artifact['id'])
                 target = computed
             cells.append(self._cell(resolve_tokens(target, column[0], rule_id='document-table',
                                                    at=column[3]), column, source))
