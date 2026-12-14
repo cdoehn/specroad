@@ -99,7 +99,9 @@ NOTES = {
     "trace": ("Direction is relative to the selected artifact. Depth 0 selects the starting level. "
               "Step budgets affect scheduling, while --depth sets the actual traversal boundary.",),
     "validate": ("Use the diagnostics and exit code to identify which checks failed. "
-                 "An explicitly partial result applies to its declared scope.",),
+                 "An explicitly partial result applies to its declared scope.",
+                 "For many evidence records, try --jobs 4. Each process reuses contract data for this run. "
+                 "Scope and diagnostics stay the same. No recorded tests are executed."),
     "work": ("Keep the complete checkpoint and sealed inputs outside the project. Exit 8 supplies a next "
              "action. A resume may return another checkpoint. Preserve every result reference, byte count and hash. "
              "Use work export and work restore to move the sealed state.",),
@@ -112,6 +114,7 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "validate": ("specroad validate --jobs 4 --strict --format json",),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",

@@ -32326,6 +32326,16 @@
     "tests/test_validation_preparation.py::test_full_cli_bytes_agree_with_fresh_preparation[valid]",
     "tests/test_validation_preparation.py::test_native_schema_variants_are_private_and_public_schemas_are_rechecked",
     "tests/test_validation_preparation.py::test_partial_tables_reverify_changed_member_before_the_second_block",
-    "tests/test_validation_preparation.py::test_table_results_share_one_inventory_and_root_and_bind_each_snapshot"
+    "tests/test_validation_preparation.py::test_table_results_share_one_inventory_and_root_and_bind_each_snapshot",
+    "tests/test_evidence_jobs.py::test_cache_reuses_only_contract_inputs_within_one_pass",
+    "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
+    "tests/test_evidence_jobs.py::test_failed_launch_cannot_mask_another_workers_cleanup_failure",
+    "tests/test_evidence_jobs.py::test_failed_partitions_restore_the_first_serial_diagnostic",
+    "tests/test_evidence_jobs.py::test_no_worker_for_single_record_or_single_cpu",
+    "tests/test_evidence_jobs.py::test_run_conflict_across_partitions_is_checked_before_workers",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[incomplete]",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[launch]",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[wrong-input]",
+    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract"
   ]
 }

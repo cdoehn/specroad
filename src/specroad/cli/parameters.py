@@ -5,6 +5,8 @@ import re
 
 from .command_errors import CommandUsageError
 
+_POSITIVE_DECIMAL = r"^0*[1-9][0-9]*$"
+
 
 def _sequence(value, name):
     if not isinstance(value, (tuple, list)):
@@ -17,6 +19,7 @@ class ValueContract:
     takes_value: bool
     choices: tuple[str, ...]
     option: bool
+    positive_decimal: bool = False
 
     def validate(self, value):
         if not self.takes_value:
@@ -27,6 +30,13 @@ class ValueContract:
                 or (self.option and value.startswith("--"))
                 or (self.choices and value not in self.choices)):
             raise CommandUsageError("Invalid parameter value")
+        if self.positive_decimal:
+            if not re.fullmatch(_POSITIVE_DECIMAL, value):
+                raise CommandUsageError("Expected a positive decimal integer")
+            try:
+                int(value)
+            except ValueError as error:
+                raise CommandUsageError("Integer exceeds the interpreter limit") from error
         try:
             value.encode("utf-8")
         except UnicodeError as error:
@@ -41,6 +51,8 @@ class ValueContract:
             schema["not"] = {"pattern": "^--"}
         if self.choices:
             schema["enum"] = list(self.choices)
+        if self.positive_decimal:
+            schema["pattern"] = _POSITIVE_DECIMAL
         return schema
 
 
@@ -57,16 +69,21 @@ class OptionSpec:
     choices: tuple[str, ...] = ()
     required: bool = False
     excludes: tuple[str, ...] = ()
+    positive_decimal: bool = False
 
     @property
     def value_contract(self):
-        return ValueContract(self.takes_value, self.choices, option=True)
+        return ValueContract(self.takes_value, self.choices, option=True,
+                             positive_decimal=self.positive_decimal)
 
     def __post_init__(self) -> None:
         if not isinstance(self.flag, str) or not re.fullmatch(r"--[a-z][a-z0-9-]*", self.flag):
             raise CommandUsageError("Invalid option flag")
-        if any(type(value) is not bool for value in (self.takes_value, self.repeatable, self.required)):
+        if any(type(value) is not bool for value in (self.takes_value, self.repeatable, self.required,
+                                                      self.positive_decimal)):
             raise CommandUsageError("Option switches must be booleans")
+        if self.positive_decimal and (not self.takes_value or self.choices):
+            raise CommandUsageError("Positive decimal options require an unrestricted value")
         for name in ("choices", "excludes"):
             values = _sequence(getattr(self, name), name)
             if not all(isinstance(value, str) and value for value in values):

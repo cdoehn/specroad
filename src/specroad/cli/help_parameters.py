@@ -110,6 +110,7 @@ OPTIONS = {
     "decision": "Record the selected decision.",
     "comment": "Review comment belonging to this decision.",
     "changed-only": "Restrict validation to the explicitly resolved change set.",
+    "jobs": "Maximum local processes for stored evidence checks. Positive integer, default 1 (serial).",
     "partial": "Request a partial scope and report its boundaries.",
     "thresholds": "Supply the thresholds for the requested evaluation.",
     "field": "Select the field to inspect.",

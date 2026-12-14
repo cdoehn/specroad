@@ -19,6 +19,14 @@ Bei der Nachweisprüfung können mehrere Nachweise dieselbe Anforderung, denselb
 
 Für die Prüfung der Laufidentität erfasst SpecRoad pro Lauf-ID das Paar aus `subject_id` und `subject_state_sha256`. Bei unterschiedlichen Paaren markiert der Index den Widerspruch. Die Prüfung meldet ihn in der bisherigen Reihenfolge beim ersten betroffenen nativen Nachweis. Die Einträge qualifizierter historischer Nachweise zählen beim Abgleich mit. Datensätze ohne Laufkontext tragen keine Lauf-ID bei. Verhindert ein fehlerhafter Datensatz den Indexaufbau, übernimmt der bisherige Vergleich die Prüfung in Originalreihenfolge.
 
+### Lokale Verarbeitung mit `validate --jobs N`
+
+Wiederholte Prüfungen desselben Vertrags haben bisher je Nachweis und Prüfobjekt dieselben Vertragsbytes eingelesen und dieselben Hashes berechnet. Die Aufbereitung verwendet nun den unveränderlichen Vertrag mit vollständigen Originalbytes und Pfad als Schlüssel. Der Cache gehört zum jeweiligen Prüflauf im Prozess. Die Auswahl der passenden Verträge behält die Reihenfolge der Modellquellen. Prüfobjekt, aufgezeichneter Kontext, Slot, Test, Ergebnis und Konfigurationsbindung stammen weiterhin aus dem konkreten Nachweis. Die öffentliche Einzelprüfung validiert ihre Eingaben bei jedem Aufruf.
+
+Mit dem Standardwert 1 bleibt die Prüfung im aufrufenden Prozess. Bei mehreren lokalen Prozessen prüft der Hauptprozess zuerst alle Vertrags- und Testquellen sowie den gemeinsamen Index der Laufidentitäten. Nur ein vollständiger, widerspruchsfreier Index erlaubt eine Aufteilung der sortierten Nachweis-IDs. Jeder Prozess erhält über eine Pipe die Originalbytes seiner Nachweise und ihrer Prüfobjekte. Er verwendet dieselbe native Auswertung und bestätigt nach Abschluss den SHA-256 des Auftrags sowie die tatsächlich geprüften Nachweis-IDs in Reihenfolge. Die Zwischenberichte werden bei der Validierung einzeln verarbeitet. Aufrufer, die alle Bewertungen benötigen, erhalten weiterhin die vollständige geordnete Folge.
+
+Bei Ausfall oder abweichender Bestätigung verwirft der Hauptprozess alle Teilergebnisse und prüft den geladenen Stand in der ursprünglichen Reihenfolge. Das erhält auch bei mehreren Fehlern die erste Diagnose. Migrierte Historie und widersprüchliche Laufdaten werden von Anfang an gemeinsam geprüft. Die abschließende Aktualitätsprüfung der Quellen bleibt im Hauptprozess. Beispiele und Auswahlgrenzen stehen in der [Befehlsreferenz](../../README.md#cmd-validate).
+
 ## Profil, Dokumenttabellen und eingebaute Schemata
 
 Die Auswahl der Lintprüfungen und die Feldprüfung lesen innerhalb eines Validierungslaufs dieselbe private Kopie des effektiven Profils. Jedes Artefakt durchläuft die für es geltenden Regeln. Der öffentliche Profilzugriff liefert weiterhin getrennte Daten.

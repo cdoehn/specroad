@@ -5247,7 +5247,7 @@ specroad section add|move|remove ...
 specroad block add|update|remove ...
 specroad view create|show|render ...
 specroad diagram trace|architecture|release ...
-specroad validate [artifact-id ...]
+specroad validate [artifact-id ...] [--jobs <positive-integer>]
 specroad lint [artifact-id ...]
 specroad render --view specification|traceability|roadmap|verification
 specroad query [filters]
@@ -14841,6 +14841,23 @@ profil-/sprachpaketgebundene Literalprojektionen und SRX-Regeln bleiben
 zusätzlich wirksam. Lint startet keinen optionalen Analyzer. Die Auswahl
 `--changed-only --against` bindet tatsächliche Git-/aktuelle Bytes samt allen
 Regelabhängigkeiten; eine leere Änderung ist kein vorgetäuschter Vollcheck.
+
+#### Lokale Nachweisprüfung
+
+Nur `validate` akzeptiert `--jobs N` als Obergrenze für die lokalen Prozesse
+der Nachweisprüfung. N ist eine positive dezimale Ganzzahl, standardmäßig 1
+(seriell). Ungültige Werte sind Nutzungsfehler mit Code 2. Die Option ändert
+weder Auswahl noch Prüftiefe. Bei identischen Eingaben und Ausführungskontext
+müssen Prüfbericht, Reihenfolge, Diagnosepriorität, Hashbindungen und Exitcode
+mit der seriellen Prüfung übereinstimmen.
+
+Die Wiederverwendung geprüfter Vertragsdaten ist auf dieselben Originalbytes
+und denselben Pfad innerhalb des Prüflaufs beschränkt. Jeder Nachweis bleibt
+mit allen seinen zutreffenden Verträgen einzeln zu prüfen. Laufidentitäten
+werden über das gesamte geladene Modell abgeglichen. Die lokale Aufteilung
+darf keine Testprozedur ausführen. Unvollständige oder fehlgeschlagene
+Teilprüfungen erfordern eine vollständige serielle Nachweisprüfung vor einer
+Ergebnisfreigabe. Die Prüfungen der aktuellen Originalquellen bleiben erhalten.
 
 #### Kompakter Artefakt- und Relationsbatch
 

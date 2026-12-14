@@ -59,7 +59,7 @@ def validate_command(invocation):
             # but must not request services for an invented whole-model scope.
             model, _, gates, approvals = project_validation_inputs(
                 {**sources.snapshot.raw, **sources.receipts.payloads},
-                services=invocation.restore_services)
+                services=invocation.restore_services, jobs=int(invocation.options.get('--jobs', '1')))
         report = validate_model(model.documents, selected_ids=selected,
                                 allow_empty_selection=changed is not None,
                                 configuration_id=invocation.options.get('--configuration'),

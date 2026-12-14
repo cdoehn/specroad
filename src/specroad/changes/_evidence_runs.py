@@ -30,6 +30,11 @@ class RecordedRuns:
         self._state = state
         self._conflicts = _conflicting_run_ids(state)
 
+    @property
+    def consistent(self):
+        """Only a complete conflict-free index permits independent partitions."""
+        return self._conflicts is not None and not self._conflicts
+
     def check(self, record):
         run = record['run_context']
         if run is not None and (self._conflicts is None or run['run_id'] in self._conflicts):

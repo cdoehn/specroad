@@ -53608,6 +53608,46 @@
       "test_id": "tests/test_evidence_import_transaction_right.py::test_semantic_duplicate_reports_each_observation_and_original_ids[different-request]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_cache_reuses_only_contract_inputs_within_one_pass"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_failed_launch_cannot_mask_another_workers_cleanup_failure"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_failed_partitions_restore_the_first_serial_diagnostic"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_no_worker_for_single_record_or_single_cpu"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_run_conflict_across_partitions_is_checked_before_workers"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[incomplete]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[launch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[wrong-input]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract"
+    },
+    {
       "duration_ns": 710124445,
       "test_id": "tests/test_evidence_recording.py::test_actor_and_request_rules_are_not_bypassed_by_recorded_approved_state[ai-record-1-7]"
     },

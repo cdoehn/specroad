@@ -4,10 +4,20 @@ from hashlib import sha256
 from ..model.errors import ModelError
 from .contracts import VerificationContract
 from ._context_subject import owned_subject
-from ._subject_binding import subject_binding, subject_context_sha256
+from ._subject_binding import subject_binding
 
 
-def contract_check(data, record, contract):
+def prepare_contract(contract):
+    """Own and bind only the invariant part of a typed contract."""
+    owned = owned_subject(contract)
+    value = owned.data
+    binding = {**subject_binding(value),
+               'source_sha256': sha256(owned.source_bytes).hexdigest(),
+               'configuration_policy': value['configuration_policy']}
+    return value, binding
+
+
+def contract_check(data, record, contract, *, prepare=prepare_contract):
     """Bind supplied contract policy to this subject and recorded check.
 
     This checks the explicit contract's local declaration, not the project's
@@ -15,12 +25,11 @@ def contract_check(data, record, contract):
     """
     if type(contract) is not VerificationContract:
         raise ModelError('typed_verification_contract_required')
-    contract = owned_subject(contract)
-    value = contract.data
+    value, binding = prepare(contract)
     subject = data['subject']
     subject_id = subject['id']
     kind = subject['artifact_type']
-    digest = subject_context_sha256(value)
+    digest = binding['verification_context_sha256']
     if kind in ('capability', 'requirement', 'task'):
         matches = subject_id in value['subjects']
     elif kind == 'test':
@@ -47,8 +56,6 @@ def contract_check(data, record, contract):
     if record['configuration_policy'] == 'independent' and value['configuration_policy'] != 'independent':
         reasons.append('independent_contract_required')
     independent = value['configuration_policy'] == 'independent' and not reasons
-    return {'contract': {**subject_binding(value),
-                'source_sha256': sha256(contract.source_bytes).hexdigest(),
-                'configuration_policy': value['configuration_policy']},
+    return {'contract': binding,
             'recorded_contract': recorded, 'contract_check': slots[0],
             'contract_configuration_independent': independent}, reasons

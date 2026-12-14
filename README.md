@@ -252,7 +252,7 @@ Use `query` to select matching artifacts and fields, `show` for one record, `tra
 
 SRX is SpecRoad’s declarative rule and query-expression language. `--filter FILE` reads a complete JSON program relative to the working directory. Supply a Boolean predicate for a filter. Use a static JSON Pointer such as `/title` for field access, escape a literal slash in a key as `~1` and a tilde as `~0`. Profiles can declare required and forbidden fields, allowed values, relation obligations, lint rules and severity policy. Exact identifiers and versions bind the rules that actually ran. Inspect profiles with `config show` and preserve them when transferring a project.
 
-`validate` checks the model. `lint` evaluates applicable rules. `environment check` inspects prerequisites for an operation. A declared profile, a configuration selection and an execution resource profile have different effects. `--profile` selects project or transport policy as documented for the command, `--configuration` selects a configuration identity, and `--resource-profile` selects execution budgets. A partial selection or a changed-only comparison has an explicit boundary. Record that boundary when reporting findings. `--strict` and `--fail-on` affect a policy outcome and do not repair the underlying finding.
+`validate` checks the model. `lint` evaluates applicable rules. `environment check` inspects prerequisites for an operation. A declared profile, a configuration selection and an execution resource profile have different effects. `--profile` selects project or transport policy as documented for the command, `--configuration` selects a configuration identity, and `--resource-profile` selects execution budgets. A partial selection or a changed-only comparison has an explicit boundary. Record that boundary when reporting findings. `--strict` and `--fail-on` affect a policy outcome and do not repair the underlying finding. For projects with many evidence records, [`validate --jobs N`](#cmd-validate) can share the checks across local CPU cores.
 
 <a id="changes-approvals" name="changes-approvals"></a>
 ### Writes, reviews, retries and Force
@@ -1298,13 +1298,21 @@ specroad roadmap explain --format json SR-GOAL-00000000000000000000000000
 
 Run from the intended root for a project-wide result. Individual IDs, a change set or partial mode restrict the claim you can make. Read diagnostics, scope and completeness before deciding a gate has passed.
 
-**Usage** `specroad validate [<id>] [<additional_ids>...] [options]`
+**Usage** `specroad validate [<id>] [<additional_ids>...] [--jobs N] [options]`
 
-**Example**
+**Examples**
 
 ```sh
+specroad validate --strict --format json
+specroad validate --jobs 4 --strict --format json
 specroad validate --partial
 ```
+
+The first two commands check the same project. Use the second for a large collection of stored evidence on a multi-core machine. It allows up to four local processes to check evidence. SpecRoad checks run identities across the whole snapshot and keeps the remaining validation stages in order. With identical inputs and execution context, the validation report and exit code stay the same. Neither command runs the referenced tests.
+
+Each process reuses the validated data and hashes of each verification contract during this invocation. Every record still gets its own subject, check, configuration and freshness comparisons. No cache files are written. A later invocation reads the project again.
+
+Start with `--jobs 2` if memory is tight. Extra processes need memory and startup time, so the default of one is usually best for small projects. Partial bundles, empty selections and projects with migrated history keep their existing validation paths. If workers fail or return incomplete results, SpecRoad checks the evidence again in serial order to preserve the first diagnostic.
 
 | Positional argument | Meaning |
 | --- | --- |
@@ -1317,7 +1325,7 @@ specroad validate --partial
 
 **Options for this command**
 
-- Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
+- Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--fail-on` (error / warning).
@@ -4109,6 +4117,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-strict" name="opt-strict"></a>`--strict` (switch) | Use the stricter diagnostic policy for this check. Read the resulting diagnostics and exit code. Use only combinations permitted on the selected command. |
 | <a id="opt-fail-on" name="opt-fail-on"></a>`--fail-on` (value) | Choose which severity should fail a completed check. A warning threshold can fail a run that returns valid data and findings. Keep those findings when collecting the result. |
 | <a id="opt-fail-on-change" name="opt-fail-on-change"></a>`--fail-on-change` (switch) | Use in an automated supported check or preview when detected changes should signal policy failure. It does not publish the proposed edits. |
+| <a id="opt-jobs" name="opt-jobs"></a>`--jobs N` (value) | [Validate](#cmd-validate) only. Supply a positive decimal integer, for example `--jobs 4` or `"--jobs": "4"` in structured options. The default `1` runs in the calling process. The worker count is limited by the reported CPU count and the number of evidence records. Zero, negative and nonnumeric values are usage errors (exit 2). |
 | <a id="opt-partial" name="opt-partial"></a>`--partial` (switch) | Request deliberately bounded validation. Keep the boundaries and the completeness indicator with any report produced from it. |
 | <a id="opt-changed-only" name="opt-changed-only"></a>`--changed-only` (switch) | Resolve and check the explicit change set against the comparison source. A finding outside that scope may remain undiscovered. |
 | <a id="opt-check" name="opt-check"></a>`--check` (switch) | On format, inspect canonical representation without rewriting. Combine with the applicable change policy if a pipeline must flag representation drift. |
@@ -4576,7 +4585,7 @@ The supported offline language set uses py3langid 0.4.0 with NumPy 2.2.6 on Pyth
 
 The command reference above describes the operator interface. The normative product specification defines the data formats, algorithms and acceptance rules. Contributors can follow the separate development guide to the implementation plan, test policy, decision records and archived evidence. [Product specification](docs/specification/SpecRoad_Spezifikation.md) · [Contributor guide](docs/development/README.md) · [Development archive](docs/development/archive/README.md)
 
-Download or copy the single browser-help file from the checkout and open it directly on a phone or another computer. Its buttons browse all help topics and switch between pretty, plain text and JSON offline. The file is generated from the same registry as the terminal help. Directly in the terminal, use `specroad --help` or append `--help` to a topic. [Standalone offline help](docs/help/SpecRoad-Hilfe.html)
+The CLI includes offline help. Start with `specroad --help` or append `--help` to a command. For example, use `specroad validate --help --no-color` for plain text or `specroad validate --help --format json` for machine-readable help.
 
 **Development status and review evidence.** The review dashboard lists accepted, open and stale items against their original modules. It distinguishes human reviews, AI language reviews and the owner’s license grant. The owner’s hands-on approval identifies the build that was reviewed. The implementation plan closed on 8 December 2026 with all 999 positions complete. The `20.n.C` gate passed all 30,306 tests. Product release approval is still pending. The [closeout report](docs/development/archive/history/bundle-908-planabschluss.md) records the remaining evidence. [Review dashboard](reviews/README.md) · [Offline review form](reviews/index.html) · [Review procedure](docs/development/reviews/Contributing.md) · [Recorded operator acceptance](docs/development/archive/history/bundle-900-bedienabnahme.md) · [Final milestone](docs/development/archive/implementation/milestones/M20.md#step-20-n)
 

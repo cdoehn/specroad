@@ -14,7 +14,7 @@ from ..storage.record_artifact import RecordArtifact
 from ._context_subject import owned_subject as _subject
 from ._subject_binding import (CONTEXT_HASH_ALGORITHM, project_subject,
                               subject_binding, subject_context_sha256)
-from ._context_contract import contract_check as _contract_check
+from ._context_contract import contract_check as _contract_check, prepare_contract
 
 
 def verification_context_projection(subject):
@@ -118,11 +118,15 @@ def assess_verification_context(context, evidence, *, contract=None, legacy_mani
     if type(evidence) is not RecordArtifact:
         raise ModelError('typed_verification_evidence_required')
     observed = RecordArtifact(evidence.source_bytes, expected_type='evidence', path=evidence.path)
-    record = observed.data
+    return _assess_current(context, observed, observed.data, contract, prepare_contract)
+
+
+def _assess_current(context, observed, record, contract, prepare):
+    """Shared evaluation on a privately validated native record and its own data."""
     if 'configuration_hash' not in record or 'configuration_policy' not in record:
-        raise ModelError('evidence_configuration_binding_required', path=evidence.path)
+        raise ModelError('evidence_configuration_binding_required', path=observed.path)
     if contract is None and record['configuration_policy'] != 'bound':
-        raise ModelError('independent_verification_context_not_supported', path=evidence.path)
+        raise ModelError('independent_verification_context_not_supported', path=observed.path)
     data = context.data
     current = data['subject_binding']
     subjects = record['subjects']  # Native RecordArtifact validation rejects duplicate IDs.
@@ -134,7 +138,7 @@ def assess_verification_context(context, evidence, *, contract=None, legacy_mani
         reasons.append('subject_context_changed')
     contract_report = {}
     if contract is not None:
-        contract_report, contract_reasons = _contract_check(data, record, contract)
+        contract_report, contract_reasons = _contract_check(data, record, contract, prepare=prepare)
         reasons.extend(contract_reasons)
     independent = contract_report.get('contract_configuration_independent', False)
     if not independent and record['configuration_hash'] != data['configuration_hash']:

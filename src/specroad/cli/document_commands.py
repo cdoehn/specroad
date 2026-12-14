@@ -50,7 +50,8 @@ def read_commands():
              '--direction': 'both', '--max-depth': '3', '--max-nodes': '100', '--max-edges': '200'}}),
         ('validate', ('validate',), (), (PositionalSpec('id', required=False),
          PositionalSpec('additional_ids', required=False, repeatable=True)),
-         (OptionSpec('--configuration', takes_value=True), OptionSpec('--partial'), OptionSpec('--changed-only', excludes=('--partial',)),
+         (OptionSpec('--configuration', takes_value=True), OptionSpec('--jobs', takes_value=True, positive_decimal=True),
+          OptionSpec('--partial'), OptionSpec('--changed-only', excludes=('--partial',)),
           OptionSpec('--against', takes_value=True, excludes=('--partial',)), *global_options('--fail-on', '--strict')),
          {'options': {'--partial': True}}),
     )
