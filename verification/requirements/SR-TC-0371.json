@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5a742ebc015678ca8e328b618ce0513e14d51909a159badab0ac711e9044f693",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Resolve one bound conflict using each permitted take or explicit canonical JSON including null; compare exact values and unchanged catalogue/other decisions.",
     "Verify audit predecessor/event/list hashes, stable conflict identity and sorted declarative target/rest projections without write authority.",

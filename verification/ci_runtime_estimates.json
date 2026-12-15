@@ -112660,6 +112660,66 @@
       "test_id": "tests/test_validation_reference_sets.py::test_selected_public_validation_does_not_infer_targets_from_invalid_inventory[typed_field]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_cache_exact_bytes_detached_records_new_bindings_and_mutable_manifest_input"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_cache_native_file_canonical_manifest_and_projected_context_have_distinct_domains"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_cli_selected_error_preserves_order_and_bindings_after_incomplete_review_pass"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_parallel_history_latest_rejection_force_and_new_observation"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[stale-receipt]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[swapped]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[truncated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-flag]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-type]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[missing]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
+    },
+    {
       "duration_ns": 814811814,
       "test_id": "tests/test_validation_target_reference_sets.py::test_complete_field_findings_agree_for_project_target_and_dry_run[0-False]"
     },

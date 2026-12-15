@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "5a742ebc015678ca8e328b618ce0513e14d51909a159badab0ac711e9044f693",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
@@ -194,6 +194,18 @@
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[bad1]",
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[bad4]",
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[records0]",
-    "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[records1]"
+    "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[records1]",
+    "tests/test_validation_reuse.py::test_cache_native_file_canonical_manifest_and_projected_context_have_distinct_domains",
+    "tests/test_validation_reuse.py::test_review_parallel_history_latest_rejection_force_and_new_observation",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[stale-receipt]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[swapped]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[truncated]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-flag]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-type]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[missing]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
   ]
 }

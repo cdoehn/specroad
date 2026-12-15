@@ -32350,6 +32350,21 @@
     "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[duplicate-key]",
     "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[prose]",
     "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[relation]",
-    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[type]"
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[type]",
+    "tests/test_validation_reuse.py::test_cache_exact_bytes_detached_records_new_bindings_and_mutable_manifest_input",
+    "tests/test_validation_reuse.py::test_cache_native_file_canonical_manifest_and_projected_context_have_distinct_domains",
+    "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source",
+    "tests/test_validation_reuse.py::test_cli_selected_error_preserves_order_and_bindings_after_incomplete_review_pass",
+    "tests/test_validation_reuse.py::test_review_parallel_history_latest_rejection_force_and_new_observation",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[stale-receipt]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[swapped]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[truncated]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-flag]",
+    "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[wrong-type]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[missing]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]",
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
   ]
 }

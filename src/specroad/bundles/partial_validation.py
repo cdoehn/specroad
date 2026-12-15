@@ -55,7 +55,7 @@ def validate_command(invocation):
         selected, changed, comparisons = changed_selection(invocation, model, selected)
         from ..validation._local_checks import local_checks
         jobs = int(invocation.options.get('--jobs', '1'))
-        with local_checks(jobs):
+        with local_checks(jobs, model if selected is None or selected else None):
             gates, approvals = (), ()
             if selected is None or selected:
                 # Empty Git selections must not request whole-model services.

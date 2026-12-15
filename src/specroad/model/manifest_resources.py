@@ -9,6 +9,12 @@ from .versions import SCHEMA_VERSION
 from ..storage.json_syntax import parse_json_object
 
 
+def artifact_entry(value):
+    """Portable current artifact entry. Read provenance belongs to the caller."""
+    return {'kind': 'artifact', 'id': value['id'], 'artifact_type': value['artifact_type'],
+            'revision': value['revision'], 'sha256': canonical_json_sha256(value)}
+
+
 def project_json_resource(configuration, path, raw, binding):
     value = parse_json_object(raw, path=path)
     if value.get("schema_version") != SCHEMA_VERSION:

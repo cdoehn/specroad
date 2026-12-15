@@ -6,17 +6,23 @@ reuse results for changed documents, configuration, policy or registry bytes.
 """
 from contextlib import contextmanager
 from contextvars import ContextVar
+from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
+
+from ._inventory import inventory
 
 _ACTIVE = ContextVar('specroad_validate_local_checks', default=None)
 
 
 @contextmanager
-def local_checks(jobs):
-    token = _ACTIVE.set(jobs if jobs > 1 else None)
+def local_checks(jobs, model):
+    token = _ACTIVE.set(None)
     try:
-        yield
+        with inventory(model, jobs) as active:
+            if active is not None and jobs > 1:
+                _prepare(model, active)
+            yield
     finally:
         _ACTIVE.reset(token)
 
@@ -43,30 +49,27 @@ def _sources(documents):
     return tuple((d.path, d.content) for d in documents)
 
 
-def project_artifacts(model, jobs):
-    """Keep the native records already built by TargetModel.artifacts for this pass."""
-    if jobs <= 1 or _ACTIVE.get() != jobs or model.legacy_manifest is not None:
-        return model.artifacts
+def _prepare(model, active):
+    """Make observations available before the first native scope calculation."""
     from ._document_jobs import inspect_documents, worker_count
-    workers = worker_count(jobs, len(model.documents))
+    workers = worker_count(active.jobs, len(model.documents))
     if workers < 2:
-        return model.artifacts
+        return
 
-    from ..migration.model_inputs import records
-    sources = records(model)
-    artifacts = [record.data for record in sources]
-    native = sources[:len(model.documents)]
-    values = {r.path: v for r, v in zip(native, artifacts)}
+    native = tuple(active.by_path[d.path] for d in model.documents)
+    values = {r.path: r.data for r in native}
     rows = inspect_documents(model, values, workers)
-    if rows is not None:
-        registry = model.language_registry
-        _ACTIVE.set(_Checked(
-            _sources(model.documents), model.configuration_bytes, None if registry is None else registry.source_bytes,
-            model.profile.canonical_bytes, native, {row.path: row.checksum for row in rows},
-            frozenset(row.identity for row in rows if row.fields == 'clean'),
-            frozenset(row.identity for row in rows if row.language == 'clean'),
-            frozenset(row.path for row in rows if row.prose)))
-    return artifacts
+    if rows is None:
+        active.jobs = 1
+        return
+    active.accept(rows)
+    registry = model.language_registry
+    _ACTIVE.set(_Checked(
+        _sources(model.documents), model.configuration_bytes, None if registry is None else registry.source_bytes,
+        model.profile.canonical_bytes, deepcopy(native), {row.path: row.checksum for row in rows},
+        frozenset(row.identity for row in rows if row.fields == 'clean'),
+        frozenset(row.identity for row in rows if row.language == 'clean'),
+        frozenset(row.path for row in rows if row.prose)))
 
 
 def matching(documents, profile, resources):

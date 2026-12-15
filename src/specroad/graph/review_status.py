@@ -80,6 +80,11 @@ class RelationReviewStatuses:
             if any(row['path'] == source.path for row in provenance)}
         object.__setattr__(self, '_force_provenance', provenance)
 
+        matches = {}
+        if partial is None:
+            from ..validation._review_jobs import review_matches
+            matches = review_matches(ordered, index, histories)
+
         def observe(source, relation):
             history = histories.get(relation.identity.id, ())
             if relation.identity.id in outside:
@@ -88,7 +93,7 @@ class RelationReviewStatuses:
                         relation.target, 'unreviewed', None, None, (), ())
                 status = _status(source, relation, {**index, relation.target: endpoints[relation.target]}, history)
             else:
-                status = _status(source, relation, index, history)
+                status = _status(source, relation, index, history, matches=matches.get(relation.identity.id))
             if status.status == 'current' and status.selected_review_id in affected:
                 from dataclasses import replace
                 status = replace(status, status='suspect', reason='force_review_requires_independent_evidence')

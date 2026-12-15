@@ -68,7 +68,7 @@ def test_cli_full_report_and_exit_match_with_disjoint_native_inputs(tmp_path):
         assert profile.encode() == model.profile.canonical_bytes
         assert configuration.encode() == model.configuration_bytes
         assert registry.encode() == model.language_registry.source_bytes
-        seen.extend((path, text.encode()) for path, text in rows)
+        seen.extend((path, text.encode()) for path, text, endpoint in rows)
     assert sorted(seen) == [(d.path, d.content) for d in model.documents]
     assert json.loads(expected[1])['result']['checked_ids'] == sorted(v['id'] for v in values)
     assert inventory(root) == before
@@ -86,8 +86,7 @@ def test_selected_findings_keep_their_stage_and_input_bindings(tmp_path):
     stages = {s['stage']: s['diagnostics'] for s in expected['stages']}
     assert stages['profiles'][0]['reason'] == 'profile_required_field'
     assert stages['language_policy'][0]['reason'] == 'unverified_registry'
-    with two_workers(), local.local_checks(2):
-        local.project_artifacts(model, 2)
+    with two_workers(), local.local_checks(2, model):
         assert local.matching(model.documents, model.profile, resources) is not None
         first, *rest = model.documents
         changed = (ModelDocument(first.path, first.content + b'\n'), *rest)
@@ -152,7 +151,7 @@ def test_worker_rejects_malformed_local_inputs(tmp_path, fault):
     text = encode(value).decode()
     if fault == 'duplicate-key':
         text = '{"id":"duplicate",' + text[1:]
-    request = jobs._encode([[[path, text]], model.profile.canonical_bytes.decode(),
+    request = jobs._encode([[[path, text, False]], model.profile.canonical_bytes.decode(),
                             model.configuration_bytes.decode(), model.language_registry.source_bytes.decode()])
     with pytest.raises(ModelError) as error:
         jobs._inspect(request)
