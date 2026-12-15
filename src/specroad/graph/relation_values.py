@@ -5,7 +5,7 @@ import json
 from ..model.errors import ModelError
 from ..model.identity_values import ArtifactIdentity, artifact_identity
 from ..model.relation_values import RelationIdentity
-from ..storage.artifact_common import CommonArtifact
+from ..storage.artifact_common import _check_common
 from ..storage.json_reader import parse_json_object
 from ._relation_validation import KEY_FIELDS, _validate_fields
 
@@ -51,8 +51,17 @@ class SourceRelations:
     validation_scope: str
 
     def __init__(self, raw, *, expected_type=None, path=None):
-        common = CommonArtifact(raw, expected_type=expected_type, path=path)
-        value = parse_json_object(common.source_bytes, path=path)
+        self._bind(raw, parse_json_object(raw, path=path), expected_type, path)
+
+    @classmethod
+    def _from_parsed_document(cls, document, value):
+        """Only for the validation reader with its own strict parse of this document."""
+        record = object.__new__(cls)
+        record._bind(document.content, value, None, document.path)
+        return record
+
+    def _bind(self, raw, value, expected_type, path):
+        _check_common(value, expected_type, path)
         identity = artifact_identity(value)
         relations = []
         seen = set()
@@ -67,7 +76,7 @@ class SourceRelations:
                 raise
             seen.add(relation.identity.id)
             relations.append(relation)
-        object.__setattr__(self, "source_bytes", common.source_bytes)
+        object.__setattr__(self, "source_bytes", raw)
         object.__setattr__(self, "identity", identity)
         object.__setattr__(self, "relations", tuple(relations))
         object.__setattr__(self, "path", path)

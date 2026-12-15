@@ -13,6 +13,26 @@ def interpreter(bootstrap):
     return command, str(root if root.is_dir() else root.parent)
 
 
+def weighted_groups(items, workers, weight):
+    """Distribute heavy items first while retaining the per-worker minima.
+
+    Each full round assigns one item per worker, largest to lightest load.
+    Restore input order within every group for deterministic request bindings.
+    """
+    if len(items) < 2 * workers:
+        return [items[i::workers] for i in range(workers)]
+    costs = [weight(item) for item in items]
+    order = sorted(range(len(items)), key=costs.__getitem__, reverse=True)
+    groups = [[] for _ in range(workers)]
+    loads = [0] * workers
+    for offset in range(0, len(items), workers):
+        lightest = sorted(range(workers), key=loads.__getitem__)
+        for worker, position in zip(lightest, order[offset:offset + workers]):
+            groups[worker].append(position)
+            loads[worker] += costs[position]
+    return [[items[i] for i in sorted(group)] for group in groups]
+
+
 def partitions(workers, check):
     """Join every submitted child before returning results in submission order."""
     futures = []

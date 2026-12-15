@@ -22,6 +22,8 @@ class _Inventory:
         self.by_path = {d.path: SourceRelations(d.content, path=d.path) for d in documents}
         self.entries = {}
         self.endpoints = {}
+        self.checked_paths = frozenset()
+        self.edge_hashes = {}
         self.relations = {}
         self.jobs = jobs
 
@@ -34,6 +36,12 @@ class _Inventory:
         # Admission runs only after every partition and every row has matched.
         self.entries = {row.path: row.entry for row in rows}
         self.endpoints = {row.path: row.context for row in rows if row.context is not None}
+        self.checked_paths = frozenset(self.entries)
+        self.edge_hashes = {(row.path, key): digest
+                            for row in rows for key, digest in row.relation_hashes}
+
+    def schema_checked(self, record):
+        return self.owns(record) and record.path in self.checked_paths
 
     def endpoint(self, source):
         if source.path not in self.endpoints:

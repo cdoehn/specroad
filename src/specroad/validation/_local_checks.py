@@ -38,6 +38,7 @@ class _Checked:
     clean_fields: frozenset
     clean_languages: frozenset
     prose: frozenset
+    targets: dict
 
     def bindings(self, documents):
         # The physical Markdown plan sources retain their separate native path.
@@ -69,7 +70,8 @@ def _prepare(model, active):
         model.profile.canonical_bytes, deepcopy(native), {row.path: row.checksum for row in rows},
         frozenset(row.identity for row in rows if row.fields == 'clean'),
         frozenset(row.identity for row in rows if row.language == 'clean'),
-        frozenset(row.path for row in rows if row.prose)))
+        frozenset(row.path for row in rows if row.prose),
+        {row.path: row.targets for row in rows}))
 
 
 def matching(documents, profile, resources):

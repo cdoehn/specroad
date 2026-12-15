@@ -103,6 +103,7 @@ NOTES = {
                  "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check JSON, "
                  "profile fields, schemas, relation fields, languages and Markdown text blocks. "
                  "They also prepare file and canonical hashes, manifest entries and review contexts. "
+                 "Workers collect field references and hash relations. The main process resolves targets. "
                  "From 2,048 eligible relations, workers can compare review hashes. "
                  "Evidence checks use a separate phase. Scope and diagnostics stay the same. "
                  "No recorded tests are executed."),

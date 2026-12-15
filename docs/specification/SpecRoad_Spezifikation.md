@@ -14869,6 +14869,18 @@ geprüfte Modellwerte in unabhängigen Kopien sowie reine Hashwerte
 wiederverwenden. Die Lesebindung jedes Eintrags ist neu herzustellen.
 Manifestzusammenbau und Gegenprüfung des Modellumfangs bleiben verbindlich.
 
+Die Artefaktphase darf außerdem deklarierte Feldverweise in Quellreihenfolge
+mit JSON-Zeiger und erwartetem Zieltyp sowie die geordneten Relations-IDs
+mit den Inhaltshashes nach Anhang J vorbereiten. Diese Angaben müssen an
+Pfad und Originalbytes gebunden sein. Die zentrale Prüfung löst die Ziele
+und die Endpunkte der referenzierten Relationen auf und prüft jeden Verweis.
+Bereits bestätigte Schema- und Feldprüfungen dürfen bei der Reviewprüfung
+nur für genau diese unveränderten Quellen wiederverwendet werden.
+
+Der geschätzte Aufwand darf die Verteilung der Arbeit innerhalb einer Phase
+bestimmen. Alle Eingaben bleiben vollständig und disjunkt zu bearbeiten.
+Die Verteilung darf die Reihenfolge der fachlichen Auswertung nicht verändern.
+
 Die Prüfung der Aktualität darf den Relationshash und den Vergleich der
 drei Hashwerte je historischem Review nach Anhang J lokal aufteilen.
 Die Rückgabe muss vollständig an Auftrag, Relation, beide Endpunktkontexte

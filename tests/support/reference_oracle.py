@@ -76,7 +76,8 @@ def resolve_artifact_reference(model, block_id):
     return result
 
 
-def _block_semantics(model):
+def _block_semantics(model, *, reads=None):
+    # Intentionally ignore shared preparation and reread the entire model.
     for document in model.documents:
         if parse_json_object(document.content)['artifact_type'] != 'content_block':
             continue

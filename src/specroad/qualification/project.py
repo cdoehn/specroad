@@ -5,8 +5,9 @@ from ..authoring._document_mutation_validation import _block_semantics
 from ..bundles._payload_model import owned_payload_model
 from ..changes._target_materialization import validation_resources
 from ..changes.target_model import _default_scope
-from ..documents.roles import assess_document_roles
-from ..documents.structure import assess_document_structure
+from ..documents._reference_sources import ReferenceReads
+from ..documents.roles import _assess_roles
+from ..documents.structure import _assess_structure
 from ..documents._include_graph import _include_graph
 from ..documents.includes import DocumentIncludeCycleError
 from ..exchange._export_scope import export_scope, resource_identity
@@ -111,16 +112,19 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
         return context.all_model_dependencies()
 
     def documents(context):
-        assess_document_roles(model).require_primary_document()
-        structure = assess_document_structure(model)
+        # One fresh snapshot per invocation. Public readers and migrated inputs
+        # keep their independent admission and observation boundaries.
+        reads = ReferenceReads(model) if model.legacy_manifest is None else None
+        _assess_roles(model, reads=reads).require_primary_document()
+        structure = _assess_structure(model, reads=reads)
         for kind, identity in documents_and_views:
             if kind == 'document':
                 structure.require_document(identity)
             else:
-                from ..documents.views import resolve_view
-                resolve_view(model, identity)
-        _include_graph(model.documents, DocumentIncludeCycleError, model=model)
-        _block_semantics(model)
+                from ..documents.views import _resolve_view
+                _resolve_view(model, identity, reads=reads)
+        _include_graph(model.documents, DocumentIncludeCycleError, model=model, reads=reads)
+        _block_semantics(model, reads=reads)
         return context.result()
 
     def lifecycle(context):

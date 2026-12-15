@@ -24,7 +24,7 @@ from .values import (
     GateDependencies, GateResult, ValidationReport, _sequence, _ids, _diagnostics,
     _document_bindings, _GateSources,
 )
-from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues, check_document
+from ._model_checks import _issue, _applies, _reference_issues, check_document
 from ._local_checks import matching
 from .dependency_scope import DependencyScope
 from .approval_values import ApprovalContext
@@ -267,7 +267,9 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             "severity": "info", "artifact_id": r.identity.id, "path": r.path}
             for r in legacy_records.values() if r.identity.artifact_type == "evidence"],
             ids=tuple(sorted(legacy_ids)))
-    reference_issues = _reference_issues(records) if partial is None else []
+    foreign = []
+    reference_issues = (_reference_issues(records, edges=foreign, prepared=prepared)
+                        if partial is None else [])
     if reference_issues:
         stage("identities_references", reference_issues)
         stage("graph_and_semantics", status="blocked")
@@ -275,7 +277,6 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     try:
         if partial is None:
             references = RelationReferences(records)
-            foreign = _foreign_edges(records, references)
         else:
             from ..bundles._partial_graph import PartialGraph
             from ._partial_inputs import partial_foreign_edges
@@ -296,7 +297,8 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         stage("model_semantics", status="blocked")
         return report()
     if document_role_scope == 'full_project':
-        document_records, _, findings = _document_roles((r.path, r.data) for r in records)
+        document_records, _, findings = _document_roles(
+            (r.path, r.data) for r in records if r.identity.artifact_type == 'document')
         stage('document_roles', findings, ids=tuple(record['id'] for _, record in document_records))
     index = {r.identity.id: r for r in records}
     checked = tuple(index) if selected is None else selected

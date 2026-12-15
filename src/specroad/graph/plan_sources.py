@@ -65,9 +65,15 @@ def records(sources):
 
 def _owned_records(sources):
     """Derive records immediately after owning original bytes in this call."""
-    return projection_records([p.data for s in sources for p in s.projections],
-        {p.data['id']:s.path for s in sources for p in s.projections},
-        {p.data['id']:s.file_sha256 for s in sources for p in s.projections})
+    values, paths, hashes = [], {}, {}
+    for source in sources:
+        digest = source.file_sha256
+        for projection in source.projections:
+            value = projection.data
+            values.append(value)
+            paths[value['id']] = source.path
+            hashes[value['id']] = digest
+    return projection_records(values, paths, hashes)
 
 
 def resource(source, binding):

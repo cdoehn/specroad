@@ -30,21 +30,25 @@ class RelationReviewStatuses:
             records = tuple(sources)
         except TypeError as error:
             raise ModelError('source_relations_sequence_required') from error
+        from ..validation._inventory import current_inventory
+        prepared = current_inventory() if partial is None else None
         index, histories = {}, {}
         prefix = None
         for source in records:
             if type(source) is not SourceRelations:
                 raise ModelError('source_relations_required')
-            value = source.data
-            validator = validate_record_fields if value['artifact_type'] in RECORD_TYPES else validate_domain_fields
+            checked = prepared is not None and prepared.schema_checked(source)
+            value = source.data if not checked or source.identity.artifact_type == 'relation_review' else None
+            kind = source.identity.artifact_type if checked else value['artifact_type']
             # A legacy source can only enter through the native LegacyArtifact
             # constructor, which binds original bytes and their complete closure.
             # Its historical schema is not the current record/domain contract.
-            if source.storage_class != 'legacy_immutable':
-                if value['artifact_type'] in ('implementation_plan', 'plan_entry'):
+            if not checked and source.storage_class != 'legacy_immutable':
+                if kind in ('implementation_plan', 'plan_entry'):
                     from ..model.plan_schemas import validate_plan_fields
                     validate_plan_fields(value)
                 else:
+                    validator = validate_record_fields if kind in RECORD_TYPES else validate_domain_fields
                     validator(value)
             if prefix is None:
                 prefix = source.identity.id_prefix
@@ -53,7 +57,7 @@ class RelationReviewStatuses:
             index[source.identity.id] = source
             # Reference-0.1 reviews use their original locator and hash domain.
             # They remain retained originals, never current review decisions.
-            if (value['artifact_type'] == 'relation_review'
+            if (kind == 'relation_review'
                     and source.storage_class != 'legacy_immutable'):
                 histories.setdefault(value['relation_id'], []).append(value)
         seen, external = set(), set()

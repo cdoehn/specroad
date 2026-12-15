@@ -103,7 +103,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
   "steps": [
     "Capture file names, original bytes and permissions; run read-only library APIs while trapping write attempts.",
     "Check structured model/lint outcomes or metadata-only diagnostics; compare original files and generated/operational state.",

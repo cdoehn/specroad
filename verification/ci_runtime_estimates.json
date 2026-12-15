@@ -112792,6 +112792,70 @@
       "test_id": "tests/test_validation_target_reference_sets.py::test_invalid_stored_relations_keep_strict_plan_boundary[True]"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[selected-error]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_document_snapshot_matches_separate_role_structure_include_and_view_reads"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_evidence_hashes_once_per_record_with_all_comparisons"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[review-endpoints]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[subjects]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_preserve_each_missing_target_and_pointer"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_groups_balance_bytes_while_preserving_counts_and_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_plan_projections_share_only_the_physical_file_digest"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-link]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-relation]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[stale-hash]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[wrong-id]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_relation_reader_keeps_original_bytes_and_owns_nested_fields"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_review_reuses_bound_fields_and_hashes_but_rechecks_changed_bytes"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_rule_program_shared_with_independent_evaluations_and_findings"
+    },
+    {
       "duration_ns": 24181377,
       "test_id": "tests/test_venv_runtime.py::test_fresh_venv_finds_base_stdlib_without_loading_site"
     },

@@ -15,6 +15,27 @@ Für eine globale Deklaration beträgt der Speicheraufwand bei **N** Modell-IDs 
 
 ## Indizes innerhalb eines Prüflaufs
 
+Für die Prüfung der Feldverweise liefert die Artefaktphase geordnete Tripel
+aus ID, JSON-Zeiger und Zieltyp. Für jedes Relationsfeld liefert sie ID und
+Inhaltshash. Die Rückgabe ist an Pfad, Dateihash und Auftrag gebunden. Die
+Zielprüfung im Hauptprozess erzeugt bei dieser Gelegenheit auch die Kanten
+für die Auswahl. Die Endpunkte von Reviews folgen aus der geprüften Relation.
+Bei unbrauchbarer Rückgabe greift die serielle Prüfung für die ganze Phase.
+
+Bei mindestens zwei Aufträgen pro Prozess verteilt jede Phase die schwersten
+Eingaben zuerst. Maßgeblich sind die Bytezahl für Artefakte, die Länge der
+Reviewhistorie für Relationen und die Bytezahl gewichtet mit der Anzahl der
+Subjekte für Nachweise. Jede volle Runde gibt jedem Prozess eine Eingabe.
+Innerhalb einer Gruppe bleibt die ursprüngliche Reihenfolge erhalten.
+
+Rollen, Struktur, Ansichten und Blockprüfung nutzen für ein vollständiges
+Projekt denselben lokalen Lesestand. Die Inhaltsprüfung eines Plans bindet
+alle Projektionen an denselben Dateihash. Die Anhangsauflösung nutzt einen
+Pfadindex. Jede SRX-Regel erhält je passendem Artefakt einen eigenen
+Auswertungskontext. Bei Nachweisen bleiben alle Vergleiche je Subjekt und
+Vertrag erhalten, auch wenn sie die beiden Hashes des Nachweises teilen.
+Die Gegenproben in `tests/test_validation_work.py` verwenden kleine Modelle.
+
 Bei der Paketauswahl genügt eine Dateizuordnung des geladenen Modells. Die
 Reihenfolge der beobachteten Pfade und die erneute Prüfung aller Quellen
 bleiben erhalten. Die Projektqualifikation liest den geordneten Bestand einmal

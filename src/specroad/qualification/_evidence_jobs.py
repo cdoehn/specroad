@@ -5,7 +5,7 @@ import os
 import sys
 
 from ..changes._evidence_runs import RecordedRuns
-from ..runtime._local_jobs import interpreter, partitions
+from ..runtime._local_jobs import interpreter, partitions, weighted_groups
 from ..runtime.children import ChildCleanupError, run_child
 from ..storage.json_syntax import parse_json_object
 from ..validation.values import ModelDocument
@@ -33,10 +33,10 @@ def _worker():
         if value['artifact_type'] == 'evidence':
             ids.append(key)
     subjects = _read_subjects(documents, state)
-    reports = _local_reports(None, documents, state, subjects, RecordedRuns(state), ids)
+    completed = _local_reports(None, documents, state, subjects, RecordedRuns(state), ids, publish=False)
     # Exhaust every subject/contract assessment, including stale and negative
     # observations. Return only the ordered coverage of the completed work.
-    checked = list(dict.fromkeys(report['evidence_id'] for report in reports))
+    checked = list(dict.fromkeys(completed))
     sys.stdout.buffer.write(_receipt(request, checked))
 
 
@@ -59,8 +59,17 @@ def check_partitions(documents, state, ids, jobs):
         return False
     order = {key: i for i, key in enumerate(state)}
 
+    def weight(key):
+        document = documents.get(key)
+        subjects = state[key].get('subjects')
+        # Leave missing inputs to the checked partition and ordered replay.
+        return (len(document.content) if document is not None else 1) * (
+            len(subjects) if type(subjects) is list else 1)
+
+    batches = weighted_groups(ids, workers, weight)
+
     def check(i):
-        return _check_partition(documents, state, order, ids[i::workers])
+        return _check_partition(documents, state, order, batches[i])
 
     results = partitions(workers, check)
     return results is not None and all(results)

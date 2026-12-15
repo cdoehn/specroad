@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
   "steps": [
     "Compare complete incoming, outgoing and combined relation views for every artifact against the independent fresh scan, including isolated sources.",
     "Exercise missing/deleted/stale/malformed entries, binding substitutions and rehashed invalid adjacency; compare exact results and unchanged project file bytes.",
@@ -202,6 +202,14 @@
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]",
-    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]",
+    "tests/test_validation_work.py::test_document_snapshot_matches_separate_role_structure_include_and_view_reads",
+    "tests/test_validation_work.py::test_evidence_hashes_once_per_record_with_all_comparisons",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-link]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-relation]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[stale-hash]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[wrong-id]",
+    "tests/test_validation_work.py::test_review_reuses_bound_fields_and_hashes_but_rechecks_changed_bytes",
+    "tests/test_validation_work.py::test_rule_program_shared_with_independent_evaluations_and_findings"
   ]
 }

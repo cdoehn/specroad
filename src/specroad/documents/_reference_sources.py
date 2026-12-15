@@ -12,28 +12,33 @@ class ReferenceReads:
     def __init__(self, model):
         self.model = model
         self.snapshot = None
-        self.references_checked = False
+        self.references = None
         self.roots = {}
 
-    def block_source(self, block_id, error_type):
+    def prepare(self):
         require_read_model(self.model)
-        if type(block_id) is not str:
-            raise error_type('content_block_id_required', pointer='/block_id')
         if self.snapshot is None:
             snapshot = self.model.snapshot()
             records = read_records(snapshot)
             self.index = {record.identity.id: record for record in records}
             self.records = records
             self.snapshot = snapshot
+        return self.snapshot
+
+    def block_source(self, block_id, error_type):
+        require_read_model(self.model)
+        if type(block_id) is not str:
+            raise error_type('content_block_id_required', pointer='/block_id')
+        self.prepare()
         source = self.index.get(block_id)
         if source is None:
             raise error_type('content_block_not_found', pointer='/block_id')
         return source
 
     def check_references(self):
-        if not self.references_checked:
-            local_references(self.snapshot, self.records)
-            self.references_checked = True
+        if self.references is None:
+            self.references = local_references(self.snapshot, self.records)
+        return self.references
 
     @cached_property
     def plan_progress_inputs(self):

@@ -64,10 +64,10 @@ def _rule_project(resources, profile, rule_id):
     return project
 
 
-def _profile_origin(rule, identity, path):
+def _profile_origin(rule, identity, path, digest):
     return {"artifact_id": identity, "path": path, "rule_id": rule["rule_id"],
             "origin": "profile_rule", "rule_version": rule["version"],
-            "rule_sha256": canonical_json_sha256(rule)}
+            "rule_sha256": digest}
 
 
 def profile_lint_findings(sources, subjects, profile, resources, *, configuration=None, legacy=None):
@@ -78,11 +78,14 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
     for rule in profile["merge"]["lint_rules"]:
         rule_id = rule["rule_id"]
         graph = LoadedGraph(sources, rule_id=rule_id, legacy=legacy)
+        digest = program = None
         for identity in subjects:
             artifact = values[identity]
             if not rule_applies(rule, artifact):
                 continue
-            common = _profile_origin(rule, identity, paths[identity])
+            if digest is None:
+                digest = canonical_json_sha256(rule)
+            common = _profile_origin(rule, identity, paths[identity], digest)
             try:
                 project = _rule_project(resources, profile, rule_id)
                 selected = configuration
@@ -91,8 +94,11 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
                     selected['configuration_id'], selected['effective_values'])
                 roots = graph.candidate_roots({"project": project,
                     "configuration": srx_configuration}, identity, rule_id=rule_id)
-                result = evaluate(SrxProgram(rule["program"], rule_id=rule_id),
-                    EvaluationContext(roots, rule_id=rule_id, graph=graph))
+                # Construct lazily at the same error boundary. Every matching
+                # subject still runs its own evaluation with fresh limits.
+                if program is None:
+                    program = SrxProgram(rule["program"], rule_id=rule_id)
+                result = evaluate(program, EvaluationContext(roots, rule_id=rule_id, graph=graph))
                 if type(result) is not bool:
                     raise SrxError("profile_lint_boolean_required", rule_id=rule_id,
                                    expected="boolean", actual="non_boolean")
