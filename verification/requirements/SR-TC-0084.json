@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Run the shared pipeline and compare structure, dependency coverage, unavailability and actual gate outcomes."
   ],
@@ -106,7 +106,11 @@
     "test_model_validation_right.ModelValidationRightTests.test_invalid_schema_in_unselected_source_still_blocks",
     "test_model_validation_right.ModelValidationRightTests.test_multiple_parse_failures_are_retained",
     "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
+    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[complete]",
+    "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
     "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs",
-    "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source"
+    "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[full]",
+    "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source",
+    "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[full]"
   ]
 }

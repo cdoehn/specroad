@@ -99,7 +99,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Assemble actual REQ/VER/test/fixture bindings from native collection; compare original selected run with all current input hashes.",
     "Follow a native requirement through dry-run, committed publication, fresh reader, verified bundle and idempotent retry. The scenario inventory retains the complete automated TC scope for each public workflow.",

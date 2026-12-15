@@ -69,7 +69,24 @@ def assess_document_structure(model, *, scope_descriptor=None):
     the native target-ID/relation-ID tie-breaker; input arrays are not sorted
     or rewritten. Primary-role, include and payload semantics remain separate.
     """
-    from ..changes.target_model import TargetModel, _default_scope
+    return _assess_structure(model, scope_descriptor)
+
+
+def _source_binding(record, values):
+    from ..validation._inventory import current_inventory
+    inventory = current_inventory()
+    entry = (inventory.entries.get(record.path)
+             if inventory is not None and inventory.owns(record) else None)
+    if entry is not None:
+        digest = entry['sha256']
+    else:
+        value = values.get(record.identity.id)
+        digest = canonical_json_sha256(record.data if value is None else value)
+    return {'artifact_id': record.identity.id, 'path': record.path,
+            'source_sha256': sha256(record.source_bytes).hexdigest(), 'record_sha256': digest}
+
+
+def _assess_structure(model, scope_descriptor=None, *, reads=None):
     from ..graph.scope_descriptors import ScopeDescriptor
     require_read_model(model)
     descriptor = ScopeDescriptor(read_scope(model) if scope_descriptor is None else scope_descriptor).data
@@ -78,16 +95,15 @@ def assess_document_structure(model, *, scope_descriptor=None):
     if partial_observation(model) is None and (descriptor['scope_kind'] != 'project' or descriptor['boundary_policy'] != 'closed'
             or descriptor['configuration_id'] is not None):
         raise DocumentStructureError('document_structure_full_project_scope_required', pointer='/scope_descriptor')
-    model = model.snapshot()
+    model = model.snapshot() if reads is None else reads.prepare()
     from ..migration.model_inputs import records as model_records
-    records = model_records(model)
-    index = {r.identity.id: r for r in records}
-    values = {identity: source.data for identity, source in index.items()}
+    records = model_records(model) if reads is None else reads.records
+    values = {}
     diagnostics = []
     for source in records:
-        value = values[source.identity.id]
-        if value['artifact_type'] not in ('document', 'section', 'content_block'):
+        if source.identity.artifact_type not in ('document', 'section', 'content_block'):
             continue
+        value = values[source.identity.id] = source.data
         try:
             validate_record_fields(value)
         except ModelError as error:
@@ -96,7 +112,7 @@ def assess_document_structure(model, *, scope_descriptor=None):
     fields_valid = not diagnostics
     if fields_valid:
         try:
-            references = local_references(model, records)
+            references = local_references(model, records) if reads is None else reads.check_references()
             require_canonical_relations(references)
             validate_hierarchies(references)
         except ModelError as error:
@@ -107,13 +123,11 @@ def assess_document_structure(model, *, scope_descriptor=None):
         diagnostics.extend(findings)
     data = {'format_version': 'document-structure-v1', 'project_id': model.binding.project_id,
         'scope_descriptor': descriptor,
-        'model_root_sha256': read_root(model, descriptor),
+        'model_root_sha256': read_root(model, descriptor) if reads is None else reads.root(descriptor),
         'input_sha256': model._sources_sha256,
         'validation_scope': ('supplied_project_section_ownership_and_contains_order'
             if partial_observation(model) is None else 'partial_section_ownership_and_contains_order'),
-        'source_bindings': [{'artifact_id': r.identity.id, 'path': r.path,
-            'source_sha256': sha256(r.source_bytes).hexdigest(),
-            'record_sha256': canonical_json_sha256(values[r.identity.id])} for r in records],
+        'source_bindings': [_source_binding(r, values) for r in records],
         'document_fields_valid': fields_valid, 'structure_valid': not diagnostics,
         'diagnostics': diagnostics, 'section_owners': owners if not diagnostics else None,
         'children': children if not diagnostics else None,

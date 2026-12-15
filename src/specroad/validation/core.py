@@ -16,15 +16,16 @@ from ..profiles.composition_values import EffectiveProfile
 from ..storage.json_syntax import parse_json_object
 from ..graph.relations import SourceRelations
 from ..graph.references import RelationReferences
+from ..graph.indices import RelationIndex
 from ..graph.hierarchies import validate_hierarchies
 from ..graph.symmetry import require_canonical_relations
 from ..graph.relation_obligations import RelationObligations
 from .values import (
     VALIDATION_VERSION, HOOK_NAMES, ModelDocument, ModelGate, GateContext,
     GateDependencies, GateResult, ValidationReport, _sequence, _ids, _diagnostics,
-    _document_bindings,
+    _document_bindings, _GateSources,
 )
-from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues, check_document
+from ._model_checks import _issue, _applies, _reference_issues, check_document
 from ._local_checks import matching
 from .dependency_scope import DependencyScope
 from .approval_values import ApprovalContext
@@ -63,6 +64,18 @@ def _structural_inputs(documents, plan_sources, projected_records, legacy_record
     identified = [{"path": d.path, "artifact_id": v["id"]} for d, v in parsed
                   if type(v.get("id")) is str and v["id"]]
     return identified, records, errors, schema_errors
+
+
+def _gate_subjects(sources, names, applies):
+    """Classify each ordered source once, including hooks without a provider."""
+    groups = {name: [] for name in names if not name.startswith("extension:")}
+    for record in sources.records:
+        value = record.data
+        for name, ids in groups.items():
+            if applies(name, value):
+                ids.append(record.identity.id)
+    # All extensions cover every ID (including legacy originals). Share that tuple.
+    return {name: tuple(groups[name]) if name in groups else sources.ids for name in names}
 
 
 def validate_model(documents, *, profile=None, selected_ids=None, gates=(), resources=None,
@@ -255,7 +268,9 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             "severity": "info", "artifact_id": r.identity.id, "path": r.path}
             for r in legacy_records.values() if r.identity.artifact_type == "evidence"],
             ids=tuple(sorted(legacy_ids)))
-    reference_issues = _reference_issues(records) if partial is None else []
+    foreign = []
+    reference_issues = (_reference_issues(records, edges=foreign, prepared=prepared)
+                        if partial is None else [])
     if reference_issues:
         stage("identities_references", reference_issues)
         stage("graph_and_semantics", status="blocked")
@@ -263,7 +278,6 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     try:
         if partial is None:
             references = RelationReferences(records)
-            foreign = _foreign_edges(records, references)
         else:
             from ..bundles._partial_graph import PartialGraph
             from ._partial_inputs import partial_foreign_edges
@@ -284,7 +298,8 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         stage("model_semantics", status="blocked")
         return report()
     if document_role_scope == 'full_project':
-        document_records, _, findings = _document_roles((r.path, r.data) for r in records)
+        document_records, _, findings = _document_roles(
+            (r.path, r.data) for r in records if r.identity.artifact_type == 'document')
         stage('document_roles', findings, ids=tuple(record['id'] for _, record in document_records))
     index = {r.identity.id: r for r in records}
     checked = tuple(index) if selected is None else selected
@@ -301,12 +316,15 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         scope.add_edge(source, target)
     # Discovery examines all applicable sources to avoid losing dependencies
     # arriving from an outside artifact. The result must be explicitly complete.
+    sources = _GateSources(records)
+    names = sorted(set(HOOK_NAMES) | set(gate_index))
+    applicable = _gate_subjects(sources, names, applies)
     dependency_errors = []
     for gate in sorted(gates, key=lambda g:g.gate_id):
-        subjects = tuple(r.identity.id for r in records if applies(gate.gate_id, r.data))
+        subjects = applicable[gate.gate_id]
         if not subjects:
             continue
-        context = GateContext._create(records, documents, profile, subjects, gate, "dependencies", basis,
+        context = GateContext._create(sources, documents, profile, subjects, gate, "dependencies", basis,
                                       configuration=None if configuration is None else configuration.data, legacy=legacy)
         try:
             observation = gate.dependencies(context)
@@ -334,7 +352,15 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             field_errors.extend({**d, "artifact_id": identity, "path": record.path} for d in diagnostics)
         stage("profiles", field_errors, ids=checked)
     rules = () if profile is None else profile.minimum_relation_rules()
-    obligations = RelationObligations(records, profile_rules=rules, partial=partial)
+    resolved = None
+    if partial is None and legacy is None:
+        adjacency = RelationIndex(references)
+        obligations = RelationObligations._from_index(records, adjacency, rules)
+        if resources is not None:
+            from ._formal_batch import ResolvedInputs
+            resolved = ResolvedInputs(adjacency, obligations, rules, bindings)
+    else:
+        obligations = RelationObligations(records, profile_rules=rules, partial=partial)
     stage("minimum_relations", [d for d in obligations.diagnostics if d["artifact_id"] in visited], ids=checked)
     # The local schema already checked maturity, revision/actor/time value types
     # and special-state couplings. It did NOT verify historical authorization.
@@ -342,12 +368,13 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     if resources is not None:
         findings, formal_ids = formal_findings(documents, records, checked, profile, resources,
             configuration=None if configuration is None else configuration.data,
-            approval_contexts=approval_contexts)
+            approval_contexts=approval_contexts, _resolved=resolved)
         stage("approval_formal", findings, ids=formal_ids,
               status=None if formal_ids else "not_applicable")
-    names = sorted(set(HOOK_NAMES) | set(gate_index))
     for name in names:
-        subjects = tuple(identity for identity in checked if applies(name, index[identity].data))
+        subjects = applicable[name]
+        if len(visited) != len(index):
+            subjects = tuple(identity for identity in subjects if identity in visited)
         if not subjects:
             stage(name, status="not_applicable")
             continue
@@ -356,7 +383,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             stage(name, [{"reason":"validation_required_gate_unavailable", "severity":"error", "gate_id":name}],
                   status="unavailable", ids=subjects)
             continue
-        context = GateContext._create(records, documents, profile, subjects, gate, "check", basis,
+        context = GateContext._create(sources, documents, profile, subjects, gate, "check", basis,
                                       configuration=None if configuration is None else configuration.data, legacy=legacy)
         try:
             outcome = gate.check(context)

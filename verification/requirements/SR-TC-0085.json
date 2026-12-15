@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Run the shared pipeline and compare structure, dependency coverage, unavailability and actual gate outcomes."
   ],
@@ -107,8 +107,15 @@
     "test_model_validation_right.ModelValidationRightTests.test_future_gate_missing_cannot_be_optional_for_subset",
     "test_model_validation_right.ModelValidationRightTests.test_interface_field_references_expand_scope",
     "test_model_validation_right.ModelValidationRightTests.test_review_connects_both_endpoints_to_scope",
+    "tests/test_validation_indexes.py::test_cli_git_empty_and_changed_scope",
+    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[outside_dependencies]",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[empty]",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[full]",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[incoming]",
     "tests/test_validation_jobs.py::test_cli_selected_error_survives_interrupted_partitions",
     "tests/test_validation_jobs.py::test_selected_findings_keep_their_stage_and_input_bindings",
-    "tests/test_validation_reuse.py::test_cli_selected_error_preserves_order_and_bindings_after_incomplete_review_pass"
+    "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[selected]",
+    "tests/test_validation_reuse.py::test_cli_selected_error_preserves_order_and_bindings_after_incomplete_review_pass",
+    "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[selected-error]"
   ]
 }

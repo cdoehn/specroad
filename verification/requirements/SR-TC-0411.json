@@ -102,7 +102,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Resolve configuration before seed/required-artifact admission; preserve unconfigured scope behavior.",
     "Bind direct and wrapped configured query pages to the applicable inventory; validate exact page size, order preservation and fresh descriptor/source bindings.",

@@ -32,6 +32,16 @@ class ContainerModel:
             elif kind in {"document", "section", "content_block", "view", "configuration"}:
                 RecordArtifact(raw, expected_type=kind)
             records.append(record)
+        self._bind(records)
+
+    @classmethod
+    def _from_checked(cls, records):
+        """Only for the complete, schema-checked JSON inputs of one live gate."""
+        model = object.__new__(cls)
+        model._bind(records)
+        return model
+
+    def _bind(self, records):
         RelationReferences(records)
         ordered = sorted(records, key=lambda r: r.identity.id)
         object.__setattr__(self, "_records", MappingProxyType({r.identity.id: r for r in ordered}))

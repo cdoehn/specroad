@@ -28,7 +28,7 @@ def check_document(document, data):
         validate_record_fields(data)
     else:
         raise ModelError("unknown_artifact_type", pointer="/artifact_type")
-    return SourceRelations(document.content, path=document.path)
+    return SourceRelations._from_parsed_document(document, data)
 
 
 def _issue(error, artifact_id=None, path=None):
@@ -77,7 +77,11 @@ def _field_targets(record, relations=None):
     """Declared fields only; review endpoint dependencies need resolved relations."""
     if record.storage_class == "legacy_immutable":
         return []  # Historical field references were verified by the native source closure.
-    data = record.data
+    return _declared_targets(record.data, relations, record.path)
+
+
+def _declared_targets(data, relations=None, path=None):
+    """Project declared links in source order without resolving their targets."""
     kind = data["artifact_type"]
     candidates = []
     if kind == "interface":
@@ -94,7 +98,7 @@ def _field_targets(record, relations=None):
     if kind == "configuration" and data.get("parent") is not None:
         candidates.append((data["parent"], "/parent", "configuration"))
     if kind == "relation_review" and relations is not None:
-        error = _review_relation_error(data, relations, record.path)
+        error = _review_relation_error(data, relations, path)
         if error is not None:
             raise error
         relation = relations[data["relation_id"]]
@@ -119,7 +123,7 @@ def _field_targets(record, relations=None):
     return candidates
 
 
-def _reference_issues(records):
+def _reference_issues(records, *, edges=None, prepared=None):
     """Collect safe reference observations before any graph-dependent work.
 
     Source or relation identity conflicts stop target lookup for the entire
@@ -141,25 +145,42 @@ def _reference_issues(records):
                           for error in _relation_identity_errors(relation, relation_ids, external_keys))
     if issues:
         return issues
+    need_endpoints = edges is not None and any(
+        r.identity.artifact_type == "relation_review" for r in records)
+    endpoints = {}
     for record in records:
         for position, relation in enumerate(record.relations):
             try:
                 _check_endpoints(relation, record.identity, _target_identity(relation, index))
+                if need_endpoints:
+                    endpoints[relation.identity.id] = (record.identity.id, relation.target)
             except ModelError as error:
                 issues.append(_issue(_locate_relation_error(error, record, position), record.identity.id))
     for record in records:
-        data = record.data
+        if record.storage_class == "legacy_immutable":
+            continue
+        targets = None if prepared is None else prepared.targets.get(record.path)
+        review = record.identity.artifact_type == "relation_review"
+        if targets is None or review:
+            data = record.data
+            if targets is None:
+                targets = _declared_targets(data)
         # Missing review relations are independent facts. A present relation's
         # endpoints are checked above; an invalid one never creates a secondary
         # missing-review or fabricated endpoint finding.
-        if record.storage_class != "legacy_immutable" and data["artifact_type"] == "relation_review":
+        if review:
             error = _review_relation_error(data, relation_ids, record.path)
             if error is not None:
                 issues.append(_issue(error, record.identity.id))
-        for target, pointer, target_kind in _field_targets(record):
+            elif edges is not None:
+                edges.extend((record.identity.id, target)
+                             for target in endpoints.get(data['relation_id'], ()))
+        for target, pointer, target_kind in targets:
             error = _field_target_error(target, target_kind, index, record.path, pointer)
             if error is not None:
                 issues.append(_issue(error, record.identity.id))
+            elif edges is not None:
+                edges.append((record.identity.id, target))
     return issues
 
 

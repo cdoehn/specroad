@@ -139,7 +139,8 @@ def _query_page(model, descriptor, records, inventory):
 
 def _native_manifest(model, descriptor, inventory, seeds, closure, records, by_resource):
     """Project the selected native bytes through the canonical manifest domain."""
-    selected = {r.identity.id: r for r in records if r.identity.id in closure.artifact_ids}
+    included = frozenset(closure.artifact_ids)
+    selected = {r.identity.id: r for r in records if r.identity.id in included}
     manifest_resources = [by_resource[key] for key in closure.resource_ids]
     from ..migration.model_inputs import record_resource
     manifest_resources.extend(record_resource(model, r) for r in selected.values())

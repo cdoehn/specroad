@@ -22,18 +22,21 @@ def _edge_data(edge, index, pointers):
         'include_mode': source.data['payload']['mode'] if include else None}
 
 
-def _include_graph(documents, cycle_error_type, *, model=None):
-    from ..migration.model_inputs import records as model_records
-    from ._read_model import read_records
-    records = (read_records(model) if model is not None else
-               tuple(SourceRelations(d.content, path=d.path) for d in documents))
-    index = {record.identity.id: record for record in records}
-    from ._read_model import local_references
-    references = RelationReferences(records) if model is None else local_references(model, records)
+def _include_graph(documents, cycle_error_type, *, model=None, reads=None):
+    from ._read_model import read_records, local_references
+    if reads is None:
+        records = (read_records(model) if model is not None else
+                   tuple(SourceRelations(d.content, path=d.path) for d in documents))
+        index = {record.identity.id: record for record in records}
+        references = RelationReferences(records) if model is None else local_references(model, records)
+    else:
+        records, index, references = reads.records, reads.index, reads.check_references()
     include_ids = set()
     for record in records:
+        if record.identity.artifact_type != 'content_block':
+            continue
         value = record.data
-        if value['artifact_type'] == 'content_block' and value['block_kind'] == 'include_document':
+        if value['block_kind'] == 'include_document':
             block = ContentBlock(record.source_bytes, path=record.path)
             include_ids.add(block.data['id'])
     pointers = {relation.identity.id: '/relations/' + str(i)

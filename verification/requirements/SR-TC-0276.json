@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
@@ -206,6 +206,14 @@
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]",
-    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]",
+    "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[review-endpoints]",
+    "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[subjects]",
+    "tests/test_validation_work.py::test_field_dependencies_preserve_each_missing_target_and_pointer",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-link]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-relation]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[stale-hash]",
+    "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[wrong-id]",
+    "tests/test_validation_work.py::test_review_reuses_bound_fields_and_hashes_but_rechecks_changed_bytes"
   ]
 }

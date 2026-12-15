@@ -8,7 +8,7 @@ import os
 import sys
 
 from ..graph._review_projection import content_hash
-from ..runtime._local_jobs import interpreter, partitions
+from ..runtime._local_jobs import interpreter, partitions, weighted_groups
 from ..runtime.children import run_child
 from ._document_jobs import _encode, _receipt, _SHA
 from ._inventory import current_inventory
@@ -29,10 +29,18 @@ def _compare(digest, source, target, history):
     return [row == expected for row in history]
 
 
+def _digest(edge):
+    # A two-field projection is private to this protocol. A stored relation
+    # always includes its scheme, type, target, identities and extensions.
+    if len(edge) == 2 and 'content_sha256' in edge:
+        return edge['content_sha256']
+    return content_hash(edge)
+
+
 def _inspect(request):
     rows = []
     for edge, source, target, history in json.loads(request):
-        digest = content_hash(edge)
+        digest = _digest(edge)
         rows.append([edge['relation_id'], digest, _compare(digest, source, target, history)])
     return _receipt(request, rows)
 
@@ -55,6 +63,7 @@ def _partition(batch):
             return None
         identity, digest, flags = row
         if (identity != edge['relation_id'] or type(digest) is not str or not _SHA.fullmatch(digest)
+                or (len(edge) == 2 and digest != edge['content_sha256'])
                 or type(flags) is not list or any(type(flag) is not bool for flag in flags)
                 or flags != _compare(digest, source, target, history)):
             return None
@@ -71,29 +80,32 @@ def review_matches(ordered, index, histories):
         if source.identity.id not in owned:
             continue
         for relation in source.relations:
-            edge = relation.data
-            if edge['target'] not in owned:
+            if relation.target not in owned:
                 continue
-            identity = edge['relation_id']
+            identity = relation.identity.id
             key = (source.path, identity)
-            left, right = active.endpoint(source), active.endpoint(index[edge['target']])
+            left, right = active.endpoint(source), active.endpoint(index[relation.target])
             history = [_hashes(row) for row in histories.get(identity, ())]
             if key in active.relations:
                 matches[identity] = _compare(active.relations[key], left, right, history)
             else:
                 keys[identity] = key
+                digest = active.edge_hashes.get(key)
+                edge = (relation.data if digest is None else
+                        {'relation_id': identity, 'content_sha256': digest})
                 pending.append((edge, left, right, history))
 
     workers = min(active.jobs, _cpu_count() or 1, len(pending) // _MIN_RELATIONS_PER_JOB)
     if workers < 2:
         for edge, left, right, history in pending:
             identity = edge['relation_id']
-            digest = content_hash(edge)
+            digest = _digest(edge)
             active.relations[keys[identity]] = digest
             matches[identity] = _compare(digest, left, right, history)
         return matches
 
-    groups = partitions(workers, lambda i: _partition(pending[i::workers]))
+    batches = weighted_groups(pending, workers, lambda row: 1 + len(row[3]))
+    groups = partitions(workers, lambda i: _partition(batches[i]))
     if groups is None or any(group is None for group in groups):
         active.jobs = 1
         return {}  # replay the complete original observation, including contexts

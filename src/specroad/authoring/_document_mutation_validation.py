@@ -11,14 +11,18 @@ from ..storage.json_syntax import parse_json_object
 from ..validation import ModelGate
 
 
-def _block_semantics(model):
+def _block_semantics(model, *, reads=None):
     from ..validation._local_checks import checked_prose
     prepared = checked_prose(model)
-    reads = None
+    paths = None if reads is None else {
+        r.path for r in reads.records if r.identity.artifact_type == 'content_block'}
     for document in model.documents:
         if document.path in prepared:
             continue
-        if parse_json_object(document.content)['artifact_type'] != 'content_block':
+        if paths is not None:
+            if document.path not in paths:
+                continue
+        elif parse_json_object(document.content)['artifact_type'] != 'content_block':
             continue
         block = ContentBlock(document.content, path=document.path)
         if block.block_kind in ('prose', 'admonition'):

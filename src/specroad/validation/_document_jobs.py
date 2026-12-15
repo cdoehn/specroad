@@ -6,13 +6,14 @@ import re
 import sys
 from typing import NamedTuple
 
-from ..graph._review_projection import context_projection
+from ..graph._review_projection import content_hash, context_projection
+from ..languages._container_projection import active_requirement
 from ..model.canonical import canonical_json_sha256
 from ..model.manifest_resources import artifact_entry
-from ..runtime._local_jobs import interpreter, partitions
+from ..runtime._local_jobs import interpreter, partitions, weighted_groups
 from ..runtime.children import run_child
 from ..storage.json_syntax import parse_json_object
-from ._model_checks import check_document
+from ._model_checks import check_document, _declared_targets
 from .values import ModelDocument
 
 _BOOTSTRAP = ('import sys; sys.path.insert(0, sys.argv[1]); '
@@ -32,6 +33,10 @@ class _Observation(NamedTuple):
     prose: bool
     entry: dict
     context: str | None
+    declaration: tuple | None
+    targets: tuple
+    relation_hashes: tuple
+    links_sha256: str
 
 
 def worker_count(jobs, size):
@@ -46,6 +51,11 @@ def _receipt(request, rows):
     digest = sha256(request)
     digest.update(_encode(rows))
     return _encode([digest.hexdigest(), rows])
+
+
+def _link_binding(path, checksum, targets, hashes):
+    """Keep ordered links bound to one exact source across partition assembly."""
+    return sha256(_encode([path, checksum, targets, hashes])).hexdigest()
 
 
 def _inspect(request):
@@ -76,15 +86,21 @@ def _inspect(request):
         # at their original stages, with the actual scope and diagnostic policy.
         _, findings = observe_profile_fields(merge, data)
         language = 'absent'
+        declaration = None
         if registry is not None and 'language' in data:
             result = evaluate_language(data['language'], policy=policy, registry=registry)
             language = 'repeat' if result['diagnostics'] else 'clean'
+            if active_requirement(data):
+                declaration = (data['language'], result['assessment'].get('canonical'), result['comparison_key'])
         prose = data['artifact_type'] == 'content_block' and data['block_kind'] in ('prose', 'admonition')
         if prose:
             parse_prose(ContentBlock(document.content, path=path))
         context = canonical_json_sha256(context_projection(data)) if endpoint else None
+        targets = tuple(_declared_targets(data))
+        hashes = tuple((edge['relation_id'], content_hash(edge)) for edge in data['relations'])
         completed.append(_Observation(path, source.identity.id, digest, 'repeat' if findings else 'clean',
-                                      language, prose, artifact_entry(data), context))
+                                      language, prose, artifact_entry(data), context, declaration, targets, hashes,
+                                      _link_binding(path, digest, targets, hashes)))
     return _receipt(request, completed)
 
 
@@ -109,7 +125,7 @@ def _partition(model, documents, values, endpoints=frozenset()):
     for doc, row in zip(documents, rows):
         if type(row) is not list or len(row) != len(_Observation._fields):
             return None
-        path, identity, checksum, fields, language, prose, entry, context = row
+        path, identity, checksum, fields, language, prose, entry, context, declaration, targets, hashes, binding = row
         data = values[doc.path]
         expected = data['artifact_type'] == 'content_block' and data.get('block_kind') in ('prose', 'admonition')
         languages = ('clean', 'repeat') if registry is not None and 'language' in data else ('absent',)
@@ -126,7 +142,28 @@ def _partition(model, documents, values, endpoints=frozenset()):
                 return None
         elif context is not None:
             return None
-        confirmed.append(_Observation(*row))
+        if registry is not None and active_requirement(data):
+            if (type(declaration) is not list or len(declaration) != 3 or declaration[0] != data['language']
+                    or any(v is not None and type(v) is not str for v in declaration[1:])):
+                return None
+            declaration = tuple(declaration)
+        elif declaration is not None:
+            return None
+        if (type(targets) is not list or type(hashes) is not list
+                or binding != _link_binding(path, checksum, targets, hashes)
+                or len(hashes) != len(data['relations'])):
+            return None
+        for pair, edge in zip(hashes, data['relations']):
+            if (type(pair) is not list or len(pair) != 2 or pair[0] != edge['relation_id']
+                    or type(pair[1]) is not str or not _SHA.fullmatch(pair[1])):
+                return None
+        for item in targets:
+            if (type(item) is not list or len(item) != 3 or type(item[0]) is not str
+                    or type(item[1]) is not str or not item[1].startswith('/')
+                    or (item[2] is not None and type(item[2]) is not str)):
+                return None
+        confirmed.append(_Observation(path, identity, checksum, fields, language, prose, entry,
+                                      context, declaration, tuple(map(tuple, targets)), tuple(map(tuple, hashes)), binding))
     return confirmed
 
 
@@ -134,9 +171,10 @@ def inspect_documents(model, values, workers):
     """Admit a whole pass or let the caller use the ordered serial algorithms."""
     endpoints = {v['id'] for v in values.values() if v['relations']}
     endpoints.update(edge['target'] for v in values.values() for edge in v['relations'])
+    batches = weighted_groups(model.documents, workers, lambda d: len(d.content))
 
     def check(i):
-        return _partition(model, model.documents[i::workers], values, endpoints)
+        return _partition(model, batches[i], values, endpoints)
 
     groups = partitions(workers, check)
     if groups is None or any(group is None for group in groups):

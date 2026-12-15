@@ -1,7 +1,7 @@
 """Existing language, SRX and formal approval kernels over actual loaded inputs."""
 from ..graph.relations import SourceRelations
 from ..languages import evaluate_language
-from ..languages.containers import evaluate_project_languages
+from ..languages.containers import _validation_project_languages as evaluate_project_languages
 from ..languages.container_values import ContainerModel
 from ..model.language_policy import LanguagePolicy
 from ..model.canonical import canonical_json_sha256
@@ -11,7 +11,7 @@ from ..srx.errors import SrxError
 from ..srx.graph import LoadedGraph
 from ..srx.resources import ResourcePolicy
 from .approval import formal_requirement_findings
-from .approval_values import ApprovalContext
+from .approval_values import _ApprovalSources
 from ._local_checks import matching
 from .values import ModelGate
 
@@ -43,9 +43,13 @@ def _language(context, resources, profile):
         report = evaluate_language(value["language"], policy=policy, registry=resources.registry)
         findings.extend({**item, "artifact_id": identity, "path": paths[identity],
                          "pointer": "/language"} for item in report["diagnostics"])
-    current_paths = {r.path for r in context.source_records if r.storage_class == "current"}
-    model = ContainerModel(tuple(d.content for d in context.documents if d.path in current_paths))
-    mixed = evaluate_project_languages(model, policy=policy, registry=resources.registry)
+    if prepared is None:
+        current_paths = {r.path for r in context.source_records if r.storage_class == "current"}
+        model = ContainerModel(tuple(d.content for d in context.documents if d.path in current_paths))
+    else:
+        model = ContainerModel._from_checked(prepared.records)
+    mixed = evaluate_project_languages(model, policy=policy, registry=resources.registry,
+                                       declarations=None if prepared is None else prepared.declarations)
     # Declarations were checked above, including historical Requirements. The
     # existing container kernel owns the active project mixing membership.
     findings.extend({**item, "related_ids": item["requirement_ids"]}
@@ -64,10 +68,10 @@ def _rule_project(resources, profile, rule_id):
     return project
 
 
-def _profile_origin(rule, identity, path):
+def _profile_origin(rule, identity, path, digest):
     return {"artifact_id": identity, "path": path, "rule_id": rule["rule_id"],
             "origin": "profile_rule", "rule_version": rule["version"],
-            "rule_sha256": canonical_json_sha256(rule)}
+            "rule_sha256": digest}
 
 
 def profile_lint_findings(sources, subjects, profile, resources, *, configuration=None, legacy=None):
@@ -78,11 +82,14 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
     for rule in profile["merge"]["lint_rules"]:
         rule_id = rule["rule_id"]
         graph = LoadedGraph(sources, rule_id=rule_id, legacy=legacy)
+        digest = program = None
         for identity in subjects:
             artifact = values[identity]
             if not rule_applies(rule, artifact):
                 continue
-            common = _profile_origin(rule, identity, paths[identity])
+            if digest is None:
+                digest = canonical_json_sha256(rule)
+            common = _profile_origin(rule, identity, paths[identity], digest)
             try:
                 project = _rule_project(resources, profile, rule_id)
                 selected = configuration
@@ -91,8 +98,11 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
                     selected['configuration_id'], selected['effective_values'])
                 roots = graph.candidate_roots({"project": project,
                     "configuration": srx_configuration}, identity, rule_id=rule_id)
-                result = evaluate(SrxProgram(rule["program"], rule_id=rule_id),
-                    EvaluationContext(roots, rule_id=rule_id, graph=graph))
+                # Construct lazily at the same error boundary. Every matching
+                # subject still runs its own evaluation with fresh limits.
+                if program is None:
+                    program = SrxProgram(rule["program"], rule_id=rule_id)
+                result = evaluate(program, EvaluationContext(roots, rule_id=rule_id, graph=graph))
                 if type(result) is not bool:
                     raise SrxError("profile_lint_boolean_required", rule_id=rule_id,
                                    expected="boolean", actual="non_boolean")
@@ -105,8 +115,13 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
 
 
 def _profile(context, resources):
+    from ._lint_jobs import remaining
+    profile = context.profile_data
+    profile['merge']['lint_rules'] = remaining(context, profile, resources)
+    if not profile['merge']['lint_rules']:
+        return context.result()
     return context.result(profile_lint_findings(context.source_records, context.subjects,
-        context.profile_data, resources, configuration=context.configuration_data,
+        profile, resources, configuration=context.configuration_data,
         legacy=context.legacy_manifest))
 
 
@@ -121,27 +136,47 @@ def production_gates(resources, profile):
     return tuple(gates)
 
 
+def _formal_candidates(records, checked):
+    selected = frozenset(checked)
+    for record in records:
+        if record.identity.artifact_type != "requirement" or record.identity.id not in selected:
+            continue
+        value = record.data
+        if value["maturity"] in ("in_review", "approved"):
+            yield record, value
+
+
 def formal_findings(documents, records, checked, profile, resources, *, configuration=None,
-                    approval_contexts=()):
+                    approval_contexts=(), _resolved=None):
+    from ._formal_batch import prepare
     findings, identities = [], []
     contexts = {c.requirement_id: c for c in approval_contexts}
-    for record in records:
-        value = record.data
-        if (record.identity.id not in checked or value["artifact_type"] != "requirement"
-                or value["maturity"] not in ("in_review", "approved")):
-            continue
+    candidates = list(_formal_candidates(records, checked))
+    pending = []
+    batch = None
+    if candidates:
+        sources = _ApprovalSources(documents, None if _resolved is None else _resolved.bindings)
+        project = resources.configuration.data
+        selected = project if configuration is None else {'project': project, 'selected': configuration}
+        if _resolved is not None:
+            batch = prepare(documents, records, profile, resolved=_resolved)
+    for record, value in candidates:
         identities.append(record.identity.id)
         supplied = contexts.pop(record.identity.id, None)
-        projections = {} if supplied is None else {key: supplied.data[key]
+        fields = {} if supplied is None else supplied._fields
+        projections = {} if supplied is None else {key: fields[key]
             for key in ('quality_fields', 'interface_fields')}
-        context = ApprovalContext(record.identity.id, documents, profile=profile,
-            configuration=(resources.configuration.data if configuration is None else
-                           {'project': resources.configuration.data, 'selected': configuration}),
+        context = sources.context(record.identity.id, profile=profile, configuration=selected,
             mode="stored" if value["maturity"] == "approved" else "transition", **projections)
         if supplied is not None and supplied.input_sha256 != context.input_sha256:
             from ..model.errors import ModelError
             raise ModelError('approval_context_binding_mismatch', path=record.path)
-        for item in formal_requirement_findings(context):
+        pending.append(context)
+    observed = None if batch is None else batch.observations(pending)
+    for (record, value), context in zip(candidates, pending):
+        issues = (formal_requirement_findings(context) if batch is None else
+                  batch.findings(context, value, observed))
+        for item in issues:
             diagnostic = item["diagnostic"]
             findings.append({**diagnostic, "reason": item["reason"],
                              "path": diagnostic.get("path") or record.path})

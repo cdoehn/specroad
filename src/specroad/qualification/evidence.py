@@ -3,23 +3,27 @@ from functools import cache
 
 from ..changes._evidence_runs import RecordedRuns
 from ..storage.domain_artifact import DomainArtifact
-from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from ..verification import VerificationContext
 from ..verification._context_contract import prepare_contract
-from ..verification.context import _assess_current
+from ..verification.context import _assess_current, _evidence_hashes
 from ..verification.contracts import VerificationContract, VerificationTest
+from ._inputs import ProjectInputs
 from .errors import require
 
 
 def evidence_assessments(model):
     """Keep ordered, detached reports for callers that publish their contents."""
-    return tuple(_reports(model, jobs=1))
+    return tuple(_reports(ProjectInputs(model), jobs=1))
 
 
 def check_evidence(model, *, jobs):
+    _check_evidence(ProjectInputs(model), jobs=jobs)
+
+
+def _check_evidence(inputs, *, jobs):
     """Validation needs every assessment but does not publish this intermediate list."""
-    for _ in _reports(model, jobs=jobs):
+    for _ in _reports(inputs, jobs=jobs, publish=False):
         pass
 
 
@@ -34,9 +38,8 @@ def _read_subjects(documents, state):
     return subjects
 
 
-def _reports(model, *, jobs):
-    documents = {parse_json_object(d.content)['id']: d for d in model.documents}
-    state = {a['id']: a for a in model.artifacts}
+def _reports(inputs, *, jobs, publish=True):
+    model, documents, state = inputs.model, inputs.documents, inputs.state
     # Validate even unreferenced test and contract records before partitioning.
     subjects = _read_subjects(documents, state)
     runs = RecordedRuns(state)
@@ -48,7 +51,7 @@ def _reports(model, *, jobs):
             return
     # History, conflicting runs and any unsuccessful worker attempt use the
     # original global order. A later partition cannot decide the first error.
-    yield from _local_reports(model, documents, state, subjects, runs, ids)
+    yield from _local_reports(model, documents, state, subjects, runs, ids, publish=publish)
 
 
 def _matching_contracts(value, subjects, order, prepare):
@@ -64,7 +67,7 @@ def _matching_contracts(value, subjects, order, prepare):
             yield contract, data
 
 
-def _local_reports(model, documents, state, subjects, runs, ids):
+def _local_reports(model, documents, state, subjects, runs, ids, *, publish=True):
     from ..migration.model_inputs import is_original
 
     # Frozen VerificationContract values compare by exact source bytes and path.
@@ -99,13 +102,20 @@ def _local_reports(model, documents, state, subjects, runs, ids):
                 'restore_evidence_configuration_provider_required', path=document.path)
         runs.check(value)
         observed = record.data
+        # Delay hashing until the first complete assessment, preserving the
+        # original error order. This pair belongs only to the current source.
+        @cache
+        def hashes():
+            return _evidence_hashes(record, observed)
+
         candidates = None
         for entry in value['subjects']:
             subject_id = entry['artifact_id']
             require(subject_id in documents, 'restore_evidence_subject_missing', path=document.path)
             context = subject_context(subject_id)
             if value['configuration_policy'] == 'bound':
-                yield _assess_current(context, record, observed, None, prepare).data
+                result = _assess_current(context, record, observed, None, prepare, hashes=hashes)
+                yield result.data if publish else observed['id']
                 continue
             if candidates is None:
                 candidates = tuple(_matching_contracts(value, subjects, order, prepare))
@@ -114,4 +124,5 @@ def _local_reports(model, documents, state, subjects, runs, ids):
                          or any(slot['test_id'] == subject_id for slot in data['evidence_slots'])]
             require(contracts, 'restore_evidence_contract_required', path=document.path)
             for contract in contracts:
-                yield _assess_current(context, record, observed, contract, prepare).data
+                result = _assess_current(context, record, observed, contract, prepare, hashes=hashes)
+                yield result.data if publish else observed['id']

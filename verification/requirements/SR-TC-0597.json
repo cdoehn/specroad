@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Execute the newly bound full native constrained/profile/instrumentation cases in the current Apply gate; retain all final resource obligations and all existing cases.",
     "Bundle 879 retains full native constrained functions and original tests; exercise transparent descriptor observation and complete portable Proposal Work including original Markdown plans, unchanged native semantic checks and negative cases.",

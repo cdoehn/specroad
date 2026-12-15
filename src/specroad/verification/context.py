@@ -121,7 +121,11 @@ def assess_verification_context(context, evidence, *, contract=None, legacy_mani
     return _assess_current(context, observed, observed.data, contract, prepare_contract)
 
 
-def _assess_current(context, observed, record, contract, prepare):
+def _evidence_hashes(observed, record):
+    return sha256(observed.source_bytes).hexdigest(), canonical_json_sha256(record)
+
+
+def _assess_current(context, observed, record, contract, prepare, *, hashes=None):
     """Shared evaluation on a privately validated native record and its own data."""
     if 'configuration_hash' not in record or 'configuration_policy' not in record:
         raise ModelError('evidence_configuration_binding_required', path=observed.path)
@@ -143,11 +147,11 @@ def _assess_current(context, observed, record, contract, prepare):
     independent = contract_report.get('contract_configuration_independent', False)
     if not independent and record['configuration_hash'] != data['configuration_hash']:
         reasons.append('configuration_changed')
+    source_hash, value_hash = _evidence_hashes(observed, record) if hashes is None else hashes()
     report = {'format_version': 'verification-context-assessment-v1',
         'hash_algorithm': CONTEXT_HASH_ALGORITHM, 'context_binding_sha256': context.sha256,
         'subject': current, 'recorded_subject': recorded, 'evidence_id': record['id'],
-        'evidence_source_sha256': sha256(observed.source_bytes).hexdigest(),
-        'evidence_sha256': canonical_json_sha256(record),
+        'evidence_source_sha256': source_hash, 'evidence_sha256': value_hash,
         'configuration_hash': data['configuration_hash'],
         'evidence_configuration_hash': record['configuration_hash'],
         'evidence_result': record['result'], 'run_context': record['run_context'],

@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Load complete relation fields and inspect exact preserved data, identity and read-only effects.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
@@ -115,6 +115,12 @@
     "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
-    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation",
+    "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[review-endpoints]",
+    "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[subjects]",
+    "tests/test_validation_work.py::test_field_dependencies_preserve_each_missing_target_and_pointer",
+    "tests/test_validation_work.py::test_plan_projections_share_only_the_physical_file_digest",
+    "tests/test_validation_work.py::test_relation_reader_keeps_original_bytes_and_owns_nested_fields"
   ]
 }

@@ -22,6 +22,9 @@ class _Inventory:
         self.by_path = {d.path: SourceRelations(d.content, path=d.path) for d in documents}
         self.entries = {}
         self.endpoints = {}
+        self.checked_paths = frozenset()
+        self.edge_hashes = {}
+        self.plans = {}
         self.relations = {}
         self.jobs = jobs
 
@@ -34,6 +37,12 @@ class _Inventory:
         # Admission runs only after every partition and every row has matched.
         self.entries = {row.path: row.entry for row in rows}
         self.endpoints = {row.path: row.context for row in rows if row.context is not None}
+        self.checked_paths = frozenset(self.entries)
+        self.edge_hashes = {(row.path, key): digest
+                            for row in rows for key, digest in row.relation_hashes}
+
+    def schema_checked(self, record):
+        return self.owns(record) and record.path in self.checked_paths
 
     def endpoint(self, source):
         if source.path not in self.endpoints:
@@ -55,6 +64,19 @@ def inventory(model, jobs):
 
 def current_inventory():
     return _CURRENT.get()
+
+
+def read_plan(raw, *, path, id_prefix=None):
+    """Rebind only an exact, twice-observed native carrier in live validation."""
+    from ..storage.plan_markdown import parse_plan
+    active = _CURRENT.get()
+    if active is not None and type(path) is str and type(raw) is bytes:
+        entry = active.plans.get(path)
+        if entry is not None:
+            prefix, source = entry
+            if source.source_bytes == raw and (id_prefix is None or id_prefix == prefix):
+                return deepcopy(source)
+    return parse_plan(raw, path=path, id_prefix=id_prefix)
 
 
 def read_native(document):

@@ -5,7 +5,7 @@ from .approval_values import (APPROVAL_VERSION, PREREQUISITES,
     ApprovalContext, ApprovalPrerequisite, HumanRequirementReview,
     ReviewVerifier, ApprovalAssessment)
 from ._approval_findings import _finding
-from ._approval_formal import _formal
+from ._approval_formal import _formal, _source_issue
 from ._approval_review import observe_human_review
 
 
@@ -16,7 +16,7 @@ def formal_requirement_findings(context):
     try:
         return _formal(context)
     except ModelError as error:
-        return [_finding(context,error.reason,code='SRV002',pointer=error.pointer or '',path=error.path)]
+        return [_source_issue(context, error, error.path)]
 
 
 def assess_requirement_approval(context, *, review=None, verifier=None, prerequisites=()):
@@ -28,6 +28,10 @@ def assess_requirement_approval(context, *, review=None, verifier=None, prerequi
     claims to understand a single testable proposition. There is no implicit
     clock, login, IO, review selection or permissive fallback.
     """
+    return _assess(context, review=review, verifier=verifier, prerequisites=prerequisites)
+
+
+def _assess(context, *, review, verifier, prerequisites, batch=None):
     if type(context) is not ApprovalContext:
         raise ModelError('approval_context_required')
     if type(prerequisites) not in (tuple,list) or any(type(p) is not ApprovalPrerequisite for p in prerequisites):
@@ -38,7 +42,8 @@ def assess_requirement_approval(context, *, review=None, verifier=None, prerequi
         raise ModelError('approval_human_review_required')
     if verifier is not None and type(verifier) is not ReviewVerifier:
         raise ModelError('approval_review_verifier_required')
-    issues=formal_requirement_findings(context)
+    issues = (formal_requirement_findings(context) if batch is None else
+              batch.findings(context, context.requirement()))
     formal_ok=not issues
     observed={p.gate_id:p for p in prerequisites}
     prerequisite_status=[]
@@ -56,7 +61,7 @@ def assess_requirement_approval(context, *, review=None, verifier=None, prerequi
     issues.sort(key=lambda i:(diagnostic_key(Diagnostic.from_dict(i['diagnostic'])), i['reason']))
     return ApprovalAssessment._create({'format_version':APPROVAL_VERSION,'input_sha256':context.input_sha256,
         'requirement_id':context.requirement_id,'formal_data_valid':formal_ok,'requirements_satisfied':ready,
-        'eligible_for_human_approval':ready and context.data['mode']=='transition',
+        'eligible_for_human_approval':ready and context._fields['mode']=='transition',
         'human_review_status':human_status,'authenticated_by_supplied_verifier':authenticated,
         'review_current_by_supplied_verifier':current,'review_sha256':None if review is None else review.sha256,
         'verifier':None if verifier is None else {'id':verifier.verifier_id,'version':verifier.version},

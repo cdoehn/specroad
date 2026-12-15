@@ -48,11 +48,20 @@ def _block_target(value):
     return references[0]
 
 
+def active_requirement(value):
+    return (value["artifact_type"] == "requirement"
+            and value["maturity"] not in {"retired", "superseded", "rejected"})
+
+
 def project_containers(model, *, scope=None):
     """Project S.5 set excludes the three historical lifecycle states only."""
     values = _model(model)
     members, configuration = _membership(model, values, scope)
-    ids = sorted(key for key in members if values[key]["maturity"] not in {"retired", "superseded", "rejected"})
+    ids = sorted(key for key in members if active_requirement(values[key]))
+    return _project_selection(model, ids, configuration)
+
+
+def _project_selection(model, ids, configuration):
     return [{"container_kind": "project", "container_id": None, "occurrence_path": [],
              "requirement_ids": ids, "mixed_languages_override": None,
              "model_sha256": model.sha256, "configuration": configuration}]

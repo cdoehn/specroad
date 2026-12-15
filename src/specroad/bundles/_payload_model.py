@@ -75,8 +75,8 @@ def owned_payload_model(files, *, source_label, partial=False, profile_keys=None
                         'bundle_attachment_conflict')
                 attachments[attachment.path] = attachment
         elif kind is PathClass.PLAN:
-            from ..storage.plan_markdown import parse_plan
-            plans.append(parse_plan(raw, path=path, id_prefix=configuration.id_prefix))
+            from ..validation._inventory import read_plan
+            plans.append(read_plan(raw, path=path, id_prefix=configuration.id_prefix))
         elif path == registry_path:
             resources.append(document)
         elif kind is PathClass.PROFILE:

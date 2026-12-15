@@ -57,6 +57,10 @@ def assess_document_roles(model, *, scope_descriptor=None):
     on disk. This API uses the full-project contract; it provides no partial or
     legacy fallback and never substitutes a first or supporting document.
     """
+    return _assess_roles(model, scope_descriptor)
+
+
+def _assess_roles(model, scope_descriptor=None, *, reads=None):
     from ..changes.target_model import TargetModel, _default_scope
     from ..graph.scope_descriptors import ScopeDescriptor
     if type(model) is not TargetModel:
@@ -65,9 +69,13 @@ def assess_document_roles(model, *, scope_descriptor=None):
     if (descriptor['scope_kind'] != 'project' or descriptor['boundary_policy'] != 'closed'
             or descriptor['configuration_id'] is not None):
         raise DocumentRoleError('document_full_project_scope_required', pointer='/scope_descriptor')
-    model = model.snapshot()
+    model = model.snapshot() if reads is None else reads.prepare()
+    paths = None if reads is None else {
+        r.path for r in reads.records if r.identity.artifact_type == 'document'}
     documents, validated, diagnostics = [], [], []
     for source in model.documents:
+        if paths is not None and source.path not in paths:
+            continue
         record = parse_json_object(source.content, path=source.path)
         if record['artifact_type'] != 'document':
             continue
@@ -93,7 +101,8 @@ def assess_document_roles(model, *, scope_descriptor=None):
             for path, record in primary_records]
     data = {'format_version': 'document-roles-v1', 'project_id': model.binding.project_id,
         'scope_descriptor': descriptor,
-        'model_root_sha256': model.manifest(model.artifacts, descriptor).sha256,
+        'model_root_sha256': (model.manifest(model.artifacts, descriptor).sha256
+                              if reads is None else reads.root(descriptor)),
         'input_sha256': model._sources_sha256,
         'validation_scope': 'supplied_full_project_document_fields_and_primary_role',
         'documents': documents, 'document_fields_valid': fields_valid,

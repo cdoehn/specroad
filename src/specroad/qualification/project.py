@@ -5,8 +5,9 @@ from ..authoring._document_mutation_validation import _block_semantics
 from ..bundles._payload_model import owned_payload_model
 from ..changes._target_materialization import validation_resources
 from ..changes.target_model import _default_scope
-from ..documents.roles import assess_document_roles
-from ..documents.structure import assess_document_structure
+from ..documents._reference_sources import ReferenceReads
+from ..documents.roles import _assess_roles
+from ..documents.structure import _assess_structure
 from ..documents._include_graph import _include_graph
 from ..documents.includes import DocumentIncludeCycleError
 from ..exchange._export_scope import export_scope, resource_identity
@@ -15,7 +16,8 @@ from ..model.paths import PathClass, classify_path
 from ..storage.json_syntax import parse_json_object
 from ..validation import ModelGate, validate_model
 from .archives import baseline_objects
-from .evidence import check_evidence
+from ._inputs import ProjectInputs
+from .evidence import _check_evidence
 from .formats import declared_files
 from .errors import require
 
@@ -77,46 +79,52 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     from ..validation.resource_semantics import check_normative_resources
     check_normative_resources(model)
     archives = {p: b for p, b in files.items() if classify_path(p, model.configuration) is PathClass.ARCHIVE_OBJECT}
-    current = {a['id']: a for a in model.artifacts}
-    for document in model.documents:
-        from ..migration.model_inputs import is_original
-        if (not is_original(model, document)
-                and parse_json_object(document.content)['artifact_type'] == 'baseline'):
-            originals = baseline_objects(document.content, lambda p: _archive(archives, p))
-            _archived_history(document.content, originals, current, files, model.configuration)
+    project = ProjectInputs(model)
+    for document in project.native_documents('baseline'):
+        originals = baseline_objects(document.content, lambda p: _archive(archives, p))
+        _archived_history(document.content, originals, project.state, files, model.configuration)
     # Native Evidence freshness is reported separately. Historical failed/stale
     # observations are allowed by restore-preserve-v1, never turned into passed.
     if model.legacy_manifest is not None:
         from ..migration.history import verify_migrated_history
         verify_migrated_history(files, project_id=model.configuration.project_id)
-    check_evidence(model, jobs=jobs)
-    from .specialists import (approval_checks, review_checks, configuration_checks,
+    _check_evidence(project, jobs=jobs)
+    from .specialists import (approval_checks, _review_checks, configuration_checks,
                               task_gate, external_checks, proposal_checks)
-    approvals = approval_checks(model, services)
-    review_checks(model)
-    proposals = proposal_checks(model, services)
+    approvals = approval_checks(project, services)
+    _review_checks(project)
+    proposals = proposal_checks(project, services)
     # Current external observations have native conflict, safety and I/O
     # classes. Run them outside the generic diagnostic gate, which otherwise
     # reduces exceptions to a failed model check. Reobserve on every call;
     # these are never cached alongside immutable original-byte checks.
-    external_subjects = tuple(a['id'] for a in model.artifacts
+    external_subjects = tuple(a['id'] for a in project.state.values()
         if a['artifact_type'] in ('source', 'code_ref') or a.get('attachments'))
-    external_checks(model, services, external_subjects, refresh_preimage=_refresh_preimage)
+    external_checks(project, services, external_subjects, refresh_preimage=_refresh_preimage)
+    # Keep only immutable selectors in the callbacks, not the decoded project.
+    observed_external = frozenset(external_subjects)
+    documents_and_views = tuple((a['artifact_type'], a['id']) for a in project.state.values()
+                                if a['artifact_type'] in ('document', 'view'))
+    replaced = frozenset((r.identity.artifact_type, edge.target) for r in project.records
+                         for edge in r.relations if edge.type == 'supersedes' and edge.target != r.identity.id)
 
     def dependencies(context):
         return context.all_model_dependencies()
 
     def documents(context):
-        assess_document_roles(model).require_primary_document()
-        structure = assess_document_structure(model)
-        for item in model.artifacts:
-            if item['artifact_type'] == 'document':
-                structure.require_document(item['id'])
-            elif item['artifact_type'] == 'view':
-                from ..documents.views import resolve_view
-                resolve_view(model, item['id'])
-        _include_graph(model.documents, DocumentIncludeCycleError, model=model)
-        _block_semantics(model)
+        # One fresh snapshot per invocation. Public readers and migrated inputs
+        # keep their independent admission and observation boundaries.
+        reads = ReferenceReads(model) if model.legacy_manifest is None else None
+        _assess_roles(model, reads=reads).require_primary_document()
+        structure = _assess_structure(model, reads=reads)
+        for kind, identity in documents_and_views:
+            if kind == 'document':
+                structure.require_document(identity)
+            else:
+                from ..documents.views import _resolve_view
+                _resolve_view(model, identity, reads=reads)
+        _include_graph(model.documents, DocumentIncludeCycleError, model=model, reads=reads)
+        _block_semantics(model, reads=reads)
         return context.result()
 
     def lifecycle(context):
@@ -131,9 +139,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
             elif item['artifact_type'] == 'proposal':
                 require(identity in proposals, 'restore_proposal_original_contexts_required', path=identity)
             elif item['artifact_type'] not in SPECIAL_STATES and item['maturity'] == 'superseded':
-                require(any(other['artifact_type'] == item['artifact_type'] and other['id'] != identity
-                    and any(edge['type'] == 'supersedes' and edge['target'] == identity
-                            for edge in other['relations']) for other in model.artifacts),
+                require((item['artifact_type'], identity) in replaced,
                     'successor_required_in_final_model', path=identity)
         return context.result()
 
@@ -156,7 +162,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
         return context.result()
 
     def external(context):
-        require(all(identity in external_subjects for identity in context.subjects),
+        require(all(identity in observed_external for identity in context.subjects),
                 'restore_external_subject_not_checked')
         # TargetModel already verifies every attachment's original bytes and
         # exact declared size/hash; no path is opened through a supplied string.
@@ -168,7 +174,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
                    ('review_currentness', review_currentness), ('configuration', configuration),
                    ('evidence_currentness', historical_evidence)))
     gates += (baseline_integrity_gate(tuple(SnapshotObject(b) for b in archives.values())),)
-    gates += task_gate(model, services)
+    gates += task_gate(project, services)
     from .force_provenance import provenance_gate
     gates += provenance_gate(model, independently_approved=approvals.keys())
     return gates, tuple(pair[0] for pair in approvals.values())

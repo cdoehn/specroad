@@ -6,7 +6,7 @@ their stored relation identities; they are never copied into source metadata.
 from ..model.canonical import canonical_json_bytes
 from ..model.errors import ModelError
 from ..model.plan_inventory import PlanProjectionInventory
-from ..storage.plan_markdown import PlanSource, parse_plan
+from ..storage.plan_markdown import PlanSource
 from .relation_values import SourceRelations, Relation
 from ._plan_dependencies import _children, _references
 
@@ -14,7 +14,10 @@ from ._plan_dependencies import _children, _references
 def own_sources(sources):
     if type(sources) not in (list, tuple) or any(type(s) is not PlanSource or type(s.path) is not str for s in sources):
         raise ModelError('plan_sources_required')
-    owned = tuple(parse_plan(s.source_bytes, path=s.path) for s in sources)
+    if not sources:
+        return ()
+    from ..validation._inventory import read_plan
+    owned = tuple(read_plan(s.source_bytes, path=s.path) for s in sources)
     paths = [s.path for s in owned]
     if len(set(p.casefold() for p in paths)) != len(paths):
         raise ModelError('duplicate_plan_source')
@@ -65,9 +68,15 @@ def records(sources):
 
 def _owned_records(sources):
     """Derive records immediately after owning original bytes in this call."""
-    return projection_records([p.data for s in sources for p in s.projections],
-        {p.data['id']:s.path for s in sources for p in s.projections},
-        {p.data['id']:s.file_sha256 for s in sources for p in s.projections})
+    values, paths, hashes = [], {}, {}
+    for source in sources:
+        digest = source.file_sha256
+        for projection in source.projections:
+            value = projection.data
+            values.append(value)
+            paths[value['id']] = source.path
+            hashes[value['id']] = digest
+    return projection_records(values, paths, hashes)
 
 
 def resource(source, binding):

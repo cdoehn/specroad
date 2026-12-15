@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Assess a detached in_review requirement under an explicit effective profile and service observations.",
     "Require a current separately verified human review; compare structured findings, input bindings and unchanged original data.",
@@ -157,6 +157,11 @@
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[duplicate]",
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[throw]",
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[unbound]",
-    "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[wrong_type]"
+    "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[wrong_type]",
+    "tests/test_validation_phases.py::test_approval_source_order_and_canonical_bytes_across_candidates",
+    "tests/test_validation_phases.py::test_approval_specialist_rechecks_services_and_never_grants_a_transition",
+    "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate",
+    "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]",
+    "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[quality]"
   ]
 }

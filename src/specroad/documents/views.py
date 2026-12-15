@@ -50,14 +50,17 @@ def resolve_view(model, view_id, *, configuration_id=None):
     Other scopes, computed status providers and rendering need their own bound
     services. A result never supplies those services or authorizes a write.
     """
-    from ..changes.target_model import TargetModel, _default_scope
+    return _resolve_view(model, view_id, configuration_id=configuration_id)
+
+
+def _resolve_view(model, view_id, *, configuration_id=None, reads=None):
     require_read_model(model)
     if type(view_id) is not str:
         raise ViewError('view_id_required', pointer='/view_id')
-    model = model.snapshot()
+    model = model.snapshot() if reads is None else reads.prepare()
     from ._read_model import read_records
-    records = read_records(model)
-    index = {record.identity.id: record for record in records}
+    records = read_records(model) if reads is None else reads.records
+    index = {record.identity.id: record for record in records} if reads is None else reads.index
     source = index.get(view_id)
     if source is None:
         raise ViewError('view_not_found', pointer='/view_id')
@@ -92,7 +95,7 @@ def resolve_view(model, view_id, *, configuration_id=None):
 
     data = {'format_version': 1, 'kind': 'view-data-v1', 'project_id': model.binding.project_id,
         'scope_descriptor': read_scope(model),
-        'model_root_sha256': read_root(model),
+        'model_root_sha256': read_root(model) if reads is None else reads.root(read_scope(model)),
         'input_sha256': model._sources_sha256,
         'selection_scope_descriptor': selected_scope.data,
         'selection_scope_descriptor_sha256': selected_scope.sha256,

@@ -8,6 +8,14 @@ from ..model.paths import PathClass, artifact_path
 from .json_reader import parse_json_object
 
 
+def _check_common(value, expected_type, path):
+    try:
+        validate_common_fields(value, expected_type=expected_type)
+    except ModelError as error:
+        error.path = path
+        raise
+
+
 @dataclass(frozen=True, init=False)
 class CommonArtifact:
     source_bytes: bytes
@@ -19,11 +27,7 @@ class CommonArtifact:
 
     def __init__(self, raw, *, expected_type=None, path=None):
         value = parse_json_object(raw, path=path)
-        try:
-            validate_common_fields(value, expected_type=expected_type)
-        except ModelError as error:
-            error.path = path
-            raise
+        _check_common(value, expected_type, path)
         object.__setattr__(self, "source_bytes", raw)
         object.__setattr__(self, "artifact_type", value["artifact_type"])
         object.__setattr__(self, "id", value["id"])

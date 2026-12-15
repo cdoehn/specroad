@@ -99,7 +99,7 @@ def _artifact_target(identity, records, pointer, expected_type=None):
     return artifact_node(identity)
 
 
-def _field_dependencies(record, bindings, records):
+def _field_dependencies(record, bindings, records, attachments_by_path):
     """Only schema-defined dependency locations are interpreted as links."""
     value = record.data
     if record.identity.artifact_type == 'evidence':
@@ -124,8 +124,6 @@ def _field_dependencies(record, bindings, records):
             # Staleness of historical hashes is a verification question. It is
             # NOT a reason to lose the subject from the required scope.
             yield target, pointer + '/artifact_id'
-        by_path = {descriptor.path: (identity, descriptor)
-                   for identity, descriptor in bindings.attachments.items()}
         seen = set()
         for number, data in enumerate(_array(value.get('attachments', []), '/attachments')):
             descriptor = AttachmentDescriptor.from_data(data)
@@ -133,7 +131,7 @@ def _field_dependencies(record, bindings, records):
             if descriptor.path in seen:
                 raise ModelError('duplicate_closure_attachment', pointer=pointer)
             seen.add(descriptor.path)
-            observed = by_path.get(descriptor.path)
+            observed = attachments_by_path.get(descriptor.path)
             if observed is None:
                 raise ModelError('closure_attachment_observation_missing', pointer=pointer)
             if observed[1] != descriptor:
@@ -196,6 +194,8 @@ def _resolve_closure_members(seeds, bindings, *, query_page=None, follow_weak=Fa
     initial = [artifact_node(identity) for identity in seeds.artifact_ids]
     initial.extend(resource_node(identity) for identity in seeds.resource_ids)
     frontier = AdmissionFrontier(seeds.descriptor, records, resources)
+    attachments_by_path = {descriptor.path: (identity, descriptor)
+                           for identity, descriptor in bindings.attachments.items()}
 
     for position, node in enumerate(initial):
         frontier.admit(node, pointer='/seeds/' + str(position))
@@ -232,7 +232,7 @@ def _resolve_closure_members(seeds, bindings, *, query_page=None, follow_weak=Fa
                               relation_id=relation_id, pointer='/relations/' + str(position) + '/target')
                 else:
                     raise ModelError('unsupported_closure_relation')
-            for target, pointer in _field_dependencies(record, bindings, records):
+            for target, pointer in _field_dependencies(record, bindings, records, attachments_by_path):
                 frontier.admit(target, source_id=node.identity, pointer=pointer)
         elif resources[node.identity].kind == 'attachment' and node.identity not in bindings.attachments:
             raise ModelError('closure_attachment_observation_missing')

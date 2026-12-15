@@ -112409,6 +112409,54 @@
     },
     {
       "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_cli_git_empty_and_changed_scope"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[complete]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[outside_dependencies]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_formal_diagnostics_and_missing_services_match_original_filters"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_lifecycle_requires_an_incoming_successor[incoming]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_lifecycle_requires_an_incoming_successor[outgoing]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[empty]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[incoming]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_indexes.py::test_subject_selection_reads_each_source_once_and_only_reopens_selected_requirements"
+    },
+    {
+      "duration_ns": null,
       "test_id": "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs"
     },
     {
@@ -112494,6 +112542,82 @@
     {
       "duration_ns": 4744007,
       "test_id": "tests/test_validation_missing_references.py::test_unreadable_or_invalid_target_inventory_cannot_prove_absence[schema]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_approval_source_order_and_canonical_bytes_across_candidates"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_approval_specialist_rechecks_services_and_never_grants_a_transition"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[selected]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[quality]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_language_membership_and_comparison_are_reconciled_across_workers"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_language_rejects_resealed_changed_comparison"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_bad_signature_discards_both_groups_and_reparses_in_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_projections_do_not_enter_native_approval_bindings_or_minima"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_workers_preserve_all_offsets_and_never_own_a_changed_file"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[failed]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[launch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[status]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[switched]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[truncated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_real_workers_preserve_graph_bindings_and_failure_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_small_phases_and_serial_mode_never_spawn"
     },
     {
       "duration_ns": null,
@@ -112754,6 +112878,70 @@
     {
       "duration_ns": 298809411,
       "test_id": "tests/test_validation_target_reference_sets.py::test_invalid_stored_relations_keep_strict_plan_boundary[True]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[selected-error]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_document_snapshot_matches_separate_role_structure_include_and_view_reads"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_evidence_hashes_once_per_record_with_all_comparisons"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[review-endpoints]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_match_separate_graph_traversal[subjects]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_field_dependencies_preserve_each_missing_target_and_pointer"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_groups_balance_bytes_while_preserving_counts_and_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_plan_projections_share_only_the_physical_file_digest"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-link]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[missing-relation]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[stale-hash]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[wrong-id]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_relation_reader_keeps_original_bytes_and_owns_nested_fields"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_review_reuses_bound_fields_and_hashes_but_rechecks_changed_bytes"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_work.py::test_rule_program_shared_with_independent_evaluations_and_findings"
     },
     {
       "duration_ns": 24181377,
