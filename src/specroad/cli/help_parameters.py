@@ -110,6 +110,8 @@ OPTIONS = {
     "decision": "Record the selected decision.",
     "comment": "Review comment belonging to this decision.",
     "changed-only": "Restrict validation to the explicitly resolved change set.",
+    "jobs": "Maximum local workers per phase for artifacts, manifests, relation reviews and evidence. Positive integer, default 1 (serial)."
+            " Small batches run serially.",
     "partial": "Request a partial scope and report its boundaries.",
     "thresholds": "Supply the thresholds for the requested evaluation.",
     "field": "Select the field to inspect.",

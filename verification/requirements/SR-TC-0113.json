@@ -109,7 +109,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Compare canonical value bindings, field deltas and all immediate relation neighbours without I/O.",
     "Query all direct incoming/outgoing neighbours and Appendix J review observations; compare independent groups/reasons/identities and guard currentness and all read-only boundaries.",

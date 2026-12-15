@@ -32,7 +32,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Run every assigned joint-program oracle and native regression in this stage’s own Apply gate. Compare exact carriers, final projections, revisions, technical checks, reviews, one writer, actual receipts, replay and complete unchanged bytes on refusal.",
     "Bundle 836: check every shared Markdown projection and derived edge in native lint; reject carrier collisions and invalid plan fields; preserve all nine failed Apply cases and prior assertions.",

@@ -1,22 +1,29 @@
 """Native historical Evidence assessments, not verification or readiness gates."""
+from functools import cache
+
 from ..changes._evidence_runs import RecordedRuns
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
-from ..verification import VerificationContext, assess_verification_context
+from ..verification import VerificationContext
+from ..verification._context_contract import prepare_contract
+from ..verification.context import _assess_current
 from ..verification.contracts import VerificationContract, VerificationTest
 from .errors import require
 
 
 def evidence_assessments(model):
-    """Check stored subjects with native readers and retain negative/stale data.
+    """Keep ordered, detached reports for callers that publish their contents."""
+    return tuple(_reports(model, jobs=1))
 
-    No run is selected, no procedure executed and no approval inferred.
-    Independent policy is assessed against the actual recorded native contract;
-    a negative historical assessment never becomes a current approval.
-    """
-    documents = {parse_json_object(d.content)['id']: d for d in model.documents}
-    state = {a['id']: a for a in model.artifacts}
+
+def check_evidence(model, *, jobs):
+    """Validation needs every assessment but does not publish this intermediate list."""
+    for _ in _reports(model, jobs=jobs):
+        pass
+
+
+def _read_subjects(documents, state):
     subjects = {}
     for identity, value in state.items():
         kind = value['artifact_type']
@@ -24,6 +31,47 @@ def evidence_assessments(model):
             document = documents[identity]
             reader = VerificationContract if kind == 'verification' else VerificationTest
             subjects[identity] = reader(document.content, path=document.path)
+    return subjects
+
+
+def _reports(model, *, jobs):
+    documents = {parse_json_object(d.content)['id']: d for d in model.documents}
+    state = {a['id']: a for a in model.artifacts}
+    # Validate even unreferenced test and contract records before partitioning.
+    subjects = _read_subjects(documents, state)
+    runs = RecordedRuns(state)
+    ids = sorted(key for key, value in state.items() if value['artifact_type'] == 'evidence')
+    if (jobs > 1 and len(ids) > 1 and runs.consistent
+            and getattr(model, 'legacy_manifest', None) is None):
+        from ._evidence_jobs import check_partitions
+        if check_partitions(documents, state, ids, jobs):
+            return
+    # History, conflicting runs and any unsuccessful worker attempt use the
+    # original global order. A later partition cannot decide the first error.
+    yield from _local_reports(model, documents, state, subjects, runs, ids)
+
+
+def _matching_contracts(value, subjects, order, prepare):
+    run = value['run_context']
+    if run is None:
+        return
+    recorded = {row['artifact_id'] for row in value['subjects']}
+    for key in sorted(recorded.intersection(order), key=order.__getitem__):
+        contract = subjects[key]
+        data, _ = prepare(contract)
+        if any(slot['check_id'] == run['check_id'] and slot['test_id'] == run['test_id']
+               for slot in data['evidence_slots']):
+            yield contract, data
+
+
+def _local_reports(model, documents, state, subjects, runs, ids):
+    from ..migration.model_inputs import is_original
+
+    # Frozen VerificationContract values compare by exact source bytes and path.
+    # Neither the cache nor its mutable projections escape this snapshot.
+    prepare = cache(prepare_contract)
+    order = {key: i for i, (key, subject) in enumerate(subjects.items())
+             if type(subject) is VerificationContract}
     contexts = {}
 
     def subject_context(subject_id):
@@ -36,44 +84,34 @@ def evidence_assessments(model):
             contexts[subject_id] = VerificationContext(subject, configuration=None)
         return contexts[subject_id]
 
-    runs = RecordedRuns(state)
-    reports = []
-    for identity, value in sorted(state.items()):
-        from ..migration.model_inputs import is_original
-        if value['artifact_type'] != 'evidence':
-            continue
-        if is_original(model, documents[identity]):
+    for identity in ids:
+        value, document = state[identity], documents[identity]
+        if is_original(model, document):
             from ..migration.history import historical_evidence_assessment
-            original = model.legacy_manifest.artifact(documents[identity].path,
-                documents[identity].content, expected_type='evidence')
+            original = model.legacy_manifest.artifact(document.path, document.content,
+                                                       expected_type='evidence')
             for entry in value['subjects']:
-                subject_id = entry['artifact_id']
-                context = subject_context(subject_id)
-                reports.append(historical_evidence_assessment(context, original, model.legacy_manifest))
+                context = subject_context(entry['artifact_id'])
+                yield historical_evidence_assessment(context, original, model.legacy_manifest)
             continue
-        document = documents[identity]
         record = RecordArtifact(document.content, expected_type='evidence', path=document.path)
         require(value.get('configuration_policy') in ('bound', 'independent') and 'configuration_hash' in value,
                 'restore_evidence_configuration_provider_required', path=document.path)
         runs.check(value)
+        observed = record.data
+        candidates = None
         for entry in value['subjects']:
             subject_id = entry['artifact_id']
             require(subject_id in documents, 'restore_evidence_subject_missing', path=document.path)
             context = subject_context(subject_id)
             if value['configuration_policy'] == 'bound':
-                reports.append(assess_verification_context(context, record).data)
+                yield _assess_current(context, record, observed, None, prepare).data
                 continue
-            run = value['run_context']
-            recorded = {row['artifact_id'] for row in value['subjects']}
-            contracts = [candidate for key, candidate in subjects.items()
-                if type(candidate) is VerificationContract and key in recorded
-                and run is not None and any(slot['check_id'] == run['check_id'] and
-                    slot['test_id'] == run['test_id'] for slot in candidate.data['evidence_slots'])
-                and (subject_id == key or subject_id in candidate.data['subjects'] or
-                    any(slot['test_id'] == subject_id for slot in candidate.data['evidence_slots']))]
+            if candidates is None:
+                candidates = tuple(_matching_contracts(value, subjects, order, prepare))
+            contracts = [contract for contract, data in candidates
+                         if subject_id == data['id'] or subject_id in data['subjects']
+                         or any(slot['test_id'] == subject_id for slot in data['evidence_slots'])]
             require(contracts, 'restore_evidence_contract_required', path=document.path)
-            # All actually recorded matching contracts are assessed; none is
-            # selected as an authoritative run or a substitute human review.
-            reports.extend(assess_verification_context(context, record, contract=contract).data
-                           for contract in contracts)
-    return tuple(reports)
+            for contract in contracts:
+                yield _assess_current(context, record, observed, contract, prepare).data

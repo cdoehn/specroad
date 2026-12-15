@@ -99,7 +99,13 @@ NOTES = {
     "trace": ("Direction is relative to the selected artifact. Depth 0 selects the starting level. "
               "Step budgets affect scheduling, while --depth sets the actual traversal boundary.",),
     "validate": ("Use the diagnostics and exit code to identify which checks failed. "
-                 "An explicitly partial result applies to its declared scope.",),
+                 "An explicitly partial result applies to its declared scope.",
+                 "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check JSON, "
+                 "profile fields, schemas, relation fields, languages and Markdown text blocks. "
+                 "They also prepare file and canonical hashes, manifest entries and review contexts. "
+                 "From 2,048 eligible relations, workers can compare review hashes. "
+                 "Evidence checks use a separate phase. Scope and diagnostics stay the same. "
+                 "No recorded tests are executed."),
     "work": ("Keep the complete checkpoint and sealed inputs outside the project. Exit 8 supplies a next "
              "action. A resume may return another checkpoint. Preserve every result reference, byte count and hash. "
              "Use work export and work restore to move the sealed state.",),
@@ -112,6 +118,7 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "validate": ("specroad validate --jobs 4 --strict --format json",),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",

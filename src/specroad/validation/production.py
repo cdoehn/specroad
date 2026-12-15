@@ -12,6 +12,7 @@ from ..srx.graph import LoadedGraph
 from ..srx.resources import ResourcePolicy
 from .approval import formal_requirement_findings
 from .approval_values import ApprovalContext
+from ._local_checks import matching
 from .values import ModelGate
 
 
@@ -30,11 +31,14 @@ def _observed_sources(context):
     return sources, {source.identity.id: source.path for source in sources}
 
 
-def _language(context, resources):
+def _language(context, resources, profile):
     policy = LanguagePolicy(resources.configuration.data.get("language_policy", {}))
+    prepared = matching(context.documents, profile, resources)
     _, paths = _observed_sources(context)
     findings = []
     for identity in context.subjects:
+        if prepared is not None and identity in prepared.clean_languages:
+            continue
         value = context.artifact(identity)
         report = evaluate_language(value["language"], policy=policy, registry=resources.registry)
         findings.extend({**item, "artifact_id": identity, "path": paths[identity],
@@ -110,7 +114,7 @@ def production_gates(resources, profile):
     gates = []
     if resources.registry is not None:
         gates.append(ModelGate("language_policy", "production-language-v1", _dependencies,
-            lambda context: _language(context, resources), resources.sha256))
+            lambda context: _language(context, resources, profile), resources.sha256))
     if profile is not None and profile.data["merge"]["lint_rules"]:
         gates.append(ModelGate("profile_lint", "production-profile-srx-v1", _dependencies,
             lambda context: _profile(context, resources), resources.sha256))

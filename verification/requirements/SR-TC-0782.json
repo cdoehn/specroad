@@ -32,7 +32,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Complete public command inventory, pretty/json shared semantic outcomes, real plan inspection, export payload separation, early errors, complete diagnostics/Force/Impact, external and large results.",
     "Resolve every help path from the registered command tree, bind each shell example, compare canonical variants and reject invalid requests. Exercise native bootstrap and the distribution entry points with intact result data."

@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Project the Appendix L subject fields and calculate the RFC 8785 SHA-256.",
     "Compare recorded subject identity/context and exact configuration; grant independence only from the matching, context-current explicit contract and recorded check/test.",
@@ -102,6 +102,8 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0451",
   "test_ids": [
+    "tests/test_evidence_jobs.py::test_cache_reuses_only_contract_inputs_within_one_pass",
+    "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
     "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report",
     "tests/test_verification_context.py::test_configuration_selection_must_be_explicit_even_when_unconfigured",
     "tests/test_verification_context.py::test_context_and_configuration_failures_are_both_observed",

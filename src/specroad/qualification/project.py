@@ -15,7 +15,7 @@ from ..model.paths import PathClass, classify_path
 from ..storage.json_syntax import parse_json_object
 from ..validation import ModelGate, validate_model
 from .archives import baseline_objects
-from .evidence import evidence_assessments
+from .evidence import check_evidence
 from .formats import declared_files
 from .errors import require
 
@@ -57,7 +57,7 @@ def _project_bytes(files):
     return model_provenance(model, journals), native.sha256
 
 
-def project_validation_inputs(files, *, services=None, _refresh_preimage=None):
+def project_validation_inputs(files, *, services=None, _refresh_preimage=None, jobs=1):
     """No user-supplied success callbacks, fake reviews or gate overrides.
 
     Full native model and specialist checks apply to the actual stored states.
@@ -65,11 +65,12 @@ def project_validation_inputs(files, *, services=None, _refresh_preimage=None):
     a current review, source observation or approval invariant.
     """
     model, root = project_bytes(files)
-    gates, approvals = model_validation_inputs(model, files, services=services, _refresh_preimage=_refresh_preimage)
+    gates, approvals = model_validation_inputs(model, files, services=services,
+                                               _refresh_preimage=_refresh_preimage, jobs=jobs)
     return model, root, gates, approvals
 
 
-def model_validation_inputs(model, files, *, services=None, _refresh_preimage=None):
+def model_validation_inputs(model, files, *, services=None, _refresh_preimage=None, jobs=1):
     """Prepare native gates for this model, its effective profile and observed original bytes."""
     from .services import native_services
     services = native_services(services)
@@ -88,7 +89,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     if model.legacy_manifest is not None:
         from ..migration.history import verify_migrated_history
         verify_migrated_history(files, project_id=model.configuration.project_id)
-    evidence_assessments(model)
+    check_evidence(model, jobs=jobs)
     from .specialists import (approval_checks, review_checks, configuration_checks,
                               task_gate, external_checks, proposal_checks)
     approvals = approval_checks(model, services)

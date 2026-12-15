@@ -53,17 +53,19 @@ def validate_command(invocation):
         require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
         from ..cli.changed_selection import changed_selection
         selected, changed, comparisons = changed_selection(invocation, model, selected)
-        gates, approvals = (), ()
-        if selected is None or selected:
-            # An explicitly empty Git selection still checks loaded structure,
-            # but must not request services for an invented whole-model scope.
-            model, _, gates, approvals = project_validation_inputs(
-                {**sources.snapshot.raw, **sources.receipts.payloads},
-                services=invocation.restore_services)
-        report = validate_model(model.documents, selected_ids=selected,
-                                allow_empty_selection=changed is not None,
-                                configuration_id=invocation.options.get('--configuration'),
-                                **full_model_validation_options(model, gates, approvals))
+        from ..validation._local_checks import local_checks
+        jobs = int(invocation.options.get('--jobs', '1'))
+        with local_checks(jobs, model if selected is None or selected else None):
+            gates, approvals = (), ()
+            if selected is None or selected:
+                # Empty Git selections must not request whole-model services.
+                model, _, gates, approvals = project_validation_inputs(
+                    {**sources.snapshot.raw, **sources.receipts.payloads},
+                    services=invocation.restore_services, jobs=jobs)
+            report = validate_model(model.documents, selected_ids=selected,
+                                    allow_empty_selection=changed is not None,
+                                    configuration_id=invocation.options.get('--configuration'),
+                                    **full_model_validation_options(model, gates, approvals))
         assessment = assess_validation(report, documents=model.validation_documents, **policy)
         for comparison in comparisons:
             comparison.verify_before_result()

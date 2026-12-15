@@ -11,8 +11,6 @@ from itertools import chain
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..graph.plan_sources import own_sources, records as plan_records, check_references
 from ..model.errors import ModelError
-from ..model.domain_schemas import DOMAIN_TYPES, validate_domain_fields
-from ..model.record_schemas import RECORD_TYPES, validate_record_fields
 from ..profiles.fields import observe_profile_fields
 from ..profiles.composition_values import EffectiveProfile
 from ..storage.json_syntax import parse_json_object
@@ -26,12 +24,45 @@ from .values import (
     GateDependencies, GateResult, ValidationReport, _sequence, _ids, _diagnostics,
     _document_bindings,
 )
-from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues
+from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues, check_document
+from ._local_checks import matching
 from .dependency_scope import DependencyScope
 from .approval_values import ApprovalContext
 from .resources import ValidationResources
 from ._document_roles import _document_roles
 from .production import production_gates, formal_findings, profile_applies
+
+
+def _structural_inputs(documents, plan_sources, projected_records, legacy_records):
+    """Serial reference path and ordered replay for any unconfirmed parallel pass."""
+    records = []
+    parsed, errors = [], []
+    for document in documents:
+        try:
+            parsed.append((document, parse_json_object(document.content, path=document.path)))
+        except ModelError as error:
+            errors.append(_issue(error))
+    for source in plan_sources:
+        for projection in source.projections:
+            parsed.append((ModelDocument(source.path, canonical_json_bytes(projection.data)), projection.data))
+    parsed.sort(key=lambda pair: (pair[0].path, pair[1].get('id', '')))
+    schema_errors = []
+    for document, data in parsed:
+        try:
+            if document.path in legacy_records:
+                records.append(legacy_records[document.path])
+                continue
+            kind = data.get("artifact_type")
+            if kind in ('implementation_plan', 'plan_entry') and data.get('id') in projected_records:
+                records.append(projected_records[data['id']])
+                continue
+            records.append(check_document(document, data))
+        except ModelError as error:
+            identity = data.get("id") if type(data.get("id")) is str else None
+            schema_errors.append(_issue(error, identity, document.path))
+    identified = [{"path": d.path, "artifact_id": v["id"]} for d, v in parsed
+                  if type(v.get("id")) is str and v["id"]]
+    return identified, records, errors, schema_errors
 
 
 def validate_model(documents, *, profile=None, selected_ids=None, gates=(), resources=None,
@@ -118,11 +149,14 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     gate_index = {g.gate_id: g for g in gates}
     if len(gate_index) != len(gates):
         raise ModelError("duplicate_validation_gate")
+    prepared = None
     if resources is not None:
         if type(resources) is not ValidationResources:
             raise ModelError("validation_resources_required")
         resources = resources.snapshot()
         profile = resources.checked_profile(profile)
+        if legacy is None and partial is None:
+            prepared = matching(documents, profile, resources)
         builtins = production_gates(resources, profile)
         if any(g.gate_id in gate_index for g in builtins):
             raise ModelError("validation_builtin_gate_override")
@@ -134,6 +168,8 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         observed = checked_currentness_records(currentness,
             tuple(SourceRelations(d.content, path=d.path) for d in documents),
             None if resources is None else resources.configuration, configuration_id)
+    bindings = (_document_bindings(physical_documents) if prepared is None
+                else prepared.bindings(physical_documents))
     basis = canonical_json_sha256({"version": VALIDATION_VERSION,
         **({'partial_observation_sha256': partial.observation_sha256} if partial is not None else {}),
         **({'currentness_sha256': observed['sha256']} if observed is not None else {}),
@@ -141,12 +177,12 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         **({"document_role_scope": document_role_scope} if document_role_scope is not None else {}),
         **({"resources_sha256": resources.sha256} if resources is not None else {}),
         **({'selected_configuration': configuration.binding} if configuration is not None else {}),
-        "documents": _document_bindings(physical_documents),
+        "documents": bindings,
         "selection": None if selected is None else list(selected),
         "profile": profile.binding() if profile is not None else None,
         "gates": [{"id": g.gate_id, "version": g.version, "resources_sha256": g.resources_sha256}
                   for g in sorted(gates, key=lambda g:g.gate_id)]})
-    stages, records, checked = [], [], ()
+    stages, checked = [], ()
 
     @cache
     def profile_data():
@@ -184,54 +220,29 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             "input_sha256": basis, "validation_scope": ("partial_bundle_artifacts" if partial is not None else
                 "loaded_model" if selected is None else "dependency_expanded_loaded_scope"),
             "source_count": len(physical_documents), "structural_scope": "all_supplied_documents",
-            "source_bindings": _document_bindings(physical_documents),
+            "source_bindings": bindings if prepared is not None else _document_bindings(physical_documents),
             **({'plan_sources': [{'path': s.path, 'sha256': s.file_sha256,
                 'projections': [{'id': p.data['id'], 'sha256': p.sha256} for p in s.projections]}
                 for s in plan_sources]} if plan_sources else {}),
-            "identified_ids": sorted({v["id"] for _, v in parsed if type(v.get("id")) is str and v["id"]}),
-            "identified_sources": [{"path": d.path, "artifact_id": v["id"]} for d, v in parsed
-                                   if type(v.get("id")) is str and v["id"]],
+            "identified_ids": sorted({item["artifact_id"] for item in identified}),
+            "identified_sources": identified,
             "requested_ids": None if selected is None else list(selected), "checked_ids": list(checked),
             "stages": stages, "checks_complete": complete,
             "model_valid": False if failed else True if complete else None,
             "approval_granted": False, "write_authorized": False,
             "project_files_verified": False, "atomic_snapshot": False})
 
-    parsed, errors = [], []
-    for document in documents:
-        try:
-            parsed.append((document, parse_json_object(document.content, path=document.path)))
-        except ModelError as error:
-            errors.append(_issue(error))
-    for source in plan_sources:
-        for projection in source.projections:
-            parsed.append((ModelDocument(source.path, canonical_json_bytes(projection.data)), projection.data))
-    parsed.sort(key=lambda pair: (pair[0].path, pair[1].get('id', '')))
+    if prepared is None:
+        identified, records, errors, schema_errors = _structural_inputs(
+            documents, plan_sources, projected_records, legacy_records)
+    else:
+        # Keep the native source records from this invocation. Plan edges
+        # and projections still come from the original Markdown carrier.
+        records = sorted((*prepared.records, *projected_records.values()),
+                         key=lambda r: (r.path, r.identity.id))
+        identified = [{"path": r.path, "artifact_id": r.identity.id} for r in records]
+        errors, schema_errors = [], []
     stage("parsing", errors)
-    schema_errors = []
-    for document, data in parsed:
-        try:
-            if document.path in legacy_records:
-                records.append(legacy_records[document.path])
-                continue
-            kind = data.get("artifact_type")
-            if type(kind) is not str:
-                raise ModelError("artifact_type_required", pointer="/artifact_type")
-            if kind in ('implementation_plan', 'plan_entry'):
-                if data.get('id') not in projected_records:
-                    raise ModelError('plan_markdown_carrier_required')
-                records.append(projected_records[data['id']])
-                continue
-            if kind in DOMAIN_TYPES:
-                validate_domain_fields(data)
-            elif kind in RECORD_TYPES:
-                validate_record_fields(data)
-            else:
-                raise ModelError("unknown_artifact_type", pointer="/artifact_type")
-            records.append(SourceRelations(document.content, path=document.path))
-        except ModelError as error:
-            identity = data.get("id") if type(data.get("id")) is str else None
-            schema_errors.append(_issue(error, identity, document.path))
     stage("schema_types_identity_fields", schema_errors,
           status="failed" if schema_errors else "blocked" if errors else "passed",
           ids=tuple(r.identity.id for r in records))
@@ -316,7 +327,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     else:
         field_errors = []
         for identity in checked:
-            if identity in legacy_ids:
+            if identity in legacy_ids or (prepared is not None and identity in prepared.clean_fields):
                 continue
             record = index[identity]
             _, diagnostics = observe_profile_fields(profile_data()["merge"], record.data)

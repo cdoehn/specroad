@@ -19,6 +19,32 @@ Bei der Nachweisprüfung können mehrere Nachweise dieselbe Anforderung, denselb
 
 Für die Prüfung der Laufidentität erfasst SpecRoad pro Lauf-ID das Paar aus `subject_id` und `subject_state_sha256`. Bei unterschiedlichen Paaren markiert der Index den Widerspruch. Die Prüfung meldet ihn in der bisherigen Reihenfolge beim ersten betroffenen nativen Nachweis. Die Einträge qualifizierter historischer Nachweise zählen beim Abgleich mit. Datensätze ohne Laufkontext tragen keine Lauf-ID bei. Verhindert ein fehlerhafter Datensatz den Indexaufbau, übernimmt der bisherige Vergleich die Prüfung in Originalreihenfolge.
 
+### Lokale Verarbeitung mit `validate --jobs N`
+
+Wiederholte Prüfungen desselben Vertrags haben bisher je Nachweis und Prüfobjekt dieselben Vertragsbytes eingelesen und dieselben Hashes berechnet. Die Aufbereitung verwendet nun den unveränderlichen Vertrag mit vollständigen Originalbytes und Pfad als Schlüssel. Der Cache gehört zum jeweiligen Prüflauf im Prozess. Die Auswahl der passenden Verträge behält die Reihenfolge der Modellquellen. Prüfobjekt, aufgezeichneter Kontext, Slot, Test, Ergebnis und Konfigurationsbindung stammen weiterhin aus dem konkreten Nachweis. Die öffentliche Einzelprüfung validiert ihre Eingaben bei jedem Aufruf.
+
+Mit dem Standardwert 1 bleibt die Prüfung im aufrufenden Prozess. Bei mehreren lokalen Prozessen prüft der Hauptprozess zuerst alle Vertrags- und Testquellen sowie den gemeinsamen Index der Laufidentitäten. Nur ein vollständiger, widerspruchsfreier Index erlaubt eine Aufteilung der sortierten Nachweis-IDs. Jeder Prozess erhält über eine Pipe die Originalbytes seiner Nachweise und ihrer Prüfobjekte. Er verwendet dieselbe native Auswertung und bestätigt nach Abschluss den SHA-256 des Auftrags sowie die tatsächlich geprüften Nachweis-IDs in Reihenfolge. Die Zwischenberichte werden bei der Validierung einzeln verarbeitet. Aufrufer, die alle Bewertungen benötigen, erhalten weiterhin die vollständige geordnete Folge.
+
+Bei Ausfall oder abweichender Bestätigung verwirft der Hauptprozess alle Teilergebnisse und prüft den geladenen Stand in der ursprünglichen Reihenfolge. Das erhält auch bei mehreren Fehlern die erste Diagnose. Migrierte Historie und widersprüchliche Laufdaten werden von Anfang an gemeinsam geprüft. Die abschließende Aktualitätsprüfung der Quellen bleibt im Hauptprozess. Beispiele und Auswahlgrenzen stehen in der [Befehlsreferenz](../../README.md#cmd-validate).
+
+## Lokale Artefaktprüfung
+
+Vor der Nachweisphase kann `validate --jobs N` mehrere native JSON-Artefakte pro Prozess prüfen. Die Grenze ist das Minimum aus N, verfügbaren CPUs und der abgerundeten Anzahl der Artefakte geteilt durch 256. Unter zwei Prozessen entfällt der Start. Diese Grenze gilt ausschließlich für die Artefaktphase. Die bereits geladene Projektkopie liefert die Originalbytes für die lokalen Prüfungen. Die Prozesse öffnen keine Projektdateien.
+
+Die Artefaktphase kombiniert SHA-256, JSON-Decodierung, Profilfelder, Schema und Typen, lokale Relationsfelder, Sprachrichtlinie und Markdown für `prose` und `admonition`. Der Hauptprozess prüft die Antwortbindung an Auftrag und Rückgabe sowie Anzahl, Reihenfolge, Pfade, IDs, Quellenhashes und anwendbare Prüfungen. Die vorhandenen Relationsdatensätze des Modells werden zusammen mit den Projektionen der Markdown-Pläne in der bisherigen Reihenfolge verarbeitet. Die projektweite Auflösung der Kanten, Sprachmischung, Tabellen und Referenzen bleibt zentral.
+
+Nur der laufende Aufruf mit denselben Quellbytes, Profil, Konfiguration und Register kann bestätigte Arbeit wiederverwenden. Bei Feld- und Sprachbefunden wertet die zuständige Stufe die betroffenen Artefakte erneut aus. So bleiben Auswahl, Schweregrad und Diagnoseposition erhalten. Ein unvollständiger Durchlauf verwirft sämtliche Bestätigungen dieser Phase. Die Tests in `tests/test_validation_jobs.py` vergleichen vollständige Berichte und Exitcodes mit dem seriellen Pfad und prüfen manipulierte Teilantworten. Sie senken die Mengenschwelle nur für die kleinen Testmodelle.
+
+## Modellwerte, Manifest und Relationsreviews
+
+Nach der Eingabeauswahl richtet der CLI-Adapter für die Prüfung eines vollständigen nativen Projekts einen auf diesen Aufruf begrenzten Bestand ein. Leere Änderungsauswahlen, Teilpakete und migrierte Originale behalten ihren eigenen Pfad. `_inventory.py` liefert bei gleichem Pfad und identischen Quelldaten unabhängige Kopien. Die Rückkehr aus dem Kontext stellt auch bei Ausnahmen den vorherigen Bestand wieder her. Die Lesebindung eines Manifesteintrags kommt jeweils aus dem gerade geprüften Modell. Bei frei übergebenen Artefaktwerten berechnet `TargetModel.manifest` die Einträge vollständig neu. Dadurch bleibt die unabhängige Gegenprüfung des Projektumfangs erhalten.
+
+Die Dokumentprozesse bilden in einem Durchgang den Hash der Quelldatei, den kanonischen Hash des vollständigen Artefakts für den Manifesteintrag und bei Endpunkten den Kontexthash gemäß Anhang J.2. Mehrere Relationen mit demselben Ziel verwenden denselben Kontexthash. Bei serieller Ausführung entstehen die benötigten Einträge und Kontexte bei der ersten Verwendung.
+
+`_review_jobs.py` verteilt noch ausstehende native Relationen mit mindestens 1.024 Relationen pro Prozess auf höchstens N verfügbare CPUs. Bei weniger als zwei möglichen Prozessen läuft die Berechnung seriell. Jeder Auftrag enthält die Relation, die beiden Kontexthashes und die geordneten Hashtripel ihrer Historie. Der Hauptprozess prüft Auftragsbindung, Reihenfolge, Relations-IDs, Hashformat und jeden zurückgegebenen Vergleich. Erst nach vollständiger Bestätigung aller Gruppen übernimmt er die Relationshashes nach Anhang J.1. Bei Ausfall greift die ursprüngliche serielle Auswertung für die gesamte Beobachtung. Die spätere Prüfung liest die Historie erneut. Entscheidungen, Zeitstempel, Force-Herkunft und Diagnosepositionen bleiben in der zentralen Auswertung.
+
+`tests/test_validation_reuse.py` vergleicht den CLI-Bericht einschließlich Exitcode mit dem Pfad ohne Wiederverwendung. Kleine Modelle prüfen die drei Hashbereiche, wechselnde Lesebindungen, geänderte Inhalte bei gleicher Revision, konkurrierende Reviews und unvollständige Teilantworten.
+
 ## Profil, Dokumenttabellen und eingebaute Schemata
 
 Die Auswahl der Lintprüfungen und die Feldprüfung lesen innerhalb eines Validierungslaufs dieselbe private Kopie des effektiven Profils. Jedes Artefakt durchläuft die für es geltenden Regeln. Der öffentliche Profilzugriff liefert weiterhin getrennte Daten.

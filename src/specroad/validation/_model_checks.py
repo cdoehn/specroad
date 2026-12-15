@@ -6,10 +6,30 @@ known validated contracts; arbitrary strings never cause dependency discovery.
 from __future__ import annotations
 
 from ..model.errors import ModelError
+from ..model.domain_schemas import DOMAIN_TYPES, validate_domain_fields
+from ..model.record_schemas import RECORD_TYPES, validate_record_fields
+from ..graph.relations import SourceRelations
 from ..graph._reference_checks import (
     _check_endpoints, _source_identity_errors, _relation_identity_errors,
     _target_identity, _locate_relation_error,
 )
+
+
+def check_document(document, data):
+    """Local validation of a native JSON artifact, before resolving any edge."""
+    kind = data.get("artifact_type")
+    if type(kind) is not str:
+        raise ModelError("artifact_type_required", pointer="/artifact_type")
+    if kind in ('implementation_plan', 'plan_entry'):
+        raise ModelError('plan_markdown_carrier_required')
+    if kind in DOMAIN_TYPES:
+        validate_domain_fields(data)
+    elif kind in RECORD_TYPES:
+        validate_record_fields(data)
+    else:
+        raise ModelError("unknown_artifact_type", pointer="/artifact_type")
+    return SourceRelations(document.content, path=document.path)
+
 
 def _issue(error, artifact_id=None, path=None):
     return {**error.diagnostic(), "artifact_id": artifact_id,

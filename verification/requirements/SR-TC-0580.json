@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "43b88516dc412ecd70dc62e218bba0c41c97e8b4471d89f1e3bb737c84d636b8",
+  "specification_sha256": "a6d8c4036e7f83ef6e3896b87538e76170e0c942fae0d7ba4f84e0e64933d543",
   "steps": [
     "Run explicitly requested children synchronously with exact binary input/output and actual nonzero or signal status; observe completed child ownership through native waitpid.",
     "Exercise literal arguments, explicit environment, closed implicit stdin and closed unrelated descriptors. Reject malformed contracts before launch and preserve actual native launch failure without retry.",
@@ -132,6 +132,12 @@
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[diagram]",
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]",
     "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[view]",
+    "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
+    "tests/test_evidence_jobs.py::test_failed_launch_cannot_mask_another_workers_cleanup_failure",
+    "tests/test_evidence_jobs.py::test_no_worker_for_single_record_or_single_cpu",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[incomplete]",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[launch]",
+    "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[wrong-input]",
     "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-module]",
     "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[capabilities-pyz]",
     "tests/test_low_resource_acceptance.py::test_cold_bootstrap_in_broken_project_is_read_only[help-module]",
@@ -272,6 +278,9 @@
     "tests/test_proposal_work_plans.py::test_changed_original_plan_cannot_start_work_for_old_proposal",
     "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[mixed]",
     "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[plan]",
-    "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[spec]"
+    "tests/test_proposal_work_plans.py::test_portable_work_preserves_plan_sources_and_complete_direct_checks[spec]",
+    "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs",
+    "tests/test_validation_jobs.py::test_cli_selected_error_survives_interrupted_partitions",
+    "tests/test_validation_jobs.py::test_process_limit_observes_cpus_requested_jobs_and_useful_work"
   ]
 }

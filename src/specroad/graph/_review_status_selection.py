@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from ..model.audit_values import UtcTimestamp
 from ..model.errors import ModelError
-from .review_context_values import RelationReviewContext
+from .review_context_values import RelationReviewContext, _check_relation
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ def _time_key(record):
     return stamp[:19].upper(), fraction, record['id']
 
 
-def _status(source, relation, index, history):
+def _status(source, relation, index, history, *, matches=None):
     historical = tuple(sorted(record['id'] for record in history))
 
     def result(status, reason=None, selected=None, matching=()):
@@ -48,7 +48,10 @@ def _status(source, relation, index, history):
     if target is None:
         return result('invalid', 'missing_relation_target')
     try:
-        context = RelationReviewContext(relation, source, target)
+        if matches is None:
+            context = RelationReviewContext(relation, source, target)
+        else:
+            _check_relation(relation, source, target)
     except ModelError as error:
         if error.reason not in ('self_relation_forbidden', 'relation_type_pair_forbidden',
                                 'noncanonical_symmetric_relation'):
@@ -57,10 +60,13 @@ def _status(source, relation, index, history):
     if (source.storage_class == 'legacy_immutable'
             or target.storage_class == 'legacy_immutable'):
         return result('suspect' if history else 'unreviewed', 'migration_context_unverified')
-    matching = [record for record in history
-        if record['relation_content_sha256'] == context.relation_sha256
-        and record['source_context_sha256'] == context.source.context_sha256
-        and record['target_context_sha256'] == context.target.context_sha256]
+    if matches is None:
+        matching = [record for record in history
+            if record['relation_content_sha256'] == context.relation_sha256
+            and record['source_context_sha256'] == context.source.context_sha256
+            and record['target_context_sha256'] == context.target.context_sha256]
+    else:
+        matching = [record for record, match in zip(history, matches, strict=True) if match]
     if not matching:
         return result('suspect' if history else 'unreviewed')
     selected = max(matching, key=_time_key)

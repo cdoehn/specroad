@@ -141,8 +141,8 @@ def _native_manifest(model, descriptor, inventory, seeds, closure, records, by_r
     """Project the selected native bytes through the canonical manifest domain."""
     selected = {r.identity.id: r for r in records if r.identity.id in closure.artifact_ids}
     manifest_resources = [by_resource[key] for key in closure.resource_ids]
-    from ..migration.model_inputs import artifact_resource
-    manifest_resources.extend(artifact_resource(model, r.data) for r in selected.values())
+    from ..migration.model_inputs import record_resource
+    manifest_resources.extend(record_resource(model, r) for r in selected.values())
     rows = [r.data for r in manifest_resources]
     native = ModelManifest(project_manifest_value(model.configuration.project_id, descriptor.data,
         [r for r in rows if r['kind'] == 'artifact'],

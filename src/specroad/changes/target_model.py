@@ -117,14 +117,14 @@ class TargetModel:
         if len(set(p.casefold() for p in paths)) != len(paths):
             raise TargetError('target_duplicate_path')
         from ..migration.model_inputs import qualified, original
+        from ..validation._inventory import current_inventory, read_native
         legacy = qualified({'specroad.json': configuration_bytes,
             **{d.path: d.content for d in documents + files}}, configuration.project_id)
         object.__setattr__(self, 'legacy_manifest', legacy)
         records, seen = [], set()
         for document in documents:
             item = original(legacy, document.path, document.content)
-            r = (SourceRelations.from_legacy(item) if item is not None else
-                 SourceRelations(document.content, path=document.path))
+            r = SourceRelations.from_legacy(item) if item is not None else read_native(document)
             identity = r.identity
             if identity.id in seen: raise TargetError('target_duplicate_artifact_id')
             seen.add(identity.id)
@@ -202,7 +202,10 @@ class TargetModel:
                 ('attachment_descriptors', descriptions), *reservations.items()):
             object.__setattr__(self, name, value)
         # Reuse the canonical manifest's cross-resource identity checks now.
-        self.manifest([r.data for r in records], _default_scope())
+        if current_inventory() is not None and legacy is None:
+            self._manifest([r.data for r in records], _default_scope(), records)
+        else:
+            self.manifest([r.data for r in records], _default_scope())
         object.__setattr__(self, '_sources_sha256', _source_digest(self))
 
     def snapshot(self):
@@ -251,6 +254,10 @@ class TargetModel:
             'profile': self.profile.binding()})
 
     def manifest(self, artifacts, descriptor):
+        return self._manifest(artifacts, descriptor, None)
+
+    def _manifest(self, artifacts, descriptor, records):
+        from ..migration.model_inputs import artifact_resource, record_resource
         descriptor = _project_scope(descriptor)
         from ..model.versions import PLAN_TYPES
         planned = {p.data['id']: p.data for s in self.plan_sources for p in s.projections}
@@ -262,7 +269,7 @@ class TargetModel:
         legacy = self.legacy_manifest
         referenced_archives = {p for p in (() if legacy is None else legacy.protected_paths)
                                if p.startswith('archive/objects/')}
-        for artifact in artifacts:
+        for position, artifact in enumerate(artifacts):
             if artifact['artifact_type'] == 'baseline' and artifact.get('schema_version') != '0.1.0':
                 for row in artifact.get('manifest', []):
                     if 'object_path' in row:
@@ -275,8 +282,8 @@ class TargetModel:
                 a = AttachmentDescriptor.from_data(declared)
                 if attachments.get(a.path) != {'kind':'attachment', **a.data}:
                     raise TargetError('target_referenced_attachment_unbound')
-            from ..migration.model_inputs import artifact_resource
-            resources.append(artifact_resource(self, artifact))
+            resources.append(artifact_resource(self, artifact) if records is None
+                             else record_resource(self, records[position]))
         if set(archives) != referenced_archives:
             raise TargetError('target_unreferenced_archive_object')
         return assemble_model_manifest(self.configuration, self.binding, resources,

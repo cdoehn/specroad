@@ -22,6 +22,11 @@ def relation_content_sha256(relation):
     """Appendix J.1: omit creation audit only, NOT rationale or position."""
     if type(relation) is not Relation:
         raise ModelError("relation_required")
-    return canonical_json_sha256({key: value for key, value in relation.data.items()
-                                 if key not in RELATION_EXCLUDED_FIELDS})
+    return content_hash(relation.data)
+
+
+def content_hash(data):
+    """Appendix J.1 over a decoded, validated relation."""
+    return canonical_json_sha256({key: value for key, value in data.items()
+                                  if key not in RELATION_EXCLUDED_FIELDS})
 

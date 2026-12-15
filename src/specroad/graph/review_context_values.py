@@ -45,6 +45,21 @@ class EndpointReviewContext:
         return json.loads(self.canonical_bytes)
 
 
+def _check_relation(relation, source, target):
+    if type(source) is not SourceRelations or type(target) is not SourceRelations:
+        raise ModelError("source_relations_required")
+    if type(relation) is not Relation:
+        raise ModelError("relation_required")
+    resolved = ResolvedRelation(relation, source.identity, target.identity)
+    if canonical_relation(resolved) != resolved:
+        raise ModelError("noncanonical_symmetric_relation", pointer="/relations")
+    retained = next((item for item in source.relations
+                     if item.identity.id == relation.identity.id), None)
+    if retained is None or retained.data != relation.data:
+        raise ModelError("review_relation_not_in_source", path=source.path,
+                         pointer="/relations")
+
+
 @dataclass(frozen=True, init=False)
 class RelationReviewContext:
     """Observation of a stored relation and both endpoints, not a review record."""
@@ -54,18 +69,7 @@ class RelationReviewContext:
     target: EndpointReviewContext
 
     def __init__(self, relation, source, target):
-        if type(source) is not SourceRelations or type(target) is not SourceRelations:
-            raise ModelError("source_relations_required")
-        if type(relation) is not Relation:
-            raise ModelError("relation_required")
-        resolved = ResolvedRelation(relation, source.identity, target.identity)
-        if canonical_relation(resolved) != resolved:
-            raise ModelError("noncanonical_symmetric_relation", pointer="/relations")
-        retained = next((item for item in source.relations
-                         if item.identity.id == relation.identity.id), None)
-        if retained is None or retained.data != relation.data:
-            raise ModelError("review_relation_not_in_source", path=source.path,
-                             pointer="/relations")
+        _check_relation(relation, source, target)
         object.__setattr__(self, "relation_id", relation.identity.id)
         object.__setattr__(self, "relation_sha256", relation_content_sha256(relation))
         object.__setattr__(self, "source", EndpointReviewContext(source))
