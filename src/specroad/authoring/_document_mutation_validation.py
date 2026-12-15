@@ -12,8 +12,12 @@ from ..validation import ModelGate
 
 
 def _block_semantics(model):
+    from ..validation._local_checks import checked_prose
+    prepared = checked_prose(model)
     reads = None
     for document in model.documents:
+        if document.path in prepared:
+            continue
         if parse_json_object(document.content)['artifact_type'] != 'content_block':
             continue
         block = ContentBlock(document.content, path=document.path)

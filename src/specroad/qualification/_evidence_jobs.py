@@ -1,13 +1,12 @@
 """Private local validation workers. Only owned document bytes cross the pipe."""
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import sys
 
 from ..changes._evidence_runs import RecordedRuns
-from ..runtime.children import ChildCleanupError, ChildContractError, run_child
+from ..runtime._local_jobs import interpreter, partitions
+from ..runtime.children import ChildCleanupError, run_child
 from ..storage.json_syntax import parse_json_object
 from ..validation.values import ModelDocument
 from .evidence import _local_reports, _read_subjects
@@ -48,11 +47,8 @@ def _check_partition(documents, state, order, ids):
     sources.extend(documents[key] for key in ids)
     request = json.dumps([(d.path, d.content.decode('utf-8')) for d in sources],
                          ensure_ascii=False, separators=(',', ':')).encode()
-    # The same import root works for a source tree, an installation and the PYZ.
-    distribution = Path(__file__).parents[2].resolve(strict=True)
-    command = (sys.executable, '-I', '-S', '-B', '-c', _BOOTSTRAP, str(distribution))
-    result = run_child(command, cwd=str(distribution if distribution.is_dir() else distribution.parent),
-                       environment={'LANG': 'C.UTF-8'}, input_bytes=request)
+    command, cwd = interpreter(_BOOTSTRAP)
+    result = run_child(command, cwd=cwd, environment={'LANG': 'C.UTF-8'}, input_bytes=request)
     return result.returncode == 0 and result.stdout == _receipt(request, ids)
 
 
@@ -62,24 +58,9 @@ def check_partitions(documents, state, ids, jobs):
     if workers < 2:
         return False
     order = {key: i for i, key in enumerate(state)}
-    futures = []
-    try:
-        # Threads only own pipes. The CPU work runs in isolated interpreters.
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            for i in range(workers):
-                futures.append(pool.submit(_check_partition, documents, state, order, ids[i::workers]))
-    except (OSError, RuntimeError):
-        # Pool startup can fail after submitting part of the work.
-        pass
-    complete = len(futures) == workers
-    # Inspect every completed job. A launch failure in one partition cannot
-    # mask an unreaped process in another.
-    for future in futures:
-        try:
-            if not future.result():
-                complete = False
-        except ChildCleanupError as error:
-            raise OSError(error.reason) from error
-        except (ChildContractError, OSError, RuntimeError, KeyError, TypeError, UnicodeError):
-            complete = False
-    return complete
+
+    def check(i):
+        return _check_partition(documents, state, order, ids[i::workers])
+
+    results = partitions(workers, check)
+    return results is not None and all(results)

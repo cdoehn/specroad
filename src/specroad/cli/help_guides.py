@@ -100,8 +100,10 @@ NOTES = {
               "Step budgets affect scheduling, while --depth sets the actual traversal boundary.",),
     "validate": ("Use the diagnostics and exit code to identify which checks failed. "
                  "An explicitly partial result applies to its declared scope.",
-                 "For many evidence records, try --jobs 4. Each process reuses contract data for this run. "
-                 "Scope and diagnostics stay the same. No recorded tests are executed."),
+                 "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check hashes, "
+                 "JSON, profile fields, schemas, relation fields, languages and Markdown text blocks. "
+                 "Evidence checks use a separate phase. Scope and diagnostics stay the same. "
+                 "No recorded tests are executed."),
     "work": ("Keep the complete checkpoint and sealed inputs outside the project. Exit 8 supplies a next "
              "action. A resume may return another checkpoint. Preserve every result reference, byte count and hash. "
              "Use work export and work restore to move the sealed state.",),

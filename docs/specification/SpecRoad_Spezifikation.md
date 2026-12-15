@@ -14842,14 +14842,30 @@ zusätzlich wirksam. Lint startet keinen optionalen Analyzer. Die Auswahl
 `--changed-only --against` bindet tatsächliche Git-/aktuelle Bytes samt allen
 Regelabhängigkeiten; eine leere Änderung ist kein vorgetäuschter Vollcheck.
 
-#### Lokale Nachweisprüfung
+#### Lokale Artefakt- und Nachweisprüfung
 
-Nur `validate` akzeptiert `--jobs N` als Obergrenze für die lokalen Prozesse
-der Nachweisprüfung. N ist eine positive dezimale Ganzzahl, standardmäßig 1
+Nur `validate` akzeptiert `--jobs N` als Obergrenze für die lokalen Prüfprozesse
+je Phase. N ist eine positive dezimale Ganzzahl, standardmäßig 1
 (seriell). Ungültige Werte sind Nutzungsfehler mit Code 2. Die Option ändert
 weder Auswahl noch Prüftiefe. Bei identischen Eingaben und Ausführungskontext
 müssen Prüfbericht, Reihenfolge, Diagnosepriorität, Hashbindungen und Exitcode
 mit der seriellen Prüfung übereinstimmen.
+
+Die Artefaktphase darf die nativen JSON-Quellen disjunkt aufteilen. Zulässig
+sind SHA-256 der Originalbytes, JSON-Syntax, Profilregeln für Pflichtfelder,
+verbotene Felder und erlaubte Werte, Schema-, Typ- und Feldprüfung, lokale
+Relationsfelder, Sprachangaben gemäß Sprachrichtlinie und Register sowie
+Markdown in Text- und Hinweisblöcken (`prose`, `admonition`). Jeder Teilauftrag
+muss an die genauen Quellen und an die verwendeten Regel- und Registerdaten
+gebunden sein. Nur vollständige, eindeutig zugeordnete Rückgaben desselben
+Aufrufs dürfen lokale Arbeit ersetzen. Bei Fehler oder fehlender Bestätigung
+ist der serielle Prüfpfad für die gesamte Artefaktphase erforderlich.
+
+Die Auswahl samt Abhängigkeiten, planbezogene Projektionen, Eindeutigkeit,
+Referenzauflösung, Graph, Sprachmischung, Nachweisbindung und Aktualität der
+Quellen bleiben im jeweiligen fachlichen Geltungsbereich vollständig zu prüfen.
+Lokale Befunde sind in ihrer bisherigen Stufe und Reihenfolge auszuwerten.
+Die Aufteilung verleiht keine Freigabe und erweitert keine Schreibrechte.
 
 Die Wiederverwendung geprüfter Vertragsdaten ist auf dieselben Originalbytes
 und denselben Pfad innerhalb des Prüflaufs beschränkt. Jeder Nachweis bleibt

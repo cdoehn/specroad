@@ -27,6 +27,14 @@ Mit dem Standardwert 1 bleibt die Prüfung im aufrufenden Prozess. Bei mehreren 
 
 Bei Ausfall oder abweichender Bestätigung verwirft der Hauptprozess alle Teilergebnisse und prüft den geladenen Stand in der ursprünglichen Reihenfolge. Das erhält auch bei mehreren Fehlern die erste Diagnose. Migrierte Historie und widersprüchliche Laufdaten werden von Anfang an gemeinsam geprüft. Die abschließende Aktualitätsprüfung der Quellen bleibt im Hauptprozess. Beispiele und Auswahlgrenzen stehen in der [Befehlsreferenz](../../README.md#cmd-validate).
 
+## Lokale Artefaktprüfung
+
+Vor der Nachweisphase kann `validate --jobs N` mehrere native JSON-Artefakte pro Prozess prüfen. Die Grenze ist das Minimum aus N, verfügbaren CPUs und der abgerundeten Anzahl der Artefakte geteilt durch 256. Unter zwei Prozessen entfällt der Start. Diese Grenze gilt ausschließlich für die Artefaktphase. Die bereits geladene Projektkopie liefert die Originalbytes für beide Phasen. Die Prozesse öffnen keine Projektdateien.
+
+Die Artefaktphase kombiniert SHA-256, JSON-Decodierung, Profilfelder, Schema und Typen, lokale Relationsfelder, Sprachrichtlinie und Markdown für `prose` und `admonition`. Der Hauptprozess prüft die Antwortbindung an Auftrag und Rückgabe sowie Anzahl, Reihenfolge, Pfade, IDs, Quellenhashes und anwendbare Prüfungen. Die vorhandenen Relationsdatensätze des Modells werden zusammen mit den Projektionen der Markdown-Pläne in der bisherigen Reihenfolge verarbeitet. Die projektweite Auflösung der Kanten, Sprachmischung, Tabellen und Referenzen bleibt zentral.
+
+Nur der laufende Aufruf mit denselben Quellbytes, Profil, Konfiguration und Register kann bestätigte Arbeit wiederverwenden. Bei Feld- und Sprachbefunden wertet die zuständige Stufe die betroffenen Artefakte erneut aus. So bleiben Auswahl, Schweregrad und Diagnoseposition erhalten. Ein unvollständiger Durchlauf verwirft sämtliche Bestätigungen dieser Phase. Die Tests in `tests/test_validation_jobs.py` vergleichen vollständige Berichte und Exitcodes mit dem seriellen Pfad und prüfen manipulierte Teilantworten. Sie senken die Mengenschwelle nur für die kleinen Testmodelle.
+
 ## Profil, Dokumenttabellen und eingebaute Schemata
 
 Die Auswahl der Lintprüfungen und die Feldprüfung lesen innerhalb eines Validierungslaufs dieselbe private Kopie des effektiven Profils. Jedes Artefakt durchläuft die für es geltenden Regeln. Der öffentliche Profilzugriff liefert weiterhin getrennte Daten.

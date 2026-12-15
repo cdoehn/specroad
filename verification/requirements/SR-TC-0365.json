@@ -91,7 +91,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f5b76903a80c9beaf263a760bde6311223f9cc5544910927c0a1b0bfd9916483",
+  "specification_sha256": "5a742ebc015678ca8e328b618ce0513e14d51909a159badab0ac711e9044f693",
   "steps": [
     "Independently recompute the exact virtual target bytes/root and compare the complete native full-project validation report.",
     "Retain warnings and enforce the target validation policy; reject unresolved fields, invalid unchanged artifacts and missing primary documents without writes.",

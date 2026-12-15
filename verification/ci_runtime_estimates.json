@@ -112396,6 +112396,62 @@
       "test_id": "tests/test_validation_dependency_scope.py::test_whole_model_declarations_bind_the_exact_source_and_target_sets"
     },
     {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_cli_selected_error_survives_interrupted_partitions"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[changed-flag]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[different-input]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[truncated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[wrong-hash]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[wrong-id]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_process_limit_observes_cpus_requested_jobs_and_useful_work"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_selected_findings_keep_their_stage_and_input_bindings"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[admonition]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[duplicate-key]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[prose]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[relation]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[type]"
+    },
+    {
       "duration_ns": 8714129,
       "test_id": "tests/test_validation_missing_references.py::test_ambiguous_source_index_retains_its_strict_boundary[duplicate]"
     },

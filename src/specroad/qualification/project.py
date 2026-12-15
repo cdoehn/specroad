@@ -14,6 +14,7 @@ from ..graph.scope_descriptors import ScopeDescriptor
 from ..model.paths import PathClass, classify_path
 from ..storage.json_syntax import parse_json_object
 from ..validation import ModelGate, validate_model
+from ..validation._local_checks import project_artifacts
 from .archives import baseline_objects
 from .evidence import check_evidence
 from .formats import declared_files
@@ -77,7 +78,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     from ..validation.resource_semantics import check_normative_resources
     check_normative_resources(model)
     archives = {p: b for p, b in files.items() if classify_path(p, model.configuration) is PathClass.ARCHIVE_OBJECT}
-    current = {a['id']: a for a in model.artifacts}
+    current = {a['id']: a for a in project_artifacts(model, jobs)}
     for document in model.documents:
         from ..migration.model_inputs import is_original
         if (not is_original(model, document)

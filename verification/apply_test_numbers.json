@@ -32336,6 +32336,20 @@
     "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[incomplete]",
     "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[launch]",
     "tests/test_evidence_jobs.py::test_unconfirmed_worker_cannot_hide_a_bad_record[wrong-input]",
-    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract"
+    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
+    "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs",
+    "tests/test_validation_jobs.py::test_cli_selected_error_survives_interrupted_partitions",
+    "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[changed-flag]",
+    "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[different-input]",
+    "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[truncated]",
+    "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[wrong-hash]",
+    "tests/test_validation_jobs.py::test_partition_confirmation_must_match_each_source_and_check[wrong-id]",
+    "tests/test_validation_jobs.py::test_process_limit_observes_cpus_requested_jobs_and_useful_work",
+    "tests/test_validation_jobs.py::test_selected_findings_keep_their_stage_and_input_bindings",
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[admonition]",
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[duplicate-key]",
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[prose]",
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[relation]",
+    "tests/test_validation_jobs.py::test_worker_rejects_malformed_local_inputs[type]"
   ]
 }
