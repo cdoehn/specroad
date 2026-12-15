@@ -112533,6 +112533,82 @@
     },
     {
       "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_approval_source_order_and_canonical_bytes_across_candidates"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_approval_specialist_rechecks_services_and_never_grants_a_transition"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[full]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[selected]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[quality]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_language_membership_and_comparison_are_reconciled_across_workers"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_language_rejects_resealed_changed_comparison"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_bad_signature_discards_both_groups_and_reparses_in_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_projections_do_not_enter_native_approval_bindings_or_minima"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_plan_workers_preserve_all_offsets_and_never_own_a_changed_file"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[failed]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[launch]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[status]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[switched]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[truncated]"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_real_workers_preserve_graph_bindings_and_failure_order"
+    },
+    {
+      "duration_ns": null,
+      "test_id": "tests/test_validation_phases.py::test_rule_and_formal_small_phases_and_serial_mode_never_spawn"
+    },
+    {
+      "duration_ns": null,
       "test_id": "tests/test_validation_preparation.py::test_field_diagnostics_follow_the_current_profile_for_every_artifact"
     },
     {

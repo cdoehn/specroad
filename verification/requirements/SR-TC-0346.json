@@ -111,7 +111,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Check the complete stored window first; otherwise hash all complete windows of the declared line/byte extent, including overlapping positions. Accept only one other match as relocated; report none versus multiple separately, with no saved position changes. Exercise normalized text, original bytes, final-newline sensitivity, missing/truncated old ranges, missing/invalid encoding, unknown and conflicting anchor profiles, detached values, historical Git parity and guarded fresh Core/PYZ runtimes."
   ],

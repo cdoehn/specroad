@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Execute and finalize each supported real read-only handler, then publish its entire unchanged result payload and bound file manifest.",
     "Check complete machine payload, original schema, exact byte size/hash, full diagnostics and source checkpoint binding; reuse through a fresh controller without writes or handler execution.",

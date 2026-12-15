@@ -91,6 +91,18 @@ Die Dokumentprozesse bilden in einem Durchgang den Hash der Quelldatei, den kano
 
 `tests/test_validation_reuse.py` vergleicht den CLI-Bericht einschließlich Exitcode mit dem Pfad ohne Wiederverwendung. Kleine Modelle prüfen die drei Hashbereiche, wechselnde Lesebindungen, geänderte Inhalte bei gleicher Revision, konkurrierende Reviews und unvollständige Teilantworten.
 
+## Projektsprachen, Plandateien, SRX und formale Anforderungen
+
+Die Artefaktprozesse bestimmen für aktive Anforderungen die normalisierte Sprache und den Vergleichsschlüssel. Der Hauptprozess gleicht die Angaben je unterschiedlicher Deklaration mit der Richtlinie und dem Register ab. Die gemeinsame Containerauswertung entscheidet über `SRV180`. Historische Anforderungen behalten ihre Einzelprüfung.
+
+Ab zwei Plandateien und insgesamt 128 KiB vergleicht der Leser eine parallele Auswertung der Originalbytes mit der ersten Momentaufnahme. Der Vergleich umfasst alle Projektionen und ihre Bytepositionen. Die gekapselten Kopien gelten nur im laufenden Aufruf. Bei einer Abweichung bleibt der reguläre Leser für alle Dateien aktiv.
+
+Für SRX sind je Prozess mindestens eine Regel und rechnerisch 256 Kombinationen aus Regeln und Subjekten erforderlich. Jeder Prozess erhält den vollständigen Graphen. Daher gelten zusätzlich höchstens vier Prozesse und 128 MiB für die Summe der übergebenen Quellbytes über alle Kopien. Dies ist keine Obergrenze für den gesamten Arbeitsspeicher. Jeder Aufruf einer Regel hat eigene Auswertungsgrenzen.
+
+Die formale Prüfung verwendet den aufgelösten Index der Modellprüfung nur bei identischem JSON-Umfang. Kommen Markdown-Projektionen hinzu, prüft sie den ursprünglichen JSON-Graphen einmal gesondert. Die frühe Reviewprüfung vor dem Modellgate stellt ihre Schema- und Graphvoraussetzungen selbst sicher. Ein Fehler führt zurück zur jeweiligen Einzelprüfung. Die gemeinsame kanonische Quellenliste geht unverändert in jeden individuellen SHA-256 ein. Pro Anforderung werden die Mindestregeln mit der zutreffenden Reife ausgewertet, ohne den Zustand anderer Anforderungen zu verändern.
+
+Ab 32 Kandidaten je Prozess können die lokalen formalen Prüfungen getrennt laufen. Verknüpfungen, Reviewdienste und Verifikationsbindungen bleiben im Hauptprozess. Die neuen Prozesse liefern an den Auftrag gebundene Bestätigungen. Befunde werden in der bisherigen Reihenfolge nachvollzogen. Ein ausgefallener Prozess oder eine unvollständige Antwort verwirft alle Bestätigungen der Phase. `tests/test_validation_phases.py` senkt die Schwellen nur für kleine Vergleichsfälle.
+
 ## Profil, Dokumenttabellen und eingebaute Schemata
 
 Die Auswahl der Lintprüfungen und die Feldprüfung lesen innerhalb eines Validierungslaufs dieselbe private Kopie des effektiven Profils. Jedes Artefakt durchläuft die für es geltenden Regeln. Der öffentliche Profilzugriff liefert weiterhin getrennte Daten.

@@ -14842,7 +14842,7 @@ zusätzlich wirksam. Lint startet keinen optionalen Analyzer. Die Auswahl
 `--changed-only --against` bindet tatsächliche Git-/aktuelle Bytes samt allen
 Regelabhängigkeiten; eine leere Änderung ist kein vorgetäuschter Vollcheck.
 
-#### Lokale Artefakt-, Relationsreview- und Nachweisprüfung
+#### Lokale Prüfphasen von validate
 
 Nur `validate` akzeptiert `--jobs N` als Obergrenze für die lokalen Prüfprozesse
 je Phase. N ist eine positive dezimale Ganzzahl, standardmäßig 1
@@ -14880,6 +14880,42 @@ nur für genau diese unveränderten Quellen wiederverwendet werden.
 Der geschätzte Aufwand darf die Verteilung der Arbeit innerhalb einer Phase
 bestimmen. Alle Eingaben bleiben vollständig und disjunkt zu bearbeiten.
 Die Verteilung darf die Reihenfolge der fachlichen Auswertung nicht verändern.
+
+Für die projektweite Sprachmischung darf die Artefaktphase die aktiven
+Anforderungen und ihre normalisierten Sprachangaben vorbereiten. Die
+Mitgliedschaft nach S.5, der Abgleich der Vergleichsschlüssel und die
+Diagnose `SRV180` bleiben projektweit. Jede Sprachdeklaration ist weiterhin
+einzeln zu prüfen, auch bei historischen Anforderungen.
+
+Unabhängige Markdown-Planquellen dürfen je Datei parallel eingelesen werden.
+Eine wiederverwendete Projektion muss an Pfad, unveränderte Quellbytes,
+passendes ID-Präfix, sämtliche Abschnitte und Quellpositionen gebunden sein.
+Die gemeinsame Prüfung aller Identitäten, Bindungen und Kanten bleibt erhalten.
+Unabhängige SRX-Profilregeln dürfen auf verschiedene Prozesse verteilt
+werden. Jede Regel erhält den vollständigen zugehörigen Graphen, dieselbe
+Konfigurationsauswahl und dieselben Grenzen je Auswertung. Für die Ausgabe
+gelten die ursprüngliche Regel- und Subjektreihenfolge.
+
+Für die formale Anforderungsprüfung dürfen die geprüften JSON-Quellen,
+Schemaergebnisse, Identitäten, aufgelösten Beziehungen, Hierarchien und
+Mindestregeln innerhalb desselben Aufrufs gemeinsam vorbereitet werden.
+Der Geltungsbereich muss exakt dem der Einzelprüfung entsprechen.
+Die sortierten Quellpfade mit den SHA-256 der Originalbytes dürfen
+gemeinsam in die unveränderte kanonische Eingabebindung eingehen.
+Jede Anforderung bleibt einzeln an Profil, Konfiguration, Modus und
+Feldprojektionen gebunden. Bei `in_review` ist ausschließlich diese eine
+Anforderung hypothetisch als `approved` zu prüfen, einschließlich der
+dafür geltenden Felder und Mindestbeziehungen. Bei `approved` gilt der
+gespeicherte Zustand. Lokale Feld-, Profil-, Platzhalter- und
+Qualitätsprüfungen dürfen je Anforderung parallel erfolgen.
+Verifikationssubjekte, Schnittstellenziele, Voraussetzungen und
+menschliche Reviews bleiben einzeln auszuwerten. Ein formaler Prüferfolg
+erteilt keine Freigabe.
+
+Für jede aufgeteilte Phase müssen sämtliche Antworten vollständig,
+eindeutig und an dieselben Eingaben gebunden sein. Fehlt diese Bestätigung,
+sind die Teilantworten der Phase zu verwerfen und die Phase seriell
+auszuwerten. Die Wirkung fachlicher Befunde bleibt unverändert.
 
 Die Prüfung der Aktualität darf den Relationshash und den Vergleich der
 drei Hashwerte je historischem Review nach Anhang J lokal aufteilen.

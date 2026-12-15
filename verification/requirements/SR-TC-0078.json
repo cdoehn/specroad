@@ -86,7 +86,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Assess a detached in_review requirement under an explicit effective profile and service observations.",
     "Require a current separately verified human review; compare structured findings, input bindings and unchanged original data."
@@ -96,6 +96,7 @@
   "test_ids": [
     "tests/test_requirement_approval.py::test_interface_requires_explicit_system_boundary",
     "tests/test_requirement_approval.py::test_interface_source_and_target_must_exist_in_model",
-    "tests/test_requirement_approval_right.py::test_interface_artifact_requires_resolved_component_endpoints"
+    "tests/test_requirement_approval_right.py::test_interface_artifact_requires_resolved_component_endpoints",
+    "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]"
   ]
 }

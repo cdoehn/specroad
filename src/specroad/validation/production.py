@@ -1,7 +1,7 @@
 """Existing language, SRX and formal approval kernels over actual loaded inputs."""
 from ..graph.relations import SourceRelations
 from ..languages import evaluate_language
-from ..languages.containers import evaluate_project_languages
+from ..languages.containers import _validation_project_languages as evaluate_project_languages
 from ..languages.container_values import ContainerModel
 from ..model.language_policy import LanguagePolicy
 from ..model.canonical import canonical_json_sha256
@@ -11,7 +11,7 @@ from ..srx.errors import SrxError
 from ..srx.graph import LoadedGraph
 from ..srx.resources import ResourcePolicy
 from .approval import formal_requirement_findings
-from .approval_values import ApprovalContext
+from .approval_values import _ApprovalSources
 from ._local_checks import matching
 from .values import ModelGate
 
@@ -43,9 +43,13 @@ def _language(context, resources, profile):
         report = evaluate_language(value["language"], policy=policy, registry=resources.registry)
         findings.extend({**item, "artifact_id": identity, "path": paths[identity],
                          "pointer": "/language"} for item in report["diagnostics"])
-    current_paths = {r.path for r in context.source_records if r.storage_class == "current"}
-    model = ContainerModel(tuple(d.content for d in context.documents if d.path in current_paths))
-    mixed = evaluate_project_languages(model, policy=policy, registry=resources.registry)
+    if prepared is None:
+        current_paths = {r.path for r in context.source_records if r.storage_class == "current"}
+        model = ContainerModel(tuple(d.content for d in context.documents if d.path in current_paths))
+    else:
+        model = ContainerModel._from_checked(prepared.records)
+    mixed = evaluate_project_languages(model, policy=policy, registry=resources.registry,
+                                       declarations=None if prepared is None else prepared.declarations)
     # Declarations were checked above, including historical Requirements. The
     # existing container kernel owns the active project mixing membership.
     findings.extend({**item, "related_ids": item["requirement_ids"]}
@@ -111,8 +115,13 @@ def profile_lint_findings(sources, subjects, profile, resources, *, configuratio
 
 
 def _profile(context, resources):
+    from ._lint_jobs import remaining
+    profile = context.profile_data
+    profile['merge']['lint_rules'] = remaining(context, profile, resources)
+    if not profile['merge']['lint_rules']:
+        return context.result()
     return context.result(profile_lint_findings(context.source_records, context.subjects,
-        context.profile_data, resources, configuration=context.configuration_data,
+        profile, resources, configuration=context.configuration_data,
         legacy=context.legacy_manifest))
 
 
@@ -138,22 +147,36 @@ def _formal_candidates(records, checked):
 
 
 def formal_findings(documents, records, checked, profile, resources, *, configuration=None,
-                    approval_contexts=()):
+                    approval_contexts=(), _resolved=None):
+    from ._formal_batch import prepare
     findings, identities = [], []
     contexts = {c.requirement_id: c for c in approval_contexts}
-    for record, value in _formal_candidates(records, checked):
+    candidates = list(_formal_candidates(records, checked))
+    pending = []
+    batch = None
+    if candidates:
+        sources = _ApprovalSources(documents, None if _resolved is None else _resolved.bindings)
+        project = resources.configuration.data
+        selected = project if configuration is None else {'project': project, 'selected': configuration}
+        if _resolved is not None:
+            batch = prepare(documents, records, profile, resolved=_resolved)
+    for record, value in candidates:
         identities.append(record.identity.id)
         supplied = contexts.pop(record.identity.id, None)
-        projections = {} if supplied is None else {key: supplied.data[key]
+        fields = {} if supplied is None else supplied._fields
+        projections = {} if supplied is None else {key: fields[key]
             for key in ('quality_fields', 'interface_fields')}
-        context = ApprovalContext(record.identity.id, documents, profile=profile,
-            configuration=(resources.configuration.data if configuration is None else
-                           {'project': resources.configuration.data, 'selected': configuration}),
+        context = sources.context(record.identity.id, profile=profile, configuration=selected,
             mode="stored" if value["maturity"] == "approved" else "transition", **projections)
         if supplied is not None and supplied.input_sha256 != context.input_sha256:
             from ..model.errors import ModelError
             raise ModelError('approval_context_binding_mismatch', path=record.path)
-        for item in formal_requirement_findings(context):
+        pending.append(context)
+    observed = None if batch is None else batch.observations(pending)
+    for (record, value), context in zip(candidates, pending):
+        issues = (formal_requirement_findings(context) if batch is None else
+                  batch.findings(context, value, observed))
+        for item in issues:
             diagnostic = item["diagnostic"]
             findings.append({**diagnostic, "reason": item["reason"],
                              "path": diagnostic.get("path") or record.path})

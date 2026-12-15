@@ -24,6 +24,7 @@ class _Inventory:
         self.endpoints = {}
         self.checked_paths = frozenset()
         self.edge_hashes = {}
+        self.plans = {}
         self.relations = {}
         self.jobs = jobs
 
@@ -63,6 +64,19 @@ def inventory(model, jobs):
 
 def current_inventory():
     return _CURRENT.get()
+
+
+def read_plan(raw, *, path, id_prefix=None):
+    """Rebind only an exact, twice-observed native carrier in live validation."""
+    from ..storage.plan_markdown import parse_plan
+    active = _CURRENT.get()
+    if active is not None and type(path) is str and type(raw) is bytes:
+        entry = active.plans.get(path)
+        if entry is not None:
+            prefix, source = entry
+            if source.source_bytes == raw and (id_prefix is None or id_prefix == prefix):
+                return deepcopy(source)
+    return parse_plan(raw, path=path, id_prefix=id_prefix)
 
 
 def read_native(document):

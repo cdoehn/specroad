@@ -5,7 +5,7 @@ Hashes bind bytes, not authorship. These values confer no write authority.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 import re
 from typing import Callable
@@ -59,6 +59,32 @@ def _pointers(values):
     return tuple(result)
 
 
+class _ApprovalSources:
+    """One immutable manifest for all candidates of this exact native model."""
+
+    def __init__(self, documents, bindings=None):
+        if type(documents) not in (tuple, list) or not documents or any(type(d) is not ModelDocument for d in documents):
+            raise ModelError('approval_documents_required')
+        if len({d.path for d in documents}) != len(documents):
+            raise ModelError('approval_duplicate_source')
+        self.documents = tuple(sorted(documents, key=lambda d: d.path))
+        digests = ({d.path: sha256(d.content).hexdigest() for d in self.documents}
+                   if bindings is None else {b['path']: b['sha256'] for b in bindings})
+        self.encoded = canonical_json_bytes([{'path': d.path, 'sha256': digests[d.path]}
+                                             for d in self.documents])
+
+    def context(self, requirement_id, *, profile, configuration, mode, quality_fields=(),
+                interface_fields=(), candidate=None):
+        result = object.__new__(ApprovalContext)
+        _text(requirement_id)
+        result._initialize(requirement_id, self, profile, configuration, mode,
+                           quality_fields, interface_fields, candidate)
+        return result
+
+
+_VERSION_TAIL = b',"version":' + canonical_json_bytes(APPROVAL_VERSION) + b'}'
+
+
 @dataclass(frozen=True, init=False)
 class ApprovalContext:
     """Exact loaded candidate/model, selected profile, configuration and projections.
@@ -71,15 +97,18 @@ class ApprovalContext:
     requirement_id: str
     profile: EffectiveProfile | None
     input_sha256: str
-    _encoded: bytes
+    _header: bytes
+    _sources: bytes
+    _candidate: bytes | None = field(compare=False, repr=False)
 
     def __init__(self, requirement_id, documents, *, profile=None, configuration=None,
                  quality_fields=(), interface_fields=(), mode='transition'):
         _text(requirement_id)
-        if type(documents) not in (tuple, list) or not documents or any(type(d) is not ModelDocument for d in documents):
-            raise ModelError('approval_documents_required')
-        if len({d.path for d in documents}) != len(documents):
-            raise ModelError('approval_duplicate_source')
+        self._initialize(requirement_id, _ApprovalSources(documents), profile, configuration,
+                         mode, quality_fields, interface_fields, None)
+
+    def _initialize(self, requirement_id, sources, profile, configuration, mode,
+                    quality_fields, interface_fields, candidate):
         if profile is not None and type(profile) is not EffectiveProfile:
             raise ModelError('approval_effective_profile_required')
         if configuration is not None and type(configuration) is not dict:
@@ -94,21 +123,35 @@ class ApprovalContext:
         interface = _pointers(interface_fields)
         if len(interface) not in (0, 1, 2):
             raise ModelError('approval_interface_projection_invalid')
-        documents = tuple(sorted(documents, key=lambda d:d.path))
-        value = {'version':APPROVAL_VERSION, 'requirement_id':requirement_id, 'mode':mode,
-            'sources':[{'path':d.path, 'sha256':sha256(d.content).hexdigest()} for d in documents],
-            'profile':None if profile is None else profile.binding(), 'configuration':configuration,
-            'quality_fields':[list(row) for row in rows], 'interface_fields':list(interface)}
-        raw = canonical_json_bytes(value)
-        for name, item in (('documents', documents), ('requirement_id', requirement_id),
-                           ('profile', profile), ('_encoded',raw), ('input_sha256',sha256(raw).hexdigest())):
+        # In this closed v1 object all candidate fields sort before sources
+        # and version. Stream exactly the same JCS bytes without copying the
+        # whole manifest into every retained review context.
+        header = canonical_json_bytes({'requirement_id': requirement_id, 'mode': mode,
+            'profile': None if profile is None else profile.binding(), 'configuration': configuration,
+            'quality_fields': [list(row) for row in rows], 'interface_fields': list(interface)})
+        digest = sha256(header[:-1] + b',"sources":')
+        digest.update(sources.encoded)
+        digest.update(_VERSION_TAIL)
+        for name, item in (('documents', sources.documents), ('requirement_id', requirement_id),
+                           ('profile', profile), ('_header', header), ('_sources', sources.encoded),
+                           ('_candidate', candidate), ('input_sha256', digest.hexdigest())):
             object.__setattr__(self, name, item)
+
+    @property
+    def _encoded(self):
+        return self._header[:-1] + b',"sources":' + self._sources + _VERSION_TAIL
+
+    @property
+    def _fields(self):
+        return parse_json_object(self._header)
 
     @property
     def data(self):
         return parse_json_object(self._encoded)
 
     def requirement(self):
+        if self._candidate is not None:
+            return parse_json_object(self._candidate)
         values = [parse_json_object(d.content, path=d.path) for d in self.documents]
         matches = [value for value in values if value.get('id') == self.requirement_id]
         if len(matches) != 1 or matches[0].get('artifact_type') != 'requirement':

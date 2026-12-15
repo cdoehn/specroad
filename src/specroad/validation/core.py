@@ -16,6 +16,7 @@ from ..profiles.composition_values import EffectiveProfile
 from ..storage.json_syntax import parse_json_object
 from ..graph.relations import SourceRelations
 from ..graph.references import RelationReferences
+from ..graph.indices import RelationIndex
 from ..graph.hierarchies import validate_hierarchies
 from ..graph.symmetry import require_canonical_relations
 from ..graph.relation_obligations import RelationObligations
@@ -351,7 +352,15 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             field_errors.extend({**d, "artifact_id": identity, "path": record.path} for d in diagnostics)
         stage("profiles", field_errors, ids=checked)
     rules = () if profile is None else profile.minimum_relation_rules()
-    obligations = RelationObligations(records, profile_rules=rules, partial=partial)
+    resolved = None
+    if partial is None and legacy is None:
+        adjacency = RelationIndex(references)
+        obligations = RelationObligations._from_index(records, adjacency, rules)
+        if resources is not None:
+            from ._formal_batch import ResolvedInputs
+            resolved = ResolvedInputs(adjacency, obligations, rules, bindings)
+    else:
+        obligations = RelationObligations(records, profile_rules=rules, partial=partial)
     stage("minimum_relations", [d for d in obligations.diagnostics if d["artifact_id"] in visited], ids=checked)
     # The local schema already checked maturity, revision/actor/time value types
     # and special-state couplings. It did NOT verify historical authorization.
@@ -359,7 +368,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     if resources is not None:
         findings, formal_ids = formal_findings(documents, records, checked, profile, resources,
             configuration=None if configuration is None else configuration.data,
-            approval_contexts=approval_contexts)
+            approval_contexts=approval_contexts, _resolved=resolved)
         stage("approval_formal", findings, ids=formal_ids,
               status=None if formal_ids else "not_applicable")
     for name in names:

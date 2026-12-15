@@ -32393,6 +32393,25 @@
     "tests/test_validation_work.py::test_reject_incomplete_or_reassigned_work_even_with_new_outer_receipt[wrong-id]",
     "tests/test_validation_work.py::test_relation_reader_keeps_original_bytes_and_owns_nested_fields",
     "tests/test_validation_work.py::test_review_reuses_bound_fields_and_hashes_but_rechecks_changed_bytes",
-    "tests/test_validation_work.py::test_rule_program_shared_with_independent_evaluations_and_findings"
+    "tests/test_validation_work.py::test_rule_program_shared_with_independent_evaluations_and_findings",
+    "tests/test_validation_phases.py::test_approval_source_order_and_canonical_bytes_across_candidates",
+    "tests/test_validation_phases.py::test_approval_specialist_rechecks_services_and_never_grants_a_transition",
+    "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[full]",
+    "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[selected]",
+    "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate",
+    "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]",
+    "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[quality]",
+    "tests/test_validation_phases.py::test_language_membership_and_comparison_are_reconciled_across_workers",
+    "tests/test_validation_phases.py::test_language_rejects_resealed_changed_comparison",
+    "tests/test_validation_phases.py::test_plan_bad_signature_discards_both_groups_and_reparses_in_order",
+    "tests/test_validation_phases.py::test_plan_projections_do_not_enter_native_approval_bindings_or_minima",
+    "tests/test_validation_phases.py::test_plan_workers_preserve_all_offsets_and_never_own_a_changed_file",
+    "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[failed]",
+    "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[launch]",
+    "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[status]",
+    "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[switched]",
+    "tests/test_validation_phases.py::test_rule_and_formal_faults_discard_all_worker_observations[truncated]",
+    "tests/test_validation_phases.py::test_rule_and_formal_real_workers_preserve_graph_bindings_and_failure_order",
+    "tests/test_validation_phases.py::test_rule_and_formal_small_phases_and_serial_mode_never_spawn"
   ]
 }

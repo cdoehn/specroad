@@ -7,6 +7,7 @@ import sys
 from typing import NamedTuple
 
 from ..graph._review_projection import content_hash, context_projection
+from ..languages._container_projection import active_requirement
 from ..model.canonical import canonical_json_sha256
 from ..model.manifest_resources import artifact_entry
 from ..runtime._local_jobs import interpreter, partitions, weighted_groups
@@ -32,6 +33,7 @@ class _Observation(NamedTuple):
     prose: bool
     entry: dict
     context: str | None
+    declaration: tuple | None
     targets: tuple
     relation_hashes: tuple
     links_sha256: str
@@ -84,9 +86,12 @@ def _inspect(request):
         # at their original stages, with the actual scope and diagnostic policy.
         _, findings = observe_profile_fields(merge, data)
         language = 'absent'
+        declaration = None
         if registry is not None and 'language' in data:
             result = evaluate_language(data['language'], policy=policy, registry=registry)
             language = 'repeat' if result['diagnostics'] else 'clean'
+            if active_requirement(data):
+                declaration = (data['language'], result['assessment'].get('canonical'), result['comparison_key'])
         prose = data['artifact_type'] == 'content_block' and data['block_kind'] in ('prose', 'admonition')
         if prose:
             parse_prose(ContentBlock(document.content, path=path))
@@ -94,7 +99,7 @@ def _inspect(request):
         targets = tuple(_declared_targets(data))
         hashes = tuple((edge['relation_id'], content_hash(edge)) for edge in data['relations'])
         completed.append(_Observation(path, source.identity.id, digest, 'repeat' if findings else 'clean',
-                                      language, prose, artifact_entry(data), context, targets, hashes,
+                                      language, prose, artifact_entry(data), context, declaration, targets, hashes,
                                       _link_binding(path, digest, targets, hashes)))
     return _receipt(request, completed)
 
@@ -120,7 +125,7 @@ def _partition(model, documents, values, endpoints=frozenset()):
     for doc, row in zip(documents, rows):
         if type(row) is not list or len(row) != len(_Observation._fields):
             return None
-        path, identity, checksum, fields, language, prose, entry, context, targets, hashes, binding = row
+        path, identity, checksum, fields, language, prose, entry, context, declaration, targets, hashes, binding = row
         data = values[doc.path]
         expected = data['artifact_type'] == 'content_block' and data.get('block_kind') in ('prose', 'admonition')
         languages = ('clean', 'repeat') if registry is not None and 'language' in data else ('absent',)
@@ -137,6 +142,13 @@ def _partition(model, documents, values, endpoints=frozenset()):
                 return None
         elif context is not None:
             return None
+        if registry is not None and active_requirement(data):
+            if (type(declaration) is not list or len(declaration) != 3 or declaration[0] != data['language']
+                    or any(v is not None and type(v) is not str for v in declaration[1:])):
+                return None
+            declaration = tuple(declaration)
+        elif declaration is not None:
+            return None
         if (type(targets) is not list or type(hashes) is not list
                 or binding != _link_binding(path, checksum, targets, hashes)
                 or len(hashes) != len(data['relations'])):
@@ -151,7 +163,7 @@ def _partition(model, documents, values, endpoints=frozenset()):
                     or (item[2] is not None and type(item[2]) is not str)):
                 return None
         confirmed.append(_Observation(path, identity, checksum, fields, language, prose, entry,
-                                      context, tuple(map(tuple, targets)), tuple(map(tuple, hashes)), binding))
+                                      context, declaration, tuple(map(tuple, targets)), tuple(map(tuple, hashes)), binding))
     return confirmed
 
 

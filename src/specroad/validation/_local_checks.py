@@ -21,6 +21,9 @@ def local_checks(jobs, model):
     try:
         with inventory(model, jobs) as active:
             if active is not None and jobs > 1:
+                if len(model.plan_sources) > 1:
+                    from ._plan_jobs import prepare_plans
+                    prepare_plans(active, model)
                 _prepare(model, active)
             yield
     finally:
@@ -39,6 +42,7 @@ class _Checked:
     clean_languages: frozenset
     prose: frozenset
     targets: dict
+    declarations: dict
 
     def bindings(self, documents):
         # The physical Markdown plan sources retain their separate native path.
@@ -60,7 +64,7 @@ def _prepare(model, active):
     native = tuple(active.by_path[d.path] for d in model.documents)
     values = {r.path: r.data for r in native}
     rows = inspect_documents(model, values, workers)
-    if rows is None:
+    if rows is None or not _confirmed_declarations(model, rows):
         active.jobs = 1
         return
     active.accept(rows)
@@ -71,7 +75,31 @@ def _prepare(model, active):
         frozenset(row.identity for row in rows if row.fields == 'clean'),
         frozenset(row.identity for row in rows if row.language == 'clean'),
         frozenset(row.path for row in rows if row.prose),
-        {row.path: row.targets for row in rows}))
+        {row.path: row.targets for row in rows},
+        {row.identity: (*row.declaration, row.language == 'clean')
+         for row in rows if row.declaration is not None}))
+
+
+def _confirmed_declarations(model, rows):
+    """Reconcile normalization once per distinct active language, across workers."""
+    from ..languages.policy import evaluate_language
+    from ..model.language_policy import LanguagePolicy
+    registry = model.language_registry
+    if registry is None:
+        return True
+    policy = LanguagePolicy(model.configuration.data.get('language_policy', {}))
+    expected = {}
+    for row in rows:
+        if row.declaration is None:
+            continue
+        tag, canonical, comparison = row.declaration
+        if tag not in expected:
+            result = evaluate_language(tag, policy=policy, registry=registry)
+            expected[tag] = (result['assessment'].get('canonical'), result['comparison_key'],
+                             'repeat' if result['diagnostics'] else 'clean')
+        if (canonical, comparison, row.language) != expected[tag]:
+            return False
+    return True
 
 
 def matching(documents, profile, resources):

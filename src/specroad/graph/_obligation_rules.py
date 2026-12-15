@@ -77,8 +77,12 @@ class MinimumRelationRule:
     def applies_to(self, source):
         if type(source) is not SourceRelations:
             raise ModelError("source_relations_required")
-        return (source.identity.artifact_type in self.artifact_types
-                and (not self.maturities or source.data["maturity"] in self.maturities))
+        kind = source.identity.artifact_type
+        return self._matches(kind, source.data["maturity"]
+                             if self.maturities and kind in self.artifact_types else None)
+
+    def _matches(self, kind, maturity):
+        return kind in self.artifact_types and (not self.maturities or maturity in self.maturities)
 
 
 def _profile_rules(value):

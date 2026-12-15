@@ -1,8 +1,8 @@
 """Native specialist checks over the exact owned project model."""
 from ..graph.review_status import RelationReviewStatuses
 from ..graph.relation_obligations import RelationObligations
-from ..validation.approval import assess_requirement_approval
-from ..validation.approval_values import ApprovalContext
+from ..validation.approval import _assess
+from ..validation.approval_values import _ApprovalSources
 from .services import RequirementReviewInputs
 from ._inputs import ProjectInputs
 from .errors import MissingInputProvider, require
@@ -17,8 +17,11 @@ def _provider(services, name, *, path=None, reason=None):
 
 def approval_checks(project, services):
     """Rebind every current human review to the complete original stored model."""
+    from ..validation._formal_batch import prepare
+    from ..validation._inventory import current_inventory
     model = project.model
     results = {}
+    sources = batch = None
     for artifact in project.state.values():
         if artifact['artifact_type'] != 'requirement' or artifact['maturity'] != 'approved':
             continue
@@ -27,13 +30,18 @@ def approval_checks(project, services):
         inputs = review(model.snapshot(), identity)
         require(type(inputs) is RequirementReviewInputs,
                 'restore_native_approval_inputs_required', path=identity)
-        supplied = inputs.context.data
-        context = ApprovalContext(identity, model.documents, profile=model.profile,
+        if sources is None:
+            sources = _ApprovalSources(model.documents)
+            if model.legacy_manifest is None and current_inventory() is not None:
+                batch = prepare(model.documents, project.records, model.profile)
+        supplied = inputs.context._fields
+        context = sources.context(identity, profile=model.profile,
+            candidate=None if batch is None else batch.records[identity].source_bytes,
             configuration=model.configuration.data, mode='stored',
             quality_fields=supplied['quality_fields'], interface_fields=supplied['interface_fields'])
         require(inputs.context.input_sha256 == context.input_sha256,
                 'restore_approval_context_changed', path=identity, exit_code=6)
-        assessment = assess_requirement_approval(context, review=inputs.review,
+        assessment = _assess(context, batch=batch, review=inputs.review,
             verifier=inputs.verifier, prerequisites=inputs.prerequisites)
         if not assessment.data['requirements_satisfied']:
             findings = assessment.data['findings']

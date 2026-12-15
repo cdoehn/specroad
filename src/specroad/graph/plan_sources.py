@@ -6,7 +6,7 @@ their stored relation identities; they are never copied into source metadata.
 from ..model.canonical import canonical_json_bytes
 from ..model.errors import ModelError
 from ..model.plan_inventory import PlanProjectionInventory
-from ..storage.plan_markdown import PlanSource, parse_plan
+from ..storage.plan_markdown import PlanSource
 from .relation_values import SourceRelations, Relation
 from ._plan_dependencies import _children, _references
 
@@ -14,7 +14,10 @@ from ._plan_dependencies import _children, _references
 def own_sources(sources):
     if type(sources) not in (list, tuple) or any(type(s) is not PlanSource or type(s.path) is not str for s in sources):
         raise ModelError('plan_sources_required')
-    owned = tuple(parse_plan(s.source_bytes, path=s.path) for s in sources)
+    if not sources:
+        return ()
+    from ..validation._inventory import read_plan
+    owned = tuple(read_plan(s.source_bytes, path=s.path) for s in sources)
     paths = [s.path for s in owned]
     if len(set(p.casefold() for p in paths)) != len(paths):
         raise ModelError('duplicate_plan_source')

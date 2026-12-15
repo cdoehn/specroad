@@ -105,7 +105,11 @@ NOTES = {
                  "They also prepare file and canonical hashes, manifest entries and review contexts. "
                  "Workers collect field references and hash relations. The main process resolves targets. "
                  "From 2,048 eligible relations, workers can compare review hashes. "
-                 "Evidence checks use a separate phase. Scope and diagnostics stay the same. "
+                 "Workers also prepare active language tags, parse independent Markdown plans, "
+                 "evaluate independent SRX rules and check individual requirements for formal approval. "
+                 "The main process checks language mixing, links and review bindings. "
+                 "Evidence checks use a separate phase. Unconfirmed phases run serially. "
+                 "Scope and diagnostics stay the same. "
                  "No recorded tests are executed."),
     "work": ("Keep the complete checkpoint and sealed inputs outside the project. Exit 8 supplies a next "
              "action. A resume may return another checkpoint. Preserve every result reference, byte count and hash. "

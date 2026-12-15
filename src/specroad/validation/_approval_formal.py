@@ -31,6 +31,10 @@ def _numeric(value):
     return type(value) in (int,float) and (type(value) is int or math.isfinite(value))
 
 
+def _source_issue(context, error, path):
+    return _finding(context, error.reason, code='SRV002', pointer=error.pointer or '', path=path)
+
+
 def _formal(context):
     issues, records, index = [], [], {}
     candidate = None
@@ -54,7 +58,7 @@ def _formal(context):
             if record.identity.id in index: raise ModelError('duplicate_artifact_id',pointer='/id')
             records.append(record);index[record.identity.id]=record
         except ModelError as error:
-            issues.append(_finding(context,error.reason,code='SRV002',pointer=error.pointer or '',path=document.path))
+            issues.append(_source_issue(context, error, document.path))
     if candidate is None:
         issues.append(_finding(context,'approval_requirement_missing_or_ambiguous'))
         return issues
@@ -67,14 +71,28 @@ def _formal(context):
         # Core always requires origin and verified_by; a permissive profile or a
         # verification-plan waiver cannot remove these structural obligations.
         obligations=RelationObligations(records, profile_rules=() if context.profile is None else context.profile.minimum_relation_rules())
-        for check in obligations.checks:
-            if check.artifact_id==context.requirement_id and not check.satisfied and check.severity=='error':
-                code=('SRV031' if check.rule_id=='core:requirement-origin' else 'SRV032'
-                      if check.rule_id=='core:requirement-verification' else 'SRV030')
-                issues.append(_finding(context,check.rule_id,code=code,pointer='/relations'))
+        issues.extend(_obligation_issues(context, obligations.checks))
     except ModelError as error:
         issues.append(_finding(context,error.reason,code='SRV021',pointer=error.pointer or '',path=error.path))
     projected=index[context.requirement_id].data
+    issues.extend(_field_issues(context, candidate, projected))
+    issues.extend(_linked_issues(context, candidate, projected, index))
+    issues.extend(_quality_issues(context, candidate))
+    return issues
+
+
+def _obligation_issues(context, checks):
+    issues = []
+    for check in checks:
+        if check.artifact_id==context.requirement_id and not check.satisfied and check.severity=='error':
+            code=('SRV031' if check.rule_id=='core:requirement-origin' else 'SRV032'
+                  if check.rule_id=='core:requirement-verification' else 'SRV030')
+            issues.append(_finding(context,check.rule_id,code=code,pointer='/relations'))
+    return issues
+
+
+def _field_issues(context, candidate, projected):
+    issues = []
     if context.profile is None:
         issues.append(_finding(context,'approval_profile_unavailable',code='APPROVAL_UNAVAILABLE'))
     else:
@@ -106,18 +124,14 @@ def _formal(context):
                 finding=_finding(context,'approval_open_placeholder',code='SRV033',pointer=item['pointer'])
                 finding['diagnostic']['location']['character_offset']=item['start']
                 issues.append(finding)
-    # The current semantic service must still validate configuration and oracles,
-    # but an explicitly incompatible local subject list is already observable.
-    for relation in projected['relations']:
-        if relation['type']=='verified_by':
-            target=index.get(relation['target'])
-            if (target is not None and target.identity.artifact_type=='verification'
-                    and context.requirement_id not in target.data['subjects']):
-                issues.append(_finding(context,'approval_verification_subject_mismatch',code='SRV032',
-                                       pointer='/relations'))
-    kind=candidate['requirement_kind']
+    return issues
+
+
+def _quality_issues(context, candidate):
+    issues = []
+    kind = candidate['requirement_kind']
     if kind=='quality':
-        rows=context.data['quality_fields']
+        rows=context._fields['quality_fields']
         if not rows: issues.append(_finding(context,'approval_quality_projection_missing',pointer='/thresholds'))
         for row in rows:
             values=[_read(candidate,p) for p in row]
@@ -130,8 +144,23 @@ def _formal(context):
                 if not valid: issues.append(_finding(context,('approval_quality_property_missing',
                     'approval_quality_method_missing','approval_quality_comparison_invalid',
                     'approval_quality_target_invalid')[i],pointer=row[i]))
+    return issues
+
+
+def _linked_issues(context, candidate, projected, index, read=lambda record: record.data):
+    issues = []
+    # The current semantic service must still validate configuration and oracles,
+    # but an explicitly incompatible local subject list is already observable.
+    for relation in projected['relations']:
+        if relation['type']=='verified_by':
+            target=index.get(relation['target'])
+            if (target is not None and target.identity.artifact_type=='verification'
+                    and context.requirement_id not in read(target)['subjects']):
+                issues.append(_finding(context,'approval_verification_subject_mismatch',code='SRV032',
+                                       pointer='/relations'))
+    kind=candidate['requirement_kind']
     if kind=='interface':
-        fields=context.data['interface_fields']
+        fields=context._fields['interface_fields']
         if not fields: issues.append(_finding(context,'approval_interface_boundary_missing',pointer='/scope'))
         values=[_read(candidate,p) for p in fields]
         targets=[]
@@ -144,7 +173,7 @@ def _formal(context):
                 targets.append(record.identity.id)
                 if record.identity.artifact_type=='interface':
                     for key in ('source_component','target_component'):
-                        target=index.get(record.data[key])
+                        target=index.get(read(record)[key])
                         if target is None or target.identity.artifact_type!='component':
                             issues.append(_finding(context,'approval_interface_endpoint_missing',code='SRV020',pointer=p))
     return issues

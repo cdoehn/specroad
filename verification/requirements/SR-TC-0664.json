@@ -96,18 +96,21 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Resolve project or contains/artifact_ref presentation membership; evaluate only declared requirement languages."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0664",
   "test_ids": [
-    "tests/test_container_languages.py::test_project_membership_excludes_only_historical_requirements",
-    "tests/test_container_languages.py::test_presentation_uses_references_not_trace_closure",
     "tests/test_container_languages.py::test_duplicate_rendered_reference_counts_once",
+    "tests/test_container_languages.py::test_presentation_uses_references_not_trace_closure",
+    "tests/test_container_languages.py::test_project_membership_excludes_only_historical_requirements",
     "tests/test_container_languages_right.py::test_each_inclusion_path_gets_own_query_result",
+    "tests/test_container_languages_right.py::test_query_result_not_cut_at_display_limit",
     "tests/test_container_languages_right.py::test_scope_uses_explicit_applicability_not_hidden_defaults",
-    "tests/test_container_languages_right.py::test_query_result_not_cut_at_display_limit"
+    "tests/test_validation_phases.py::test_language_membership_and_comparison_are_reconciled_across_workers",
+    "tests/test_validation_phases.py::test_language_rejects_resealed_changed_comparison",
+    "tests/test_validation_phases.py::test_rule_and_formal_real_workers_preserve_graph_bindings_and_failure_order"
   ]
 }

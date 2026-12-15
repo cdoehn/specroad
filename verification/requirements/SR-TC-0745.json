@@ -46,7 +46,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "50b41bbd445bbae50a7931a7703a91b9ece6385e3555dff9e35ce3a8c171489e",
+  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
   "steps": [
     "Run the bound parser/source/edit behavior oracles in the separate native Apply gate; compare exact bytes, structures, hashes, diagnostics and absence of writes."
   ],
@@ -116,6 +116,9 @@
     "tests/test_plan_markdown_right.py::test_native_scan_cursor_roundtrips_json_with_open_code_and_unicode_spans[list-tildes]",
     "tests/test_plan_markdown_right.py::test_nested_examples_and_inline_comments_do_not_change_parent_stack",
     "tests/test_plan_markdown_right.py::test_new_optional_metadata_only_inserts_tokens_and_never_manufactures_proof",
-    "tests/test_plan_markdown_right.py::test_unicode_offsets_are_bytes_and_columns_are_characters"
+    "tests/test_plan_markdown_right.py::test_unicode_offsets_are_bytes_and_columns_are_characters",
+    "tests/test_validation_phases.py::test_plan_bad_signature_discards_both_groups_and_reparses_in_order",
+    "tests/test_validation_phases.py::test_plan_projections_do_not_enter_native_approval_bindings_or_minima",
+    "tests/test_validation_phases.py::test_plan_workers_preserve_all_offsets_and_never_own_a_changed_file"
   ]
 }
