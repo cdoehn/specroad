@@ -13,6 +13,31 @@ Der Graph enthält strukturelle Beziehungen, Verweise aus Artefaktfeldern und di
 
 Für eine globale Deklaration beträgt der Speicheraufwand bei **N** Modell-IDs und **S** Ausgangs-IDs **O(N + S)**. Es gibt eine Folge der Ziel-IDs und eine Folge der Ausgangs-IDs. Das kartesische Produkt wird beim produktiven Validieren und Linten nicht materialisiert. Wer die Kompatibilitätseigenschaft `by_artifact` ausdrücklich ausliest, fordert damit die vollständige Tabelle an. Bei individuellen Deklarationen hängt deren eigene Größe weiterhin von der Zahl tatsächlich gemeldeter Ziele ab.
 
+## Indizes innerhalb eines Prüflaufs
+
+Bei der Paketauswahl genügt eine Dateizuordnung des geladenen Modells. Die
+Reihenfolge der beobachteten Pfade und die erneute Prüfung aller Quellen
+bleiben erhalten. Die Projektqualifikation liest den geordneten Bestand einmal
+für die Auswahl der Fachprüfungen. Markdown-Projektionen gehören zum Modell,
+aber nur physische JSON-Dokumente zur Zuordnung der Nachweisquellen. Migrierte
+Originale behalten ihre eigene Prüfung. Externe Beobachtungen und Freigaben
+werden bei jedem Aufruf neu erhoben.
+
+Der Prüfkern ordnet die Artefakte vor der Ermittlung des Prüfumfangs allen
+zutreffenden Prüfungen zu. Auch Prüfungen ohne registrierten Anbieter bekommen
+eine Zuordnung, damit fehlende Dienste sichtbar bleiben. Die Abhängigkeiten
+beziehen sich auf den gesamten Bestand. Erst für die Ausführung wird die
+geordnete Zuordnung auf die erreichten IDs eingeschränkt. Bei der formalen
+Anforderungsprüfung entscheidet die ID-Menge nur über die Zugehörigkeit.
+
+Ein gemeinsamer Index bildet IDs auf die Originalbytes ab. Jeder Aufruf von
+`GateContext.artifact` liefert eine unabhängige Kopie. Relationstyp, Ziel,
+Identität und Schlüssel stammen aus der Feldprüfung derselben Relation.
+`Relation.data` liefert weiterhin frische Werte einschließlich aller Erweiterungen.
+Die Vergleichstests in `tests/test_validation_indexes.py` verwenden die
+bisherigen Suchschleifen auf kleinen Modellen und vergleichen auch die
+vollständige JSON-Ausgabe und den Exitcode.
+
 ## Wiederverwendung bei der Nachweisprüfung
 
 Bei der Nachweisprüfung können mehrere Nachweise dieselbe Anforderung, denselben Test oder denselben Verifikationsvertrag betreffen. Innerhalb eines geladenen Modellstands berechnet SpecRoad den `VerificationContext` beim ersten Zugriff auf das jeweilige Prüfobjekt. Jeder Nachweis durchläuft mit seinen eigenen Originalbytes, seiner Konfigurationsbindung und jedem passenden aufgezeichneten Vertrag die Aktualitätsprüfung. Ein weiterer Aufruf berechnet die Kontexte aus den dann geladenen Originalbytes.

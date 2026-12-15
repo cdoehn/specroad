@@ -22,7 +22,7 @@ from ..graph.relation_obligations import RelationObligations
 from .values import (
     VALIDATION_VERSION, HOOK_NAMES, ModelDocument, ModelGate, GateContext,
     GateDependencies, GateResult, ValidationReport, _sequence, _ids, _diagnostics,
-    _document_bindings,
+    _document_bindings, _GateSources,
 )
 from ._model_checks import _issue, _applies, _foreign_edges, _reference_issues, check_document
 from ._local_checks import matching
@@ -63,6 +63,18 @@ def _structural_inputs(documents, plan_sources, projected_records, legacy_record
     identified = [{"path": d.path, "artifact_id": v["id"]} for d, v in parsed
                   if type(v.get("id")) is str and v["id"]]
     return identified, records, errors, schema_errors
+
+
+def _gate_subjects(sources, names, applies):
+    """Classify each ordered source once, including hooks without a provider."""
+    groups = {name: [] for name in names if not name.startswith("extension:")}
+    for record in sources.records:
+        value = record.data
+        for name, ids in groups.items():
+            if applies(name, value):
+                ids.append(record.identity.id)
+    # All extensions cover every ID (including legacy originals). Share that tuple.
+    return {name: tuple(groups[name]) if name in groups else sources.ids for name in names}
 
 
 def validate_model(documents, *, profile=None, selected_ids=None, gates=(), resources=None,
@@ -301,12 +313,15 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         scope.add_edge(source, target)
     # Discovery examines all applicable sources to avoid losing dependencies
     # arriving from an outside artifact. The result must be explicitly complete.
+    sources = _GateSources(records)
+    names = sorted(set(HOOK_NAMES) | set(gate_index))
+    applicable = _gate_subjects(sources, names, applies)
     dependency_errors = []
     for gate in sorted(gates, key=lambda g:g.gate_id):
-        subjects = tuple(r.identity.id for r in records if applies(gate.gate_id, r.data))
+        subjects = applicable[gate.gate_id]
         if not subjects:
             continue
-        context = GateContext._create(records, documents, profile, subjects, gate, "dependencies", basis,
+        context = GateContext._create(sources, documents, profile, subjects, gate, "dependencies", basis,
                                       configuration=None if configuration is None else configuration.data, legacy=legacy)
         try:
             observation = gate.dependencies(context)
@@ -345,9 +360,10 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             approval_contexts=approval_contexts)
         stage("approval_formal", findings, ids=formal_ids,
               status=None if formal_ids else "not_applicable")
-    names = sorted(set(HOOK_NAMES) | set(gate_index))
     for name in names:
-        subjects = tuple(identity for identity in checked if applies(name, index[identity].data))
+        subjects = applicable[name]
+        if len(visited) != len(index):
+            subjects = tuple(identity for identity in subjects if identity in visited)
         if not subjects:
             stage(name, status="not_applicable")
             continue
@@ -356,7 +372,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             stage(name, [{"reason":"validation_required_gate_unavailable", "severity":"error", "gate_id":name}],
                   status="unavailable", ids=subjects)
             continue
-        context = GateContext._create(records, documents, profile, subjects, gate, "check", basis,
+        context = GateContext._create(sources, documents, profile, subjects, gate, "check", basis,
                                       configuration=None if configuration is None else configuration.data, legacy=legacy)
         try:
             outcome = gate.check(context)

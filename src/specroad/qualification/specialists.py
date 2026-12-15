@@ -1,11 +1,10 @@
 """Native specialist checks over the exact owned project model."""
-from ..graph.relations import SourceRelations
 from ..graph.review_status import RelationReviewStatuses
 from ..graph.relation_obligations import RelationObligations
 from ..validation.approval import assess_requirement_approval
 from ..validation.approval_values import ApprovalContext
 from .services import RequirementReviewInputs
-from ..storage.json_syntax import parse_json_object
+from ._inputs import ProjectInputs
 from .errors import MissingInputProvider, require
 
 
@@ -16,10 +15,11 @@ def _provider(services, name, *, path=None, reason=None):
     return provider
 
 
-def approval_checks(model, services):
+def approval_checks(project, services):
     """Rebind every current human review to the complete original stored model."""
+    model = project.model
     results = {}
-    for artifact in model.artifacts:
+    for artifact in project.state.values():
         if artifact['artifact_type'] != 'requirement' or artifact['maturity'] != 'approved':
             continue
         identity = artifact['id']
@@ -44,12 +44,15 @@ def approval_checks(model, services):
 
 
 def review_checks(model):
+    return _review_checks(ProjectInputs(model))
+
+
+def _review_checks(project):
     """Keep historic negative/stale records; never turn them into approval."""
-    from ..migration.model_inputs import records as model_records
-    records = model_records(model)
+    model, records = project.model, project.records
     statuses = RelationReviewStatuses(records, force_provenance=model.force_provenance)
     by_relation = {s.relation_id: s for s in statuses.statuses}
-    approved = {a['id'] for a in model.artifacts if a['maturity'] == 'approved'
+    approved = {a['id'] for a in project.state.values() if a['maturity'] == 'approved'
                 and a.get('schema_version') == '0.2.0'}
     obligations = RelationObligations(records, profile_rules=model.profile.minimum_relation_rules())
     for check in obligations.checks:
@@ -60,14 +63,11 @@ def review_checks(model):
     return statuses
 
 
-def proposal_checks(model, services):
+def proposal_checks(project, services):
     from ..proposals import ProposalOriginal, ProposalInputs, assess_proposal
-    from ..storage.json_syntax import parse_json_object
+    model = project.model
     results = {}
-    for document in model.documents:
-        from ..migration.model_inputs import is_original
-        if is_original(model, document) or parse_json_object(document.content)['artifact_type'] != 'proposal':
-            continue
+    for document in project.native_documents('proposal'):
         original = ProposalOriginal(document.content, path=document.path)
         originals = _provider(services, 'proposal_inputs', path=document.path,
                               reason='restore_proposal_original_contexts_required')
@@ -82,7 +82,7 @@ def configuration_checks(model):
     from ..configurations.applicability import evaluate_applicability
     from ..migration.model_inputs import records as model_records
     records = model_records(model)
-    configurations = [a['id'] for a in model.artifacts if a['artifact_type'] == 'configuration']
+    configurations = [r.identity.id for r in records if r.identity.artifact_type == 'configuration']
     for identity in configurations:
         value = evaluate_configuration(records, identity).data
         require(not value['inconsistent_dependencies'], 'configuration_dependency_excluded', path=identity)
@@ -93,24 +93,24 @@ def configuration_checks(model):
             evaluate_applicability(record)
 
 
-def task_gate(model, services):
+def task_gate(project, services):
     from ..planning.task_implementation import task_done_read_gate
     if not any(a['artifact_type'] == 'task' and a['implementation_status'] == 'implemented'
-               for a in model.artifacts):
+               for a in project.state.values()):
         return ()
+    model = project.model
     task_done = _provider(services, 'task_done')
     return (task_done_read_gate(model, task_done(model.snapshot())),)
 
 
-def external_checks(model, services, subjects, *, refresh_preimage=None):
+def external_checks(project, services, subjects, *, refresh_preimage=None):
     from ..storage.record_artifact import RecordArtifact
     from ..verification.code_reference_state import CodeReferenceState, assess_code_reference
-    from ..migration.model_inputs import is_original
+    model = project.model
     preimage = refresh_preimage.data if type(refresh_preimage) is CodeReferenceState else None
-    documents = {parse_json_object(d.content)['id']: d for d in model.documents if not is_original(model, d)}
     for identity in subjects:
-        document = documents[identity]
-        kind = parse_json_object(document.content)['artifact_type']
+        document = project.native[identity]
+        kind = project.state[identity]['artifact_type']
         if kind == 'source':
             from hashlib import sha256
             record = RecordArtifact(document.content, expected_type='source', path=document.path)

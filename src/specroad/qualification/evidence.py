@@ -3,23 +3,27 @@ from functools import cache
 
 from ..changes._evidence_runs import RecordedRuns
 from ..storage.domain_artifact import DomainArtifact
-from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from ..verification import VerificationContext
 from ..verification._context_contract import prepare_contract
 from ..verification.context import _assess_current
 from ..verification.contracts import VerificationContract, VerificationTest
+from ._inputs import ProjectInputs
 from .errors import require
 
 
 def evidence_assessments(model):
     """Keep ordered, detached reports for callers that publish their contents."""
-    return tuple(_reports(model, jobs=1))
+    return tuple(_reports(ProjectInputs(model), jobs=1))
 
 
 def check_evidence(model, *, jobs):
+    _check_evidence(ProjectInputs(model), jobs=jobs)
+
+
+def _check_evidence(inputs, *, jobs):
     """Validation needs every assessment but does not publish this intermediate list."""
-    for _ in _reports(model, jobs=jobs):
+    for _ in _reports(inputs, jobs=jobs):
         pass
 
 
@@ -34,9 +38,8 @@ def _read_subjects(documents, state):
     return subjects
 
 
-def _reports(model, *, jobs):
-    documents = {parse_json_object(d.content)['id']: d for d in model.documents}
-    state = {a['id']: a for a in model.artifacts}
+def _reports(inputs, *, jobs):
+    model, documents, state = inputs.model, inputs.documents, inputs.state
     # Validate even unreferenced test and contract records before partitioning.
     subjects = _read_subjects(documents, state)
     runs = RecordedRuns(state)

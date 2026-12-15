@@ -115,6 +115,7 @@
     "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
-    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation"
   ]
 }

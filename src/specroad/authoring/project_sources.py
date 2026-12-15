@@ -113,7 +113,8 @@ class AuthoringSources:
         self.identities = IdentityInventory(prefix, {r.identity.id for r in current}, old_ids, set())
         self.relations = RelationInventory({edge.identity.id for r in current for edge in r.relations},
                                           old_relations, set())
-        self.packages = tuple(d for d in self.snapshot.raw if d not in self.model.source_files)
+        source_files = self.model.source_files
+        self.packages = tuple(d for d in self.snapshot.raw if d not in source_files)
         self.verify_current()
 
     def verify_current(self):

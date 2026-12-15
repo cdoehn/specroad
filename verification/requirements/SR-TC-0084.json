@@ -106,6 +106,8 @@
     "test_model_validation_right.ModelValidationRightTests.test_invalid_schema_in_unselected_source_still_blocks",
     "test_model_validation_right.ModelValidationRightTests.test_multiple_parse_failures_are_retained",
     "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
+    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[complete]",
+    "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
     "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs",
     "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source"
   ]

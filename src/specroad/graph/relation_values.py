@@ -1,10 +1,10 @@
 """Immutable, source-bound relation values. No writer or adjacency indices."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from ..model.errors import ModelError
 from ..model.identity_values import ArtifactIdentity, artifact_identity
-from ..model.relation_identity import relation_identity
+from ..model.relation_values import RelationIdentity
 from ..storage.artifact_common import CommonArtifact
 from ..storage.json_reader import parse_json_object
 from ._relation_validation import KEY_FIELDS, _validate_fields
@@ -13,36 +13,28 @@ from ._relation_validation import KEY_FIELDS, _validate_fields
 class Relation:
     source: ArtifactIdentity
     _encoded: bytes
+    identity: RelationIdentity = field(repr=False, hash=False)
+    type: str = field(repr=False, hash=False)
+    target: str = field(repr=False, hash=False)
+    key: tuple = field(repr=False, hash=False)
 
     def __init__(self, source, value):
         if type(source) is not ArtifactIdentity:
             raise ModelError("artifact_identity_required")
-        _validate_fields(value)
+        identity = _validate_fields(value)
         # Validate before encoding: do not run conversion hooks of foreign objects.
         encoded = json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "_encoded", encoded)
+        # Only immutable fields survive here. Nested JSON stays in the owned bytes.
+        object.__setattr__(self, "identity", identity)
+        object.__setattr__(self, "type", value["type"])
+        object.__setattr__(self, "target", value["target"])
+        object.__setattr__(self, "key", (source.id,) + tuple(value[name] for name in KEY_FIELDS))
 
     @property
     def data(self):
         return json.loads(self._encoded)
-
-    @property
-    def identity(self):
-        return relation_identity(self.data)
-
-    @property
-    def type(self):
-        return self.data["type"]
-
-    @property
-    def target(self):
-        return self.data["target"]
-
-    @property
-    def key(self):
-        data = self.data
-        return (self.source.id,) + tuple(data[name] for name in KEY_FIELDS)
 
 
 @dataclass(frozen=True, init=False)

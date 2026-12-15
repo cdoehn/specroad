@@ -32365,6 +32365,18 @@
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[rationale]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[self]",
     "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[source]",
-    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]"
+    "tests/test_validation_reuse.py::test_review_same_id_and_revision_do_not_hide_changes[target]",
+    "tests/test_validation_indexes.py::test_cli_git_empty_and_changed_scope",
+    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[complete]",
+    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[outside_dependencies]",
+    "tests/test_validation_indexes.py::test_formal_diagnostics_and_missing_services_match_original_filters",
+    "tests/test_validation_indexes.py::test_lifecycle_requires_an_incoming_successor[incoming]",
+    "tests/test_validation_indexes.py::test_lifecycle_requires_an_incoming_successor[outgoing]",
+    "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
+    "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[empty]",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[full]",
+    "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[incoming]",
+    "tests/test_validation_indexes.py::test_subject_selection_reads_each_source_once_and_only_reopens_selected_requirements"
   ]
 }

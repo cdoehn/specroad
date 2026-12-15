@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 import re
+from types import MappingProxyType
 from typing import Callable
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
@@ -161,6 +162,16 @@ class ModelGate:
             raise ModelError("validation_trusted_gate_callable_required")
 
 
+class _GateSources:
+    """Share one ID index across both phases of this model validation."""
+
+    def __init__(self, records):
+        self.records = tuple(records)
+        self.pairs = tuple((r.identity.id, r.source_bytes) for r in self.records)
+        self.ids = tuple(key for key, _ in self.pairs)
+        self.by_id = MappingProxyType(dict(self.pairs))
+
+
 @dataclass(frozen=True, init=False)
 class GateContext:
     """Owned bytes and immutable IDs; reads return detached JSON values."""
@@ -182,6 +193,7 @@ class GateContext:
     def _create(cls, records, documents, profile, subjects, gate, phase, basis, *, configuration=None, legacy=None):
         obj = object.__new__(cls)
         subjects = _ids(subjects)
+        sources = records if type(records) is _GateSources else _GateSources(records)
         binding = canonical_json_sha256({"model": basis, "gate": gate.gate_id,
             "version": gate.version, "phase": phase, "subjects": list(subjects)})
         for name, value in (("documents", documents), ("subjects", subjects),
@@ -189,8 +201,8 @@ class GateContext:
                             ("phase", phase), ("input_sha256", binding),
                             ("_profile_bytes", profile.canonical_bytes if profile is not None else None),
                             ('_configuration_bytes', None if configuration is None else canonical_json_bytes(configuration)),
-                            ("_records", tuple((r.identity.id, r.source_bytes) for r in records)),
-                            ("source_records", tuple(records)),
+                            ("_records", sources.pairs), ("_all_ids", sources.ids),
+                            ("_by_id", sources.by_id), ("source_records", sources.records),
                             ("legacy_manifest", legacy),
                             ("resources_sha256", gate.resources_sha256)):
             object.__setattr__(obj, name, value)
@@ -198,13 +210,16 @@ class GateContext:
 
     @property
     def all_ids(self):
-        return tuple(identity for identity, _ in self._records)
+        return self._all_ids
 
     def artifact(self, identity):
-        for key, raw in self._records:
-            if key == identity:
-                return parse_json_object(raw)
-        raise ModelError("validation_context_artifact_missing")
+        # Preserve the old equality lookup for non-string inputs, including
+        # unhashable values. The native ID path never scans the model.
+        raw = (self._by_id.get(identity) if type(identity) is str else
+               next((v for k, v in self._records if k == identity), None))
+        if raw is None:
+            raise ModelError("validation_context_artifact_missing")
+        return parse_json_object(raw)
 
     @property
     def profile_data(self):

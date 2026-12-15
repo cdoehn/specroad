@@ -89,7 +89,7 @@ def _validate_fields(value):
             raise ModelError("missing_relation_field", pointer="/" + name)
     if set(value) - set(REQUIRED_FIELDS + OPTIONAL_FIELDS):
         raise ModelError("unknown_relation_field")
-    relation_identity(value)
+    identity = relation_identity(value)
     require_relation_type(value["type"])
     _reference(value["target"])
     validate_extensions(value["extensions"])
@@ -118,5 +118,6 @@ def _validate_fields(value):
             raise ModelError("invalid_relation_position", pointer="/position")
     elif "position" in value:
         raise ModelError("position_only_for_contains", pointer="/position")
+    return identity
 
 

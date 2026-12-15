@@ -121,15 +121,21 @@ def production_gates(resources, profile):
     return tuple(gates)
 
 
+def _formal_candidates(records, checked):
+    selected = frozenset(checked)
+    for record in records:
+        if record.identity.artifact_type != "requirement" or record.identity.id not in selected:
+            continue
+        value = record.data
+        if value["maturity"] in ("in_review", "approved"):
+            yield record, value
+
+
 def formal_findings(documents, records, checked, profile, resources, *, configuration=None,
                     approval_contexts=()):
     findings, identities = [], []
     contexts = {c.requirement_id: c for c in approval_contexts}
-    for record in records:
-        value = record.data
-        if (record.identity.id not in checked or value["artifact_type"] != "requirement"
-                or value["maturity"] not in ("in_review", "approved")):
-            continue
+    for record, value in _formal_candidates(records, checked):
         identities.append(record.identity.id)
         supplied = contexts.pop(record.identity.id, None)
         projections = {} if supplied is None else {key: supplied.data[key]
