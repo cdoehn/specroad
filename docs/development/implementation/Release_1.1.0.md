@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 13
+bestaetigte_positionen: 14
 geplante_positionen: 21
-naechste_position: SR110-05.R
+naechste_position: SR110-05.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -470,7 +470,40 @@ Mehrdeutige Nummern, defekte Verweise und Zyklen dürfen keinen vollständigen
 Kontext ergeben. Änderungen während der Abfrage verhindern die Übergabe.
 Eine leere Vorschau muss die Rückgabe des vollständigen Kontexts über
 `result_ref` zulassen. Der [Bedienablauf](../../../README.md#cmd-plan-context)
-zeigt beide Ausgabepfade. Abnahme durch den eigenen Entwicklungslauf offen.
+zeigt beide Ausgabepfade.
+
+**Abnahme 05.R.** [Entwicklungslauf 21](https://github.com/cdoehn/specroad/actions/runs/49926825804)
+bestätigte `ad83b988d155acd06cb708afefebfc7d57619772`. Alle 10.757 ausgewählten
+Tests in 20 Paketen bestanden, darunter 3.532 Pflichtfälle und alle 13
+neuen Fälle.
+
+**Umsetzung 05.C.** Die Schrittauswahl bleibt in `_plan_step_selection`.
+`_plan_step_graph` ermittelt Arbeit, Pfade und Reviewhistorie. Die
+Zusammenstellung in `plan_step_context` gruppiert die sortierten Knoten
+beim ersten Durchlauf. Die Vergleichstests prüfen denselben Stand über
+`plan progress`, `plan impact`, `trace`, `artifact show`, `relation status`
+und `code-ref check`. Zwei Aufgaben führen unabhängig zur selben Anforderung.
+Eine Auswirkung auf einen Schritt und eine veraltete eigene Bindung sind
+getrennte Befunde.
+
+**Vergleich am Schritt 15.C.** Die statische Inventur der beiden
+Vergleichskopien ergibt folgende Sollmengen. Der Startknoten zählt zur
+Gesamtmenge. Weitere Knoten zählen je einmal in der kürzesten Entfernung.
+Die Rückgabe muss zusätzlich die weiteren zulässigen Kanten bewahren.
+
+| Stand | Direkt | Indirekt | Gesamt | Leere Gruppe |
+|---|---:|---:|---:|---|
+| A | 11 | 29.884 | 29.896 | `task` |
+| B | 11 | 30.313 | 30.325 | `task` |
+
+Sieben Anforderungsbindungen, zwei Referenzen, eine Voraussetzung und der
+Besitzer bilden die direkten Treffer. Der Zuwachs umfasst 429 Nachweise.
+Die großen Eingangsdaten bleiben außerhalb der Testsuite. Der Abgleich
+aller IDs und Statuswerte mit den tatsächlichen Befehlen auf beiden
+Kopien bleibt für den [endgültigen Kandidaten](#vergleich) offen. Je Weg
+Aufrufe und Laufzeiten protokollieren sowie stdout und referenzierte
+Ergebnisbytes getrennt und in Summe zählen. Vor dem Vergleich Größe und
+SHA-256 jeder Referenz prüfen. Die technische Abnahme von 05.C steht aus.
 
 - [x] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
   Dienste direkt verwenden. Planeintrag, Voraussetzungen, Blocker, betroffene
@@ -478,7 +511,7 @@ zeigt beide Ausgabepfade. Abnahme durch den eigenen Entwicklungslauf offen.
   samt Aktualität, offene Reviews, vorhandene Nachweise und Risiken liefern.
   Modellbindung, Plan- und Eintrags-ID, lesbare Nummern, Zuordnungsgrund
   und alle zutreffenden Pfade erhalten. Gleiche Artefakte nur einmal ausgeben.
-- [ ] **SR110-05.R** · Startbereite, blockierte und erledigte Schritte,
+- [x] **SR110-05.R** · Startbereite, blockierte und erledigte Schritte,
   mehrdeutige Nummern über zwei Pläne, fehlende Ziele, Zyklen, ungültige
   Codeverweise und während der Abfrage geänderte Dateien prüfen. Fehlende
   Verknüpfungen, unbekannte Aktualität und begrenzte Vorschau unterscheiden.

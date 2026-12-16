@@ -108,7 +108,8 @@
     "12.s.R: Cross every H.3 selection outcome with both raw-hash results and native file/SHA-1/SHA-256 sources. Remove bound commits, root/parent trees and blobs for every reference kind; assert missing without fabricated hashes. Corrupt objects, inject malformed/failed batch responses, reject unsafe parents, preserve read errors and verify exact stale reasons for empty/truncated/overlapping/Unicode/newline cases. Retain old reader errors, forbid fetch/fallback and audit fresh Core/PYZ Git reads.",
     "SR110-03.W checks working files and pinned Git sources against an independently selected checkout, including review of saved changes and proposal inputs.",
     "SR110-03.R: Distinguish a missing target from an unsafe read and reject observations invalidated before delivery.",
-    "SR110-03.C: Compare check and strict validation reports against the original readers, including a changed file of the same size."
+    "SR110-03.C: Compare check and strict validation reports against the original readers, including a changed file of the same size.",
+    "SR110-05.C compares a step observation against code-ref check on the same bound checkout."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0345",
@@ -360,6 +361,7 @@
     "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[model]",
     "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[reference]",
     "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
-    "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision"
+    "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision",
+    "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check"
   ]
 }

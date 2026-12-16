@@ -12564,6 +12564,7 @@
         "tests/test_plan_impact_proposal_snapshot.py",
         "tests/test_plan_impact_right.py",
         "tests/test_plan_step_context.py",
+        "tests/test_plan_step_context_comparison.py",
         "tests/test_plan_step_context_right.py",
         "tests/test_plan_step_context_sources.py"
       ],
@@ -12651,6 +12652,8 @@
         "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
         "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
         "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts",
+        "tests/test_plan_step_context_comparison.py::test_context_preserves_all_selected_artifacts_relations_and_review_statuses",
+        "tests/test_plan_step_context_comparison.py::test_progress_impact_and_trace_agree_on_direct_and_indirect_work",
         "tests/test_plan_step_context_right.py::test_cross_plan_claims_keep_declaring_carriers_without_sibling_work",
         "tests/test_plan_step_context_right.py::test_cycle_in_other_plan_cannot_be_hidden_by_empty_preview",
         "tests/test_plan_step_context_right.py::test_missing_declared_subject_prevents_a_partial_step_result",
@@ -13837,7 +13840,8 @@
         "tests/test_plan_markdown_right.py",
         "tests/test_plan_migration_originals.py",
         "tests/test_plan_model.py",
-        "tests/test_plan_model_right.py"
+        "tests/test_plan_model_right.py",
+        "tests/test_plan_step_context_comparison.py"
       ],
       "test_ids": [
         "test_description.DescriptionRobustnessTests.test_all_current_handlers_explicitly_declare_no_continuation",
@@ -14110,7 +14114,10 @@
         "tests/test_plan_model_right.py::test_projected_collisions_are_rejected_by_shared_identity_rules[claim]",
         "tests/test_plan_model_right.py::test_projected_collisions_are_rejected_by_shared_identity_rules[display]",
         "tests/test_plan_model_right.py::test_projected_collisions_are_rejected_by_shared_identity_rules[identity]",
-        "tests/test_plan_model_right.py::test_projected_collisions_are_rejected_by_shared_identity_rules[relation]"
+        "tests/test_plan_model_right.py::test_projected_collisions_are_rejected_by_shared_identity_rules[relation]",
+        "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check",
+        "tests/test_plan_step_context_comparison.py::test_context_preserves_all_selected_artifacts_relations_and_review_statuses",
+        "tests/test_plan_step_context_comparison.py::test_progress_impact_and_trace_agree_on_direct_and_indirect_work"
       ]
     },
     {

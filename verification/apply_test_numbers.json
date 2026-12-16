@@ -32733,6 +32733,9 @@
     "tests/test_plan_step_context_sources.py::test_same_size_model_edit_after_evaluation_rejects_the_step",
     "tests/test_plan_step_context_sources.py::test_large_step_is_complete_and_external_even_when_preview_is_empty",
     "tests/test_plan_step_context_sources.py::test_private_result_directory_cannot_overlap_the_checkout",
-    "tests/test_plan_step_context_sources.py::test_missing_code_appearing_during_publication_invalidates_host_binding"
+    "tests/test_plan_step_context_sources.py::test_missing_code_appearing_during_publication_invalidates_host_binding",
+    "tests/test_plan_step_context_comparison.py::test_progress_impact_and_trace_agree_on_direct_and_indirect_work",
+    "tests/test_plan_step_context_comparison.py::test_context_preserves_all_selected_artifacts_relations_and_review_statuses",
+    "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check"
   ]
 }
