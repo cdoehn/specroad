@@ -13,7 +13,8 @@ from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .evaluation import VerificationEvaluation, VerificationEvaluationError
 from .required_checks import _required_resolution, _compare_resolution
-from ._run_candidates import candidate_check
+from ._required_keys import _key
+from ._run_candidates import EvidenceBySubject, candidate_check
 
 
 @dataclass(frozen=True, init=False)
@@ -61,18 +62,18 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     checks, used = [], set()
     eligible = required['coverage_status'] == 'ready'
     if eligible:
-        expected = {(row['subject_artifact_id'], row['contract_id'], row['test_id'], row['check_id']):
-                    row['run_ids'] for row in selected['required_runs']}
+        expected = {_key(row): row['run_ids'] for row in selected['required_runs']}
+        index = EvidenceBySubject((value, binding) for (_, value), binding in zip(evidence, inventory))
+        # The descriptor has already verified the full manifest against its
+        # state hash. The candidate comparison only consumes that hash and ID.
+        state = {k: selected['evaluated_subject'][k] for k in ('subject_id', 'state_sha256')}
+        evaluation_binding = dict(evaluated_subject=state, configuration_hash=selected['configuration_hash'])
         for key in required['required_set']['required_checks']:
-            identity = tuple(key[field] for field in
-                             ('subject_artifact_id', 'contract_id', 'test_id', 'check_id'))
-            pair = identity[:2]
-            snapshot = canonical_json_bytes({'key': key, 'expected_run_ids': expected[identity],
-                'contract': contracts[pair],
-                'evaluation_binding': {field: selected[field] for field in
-                                       ('evaluated_subject', 'configuration_hash')},
+            pair = key['subject_artifact_id'], key['contract_id']
+            snapshot = canonical_json_bytes({'key': key, 'expected_run_ids': expected[_key(key)],
+                'contract': contracts[pair], 'evaluation_binding': evaluation_binding,
                 'evidence': [{'record': value, 'binding': binding}
-                             for (_, value), binding in zip(evidence, inventory)]})
+                             for value, binding in index.for_pair(key)]})
             check, selected_ids = candidate_check(snapshot)
             checks.append(check)
             used.update(selected_ids)

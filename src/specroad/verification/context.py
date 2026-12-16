@@ -12,8 +12,8 @@ from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from ._context_subject import owned_subject as _subject
-from ._subject_binding import (CONTEXT_HASH_ALGORITHM, project_subject,
-                              subject_binding, subject_context_sha256)
+from ._subject_binding import (CONTEXT_HASH_ALGORITHM, project_subject, recorded_subject,
+                              subject_binding, subject_context_sha256, subject_issue)
 from ._context_contract import contract_check as _contract_check, prepare_contract
 
 
@@ -133,13 +133,9 @@ def _assess_current(context, observed, record, contract, prepare, *, hashes=None
         raise ModelError('independent_verification_context_not_supported', path=observed.path)
     data = context.data
     current = data['subject_binding']
-    subjects = record['subjects']  # Native RecordArtifact validation rejects duplicate IDs.
-    recorded = next((item for item in subjects if item['artifact_id'] == current['artifact_id']), None)
-    reasons = []
-    if recorded is None:
-        reasons.append('subject_not_recorded')
-    elif recorded['verification_context_sha256'] != current['verification_context_sha256']:
-        reasons.append('subject_context_changed')
+    recorded = recorded_subject(record, current['artifact_id'])
+    issue = subject_issue(recorded, current['verification_context_sha256'])
+    reasons = [] if issue is None else [issue]
     contract_report = {}
     if contract is not None:
         contract_report, contract_reasons = _contract_check(data, record, contract, prepare=prepare)

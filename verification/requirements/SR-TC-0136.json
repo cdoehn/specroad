@@ -117,6 +117,9 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0136",
   "test_ids": [
+    "tests/test_relation_explanation_right.py::test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run",
+    "tests/test_relation_explanation_right.py::test_equivalent_inputs_do_not_select_a_historical_run",
+    "tests/test_relation_explanation_right.py::test_pair_filter_preserves_inventory_and_all_simultaneous_exclusions",
     "tests/test_verification_aggregation.py::test_all_observations_of_one_run_participate_without_a_newest_success_rule",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[not_planned]",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[planned]",

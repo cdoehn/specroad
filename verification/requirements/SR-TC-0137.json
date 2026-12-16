@@ -112,6 +112,7 @@
     "tests/test_relation_explanation.py::test_only_originally_bound_inputs_can_explain_equivalent_runs",
     "tests/test_relation_explanation.py::test_registered_explanation_returns_bound_data_without_mutating_the_project",
     "tests/test_relation_explanation_right.py::test_ai_pass_technical_failure_and_formal_rejection_remain_independent",
+    "tests/test_relation_explanation_right.py::test_changed_test_oracle_agrees_across_validation_coverage_and_explanation",
     "tests/test_relation_explanation_right.py::test_excluded_subject_is_distinct_from_an_invalid_configuration",
     "tests/test_relation_explanation_right.py::test_independent_test_oracle_is_part_of_the_slot",
     "tests/test_relation_explanation_right.py::test_malformed_neighbour_in_measured_original_is_not_ignored_by_filter",

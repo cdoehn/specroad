@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 4
+bestaetigte_positionen: 5
 geplante_positionen: 21
-naechste_position: SR110-02.R
+naechste_position: SR110-02.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -201,6 +201,26 @@ weist die formale Entscheidung, Fachbelege, technische Beobachtungen
 und die Wiederverwendbarkeit getrennt aus. Die Gegenprobe am externen
 Vergleichsbestand bleibt für 02.C offen.
 
+**Abnahme 02.R.** Der [Entwicklungslauf](https://github.com/cdoehn/specroad/actions/runs/49831231208)
+auf `245f6459cb1e0e86ddc0a639cdb7b3ec93a4a1d7` bestätigte 9.541 Tests
+einschließlich der 1.943 Pflichttests. Die 210 einzeln ausführbaren
+CLI-Beispiele gingen in die Verteilung auf 20 Pakete ein.
+
+**Umsetzung 02.C.** Status und Laufwahl nutzen denselben Index für
+Ausgangsobjekt und Vertrag. Die Detailauskunft behält auch ausgeschlossene
+Nachweise und alle zutreffenden Gründe. Die Kontextprüfung aus Anhang L
+gilt ebenso für Validierung, Coverage und Readiness. Die Erklärung einer
+Gleichwertigkeit ändert weder die Laufwahl noch die Freigabe.
+
+**Vergleich mit globaler Bindung.** Der statische Vergleich beider
+Git-Bäume erfasst alle 429 Zuordnungen einmal. Bei 13 änderte sich der
+Anforderungstext oder das Testorakel unmittelbar. Für die übrigen 416
+ist die Wiederverwendung des ursprünglichen Belegs nicht nachgewiesen.
+747 von 765 Manifestdateien änderten sich. Beide Stände binden die
+gesamte Quelle und enthalten keinen gemessenen Index je Prüfung. Die
+gesonderte Gegenprobe mit feiner gebundenen Eingaben bleibt offen.
+Sie darf keine nachträgliche Freigabe alter Nachweise erzeugen.
+
 - [x] **SR110-02.W** · Den ursprünglichen Prüfumfang rekonstruieren. Beide
   Endpunkte, Kanteninhalt, Test und Oracle, Vertrag, Voraussetzungen, Regeln,
   Konfiguration, gebundene externe Eingaben und Laufwahl vergleichen.
@@ -209,7 +229,7 @@ Vergleichsbestand bleibt für 02.C offen.
   Laufbindung bleibt unverändert. Bestehende globale Belege ohne ausreichend
   feinen Nachweis erfordern eine erneute Prüfung. Keine neue Signatur, kein
   künstlicher neuer Lauf und keine pauschale Ausnahme vom Standvergleich.
-- [ ] **SR110-02.R** · Kleines Netz mit direkter, indirekter und unbeteiligter
+- [x] **SR110-02.R** · Kleines Netz mit direkter, indirekter und unbeteiligter
   Beziehung. Anforderung bei gleichem Titel und gleicher ID, Oracle,
   Kante, Voraussetzung, Freigaberegel und reine Positionsangabe einzeln
   verändern. Fehlende, widersprüchliche, veraltete und nur teilweise

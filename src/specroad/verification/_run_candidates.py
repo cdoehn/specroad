@@ -3,8 +3,30 @@
 The public adapter owns native validation, scope and contract resolution. This
 function neither resolves a model nor reads files, clocks or external results.
 """
+from collections import defaultdict
+
 from ..storage.json_syntax import parse_json_object
-from ._subject_binding import subject_context_sha256
+from ._required_keys import required_subjects
+from ._subject_binding import subject_context_sha256, subject_issue
+
+
+class EvidenceBySubject:
+    """Index validated rows in inventory order. Never infer a slot or a result."""
+
+    def __init__(self, rows):
+        self._by_subject = defaultdict(list)
+        for record, binding in rows:
+            ids = frozenset(subject['artifact_id'] for subject in record['subjects'])
+            item = ids, record, binding
+            for identity in ids:
+                self._by_subject[identity].append(item)
+
+    def for_pair(self, key):
+        # Both endpoints are mandatory for any candidate. Keep old runs,
+        # missing test subjects and every failure for the actual decision.
+        for ids, record, binding in self._by_subject.get(key['subject_artifact_id'], ()):
+            if key['contract_id'] in ids:
+                yield record, binding
 
 
 def candidate_check(snapshot):
@@ -33,31 +55,55 @@ def candidate_check(snapshot):
     return check, used
 
 
-def exclusion_reason(value, key, contract, selected):
-    """Explain candidate membership only. A matching run can still fail."""
-    run = value['run_context']
+def run_state_issue(run, subject):
+    """Absence of an evaluation does not establish a product mismatch."""
     if run is None:
         return 'run_context_missing'
-    if run['subject_id'] != selected['evaluated_subject']['subject_id']:
-        return 'run_subject_changed'
-    if run['subject_state_sha256'] != selected['evaluated_subject']['state_sha256']:
-        return 'subject_state_changed'
-    if run['check_id'] != key['check_id'] or run['test_id'] != key['test_id']:
-        return 'check_key_changed'
-    subjects = {item['artifact_id']: item for item in value['subjects']}
-    ids = {key['subject_artifact_id'], key['contract_id']}
-    if key['test_id'] is not None:
-        ids.add(key['test_id'])
-    if not ids <= subjects.keys():
-        return 'run_subjects_incomplete'
+    if subject is not None:
+        if run['subject_id'] != subject['subject_id']:
+            return 'run_subject_changed'
+        if run['subject_state_sha256'] != subject['state_sha256']:
+            return 'subject_state_changed'
+    return None
+
+
+def check_exclusions(value, key, contract, configuration_hash, subjects, missing):
+    """Yield the selection reason and its detailed diagnostic in native order.
+
+    Selection stops at the first exclusion. The disposition report retains
+    simultaneous problems, including both slot fields and all missing IDs.
+    """
+    run = value['run_context']
+    for field in ('check_id', 'test_id'):
+        if run[field] != key[field]:
+            yield 'check_key_changed', field + '_mismatch'
+    if missing:
+        yield 'run_subjects_incomplete', 'subject_binding_missing'
     if 'configuration_hash' not in value:
-        return 'configuration_missing'
-    policy = value.get('configuration_policy')
-    same = value['configuration_hash'] == selected['configuration_hash']
-    if policy == 'bound':
-        return None if same else 'configuration_changed'
-    if policy != 'independent' or contract.get('configuration_policy') != 'independent':
-        return 'configuration_policy_unconfirmed'
-    if not same and subjects[key['contract_id']]['verification_context_sha256'] != subject_context_sha256(contract):
-        return 'configuration_contract_changed'
+        yield 'configuration_missing', 'configuration_binding_missing'
+        return
+    if 'configuration_policy' not in value:
+        yield 'configuration_policy_unconfirmed', 'configuration_binding_missing'
+        return
+    same = value['configuration_hash'] == configuration_hash
+    if value['configuration_policy'] == 'bound':
+        if not same:
+            yield 'configuration_changed', 'configuration_mismatch'
+    elif (value['configuration_policy'] != 'independent'
+          or contract.get('configuration_policy') != 'independent'):
+        yield 'configuration_policy_unconfirmed', 'independent_contract_required'
+    elif not same and key['contract_id'] in subjects:
+        if subject_issue(subjects[key['contract_id']], subject_context_sha256(contract), contract=True):
+            yield 'configuration_contract_changed', 'contract_context_changed'
+
+
+def exclusion_reason(value, key, contract, selected):
+    """Explain candidate membership only. A matching run can still fail."""
+    issue = run_state_issue(value['run_context'], selected['evaluated_subject'])
+    if issue:
+        return issue
+    subjects = {item['artifact_id']: item for item in value['subjects']}
+    missing = required_subjects(key) - subjects.keys()
+    for reason, _ in check_exclusions(value, key, contract, selected['configuration_hash'], subjects, missing):
+        return reason
     return None

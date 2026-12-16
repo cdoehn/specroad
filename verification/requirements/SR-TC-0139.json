@@ -111,6 +111,7 @@
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0139",
   "test_ids": [
+    "tests/test_relation_explanation_right.py::test_changed_test_oracle_agrees_across_validation_coverage_and_explanation",
     "tests/test_verification_coverage.py::test_absent_evaluation_preserves_required_dimensions_without_inventing_selection",
     "tests/test_verification_coverage.py::test_bound_waiver_and_current_failure_remain_distinct_coverage_axes",
     "tests/test_verification_coverage.py::test_builtin_view_uses_the_same_bound_coverage_without_rendering_or_release_approval",

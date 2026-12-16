@@ -297,3 +297,82 @@ def test_stale_current_index_identifies_the_changed_slot_without_an_original():
     assert check['status'] == 'recheck'
     assert any(part['field'] == 'preconditions' and part['path'][-1] == records[1]['id']
                for part in check['changes'])
+
+
+def test_pair_filter_preserves_inventory_and_all_simultaneous_exclusions():
+    from specroad.verification import assess_verification_runs
+
+    records, evaluation, cfg, key = case(with_test=True, expected=('ci:observed',))
+    passed = observation(records, evaluation, key, result='passed')
+    other = observation(records, evaluation, key, token='2')
+    other['subjects'] = [s for s in other['subjects'] if s['artifact_id'] == key['test_id']]
+    other['run_context'].update(check_id='different', test_id=None)
+    other['configuration_hash'] = 'f' * 64
+    report = assess_verification_runs(model(records + [other, passed]), evaluation, configuration_id=cfg).data
+    selection = report['selection']
+    assert [r['evidence_id'] for r in selection['evidence_inventory']] == [passed['id'], other['id']]
+    assert selection['unselected_evidence_ids'] == [other['id']]
+    check, = report['checks']
+    assert check['runs'][0]['current_evidence_ids'] == [passed['id']]
+    excluded, = check['excluded_evidence']
+    assert excluded['evidence_id'] == other['id']
+    assert excluded['reasons'] == ['check_id_mismatch', 'test_id_mismatch',
+                                   'subject_binding_missing', 'configuration_mismatch']
+    assert excluded['missing_subject_ids'] == sorted([key['subject_artifact_id'], key['contract_id']])
+
+
+def test_changed_test_oracle_agrees_across_validation_coverage_and_explanation():
+    from specroad.qualification.evidence import evidence_assessments
+    from specroad.verification import assess_verification_coverage
+    from test_verification_aggregation import scenario
+    from test_verification_coverage import prepare
+    from test_verification_evaluation import INPUTS
+
+    records, evaluation, cfg, key = scenario(with_test=True, configured=False, policy='independent')
+    passed = observation(records, evaluation, key, run='ci:expected', result='passed')
+    passed['configuration_policy'] = 'independent'
+    records.append(passed)
+    records[2]['oracle'] = 'Report only sorted rows.'
+    supplied, view = prepare(records, evaluation, cfg)
+    stale, = [r for r in evidence_assessments(supplied) if r['freshness'] == 'stale']
+    assert stale['subject']['artifact_id'] == key['test_id']
+    assert stale['reasons'] == ['subject_context_changed']
+    totals = assess_verification_coverage(supplied, view).data['totals']
+    assert totals['evidence_freshness'] == {'stale': 1}
+    assert totals['verification_results'] == {'stale': 1}
+    legacy = dict(evaluation=evaluation, inputs=INPUTS, input_roles={p: 'input' for p in INPUTS})
+    result = decision(records, cfg, legacy)
+    assert result['status'] == 'recheck' and 'subject_context_changed' in result['reasons']
+    proof, = result['checks'][0]['evidence']
+    assert proof['id'] == passed['id'] and proof['result'] == 'passed' and proof['basis'] == 'historical'
+
+
+def test_equivalent_inputs_do_not_select_a_historical_run():
+    from specroad.verification import assess_verification_runs
+
+    records, _, cfg, key = case(with_test=True)
+    old = inputs_for(records, cfg, key, original=True)
+    now = inputs_for(records, cfg, key)
+    records.append(observation(records, old['evaluation'], key, result='passed'))
+    result = decision(records, cfg, now, old)
+    assert result['status'] == 'reusable'
+    assert result['checks'][0]['evidence'][0]['basis'] == 'equivalent'
+    report = assess_verification_runs(model(records), now['evaluation'], configuration_id=cfg).data
+    assert report['evidence_dispositions'][0]['disposition'] == 'historical_other_state'
+    assert report['missing_runs'] == [dict(key, run_id='ci:observed')]
+    assert not report['approval_granted']
+
+
+def test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run():
+    from specroad.verification import assess_verification_runs
+
+    records, evaluation, cfg, key = case(direct=True, expected=('ci:observed',))
+    named = dict(key, contract_id=ref('VER'), check_id='inspection')
+    records.append(record_value('verification', subjects=[key['subject_artifact_id']],
+        evidence_slots=[dict(check_id='inspection', test_id=key['test_id'], dimension='overall')]))
+    proof = observation(records, evaluation, named, result='passed')
+    report = assess_verification_runs(model(records + [proof]), evaluation, configuration_id=cfg).data
+    assert report['missing_runs'] == [dict(key, run_id='ci:observed')]
+    check, = report['checks']
+    assert check['contract_id'] == check['test_id'] and check['check_id'] == 'overall'
+    assert check['excluded_evidence'][0]['reasons'] == ['check_id_mismatch']

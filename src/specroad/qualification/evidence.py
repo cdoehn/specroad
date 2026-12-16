@@ -6,6 +6,7 @@ from ..storage.domain_artifact import DomainArtifact
 from ..storage.record_artifact import RecordArtifact
 from ..verification import VerificationContext
 from ..verification._context_contract import prepare_contract
+from ..verification._required_keys import same_slot
 from ..verification.context import _assess_current, _evidence_hashes
 from ..verification.contracts import VerificationContract, VerificationTest
 from ._inputs import ProjectInputs
@@ -62,8 +63,7 @@ def _matching_contracts(value, subjects, order, prepare):
     for key in sorted(recorded.intersection(order), key=order.__getitem__):
         contract = subjects[key]
         data, _ = prepare(contract)
-        if any(slot['check_id'] == run['check_id'] and slot['test_id'] == run['test_id']
-               for slot in data['evidence_slots']):
+        if any(same_slot(slot, run) for slot in data['evidence_slots']):
             yield contract, data
 
 

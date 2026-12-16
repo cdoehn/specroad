@@ -31,3 +31,19 @@ def subject_binding(value):
     return {'artifact_id': value['id'], 'revision': value['revision'],
             'artifact_sha256': canonical_json_sha256(value),
             'verification_context_sha256': subject_context_sha256(value)}
+
+
+def recorded_subject(record, identity):
+    # The native Evidence reader has already rejected repeated subject IDs.
+    return next((row for row in record['subjects'] if row['artifact_id'] == identity), None)
+
+
+def subject_issue(recorded, current_hash, *, contract=False):
+    """Classify one Appendix L binding independently of any release decision."""
+    if recorded is None:
+        return 'contract_not_recorded' if contract else 'subject_not_recorded'
+    if current_hash is None:
+        return 'additional_subject_unverified'
+    if recorded['verification_context_sha256'] != current_hash:
+        return 'contract_context_changed' if contract else 'subject_context_changed'
+    return None

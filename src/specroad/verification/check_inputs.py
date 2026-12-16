@@ -7,12 +7,11 @@ from ..model.canonical import canonical_json_sha256 as digest
 from ..model.errors import ModelError
 from ..model.relation_values import _relation_id
 from ..storage.json_syntax import parse_json_object
-from ._required_keys import _key
+from ._required_keys import KEY_FIELDS, _key, required_subjects
 from ._subject_binding import subject_context_sha256
 
 PATH = 'specroad-checks-v1.json'
 VERSION = 'specroad-check-inputs-v1'
-KEY_FIELDS = ('subject_artifact_id', 'contract_id', 'test_id', 'check_id')
 
 
 def _rules(model):
@@ -90,7 +89,7 @@ def _complete(entry, parts, configuration):
     """Check all slices, including unselected neighbours in the old manifest."""
     root = (entry['relation_id'],)
     contract = root + (entry['contract_id'],)
-    starts = {root + (entry[k],) for k in KEY_FIELDS[:3] if entry[k] is not None}
+    starts = {root + (identity,) for identity in required_subjects(entry)}
     contexts = {path for path, field in parts if field == 'context'}
     prerequisites = {path for path, field in parts if field == 'prerequisite'}
     if (not starts <= contexts or not contexts <= starts | prerequisites

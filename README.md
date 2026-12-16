@@ -1078,6 +1078,17 @@ report. Preserve the originals and correct the current input before retrying.
 | `failed` | Investigate the failure even if another run passed. |
 | `not_applicable` | The relation has no verification obligation. Inspect the formal review separately. |
 
+Match the subject, contract, test and check IDs before comparing runs.
+For a direct `verified_by` link to a test, the test ID fills both the
+contract and test fields and the check ID is `overall`. A separate
+verification contract can refer to the same test under a different check
+ID. Evidence for that slot cannot satisfy the direct link just because
+the test ID matches.
+
+A `reusable` observation from a different product state still belongs to
+its original run. The ordinary run report lists it as `historical_other_state`
+and can still report a missing run for the current state.
+
 Only the named check index permits comparison by slice. All other measured
 files must match byte for byte. Preserve evidence of what the runner actually
 consumed. SpecRoad can check declared bindings but cannot authenticate an

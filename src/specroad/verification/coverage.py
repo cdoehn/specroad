@@ -4,7 +4,7 @@ from hashlib import sha256
 
 from ..model.canonical import canonical_json_bytes
 from ..storage.json_syntax import parse_json_object
-from ._required_keys import _key
+from ._required_keys import KEY_FIELDS, _key, checks_by_subject
 from .read_input import checked_model_input
 
 
@@ -66,7 +66,7 @@ def _gaps(rows):
     checks = [check for row in applicable for check in row['checks']]
     missing, stale, incomplete = [], [], []
     for check in checks:
-        key = {name: check[name] for name in ('subject_artifact_id', 'contract_id', 'test_id', 'check_id')}
+        key = {name: check[name] for name in KEY_FIELDS}
         for run in check['active_runs']:
             if not run['evidence']:
                 missing.append({**key, 'run_id': run['run_id']})
@@ -89,11 +89,9 @@ def _gaps(rows):
             and not any(run['evidence'] for c in r['checks'] for run in c['active_runs'])],
         'requirements_with_missing_runs': [r['requirement_id'] for r in applicable if r['requirement_id'] in missing_ids],
         'requirements_with_stale_evidence': [r['requirement_id'] for r in applicable if r['requirement_id'] in stale_ids],
-        'checks_without_test_reference': [{k: c[k] for k in
-            ('subject_artifact_id', 'contract_id', 'test_id', 'check_id', 'dimension')}
+        'checks_without_test_reference': [{k: c[k] for k in (*KEY_FIELDS, 'dimension')}
             for c in checks if c['test_id'] is None],
-        'unselected_checks': [{k: c[k] for k in
-            ('subject_artifact_id', 'contract_id', 'test_id', 'check_id', 'dimension')}
+        'unselected_checks': [{k: c[k] for k in (*KEY_FIELDS, 'dimension')}
             for c in checks if not c['run_selection_evaluated']],
         'missing_runs': missing, 'stale_evidence': stale, 'incomplete_evidence': incomplete}
     return {**result, 'counts': {name: len(items) for name, items in result.items()}}
@@ -116,7 +114,7 @@ def assess_verification_coverage(model, verification=None, *, currentness=None):
     documents = {r.identity.id: r.data for r in records(model)}
     aggregation = bound['aggregation']
     selection = aggregation['replacement_assessment']['assessment']['selection']
-    required = selection['coverage']['required_set']['required_checks']
+    required = checks_by_subject(selection['coverage']['required_set']['required_checks'])
     rows = []
     for subject in aggregation['subjects']:
         record = documents[subject['subject_artifact_id']]
@@ -124,9 +122,7 @@ def assess_verification_coverage(model, verification=None, *, currentness=None):
             continue
         observed = {_key(check): check for check in subject['checks']}
         checks = []
-        for key in required:
-            if key['subject_artifact_id'] != record['id']:
-                continue
+        for key in required.get(record['id'], ()):
             detail = observed.get(_key(key))
             checks.append({**key, **(detail if detail is not None else {
                 'active_runs': [], 'evidence_result': 'incomplete',

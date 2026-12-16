@@ -4,10 +4,10 @@ from hashlib import sha256
 
 from ..model.errors import ModelError
 from ._check_comparison import CheckEvaluation, comparison
-from ._required_keys import _key
-from ._run_candidates import exclusion_reason
-from ._subject_binding import subject_context_sha256
-from .check_inputs import build_inputs, KEY_FIELDS, PATH
+from ._required_keys import KEY_FIELDS, _key, required_subjects
+from ._run_candidates import EvidenceBySubject, exclusion_reason
+from ._subject_binding import subject_context_sha256, subject_issue
+from .check_inputs import build_inputs, PATH
 from .required_checks import _required_resolution, _compare_resolution
 from .run_selection import _evidence_records
 
@@ -55,8 +55,7 @@ def _assess(entry, candidates, records, current, original, blockers):
     transfer, changes = comparison(entry, current, original)
     selected, proofs = set(), []
     failed = incomplete = transferred = False
-    ids = {entry[k] for k in KEY_FIELDS[:3]} - {None}
-    contexts = {i: subject_context_sha256(records[i]) for i in ids}
+    contexts = {i: subject_context_sha256(records[i]) for i in required_subjects(entry)}
     for value, raw_hash in candidates:
         proof = _proof(value, raw_hash)
         proofs.append(proof)
@@ -72,9 +71,9 @@ def _assess(entry, candidates, records, current, original, blockers):
                 proof['basis'] = 'equivalent'
         for binding in value['subjects']:
             identity = binding['artifact_id']
-            if binding['verification_context_sha256'] != contexts.get(identity):
-                proof['reasons'].append('subject_context_changed' if identity in ids
-                                        else 'additional_subject_unverified')
+            issue = subject_issue(binding, contexts.get(identity))
+            if issue:
+                proof['reasons'].append(issue)
                 proof.setdefault('changes', []).append(dict(field='verification_context',
                     path=[entry['relation_id'], identity], before=binding['verification_context_sha256'],
                     after=contexts.get(identity)))
@@ -160,19 +159,14 @@ def explain_checks(model, rows, records, configuration_id, evaluation, original_
     if model.force_provenance:
         blockers.append('forced_history_requires_review')
     details['reasons'] = blockers
-    by_subject = defaultdict(list)
-    for record, value in evidence:
-        raw_hash = sha256(record.source_bytes).hexdigest()
-        subjects = {s['artifact_id'] for s in value['subjects']}
-        for identity in subjects:
-            by_subject[identity].append((subjects, value, raw_hash))
+    index = EvidenceBySubject((value, sha256(record.source_bytes).hexdigest())
+                              for record, value in evidence)
     checks = defaultdict(list)
     for entry in native['checks']:
         identity = entry['relation_id']
         if identity in verified:
-            candidates = [(value, raw_hash) for subjects, value, raw_hash
-                          in by_subject[entry['subject_artifact_id']] if entry['contract_id'] in subjects]
-            checks[identity].append(_assess(entry, candidates, records, current, original, blockers))
+            checks[identity].append(_assess(entry, index.for_pair(entry), records,
+                                            current, original, blockers))
     excluded = {item['artifact_id'] for item in required['subjects'] if item['status'] == 'excluded'}
     for row in rows:
         identity = row['relation_id']

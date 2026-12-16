@@ -4,7 +4,8 @@ from hashlib import sha256
 from ..model.errors import ModelError
 from .contracts import VerificationContract
 from ._context_subject import owned_subject
-from ._subject_binding import subject_binding
+from ._required_keys import same_slot
+from ._subject_binding import recorded_subject, subject_binding, subject_issue
 
 
 def prepare_contract(contract):
@@ -36,23 +37,19 @@ def contract_check(data, record, contract, *, prepare=prepare_contract):
         matches = any(slot['test_id'] == subject_id for slot in value['evidence_slots'])
     else:
         matches = subject_id == value['id']
-        if matches and digest != data['subject_binding']['verification_context_sha256']:
+        if matches and subject_issue(data['subject_binding'], digest, contract=True):
             raise ModelError('verification_contract_subject_context_mismatch')
     if not matches:
         raise ModelError('verification_contract_subject_mismatch')
     run = record['run_context']
     if run is None:
         raise ModelError('verification_contract_check_required', pointer='/run_context')
-    slots = [slot for slot in value['evidence_slots']
-             if slot['check_id'] == run['check_id'] and slot['test_id'] == run['test_id']]
+    slots = [slot for slot in value['evidence_slots'] if same_slot(slot, run)]
     if not slots or (kind == 'test' and run['test_id'] != subject_id):
         raise ModelError('verification_contract_check_mismatch', pointer='/run_context')
-    recorded = next((item for item in record['subjects'] if item['artifact_id'] == value['id']), None)
-    reasons = []
-    if recorded is None:
-        reasons.append('contract_not_recorded')
-    elif recorded['verification_context_sha256'] != digest:
-        reasons.append('contract_context_changed')
+    recorded = recorded_subject(record, value['id'])
+    issue = subject_issue(recorded, digest, contract=True)
+    reasons = [] if issue is None else [issue]
     if record['configuration_policy'] == 'independent' and value['configuration_policy'] != 'independent':
         reasons.append('independent_contract_required')
     independent = value['configuration_policy'] == 'independent' and not reasons

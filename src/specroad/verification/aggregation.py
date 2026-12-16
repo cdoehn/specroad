@@ -17,6 +17,7 @@ from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 from .evaluation import assess_evaluation_binding
 from .run_replacements import assess_run_replacements
+from ._required_keys import checks_by_subject
 from ._aggregation_results import aggregate_checks, subject_result
 from .waivers import (HumanWaiverReview, WaiverContext, WaiverReviewVerifier,
                       assess_verification_waiver)
@@ -79,14 +80,14 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
     configuration = (None if configuration_id is None else resolve_configuration(
         [SourceRelations(d.content, path=d.path) for d in model.documents], configuration_id))
     scope = ScopeDescriptor(required['scope_descriptor'])
-    checks = aggregate_checks(assessed, replaced)
+    by_subject = checks_by_subject(aggregate_checks(assessed, replaced))
     results, diagnostics = [], []
     for applicability in required['subjects']:
         subject_id = applicability['artifact_id']
         document = documents[subject_id]
         subject = DomainArtifact(document.content, path=document.path)
         value = subject.data
-        selected = [check for check in checks if check['subject_artifact_id'] == subject_id]
+        selected = by_subject.get(subject_id, [])
         runs = [run for check in selected for run in check['active_runs']]
         broken = [row for row in replaced['diagnostics']
                   if row.get('subject_artifact_id') == subject_id and

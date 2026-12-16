@@ -11,15 +11,19 @@ from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .context import VerificationContext, assess_verification_context
 from .contracts import VerificationContract, VerificationTest
-from ._subject_binding import subject_context_sha256
+from ._required_keys import KEY_FIELDS, required_subjects
+from ._run_candidates import check_exclusions, run_state_issue
 
 
 def selected_run_dispositions(selection_bytes, document_inputs, configuration_id):
     """Derive detached classifications without mutating the caller's snapshot."""
     selected = parse_json_object(selection_bytes)
     eligible = selected['run_selection_evaluated']
-    documents = {parse_json_object(content)['id']: (path, content) for path, content in document_inputs}
-    records = {key: parse_json_object(content) for key, (_, content) in documents.items()}
+    documents, records = {}, {}
+    for path, content in document_inputs:
+        value = parse_json_object(content)
+        documents[value['id']] = (path, content)
+        records[value['id']] = value
     inventory = {row['evidence_id']: row for row in selected['evidence_inventory']}
     evidence = {key: RecordArtifact(documents[key][1], expected_type='evidence',
                                    path=documents[key][0]) for key in inventory}
@@ -27,21 +31,21 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
     if eligible and configuration_id is not None:
         configuration = resolve_configuration(
             [SourceRelations(content, path=path) for path, content in document_inputs], configuration_id)
-    dispositions = {}
+    dispositions, bindings = {}, {}
     for evidence_id, binding in inventory.items():
         value = records[evidence_id]
         run = value['run_context']
         reasons = []
-        if run is None:
+        issue = run_state_issue(run, selected['evaluated_subject'])
+        if issue == 'run_context_missing':
             category = 'unbound'
-            reasons.append('run_context_missing')
-        elif selected['evaluated_subject'] is not None and (
-                run['subject_id'] != selected['evaluated_subject']['subject_id'] or
-                run['subject_state_sha256'] != selected['evaluated_subject']['state_sha256']):
+            reasons.append(issue)
+        elif issue:
             category = 'historical_other_state'
             reasons.append('evaluated_subject_mismatch')
         else:
             category = 'unselected' if eligible else 'not_evaluated'
+            bindings[evidence_id] = {s['artifact_id']: s for s in value['subjects']}
         dispositions[evidence_id] = {**binding, 'disposition': category, 'reasons': reasons,
             'run_context': run, 'unbound_reason': value.get('unbound_reason'),
             'result': value['result'], 'candidate_checks': []}
@@ -49,9 +53,8 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
     checks, missing_runs, unresolved = [], [], False
     context_cache = {}
     for check in selected['checks']:
-        key = {field: check[field] for field in
-               ('subject_artifact_id', 'contract_id', 'test_id', 'check_id')}
-        ids = {key['subject_artifact_id'], key['contract_id'], key['test_id']} - {None}
+        key = {field: check[field] for field in KEY_FIELDS}
+        ids = required_subjects(key)
         contract_value = records[key['contract_id']]
         contract = (VerificationContract(documents[key['contract_id']][1],
                         path=documents[key['contract_id']][0])
@@ -100,30 +103,14 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
                 continue
             disposition = dispositions[evidence_id]
             value = records[evidence_id]
-            run = value['run_context']
             reasons = list(disposition['reasons'])
             missing_subjects = []
-            if run is not None and disposition['disposition'] not in ('historical_other_state', 'unbound'):
-                if run['check_id'] != key['check_id']:
-                    reasons.append('check_id_mismatch')
-                if run['test_id'] != key['test_id']:
-                    reasons.append('test_id_mismatch')
-                subjects = {s['artifact_id']: s for s in value['subjects']}
+            if evidence_id in bindings:
+                subjects = bindings[evidence_id]
                 missing_subjects = sorted(ids - subjects.keys(), key=lambda item: item.encode('utf-8'))
-                if missing_subjects:
-                    reasons.append('subject_binding_missing')
-                if 'configuration_hash' not in value or 'configuration_policy' not in value:
-                    reasons.append('configuration_binding_missing')
-                elif value['configuration_policy'] == 'bound':
-                    if value['configuration_hash'] != selected['coverage']['required_set']['configuration_hash']:
-                        reasons.append('configuration_mismatch')
-                elif contract_value.get('configuration_policy') != 'independent':
-                    reasons.append('independent_contract_required')
-                elif (value['configuration_hash'] != selected['coverage']['required_set']['configuration_hash']
-                      and key['contract_id'] in subjects
-                      and subjects[key['contract_id']]['verification_context_sha256']
-                          != subject_context_sha256(contract_value)):
-                    reasons.append('contract_context_changed')
+                expected_hash = selected['coverage']['required_set']['configuration_hash']
+                reasons.extend(detail for _, detail in check_exclusions(
+                    value, key, contract_value, expected_hash, subjects, missing_subjects))
             excluded.append({**binding, 'disposition': (disposition['disposition']
                 if disposition['disposition'] in ('historical_other_state', 'unbound') else 'unselected'),
                 'reasons': reasons, 'missing_subject_ids': missing_subjects})

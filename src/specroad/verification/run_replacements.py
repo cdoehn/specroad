@@ -11,7 +11,7 @@ from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from .evaluation import VerificationEvaluation
 from .run_assessment import assess_verification_runs
-from ._required_keys import _key
+from ._required_keys import KEY_FIELDS, _key, required_subjects, same_slot
 from ._run_replacement_graph import resolve_replacement_graph
 
 
@@ -57,26 +57,29 @@ No files, clocks, product code or external commands are accessed.
     # Native selection has validated every Evidence record. The set binding
     # includes ALL records of a key/product/run, even excluded configurations:
     # an additional old observation must not disappear from the authorized set.
-    records = [parse_json_object(document.content) for document in model.documents]
-    evidence = [value for value in records if value['artifact_type'] == 'evidence']
+    evidence = []
+    if decisions:
+        for document in model.documents:
+            value = parse_json_object(document.content)
+            if value['artifact_type'] == 'evidence':
+                evidence.append(value)
     checks, diagnostics, missing = [], [], []
     if not eligible:
         diagnostics.extend(selected['coverage']['diagnostics'])
     for check in assessed['checks']:
-        key = {field: check[field] for field in
-               ('subject_artifact_id', 'contract_id', 'test_id', 'check_id')}
+        key = {field: check[field] for field in KEY_FIELDS}
         rows = {row['replaced_run_id']: row for row in decisions if _key(row) == _key(key)}
         graph = {old: row['replacement_run_ids'] for old, row in rows.items()}
         runs = {row['run_id']: row for row in check['runs']}
         sets = {}
-        required_subjects = {key['subject_artifact_id'], key['contract_id'], key['test_id']} - {None}
-        for item in evidence:
+        ids = required_subjects(key)
+        for item in (evidence if rows else ()):
             run = item['run_context']
             if (run is not None and run['run_id'] in rows
                     and run['subject_id'] == selected['evaluated_subject']['subject_id']
                     and run['subject_state_sha256'] == selected['evaluated_subject']['state_sha256']
-                    and run['check_id'] == key['check_id'] and run['test_id'] == key['test_id']
-                    and required_subjects <= {s['artifact_id'] for s in item['subjects']}):
+                    and same_slot(run, key)
+                    and ids <= {s['artifact_id'] for s in item['subjects']}):
                 sets.setdefault(run['run_id'], []).append(
                     {'id': item['id'], 'sha256': canonical_json_sha256(item)})
         observations = {}

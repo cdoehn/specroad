@@ -9,7 +9,7 @@ from ..graph.review_status import RelationReviewStatuses
 from ..model.canonical import canonical_json_sha256
 from ..validation import ModelGate, validate_model
 from ..verification import assess_verification_coverage
-from ..verification._required_keys import _key
+from ..verification._required_keys import _key, checks_by_subject
 from ._readiness_decisions import GATES, BlockerDecision, GateDecision, ReadinessBinding
 from .release_blockers import assess_blocker
 
@@ -121,6 +121,7 @@ def assess_verification(model, verification, expected, ids, rows: GateDecisions)
             'observation': coverage.data})
         rows['coverage'].evidence_bindings.append({'required_checks_sha256': required['required_checks_sha256'],
             'required_checks': required['required_checks']})
+        by_subject = checks_by_subject(required['required_checks'])
         for identifier in expected['verification']:
             subject = subjects.get(identifier)
             if subject is None:
@@ -133,7 +134,7 @@ def assess_verification(model, verification, expected, ids, rows: GateDecisions)
             if result != 'passed':
                 rows['verification'].finding(identifier, 'verification_' + result,
                         status='failed' if result in ('failed', 'waived') else 'incomplete')
-            required_keys = [key for key in required['required_checks'] if key['subject_artifact_id'] == identifier]
+            required_keys = by_subject.get(identifier, ())
             if not required_keys:
                 rows['coverage'].finding(identifier, 'verification_contract_missing')
             checked_keys = {_key(check) for check in subject['checks']}

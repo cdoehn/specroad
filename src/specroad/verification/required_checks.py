@@ -9,7 +9,7 @@ from hashlib import sha256
 from ..model.canonical import canonical_json_bytes
 from ..storage.json_syntax import parse_json_object
 from .evaluation import VerificationEvaluation, VerificationEvaluationError
-from ._required_keys import _key
+from ._required_keys import KEY_FIELDS, _key
 from ._required_obligations import required_checks_report
 
 
@@ -117,8 +117,7 @@ def _compare_resolution(resolution, evaluation):
     extra = [index for index, row in enumerate([] if data is None else data['required_runs'])
              if _key(row) not in expected]
     if extra:
-        unexpected = [{field: data['required_runs'][index][field] for field in
-                       ('subject_artifact_id', 'contract_id', 'test_id', 'check_id')}
+        unexpected = [{field: data['required_runs'][index][field] for field in KEY_FIELDS}
                       for index in extra]
         raise RequiredCheckCoverageError(missing_checks=missing, unexpected_keys=unexpected,
             required_set_sha256=resolution.sha256, pointer=f'/required_runs/{extra[0]}')
