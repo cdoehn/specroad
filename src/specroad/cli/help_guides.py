@@ -39,7 +39,9 @@ NOTES = {
                  "A pinned commit and blob must be available in that checkout. "
                  "Model paths stay under --project. Code paths are relative and cannot traverse links.",),
     "code-ref.capture": ("Pass a path relative to the selected source root. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
-    "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. A stale or missing target is an observation.",),
+    "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. "
+                       "A stale or missing target is an observation. Keep both directories in place. "
+                       "After a conflict, repeat the check before using a digest.",),
     "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
     "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
                         '"owner":"product","relations":[],"extensions":{}}. Supply this file with --input. '

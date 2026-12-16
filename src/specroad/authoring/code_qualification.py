@@ -29,13 +29,13 @@ def code_reader(boundary, value, commit=None, *, checkout=None):
 
 
 class ProjectCodeSource:
-    """Hold one checkout boundary throughout this invocation, binding it on first use."""
-    def __init__(self, root, *, explicit=False):
+    """Bind an explicit checkout immediately and retain lazy project defaults."""
+    def __init__(self, root, *, explicit=False, model_root=None):
         self.root = root
         self.checkout = None
         if explicit:
             from .code_checkout import CodeCheckout
-            self.checkout = CodeCheckout(root)
+            self.checkout = CodeCheckout(root, model_root=model_root)
 
     @cached_property
     def boundary(self):
@@ -45,14 +45,14 @@ class ProjectCodeSource:
         return code_reader(self.boundary, record.data, checkout=self.checkout)
 
 
-def project_code_services(root, services, *, explicit=False):
+def project_code_services(root, services, *, explicit=False, model_root=None):
     """Never let a caller-selected checkout silently displace a host source."""
     services = native_services(services)
     if services.code_source is not None:
         if explicit:
             raise AuthoringError('code_source_already_bound', pointer='/code_root')
         return services
-    return replace(services, code_source=ProjectCodeSource(root, explicit=explicit))
+    return replace(services, code_source=ProjectCodeSource(root, explicit=explicit, model_root=model_root))
 
 
 def selected_checkout(services):

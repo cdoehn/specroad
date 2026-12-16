@@ -2642,7 +2642,9 @@ To pin a Git object, pass `--git-commit` with the full commit ID at capture. Spe
 
 Repeat `--code-root` for each command that qualifies the model, including `project inspect`, proposal checks, review and apply, `change apply` with a saved plan, and `release readiness`. The host can already supply a code reader. In that case omit the option. Without either input, `code-ref` uses the project, while full validation can report `VALIDATION_UNAVAILABLE` for a missing provider. Selecting a source grants no write permission. Only the model writer can publish authorized changes. The path of a `--source-map` original stays relative to the project.
 
-If a file is absent in the chosen checkout, `check` reports `missing` even if the project contains a matching name. Use a regular file inside the selected directory. A link, a nested project boundary or a changed directory can invalidate the read. If bytes change during review or publication, inspect the current project and any transaction receipt before preparing a fresh change. Never confirm an old digest against a new file.
+If a file is absent in the chosen checkout, `check` reports `missing` even if the project contains a matching name. Use a regular file inside the selected directory. A link or a nested project boundary can invalidate the read.
+
+When using `--code-root`, keep both directories in place until the command exits. If the file, the stored reference or the project configuration changes during `code-ref check`, repeat the check before using a digest. A conflict at the final comparison returns exit 6. Replacing a directory can trigger a safety failure (exit 7), even with identical contents. If inputs change during review or publication, inspect the current project and any transaction receipt before preparing a fresh change. Never confirm an old digest against a new file.
 
 <a id="cmd-code-ref-capture" name="cmd-code-ref-capture"></a>
 #### `specroad code-ref capture`

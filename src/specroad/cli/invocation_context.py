@@ -69,7 +69,7 @@ class InvocationContextBuilder:
             origin = Path.cwd() if cwd is None else Path(cwd)
             try:
                 services = project_code_services(origin / current.options['--code-root'], services,
-                                                 explicit=True)
+                                                 explicit=True, model_root=resolved.project_root)
             except (SafetyViolation, RuntimeError) as error:
                 raise OperationFailure(FailureKind.SECURITY, 'Unsafe code root.') from error
             except OSError as error:

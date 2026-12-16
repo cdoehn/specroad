@@ -24,6 +24,9 @@ def observe(project, target, git_commit=None, *, checkout=None):
 
 def summary(project, target, git_commit=None, *, checkout=None):
     value, report = observe(project, target, git_commit, checkout=checkout)
+    if checkout is not None:
+        path = artifact_path('code_ref', target, project.configuration.id_prefix)
+        checkout.bind_check(project, path, report['reference_sha256'])
     source = report['source']
     return dict(format_version='code-ref-check-v1', id=target, revision=value['revision'],
                 path=value['path'], state=report['state'], reason=report['reason'],

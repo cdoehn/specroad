@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 6
+bestaetigte_positionen: 7
 geplante_positionen: 21
-naechste_position: SR110-03.W
+naechste_position: SR110-03.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -281,10 +281,23 @@ vermeidet absolute Pfade in portablen Daten und bewahrt die unabhängige
 Bindung der Originale aus 01. Die [Bedienanleitung](../../../README.md#code-root)
 zeigt beide Aufrufverzeichnisse. Die Tests stellen einer gleichnamigen
 Modelldatei andere Quellbytes gegenüber, prüfen Git-Bindung, Inspektion,
-Validierung, Proposal und gespeicherten Plan. Die technische Abnahme und
-der externe Vergleich in 03.C stehen aus.
+Validierung, Proposal und gespeicherten Plan.
 
-- [ ] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
+**Abnahme 03.W.** Der [Entwicklungslauf](https://github.com/cdoehn/specroad/actions/runs/49853279125)
+für `2d7cc3607bded060f0cdf335d9ed74b0bb94d50d` hat alle 20 Pakete mit
+insgesamt 12.454 ausgewählten Tests bestanden. Der externe Vergleich für
+03.C bleibt offen.
+
+**Umsetzung 03.R.** Der abschließende Abgleich des Checkouts erfasst
+auch die Identität des Modellverzeichnisses. Für `code-ref check` bleiben
+die gelesene Konfiguration und die Referenz bis zur Rückgabe gebunden.
+Die Tests ändern Eingaben zwischen Lesen und Rückgabe sowie während der
+Schreibfreigabe. Gleicher Inhalt bei getauschtem Verzeichnis und gleiche
+Dateilänge bei anderen Bytes decken verschiedene Konflikte ab. Ein gemeinsamer
+Batch prüft den Originalbeleg im Modell und einen gleichnamigen Codepfad im
+Checkout. Die Prüfungen folgen H.1.1 und H.4.
+
+- [x] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
   `validate`, `code-ref capture|check|refresh` und alle weiteren Code lesenden
   Pfade durchreichen. Dazu gehören die beteiligten Prüfungen von Inspektion,
   Vorschlägen, Zielstand, gespeicherten Änderungen und Freigabe. Die Wahl der

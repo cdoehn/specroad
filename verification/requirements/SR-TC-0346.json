@@ -114,7 +114,8 @@
   "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
   "steps": [
     "Check the complete stored window first; otherwise hash all complete windows of the declared line/byte extent, including overlapping positions. Accept only one other match as relocated; report none versus multiple separately, with no saved position changes. Exercise normalized text, original bytes, final-newline sensitivity, missing/truncated old ranges, missing/invalid encoding, unknown and conflicting anchor profiles, detached values, historical Git parity and guarded fresh Core/PYZ runtimes.",
-    "SR110-03.W checks working files and pinned Git sources against an independently selected checkout, including review of saved changes and proposal inputs."
+    "SR110-03.W checks working files and pinned Git sources against an independently selected checkout, including review of saved changes and proposal inputs.",
+    "SR110-03.R: Relocate against the selected checkout, reject a digest from another checkout and retain the reference and original relation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0346",
@@ -233,6 +234,7 @@
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-line_range]",
     "tests/test_code_relocation.py::test_text_locations_are_exact_full_windows[two-matches-text]",
     "tests/test_code_root.py::test_saved_refresh_requires_the_exact_external_preimage_and_target",
+    "tests/test_code_root_right.py::test_foreign_cwd_digest_and_relocation_follow_only_the_selected_root",
     "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
     "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision",
     "tests/test_linked_authoring_right.py::test_unique_relocation_proposal_checks_the_current_target_without_publishing_it"

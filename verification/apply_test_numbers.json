@@ -32675,6 +32675,24 @@
     "tests/test_code_root.py::test_validate_and_inspect_share_the_callers_checkout_only_for_one_call",
     "tests/test_code_root.py::test_git_reference_uses_selected_repository_even_with_other_working_bytes",
     "tests/test_code_root.py::test_saved_refresh_requires_the_exact_external_preimage_and_target",
-    "tests/test_code_root.py::test_proposal_check_reopens_the_relative_code_path_under_the_selected_root"
+    "tests/test_code_root.py::test_proposal_check_reopens_the_relative_code_path_under_the_selected_root",
+    "tests/test_code_root_right.py::test_no_fallback_to_model_for_missing_file_or_escaping_link",
+    "tests/test_code_root_right.py::test_foreign_cwd_digest_and_relocation_follow_only_the_selected_root",
+    "tests/test_code_root_right.py::test_host_code_provider_cannot_be_overridden_by_an_explicit_option",
+    "tests/test_code_root_right.py::test_authority_change_cannot_publish_an_unobserved_checkout[same-length-edit]",
+    "tests/test_code_root_right.py::test_authority_change_cannot_publish_an_unobserved_checkout[root-swap]",
+    "tests/test_code_root_right.py::test_capture_cannot_walk_up_from_checkout_to_access_model",
+    "tests/test_code_root_right.py::test_mapped_original_and_code_reference_can_use_the_same_relative_name",
+    "tests/test_code_root_right.py::test_reject_unusable_or_conflicting_root_before_validation",
+    "tests/test_code_root_right.py::test_missing_is_an_observation_but_linked_and_nested_sources_are_errors",
+    "tests/test_code_root_right.py::test_git_identity_is_required_even_if_working_bytes_match",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[model]",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[checkout]",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[reference]",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[configuration]",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[edit]",
+    "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[appearance]",
+    "tests/test_code_root_right.py::test_linked_parent_cannot_redirect_an_already_bound_root",
+    "tests/test_code_root_right.py::test_git_blob_lost_before_delivery_cannot_be_replaced_by_a_working_file"
   ]
 }
