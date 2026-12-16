@@ -54,6 +54,10 @@ class CommandRegistry:
                     requires_project=True, configuration_schema_required=True,
                     preflight_profile=PreflightProfile.PROJECT_READ,
                     protocol=replace(command.protocol, example=example))
+        self._plan_step = None
+        if 'plan.context' in by_id and any(o.flag == '--step' for o in by_id['plan.context'].options):
+            from .plan_context import step_contract
+            self._plan_step = step_contract(by_id['plan.context'])
         self._cache_output = None
         if 'validate' in by_id and any(o.flag == '--cache-dir' for o in by_id['validate'].options):
             from .document_commands import cache_output_contract
@@ -71,6 +75,11 @@ class CommandRegistry:
                 self.bind_request(command.protocol.example)
 
     def _bound_variant(self, command, options):
+        if command.command_id == 'plan.context' and self._plan_step is not None:
+            if '--step' in options:
+                return self._plan_step
+            if '--input' not in options:
+                raise CommandUsageError('Select a planning request with --input or an entry with --step')
         if command.command_id == 'validate' and self._cache_output is not None:
             if '--cache-dir' in options and '--cache' not in options:
                 raise CommandUsageError('Select a cache mode with --cache-dir')
@@ -114,6 +123,8 @@ class CommandRegistry:
         return command
 
     def variants(self, command):
+        if command.command_id == 'plan.context' and self._plan_step is not None:
+            return (self._plan_step,)
         if command.command_id == 'validate' and self._cache_output is not None:
             return (self._cache_output,)
         if command.command_id == 'render' and self._plan_output is not None:

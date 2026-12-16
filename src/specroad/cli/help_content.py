@@ -73,7 +73,7 @@ PURPOSE = {
     "migrate.plan": "Bind source, mapping and target version into a migration plan.",
     "migrate.verify": "Compare the recorded plan, source backup, receipts and live target.",
     "plan": "Maintain implementation plans, entries, prerequisites and requirement coverage.",
-    "plan.context": "Collect the source context for explicitly requested requirements.",
+    "plan.context": "Read a plan entry with its blockers and evidence, or collect a planning selection.",
     "plan.coverage": "Show which selected requirements are covered by this plan.",
     "plan.create": "Create a plan from an explicit title, language and scope.",
     "plan.entry": "Add, edit, move, remove, check or reopen an implementation entry.",

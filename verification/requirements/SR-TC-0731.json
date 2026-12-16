@@ -160,7 +160,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
+  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
   "steps": [
     "Load the explicit hash-pinned standalone PYZ without a Result or host installation; use only its public API to inspect/read passive Results and to export byte-identical runtime artifacts.",
     "Compare all five layers with independent Git and filesystem oracles, reject incomplete layers, retain upstream failure facts, and check lazy Core, runtime trust and source preservation in isolated offline processes.",

@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 11
+bestaetigte_positionen: 12
 geplante_positionen: 21
-naechste_position: SR110-04.C
+naechste_position: SR110-05.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -373,6 +373,12 @@ bestanden auf `83b13ecb` alle 12.230 ausgewählten Tests. Für 04.C folgt
 der Vergleich der Prüfumfänge mit dem bisherigen Leser. Die Zeit- und
 Speichermessungen an A und B bleiben dem endgültigen Kandidaten vorbehalten.
 
+**Abnahme 04.C.** Im [Entwicklungslauf 19](https://github.com/cdoehn/specroad/actions/runs/49910790233)
+für `e903037a41d9f24dc65e414f55b264a119da8a39` bestanden alle 12.352
+ausgewählten Tests in 20 Paketen, darunter 5.740 Pflichtfälle und alle vier
+Vergleiche aus `test_validation_cache_parity.py`. Die große A/B-Messung am
+Releasekandidaten steht noch aus.
+
 - [x] **SR110-04.W** · Den vollständigen Rechenweg als unabhängige
   Vergleichsreferenz in der Testunterstützung sichern. Die reguläre CLI
   verwendet einen Prüfkern mit optionaler Wiederverwendung. Zuerst bei
@@ -393,7 +399,7 @@ Speichermessungen an A und B bleiben dem endgültigen Kandidaten vorbehalten.
   verwenden. Ein selbst mitgelieferter Hash allein genügt nicht. Größen und
   Lesebudgets nach O beachten. Einträge atomar veröffentlichen. Leser sehen
   nur vollständige Stände. Bei unzureichendem Vertrauen neu rechnen.
-- [ ] **SR110-04.C** · Speicherzugriff, Gültigkeitsentscheidung und fachliche
+- [x] **SR110-04.C** · Speicherzugriff, Gültigkeitsentscheidung und fachliche
   Berechnung trennen. Die vier Messreihen und Ergebnisvergleiche unten
   durchführen. Die bestehende Referenz der Erreichbarkeitsprüfung bleibt
   erhalten. Kein Rückgriff auf `--changed-only --against` zur Beschleunigung
@@ -439,12 +445,16 @@ löst noch keine einzelne Schrittnummer auf. `plan progress`
 einschließlich `--summary`, `plan coverage`, `plan impact`, `trace`, `impact`
 und `query` liefern Teilinformationen.
 
-**Entwurf.** `specroad plan context --project specroad --step 15.C --code-root . --format json`.
+**Auswahl und Abnahme.** `specroad plan context --project specroad --step 15.C --code-root . --format json`.
 Genau eine Auswahl über `--input` oder `--step`. Stabile Eintrags-ID oder
 eindeutige Kurznummer zulassen, bei Mehrdeutigkeit mit `--plan PLAN_ID`
 qualifizieren. Der neue Modus erhält einen eigenen Ergebnisvertrag.
 Der bisherige Eingabemodus einschließlich Paging, Work und `result_ref`
-bleibt kompatibel.
+bleibt kompatibel. Nach [Entscheidung zur Schrittauswahl](decisions/2026-12-16-SR110-05-step.md)
+und X.8.3 müssen ID und eindeutige Nummer denselben gebundenen Kontext
+liefern. Alle Vorgängerkanten bleiben auch bei gemeinsamen Zielen erhalten.
+Ohne gebundenen Checkout bleibt die Aktualität unbekannt. Die strukturierte
+Anfrage muss dieselben Optionskombinationen ablehnen wie die CLI.
 
 - [ ] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
   Dienste direkt verwenden. Planeintrag, Voraussetzungen, Blocker, betroffene

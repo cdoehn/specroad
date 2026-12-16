@@ -106,6 +106,8 @@ def _usage(path, command, options, parameters):
 
 def _variant_label(command):
     name = command.command_id
+    if name == 'plan.context':
+        return '--step'
     if name == 'validate':
         return '--cache read-write with --cache-dir'
     if name == 'render':

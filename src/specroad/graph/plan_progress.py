@@ -14,6 +14,11 @@ def plan_progress(values, target, *, summary_only=False):
     records = projection_records([v for v in values if v.get('artifact_type') in
                                   ('implementation_plan', 'plan_entry')])
     index = {record.identity.id: record.data for record in records}
+    return progress_for_index(index, target, values, summary_only=summary_only)
+
+
+def progress_for_index(index, target, values, *, summary_only=False, contexts=None):
+    """Reuse an admitted plan inventory without reading or projecting its carriers again."""
     if target not in index:
         raise ModelError('plan_progress_target_missing')
     result, visited = summary(index, target)
@@ -25,7 +30,8 @@ def plan_progress(values, target, *, summary_only=False):
     summaries = [summary(index, node)[0] for node in visited]
     result['entries'] = summaries
     result['diagnostics'] = [row for item in summaries for row in item['diagnostics']]
-    contexts = requirement_contexts(values)
+    if contexts is None:
+        contexts = requirement_contexts(values)
     reviews = []
     for node in visited:
         for binding in index[node].get('requirement_bindings', []):

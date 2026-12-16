@@ -152,6 +152,38 @@ def _fields(schema_id):
         return _object({'format_version': {'const': 'acceptance-read-v1'},
             'command_id': {'enum': ['relation.status', 'baseline.show', 'baseline.verify', 'baseline.compare']},
             'observation': _object({'explanation': explanation}, required=[], extra=True)})
+    if schema_id == 'plan-step-context-v1':
+        arc = _object({'source_id': nonempty, 'target_id': nonempty, 'type': nonempty,
+            'direction': {'enum': ['incoming', 'outgoing']}, 'relation_id': _nullable(nonempty),
+            'claim_id': nonempty, 'plan_id': nonempty, 'pointer': nonempty},
+            required=['source_id', 'target_id', 'type', 'direction', 'relation_id'])
+        node = _object({'id': nonempty, 'artifact_type': nonempty, 'artifact': obj,
+            'source_path': nonempty, 'projection_sha256': sha, 'carrier_sha256': _nullable(sha),
+            'paths': _array(arc)})
+        code = _object({'id': nonempty, 'state': {'enum': ['missing', 'current', 'relocated', 'stale', 'unknown']},
+            'reason': _nullable(text), 'file_sha256': _nullable(sha), 'git_commit': _nullable(text),
+            'diagnostics': strings, 'new_position': _nullable(obj)})
+        groups = _object({kind: strings for kind in ('requirement', 'task', 'decision', 'risk',
+            'code_ref', 'verification', 'test', 'evidence')})
+        context = _object({'plan_id': nonempty, 'plan_display_id': nonempty, 'entry_id': nonempty,
+            'display_id': nonempty, 'progress': obj, 'groups': groups, 'missing_links': strings,
+            'prerequisites': _array(_object({'owner_id': nonempty, 'plan_id': nonempty,
+                'entry_id': nonempty, 'relation_id': nonempty})),
+            'requirements': _array(_object({'id': nonempty, 'revision': count,
+                'context_sha256': sha, 'artifact_sha256': sha})),
+            'criteria': _array(_object({'id': nonempty, 'field': {'enum': ['acceptance_criteria', 'done_criteria']}})),
+            'code_references': _array(code), 'open_reviews': _array(_object({
+                'source_id': nonempty, 'target_id': nonempty, 'relation_id': nonempty,
+                'status': {'enum': ['unreviewed', 'invalid', 'suspect']}, 'reason': _nullable(text),
+                'selected_review_id': _nullable(text), 'matching_review_ids': strings, 'historical_review_ids': strings})),
+            'nodes': _array(node), 'model_sha256': sha,
+            'sources': _array(_object({'path': nonempty, 'sha256': sha, 'size': count})),
+            'plan_carriers': _array(_object({'plan_id': nonempty, 'path': nonempty, 'sha256': sha, 'source': text})),
+            'complete': {'const': True}, 'validation_scope': {'const': 'current_plan_entry_context'},
+            'atomic_snapshot': {'const': False}, 'approval_granted': {'const': False},
+            'write_authorized': {'const': False}})
+        return _object({'format_version': {'const': schema_id}, 'context': context, 'context_sha256': sha,
+            'page': _object({'offset': count, 'limit': count, 'total': count, 'node_ids': strings})})
     if schema_id == 'plan-context-v1':
         return _object({'format_version':{'const':'plan-context-v1'},
             'context':_object({

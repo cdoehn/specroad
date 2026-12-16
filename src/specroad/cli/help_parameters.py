@@ -287,6 +287,18 @@ FIELD_MEANINGS = {
 
 
 def option_note(command_id, flag):
+    if command_id == 'plan.context':
+        notes = {
+            '--input': 'JSON selection file for requirements, release or configuration. Use instead of --step.',
+            '--step': 'Stable entry ID or exact display number. Use instead of --input.',
+            '--plan': 'Qualify --step by its stable implementation plan ID when a number repeats.',
+            '--code-root': 'Check linked code for --step in this checkout, relative to the calling directory.',
+            '--work-dir': 'Private directory for resumable --input work only.',
+            '--offset': 'Skip this many node IDs in the preview only. Default 0.',
+            '--limit': 'Preview this many node IDs. The full context is retained. Default 100.',
+        }
+        if flag in notes:
+            return notes[flag]
     if command_id == "render" and flag == "--output-format":
         return "Documents and views use Markdown or HTML. Plans also support JSON and CSV, plus PDF and DOCX with LibreOffice Writer."
     if command_id == "render" and flag == "--plan":

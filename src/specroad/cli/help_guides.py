@@ -102,7 +102,11 @@ NOTES = {
     "plan.entry.check": ("Check the entry's named prerequisites. Numbering alone establishes no dependency.",),
     "plan.coverage": ("Select the intended requirements in the plan scope. A zero denominator yields a null ratio. "
                       "Partial contributions, alternatives and stale evidence have distinct meanings.",),
-    "plan.context": ('The JSON input identifies the required sources, for example '
+    "plan.context": ('Select one entry with --step or a JSON selection with --input. '
+                     'Qualify a repeated display number with --plan. Use --code-root for source checks. '
+                     'Without a bound checkout, code state is unknown. A stored checkmark grants no approval. '
+                     'Follow result_ref for a large complete result. Only --input supports resumable Work.',
+                     'The JSON input identifies the required sources, for example '
                      '{"format_version":"plan-context-request-v1","requirement_ids":["REQ_ID"]}. '
                      'Substitute a real requirement identity.',),
     "plan.impact": ("Inspect affected tasks and previously checked entries after a requirement changes. "
@@ -170,6 +174,7 @@ EXAMPLES = {
                  "specroad validate --project model --code-root checkout --strict --format json"),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
+    "plan.context": ("specroad plan context --project model --step 15.C --code-root . --format json",),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",
                       "specroad plan progress SR-PENTRY-00000000000000000000000002 --format json"),
     "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),

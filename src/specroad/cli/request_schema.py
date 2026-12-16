@@ -48,7 +48,11 @@ def request_schema(command):
         arguments["dependentRequired"] = {arg.name: [prev.name for prev in command.positionals[:index]]
              for index, arg in enumerate(command.positionals) if index}
     required = ["command_id"]
-    if options["required"]:
+    plan_selection = command.command_id == 'plan.context' and '--step' in options['properties']
+    if plan_selection:
+        # The registry also enforces every pair in the shared exclusions above.
+        options['anyOf'] = [{'required': ['--input']}, {'required': ['--step']}]
+    if options["required"] or plan_selection:
         required.append("options")
     if arguments["required"]:
         required.append("arguments")

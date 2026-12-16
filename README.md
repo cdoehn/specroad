@@ -2312,24 +2312,58 @@ specroad plan impact --format json SR-IPLAN-00000000000000000000000000
 <a id="cmd-plan-context" name="cmd-plan-context"></a>
 #### `specroad plan context`
 
-List the specific requirement selection in the input file. Keep the returned context with the plan that relied on it. Use a fresh context and compare revisions before deciding that a previous plan entry still applies.
+Read the material needed to work on one plan entry, or collect a planning
+snapshot for a requirement selection. Both modes are read-only. Choose exactly
+one of [`--step`](#opt-step) and [`--input`](#opt-input).
 
-**Usage** `specroad plan context --input <input> [options]`
+**Work on one entry**
 
-**Example**
+```sh
+specroad plan context --project model --step 15.C --code-root . --format json
+specroad plan context --project model --step 15.C --plan "$PLAN_ID" --format json
+```
+
+Use the stable entry ID from [plan progress](#cmd-plan-progress) for automation.
+An exact display number also works when unique. If several plans use `15.C`,
+set `PLAN_ID` to the owning plan's stable ID and use the second form. A stable
+ID takes precedence over a number. An unknown, ambiguous or mismatched entry
+stops selection with exit 3.
+
+In `plan-step-context-v1`, start with `context.progress` and the prerequisites.
+Check inherited blockers and `open_reviews` before starting work. Look up the
+IDs in `groups` in `nodes` to read the original requirements, decisions,
+tasks, risks, code references, tests and evidence. Follow `criteria` to the
+corresponding acceptance and completion fields. Each artifact appears once.
+Follow its `paths` back to the entry to explain each link, skipping an ID
+already visited on the same path. `missing_links` lists empty groups.
+Neither a checked box nor an existing test record grants approval.
+
+Use [`--code-root`](#opt-code-root) to check code against a local checkout.
+Without a bound checkout, freshness is `unknown`. Compare `model_sha256` and
+the source hashes before reusing a result. A change to a bound source during
+the read can invalidate the request. Repeat it against a stable snapshot.
+
+**Collect a selection from a file**
 
 ```sh
 specroad plan context --input selection.json --format json
 ```
 
-**Inputs and effects.** Requires readable project data. Inputs: complete current plan inventory, bound original snapshot, full global closure. Creates the declared output outside the normative project data. External effects: external_work_directory. Structured command ID `plan.context`, result schema `plan-context-v1`.
+The file mode returns `plan-context-v1` and supports resumable work with
+[`--work-dir`](#opt-work-dir). Step mode runs synchronously. Both modes use
+`plan.context` for structured requests. [`--offset`](#opt-offset) and
+[`--limit`](#opt-limit) control the additional page preview. They do not
+remove entries from the full context. For results over 262,144 canonical
+bytes, follow `result_ref` to the complete file and check its byte count
+and digest before reading it.
 
 **Output formats** · `pretty`, `json`. Default `pretty`.
 
 **Options for this command**
 
-- Required · [`--input`](#opt-input)
-- Optional · [`--limit`](#opt-limit), [`--offset`](#opt-offset)
+- Selection · [`--step`](#opt-step) or [`--input`](#opt-input)
+- Step only · [`--plan`](#opt-plan), [`--code-root`](#opt-code-root)
+- Preview · [`--limit`](#opt-limit), [`--offset`](#opt-offset)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
 
 Request sources explicitly in the JSON file.
@@ -4526,7 +4560,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-ours-ref" name="opt-ours-ref"></a>`--ours-ref` (value) | Name the Git revision of the local side when applicable. Distinguish it from the checkout’s current working files. |
 | <a id="opt-theirs-ref" name="opt-theirs-ref"></a>`--theirs-ref` (value) | Name the Git revision of the incoming side when applicable. Prefer an unambiguous resolved revision when reproducing a decision. |
 | <a id="opt-history" name="opt-history"></a>`--history` (value) | Supply the required history binding for comparison and identity handling. Use the history matching the source population supplied for planning. |
-| <a id="opt-plan" name="opt-plan"></a>`--plan` (value) | In merge, migration and import workflows, identify the previously reviewed native plan file. With render this option instead accepts the stable native implementation-plan ID. |
+| <a id="opt-plan" name="opt-plan"></a>`--plan` (value) | In merge, migration and import workflows, identify the previously reviewed native plan file. With `render` or `plan context --step`, select the owning implementation plan by its stable ID. |
 | <a id="opt-plan-id" name="opt-plan-id"></a>`--plan-id` (value) | Assign an identity to the planning operation. Retain this with its byte digest and exact inputs so a subsequent apply can identify the intended plan. |
 | <a id="opt-change-plan-id" name="opt-change-plan-id"></a>`--change-plan-id` (value) | Identify the native change plan associated with this operation. It is separate from the transaction ID that identifies an execution or its receipts. |
 | <a id="opt-planned-at" name="opt-planned-at"></a>`--planned-at` (value) | Supply the explicit planning timestamp using the required UTC representation. Retain it when reproducing the exact plan. |
@@ -4567,6 +4601,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-wall-budget-ms" name="opt-wall-budget-ms"></a>`--wall-budget-ms` (value) | Set a positive elapsed-time budget in milliseconds. A command with a resumable algorithm can report a checkpoint when it reaches a step boundary. |
 | <a id="opt-memory-budget-mib" name="opt-memory-budget-mib"></a>`--memory-budget-mib` (value) | Set a positive memory budget in MiB. Check the result for resource diagnostics when the smallest native operation cannot fit. |
 | <a id="opt-scratch-budget-mib" name="opt-scratch-budget-mib"></a>`--scratch-budget-mib` (value) | Set the positive temporary-storage budget in MiB. Keep space for the external checkpoint and the final output when estimating storage needs. |
+| <a id="opt-step" name="opt-step"></a>`--step ENTRY` (value) | Select one plan entry by stable ID or exact display number. Qualify a repeated number with `--plan PLAN_ID`. See [plan context](#cmd-plan-context). |
 | <a id="opt-step-cpu-ms" name="opt-step-cpu-ms"></a>`--step-cpu-ms` (value) | Set the soft CPU target for a single execution step in milliseconds. Smaller targets can produce more resumptions for the same requested job. |
 | <a id="opt-step-wall-ms" name="opt-step-wall-ms"></a>`--step-wall-ms` (value) | Set the soft elapsed-time target per step in milliseconds. It controls scheduling separately from a graph depth or selection limit. |
 | <a id="opt-metrics" name="opt-metrics"></a>`--metrics` (switch) | Request actual runtime measurements from the invocation. Missing, deferred or unmeasured values do not establish that a performance target was met. |

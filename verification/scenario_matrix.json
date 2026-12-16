@@ -1462,7 +1462,8 @@
       ],
       "workflow_nodes": [
         "tests/test_native_plan_authoring.py::test_create_and_entry_add_publish_real_md_and_native_receipt",
-        "tests/test_plan_context.py::test_complete_two_plan_task_context_preserves_originals_and_stored_states"
+        "tests/test_plan_context.py::test_complete_two_plan_task_context_preserves_originals_and_stored_states",
+        "tests/test_plan_step_context.py::test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes"
       ]
     },
     {
@@ -1576,5 +1577,5 @@
       ]
     }
   ],
-  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9"
+  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2"
 }

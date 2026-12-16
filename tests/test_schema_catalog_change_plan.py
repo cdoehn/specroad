@@ -57,7 +57,7 @@ class SchemaCatalogChangePlanTests(unittest.TestCase):
             'acceptance-read-v1', 'code-ref-check-v1', 'format-check-v1', 'native-lint-v1',
             'verification-coverage-v1', 'release-readiness-v1', 'proposal-authoring-v1',
             'proposal-show-v1', 'raw-import-command-v1', 'raw-import-execution-v1',
-            'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-context-v1', 'plan-observation-command-v1',
+            'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-context-v1', 'plan-step-context-v1', 'plan-observation-command-v1',
             'json-envelope-v2', 'help-v1', 'version-info-v1', 'command-description-v1',
             'capabilities-v1', 'schema-catalog-v1', 'schema-document-v1', 'sarif-specroad-v1',
             'document-read-v1', 'model-validation-v1', 'proposal-validation-v1', 'proposal-check-v1', 'proposal-review-start-v1', 'proposal-review-v1', 'proposal-apply-v1', 'project-lock-v1',

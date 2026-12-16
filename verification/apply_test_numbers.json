@@ -32716,6 +32716,10 @@
     "tests/test_validation_cache_parity.py::test_native_scopes_and_full_transition_match_both_serializers",
     "tests/test_validation_cache_parity.py::test_partial_validation_recomputes_and_preserves_write_guard",
     "tests/test_validation_cache_parity.py::test_length_budget_and_renamed_root_force_full_recomputation",
-    "tests/test_validation_cache_parity.py::test_removed_target_preserves_diagnostics_and_last_good_snapshot"
+    "tests/test_validation_cache_parity.py::test_removed_target_preserves_diagnostics_and_last_good_snapshot",
+    "tests/test_plan_step_context.py::test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes",
+    "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
+    "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
+    "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts"
   ]
 }

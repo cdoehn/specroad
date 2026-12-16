@@ -15,7 +15,7 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "SpecRoad MUSS nach X.8 einen vollständigen gebundenen Planungskontext für ausgewählte Anforderungen beziehungsweise Release-/Variantenscopes in einem Aufruf oder explizit fortsetzbarer Arbeit liefern.",
-    "scope": "X.8.2: canonical complete native selection, variant boundaries, whole original plan carriers, all graph/task/code/test/evidence references, original-byte/inventory revalidation, no lost member at any page size, retained capture and complete native result_ref without normative writes."
+    "scope": "X.8.2: canonical complete native selection, variant boundaries, whole original plan carriers, all graph/task/code/test/evidence references, original-byte/inventory revalidation, no lost member at any page size, retained capture and complete native result_ref without normative writes. X.8.3 binds one entry by stable ID or unique display number with optional plan and checkout, all admitted paths, original content and read-only state."
   },
   "preconditions": [
     "Bundle 830 21.k.C: native complete synthetic model with original Markdown/JSON, Release, configuration and code/test/evidence references. No Dev behavior execution or product approval."
@@ -32,10 +32,11 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
+  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
   "steps": [
     "Read the complete bound planning context and compare independent membership/original-byte oracles before and after pagination, retained snapshot work and actual native file delivery.",
-    "Check the independent command-description oracle: plan.context uses runtime-budget-v2 while durable continuation, code 8, checkpoint algorithms, writer lock and external Work effects remain unavailable (X.8.2)."
+    "Check command descriptions against actual request and result contracts. File selection supports resumable Work under X.8.2. Step selection is synchronous under X.8.3.",
+    "SR110-05.W compares both selectors and distinct routes to a shared requirement, inherited blockers, linked criteria, evidence, reviews and freshness with and without a separate checkout."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0756",
@@ -69,6 +70,10 @@
     "tests/test_plan_context_right.py::test_original_plan_text_changes_are_detected_and_checkbox_is_not_inferred",
     "tests/test_plan_context_right.py::test_snapshot_capture_change_is_detected_before_graph_evaluation",
     "tests/test_plan_context_right.py::test_variant_exclusion_retains_boundary_relation_and_original_binding",
-    "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics"
+    "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics",
+    "tests/test_plan_step_context.py::test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes",
+    "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
+    "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
+    "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts"
   ]
 }

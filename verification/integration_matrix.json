@@ -12562,7 +12562,8 @@
         "tests/test_plan_graph_right.py",
         "tests/test_plan_impact.py",
         "tests/test_plan_impact_proposal_snapshot.py",
-        "tests/test_plan_impact_right.py"
+        "tests/test_plan_impact_right.py",
+        "tests/test_plan_step_context.py"
       ],
       "test_ids": [
         "tests/test_plan_context.py::test_actual_cli_uses_closed_input_and_complete_context",
@@ -12643,7 +12644,11 @@
         "tests/test_plan_impact_right.py::test_real_force_rebind_uses_same_explicit_selection_and_reports_actual_impact",
         "tests/test_plan_impact_right.py::test_rebind_replay_preserves_original_binding_audit_without_new_impact",
         "tests/test_plan_impact_right.py::test_removed_edges_keep_the_complete_before_path_and_stored_checkboxes",
-        "tests/test_plan_impact_right.py::test_saved_rebind_refuses_requirement_bytes_changed_without_revision_increment"
+        "tests/test_plan_impact_right.py::test_saved_rebind_refuses_requirement_bytes_changed_without_revision_increment",
+        "tests/test_plan_step_context.py::test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes",
+        "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
+        "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
+        "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts"
       ]
     },
     {
@@ -22639,5 +22644,5 @@
     }
   ],
   "format_version": 1,
-  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9"
+  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2"
 }

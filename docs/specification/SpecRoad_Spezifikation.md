@@ -14087,6 +14087,62 @@ ein vollständiges Ergebnis. Unvollständige oder defekte Projektträger werden
 über ihre nativen Grenzen abgewiesen, niemals zu vollständigen Inventuren erklärt.
 Keine neue LLM-Fähigkeit, Worker-Orchestrierung oder Produktfreigabe entsteht.
 
+### X.8.3 Arbeitskontext eines Planeintrags
+
+Ergänzung zu SR-REQ-0756 gemäß SR110-05. `plan context` verlangt genau
+eine der Auswahlen `--input FILE` nach X.8.2 oder `--step ENTRY`. Nur die
+Schrittauswahl erlaubt `--plan PLAN_ID` und `--code-root DIR`. Sie arbeitet
+synchron und weist `--work-dir` zurück. Unzulässige Kombinationen sind
+Bedienfehler (2) für CLI und strukturierte Anfragen.
+
+Die Schrittauswahl löst im vollständig gebundenen Bestand zuerst eine
+vorhandene stabile ID auf. Diese muss einen Planeintrag bezeichnen.
+Sonst sucht sie exakt die sichtbare Kennung. Ein angegebener Plan muss
+existieren und den Eintrag besitzen. Ohne Eingrenzung muss die Kennung
+projektweit genau einen Eintrag treffen. Fehlende, mehrdeutige und
+widersprüchliche Zuordnungen sind Modellfehler (3). Ein Suchtext erzeugt
+keine neue Identität. Die Auswahl verändert kein Artefakt.
+
+`plan-step-context-v1` bindet im Feld `context` den Plan und Eintrag mit
+stabilen und lesbaren Kennungen. `sources` enthält die sortierten relativen
+Pfade, Größen und SHA-256 aller Modellquellen einschließlich Konfiguration.
+`model_sha256` ist ihr JCS-SHA-256. Für Fortschritt, Voraussetzungen,
+geerbte Blocker und Bindungsreviews gelten die nativen Fortschrittsregeln.
+Die gespeicherten Zustände von Aufgaben, Anforderungen und Nachweisen
+bleiben getrennt. Weder Git noch eine Checkbox belegen eine Freigabe.
+Anwendbare Originalträger werden vollständig mitgeliefert.
+
+Ausgangspunkt ist der Eintrag mit seinen Kindern und expliziten, auch
+geerbten Voraussetzungen. Besitz wird aufwärts verfolgt. Von einem
+bloßen Besitzer aus werden keine Geschwister aufgenommen. Bindungen,
+Aufgaben, Referenzen, Terminziele und explizite Claimbeiträge der
+Arbeitsmenge führen zum fachlichen Kontext. Eine inverse Planzuordnung
+oder ein gemeinsames Terminziel allein erweitert die Arbeitsmenge nicht.
+Die fachlichen Relationen werden in beiden Richtungen verfolgt,
+einschließlich der Subjekt- und Testverweise aus Verifikation und Nachweis.
+Jedes Artefakt erscheint einmal als vollständiger Knoten. `paths` hält
+alle zugelassenen Vorgängerkanten mit Quell- und Ziel-ID, Typ, Richtung
+und Relations-ID, Claim oder Feldzeiger fest. Auch bei einer bereits
+besuchten Ziel-ID bleiben weitere Wege erhalten. Leser können die
+einfachen Pfade ohne Wiederholung einer ID je Weg rekonstruieren.
+
+`groups` ordnet die IDs nach Anforderungen, Aufgaben, Entscheidungen,
+Risiken, Code, Verifikation, Test und Nachweis. `missing_links` benennt
+leere Gruppen. `criteria` referenziert die unveränderten Abnahme- und
+Erledigungsfelder. `open_reviews` zeigt nicht aktuelle Relationsprüfungen
+nach Anhang J mit ihren Belegen. Fehlende Verweise ersetzen keine Prüfung.
+Für `code_references` gilt ohne gebundenen Checkout `unknown`. Mit
+`--code-root` gelten H.1.1 und H.3 samt erneuter Quellprüfung. Nur
+Fakten über die referenzierte Stelle dürfen in die Ausgabe gelangen.
+Quellinhalte, absolute Checkoutpfade und Schreibrechte bleiben außen vor.
+
+Für `context_sha256`, die zusätzliche Vorschau `page`, die Prüfung der
+Originale vor Auslieferung und die verlustfreie externe Ausgabe über
+262144 Bytes gilt X.8.2. Bei explizitem Checkout bleibt auch dieser vor
+der Ergebnisausgabe geschützt. Ein Wechsel der Quelle verhindert ein
+erfolgreiches Ergebnis. Ein Kontext kann weder eine Prüfung freigeben
+noch Schreibrechte oder einen Arbeitsstart auslösen.
+
 ## X.9 Semantischer Plan-Merge
 
 Die bestehenden `merge plan|conflicts|resolve|apply` arbeiten auf dem gemeinsamen
@@ -14536,8 +14592,9 @@ specroad plan context|coverage|progress|readiness|impact ...
 specroad plan rebind ...
 ```
 
-Alle selektieren über feste IDs; freie Anzeigenummern sind nur ausdrücklich
-planqualifizierte Suchhilfen und müssen eindeutig auflösbar sein. `create`
+Alle selektieren über feste IDs. Sichtbare Nummern sind nur ausdrücklich
+planqualifizierte Suchhilfen. Ausschließlich `plan context --step` darf
+nach X.8.3 auch eine projektweit eindeutige Eintragsnummer auflösen. `create`
 und `entry add` vergeben native IDs, `--input` nimmt vollständige passive
 Plan-/Eintragsdaten an. `entry move` nennt Zielplan, Parent und Position;
 planübergreifendes Verschieben aktualisiert alle betroffenen qualifizierten
