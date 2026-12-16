@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Publish complete initial and immediate successor generations; verify every original byte, private mode, retained predecessor, segmented inventory and fsync ordering before atomic pointer replacement.",
     "Read the actual current generation in another process; abruptly terminate publishers during object storage and immediately before/after pointer replacement, retaining the orphan record and verifying data-only read access.",

@@ -19,6 +19,15 @@ def request_schema(command):
     exclusions = [list(pair) for pair in exclusive_pairs(command.options)]
     if exclusions:
         options["allOf"] = [{"not": {"required": pair}} for pair in exclusions]
+    if '--source-map' in options['properties']:
+        options['properties']['--source-map']['description'] = (
+            'File containing a specroad-source-map-v1 object or - for standard input. '
+            'The original path in the map is relative to the project root.')
+        for left, right in (('--source-map', '--input'), ('--source-map', '--proposal-input'),
+                            ('--input', '--proposal-input')):
+            conflict = {'required': sorted({'--source-map', left, right}),
+                        'properties': {left: {'const': '-'}, right: {'const': '-'}}}
+            options.setdefault('allOf', []).append({'not': conflict})
     arguments = {"type": "object", "additionalProperties": False,
                  "properties": {arg.name: _option_schema(arg) for arg in command.positionals},
                  "required": [arg.name for arg in command.positionals if arg.required]}

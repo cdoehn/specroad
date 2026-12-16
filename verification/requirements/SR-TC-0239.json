@@ -88,10 +88,11 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Evaluate create/update/relation-add/relation-remove operations in their array order on intermediate private states; inspect folded candidates and instrument that no later operation executes after failure.",
-    "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev."
+    "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev.",
+    "SR110-01.W checks real section imports, per-entry proof bytes, request replay, target guards, empty plans, conflict atomicity and isolated proposal creation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0239",
@@ -222,6 +223,9 @@
     "tests/test_operation_folding.py::test_updates_to_multiple_artifacts_are_not_grouped_before_evaluation",
     "tests/test_operation_folding_right.py::test_add_relation_then_update_observes_previous_graph_state",
     "tests/test_operation_folding_right.py::test_create_update_sequences_match_independent_last_assignment_oracle",
-    "tests/test_operation_folding_right.py::test_relation_targets_must_exist_at_the_actual_operation"
+    "tests/test_operation_folding_right.py::test_relation_targets_must_exist_at_the_actual_operation",
+    "tests/test_source_batch.py::test_import_replay_and_unrelated_edits_preserve_the_original_snapshot",
+    "tests/test_source_batch.py::test_named_create_in_an_ai_proposal_binds_the_allocated_id_without_a_direct_write",
+    "tests/test_source_batch.py::test_preview_separates_content_from_provenance_and_reports_ambiguous_targets"
   ]
 }

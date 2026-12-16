@@ -32,7 +32,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Execute the complete assigned archive, scope, variant, Release, readiness, Task, Verification, Evidence and Work oracles in the exact stage Apply gate. Check explicit identities, original bytes, projection indexes, hashes, alternative paths and separate negative evidence gates."
   ],

@@ -32419,6 +32419,9 @@
     "tests/test_development_gate.py::test_changed_files_and_commit_trailers_select_all_variants_once",
     "tests/test_development_gate.py::test_failed_selection_keeps_group_and_unfiltered_regressions",
     "tests/test_development_gate.py::test_latest_incomplete_measurement_hides_older_success_and_keeps_unseen_ids",
-    "tests/test_development_gate.py::test_push_uses_parent_registry_and_independently_rechecks_exact_selection"
+    "tests/test_development_gate.py::test_push_uses_parent_registry_and_independently_rechecks_exact_selection",
+    "tests/test_source_batch.py::test_import_replay_and_unrelated_edits_preserve_the_original_snapshot",
+    "tests/test_source_batch.py::test_preview_separates_content_from_provenance_and_reports_ambiguous_targets",
+    "tests/test_source_batch.py::test_named_create_in_an_ai_proposal_binds_the_allocated_id_without_a_direct_write"
   ]
 }

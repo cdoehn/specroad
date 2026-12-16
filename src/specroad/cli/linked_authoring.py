@@ -12,9 +12,15 @@ def intent(invocation):
     name = invocation.command.command_id
     options = invocation.options
     if name == 'change.batch':
+        if '--source-map' in options and sum(options.get(key) == '-' for key in (
+                '--input', '--source-map', '--proposal-input')) > 1:
+            raise AuthoringError('single_stdin_required')
         document = parse_json_object(_read_input(options['--input'], invocation.resolved.working_directory, None))
         if set(document) != {'operations'}:
             raise AuthoringError('batch_operations_document_required')
+        if '--source-map' in options:
+            raw = _read_input(options['--source-map'], invocation.resolved.working_directory, None)
+            document['source_map'] = parse_json_object(raw)
         return dict(command_id=name, **document)
     fields = dict(invocation.arguments)
     for flag in ('start-line', 'end-line', 'expected-revision'):
@@ -36,13 +42,22 @@ def compact_result(intent, result):
     created = [op['artifact']['id'] for op in operations if op['op'] == 'create']
     aliases = {}
     if intent['command_id'] == 'change.batch':
-        rows = (row for row in intent['operations'] if row['command_id'] == 'artifact.create')
-        aliases = {row['as']:identity for row, identity in zip(rows, created) if 'as' in row}
+        if 'source_map' in intent:
+            from ..authoring.source_sections import SECTION
+            targets = {entry['target']: key for key, entry in intent['source_map']['entries'].items()}
+            allocated = {op['artifact']['provenance'][0]['extensions'][SECTION]['entry']: op['artifact']['id']
+                         for op in operations if op['op'] == 'create'}
+            aliases = {alias[1:]: allocated[key] for alias, key in targets.items()
+                       if alias.startswith('@') and key in allocated}
+        else:
+            rows = (row for row in intent['operations'] if row['command_id'] == 'artifact.create')
+            aliases = {row['as']:identity for row, identity in zip(rows, created) if 'as' in row}
     return dict(write_state=audit['write_state'], dry_run=audit['dry_run'], replayed=audit['replayed'],
                 request_id=audit['request_id'], plan_sha256=plan['change_plan_sha256'] if plan else audit['plan_sha256'],
                 operation_count=len(operations), aliases=aliases, created_artifacts=created,
                 created_relations=[op['relation']['relation_id'] for op in operations if op['op'] == 'relation_add'],
-                proposal_id=proposal['id'] if proposal else None, approval_granted=False)
+                proposal_id=proposal['id'] if proposal else None, approval_granted=False,
+                **({'source_map': result['source_map']} if 'source_map' in result else {}))
 
 
 def check(invocation):
@@ -76,7 +91,8 @@ def commands():
          {'path':'src/example.py'}, {}),
         ('code-ref.refresh', (PositionalSpec('target'),), (*lines, git, OptionSpec('--expected-revision', takes_value=True, required=True),
             OptionSpec('--accept-file-sha256', takes_value=True)), {'target':reference}, {'--expected-revision':'1'}),
-        ('change.batch', (), (OptionSpec('--input', takes_value=True, required=True),), {}, {'--input':'batch.json'}))
+        ('change.batch', (), (OptionSpec('--input', takes_value=True, required=True),
+                              OptionSpec('--source-map', takes_value=True)), {}, {'--input':'batch.json'}))
     specs = []
     for name, args, options, example_args, example_options in definitions:
         example = dict(command_id=name, arguments=example_args,

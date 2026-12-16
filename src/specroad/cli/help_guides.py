@@ -14,7 +14,21 @@ NOTES = {
     ),
     "analyzer": ("Choose an analyzer from analyzer list. An external language engine needs its verified "
                  "offline package for this Python ABI. An unavailable engine produces no classification.",),
-    "change.batch": ("Supply an object with a nonempty operations array using --input FILE or --input -. Use as on artifact.create and @name in later source or target fields. Use --as-proposal for AI authoring.",),
+    "change.batch": (
+        "Supply a nonempty operations array in an object via --input FILE or --input -. Name creates with as and "
+        "use @name in later source or target fields. Use --as-proposal for AI authoring.",
+        "For section imports use --input batch.json --source-map sections.json --dry-run --format json. "
+        "Use one named artifact.create or guarded artifact.update per entry. Use an empty patch to bind only provenance. "
+        "Supply at most one file on stdin. The original is UTF-8 under the project root.",
+        'Map example: {"format_version":"specroad-source-map-v1","source_id":"SOURCE_ID","path":"sources/spec.md",'
+        '"method":{"name":"reader","version":"1"},"regions":{"a":{"start":"[A]"}},"entries":{"first":{"target":"@one","region":"a"}}}. '
+        "Replace SOURCE_ID with a locator-only source whose locator matches path. @one names the create. "
+        "For updates use the artifact ID, current expected_revision or expected_sha256 and a patch.",
+        "Each start and optional inclusive end must uniquely prefix a line. Entries can also list parents in order "
+        "and dependencies by region name. Keep the entry key stable. Review outcome.source_map.entries for content_changed, "
+        "provenance_only or unchanged. Resolve needs_review conflicts before retrying. Existing proofs are preserved. "
+        "Repeat without --dry-run to publish. A fresh unchanged import writes nothing. Use a new request ID for new inputs.",
+    ),
     "code-ref.capture": ("Pass a project-relative path. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
     "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. A stale or missing target is an observation.",),
     "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),

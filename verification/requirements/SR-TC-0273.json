@@ -100,7 +100,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Compare exact namespace/project/source/index/relation JCS preimages, SHA-256 and Crockford IDs with independently authored fixed vectors.",
     "Bind manifest and mutable target projections to original bytes/snapshot/classification; preserve immutable originals and regular random allocation.",

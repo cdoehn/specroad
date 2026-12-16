@@ -2492,7 +2492,7 @@ Prepare operations and move a particular proposal revision through review and pu
 
 Apply a previously described set of changes. Use `specroad change --help` to browse this level.
 
-**Topics** · [`change apply`](#cmd-change-apply) · [`change batch`](#cmd-change-batch)
+**Topics** · [`change apply`](#cmd-change-apply) · [`change batch`](#cmd-change-batch) · [Section imports](#source-sections)
 
 <a id="group-code-ref" name="group-code-ref"></a>
 #### Command group `code-ref`
@@ -2558,6 +2558,85 @@ specroad change batch --input batch.json --actor-type ai --actor-id editor \
 Use `@name` only in `source` and `target` after the corresponding create. Names start with an ASCII letter and contain up to 64 letters, digits, underscores or hyphens. Literal text and patch values are preserved. A bad row leaves the whole project unchanged. To amend an existing proposal using fully specified proposal operations and per-operation explanations, use [proposal change add-batch](#cmd-proposal-change-add-batch).
 
 **Shared write options.** Capture, refresh and batch accept `--actor-type`, `--actor-id`, `--request-id`, `--expected-model-root-sha256`, `--as-proposal`, `--proposal-input`, `--dry-run` and `--fail-on-change` with the [native write semantics](#cmd-artifact-update). With `--summary`, normal output includes the plan digest, publication state, proposal ID when present, allocated IDs and local alias map. Omit it for the complete operation audit. IDs in a dry run are previews. Keep the IDs returned by the published direct change or stored proposal. The existing [explicit force options](#opt-force) retain their separate audit output.
+
+<a id="source-sections" name="source-sections"></a>
+##### Reimport by section with `--source-map`
+
+Use a section map when one file feeds many artifacts. Your importer extracts the fields and declares which lines matter for each entry. SpecRoad reads those bytes, compares the proposed fields and records provenance. Moving an unchanged line can update the source inventory while leaving the requirement, its revision, its timestamps and its plan bindings intact.
+
+**1. Identify the original.** In an initialized project, save this UTF-8 example as `sources/spec.md`.
+
+```text
+# Offline mode
+[A] Readers can open local files.
+[B] Writers can save local files.
+Limit: 4 files.
+```
+
+Use one existing locator-only `source` artifact for this file, or create one once. Use the actual observation time. For example, on Linux run the following from the project root.
+
+```sh
+specroad artifact create source --title "Offline rules" --source-kind document \
+  --locator sources/spec.md --captured-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --actor-type human --actor-id editor --format json
+```
+
+Copy the allocated source ID from `outcome.created_artifacts` in the result. Keep independently approved sources and records with `excerpt` or `content_sha256` intact. They have their own original-byte contract. If needed, register a separate locator-only source for live imports.
+
+**2. Map one entry.** Save the following as `sections.json`, replacing `SOURCE_ID`. The two JSON input filenames resolve from the calling directory. The original `path` names an unmanaged file or attachment under the project root and must equal the source locator. Links and paths outside the root are refused. Only one input can use `-` for standard input.
+
+```json
+{
+  "format_version": "specroad-source-map-v1",
+  "source_id": "SOURCE_ID",
+  "path": "sources/spec.md",
+  "method": {"name": "offline-rules", "version": "1"},
+  "regions": {
+    "scope": {"start": "# Offline mode"},
+    "read": {"start": "[A] "},
+    "limit": {"start": "Limit: "}
+  },
+  "entries": {
+    "read-local": {"target": "@reader", "region": "read", "parents": ["scope"], "dependencies": ["limit"]}
+  }
+}
+```
+
+- Keep the entry key (`read-local`) stable within the source. Its target is an existing artifact ID or a named creation in the same batch. Map each target once. Use one map per source.
+- Every region has a unique, case-sensitive line prefix `start`. Add an optional unique `end` prefix to include all lines through that line. A one-line region needs only `start`. Whitespace, encoding and line endings affect the byte digest. A stable prefix lets the text following it change.
+- Declare enclosing conditions as `parents` in order and other relevant regions as `dependencies` in any order. Both lists default to empty. Declare only referenced regions. Your importer supplies the relationships and the procedure name and version. SpecRoad checks the selected bytes. It cannot infer an omitted rule from Markdown structure.
+
+**3. Preview and publish.** Save this as `changes.json`. Mapped batches accept named creates and guarded updates, with one row per entry. Use a regular batch for links.
+
+```json
+{"operations":[{"command_id":"artifact.create","as":"reader","artifact_type":"goal",
+  "fields":{"title":"Local reading","statement":"Readers can open local files.","owner":"team"}}]}
+```
+
+```sh
+specroad change batch --input changes.json --source-map sections.json \
+  --actor-type human --actor-id editor --dry-run --format json
+```
+
+Inspect `outcome.source_map.entries`. The compact `--summary` also includes the report. Remove `--dry-run` to publish the complete batch. Use the real actor. An AI writer uses the proposal options shown above. A proposal stores the planned operations for separate review. An explicit request ID identifies a particular submission, including the input documents and original bytes. Use a fresh ID for a new comparison. A confirmed retry returns the saved transaction.
+
+| Entry status | Next step |
+|---|---|
+| `content_changed` | Inspect the new record or proposed field changes. Check `changed_inputs` for accompanying provenance changes. |
+| `provenance_only` | Review the initial binding or a changed region, parent, dependency or procedure with unchanged artifact fields. |
+| `unchanged` | The entry needs no operation. The one-based line range is a current reading aid. |
+| `needs_review` | The batch stops with exit 6. Inspect the source map in the diagnostic, resolve missing, duplicate or reversed anchors and check the target ID before retrying. |
+
+**4. Repeat or edit.** Repeat the same unchanged input to verify a no-op. For an edit, replace `@reader` in the map with the published goal ID. Refresh its revision, update the original and provide the intended patch. For example, after changing line A, replace `GOAL_ID` and use the actual current revision.
+
+```json
+{"operations":[{"command_id":"artifact.update","target":"GOAL_ID","expected_revision":1,
+  "patch":[{"op":"replace","path":"/statement","value":"Readers can open encrypted local files."}]}]}
+```
+
+An empty `patch` checks or attaches provenance alone. Existing guards still apply to unchanged rows. A named create cannot overwrite its existing target. For a first import into existing records, preview these updates separately and count initial bindings before comparing later edits. Earlier evidence stays in place. Keep `provenance` out of the input patch. A source change never automatically rebinds a plan or approves a review. The mapped route requires guarded authoring and rejects `--force`.
+
+The source's `extensions["specroad.source-inventory"].states` holds one SHA-256 per distinct file state. In an entry's provenance, `extensions["specroad.section"].snapshot` indexes that array from zero on the named source. Retain the source history separately if you need to retrieve original bytes. An entirely unchanged import creates no new receipt or proposal.
 
 <a id="group-proposal" name="group-proposal"></a>
 #### Command group `proposal`
@@ -4201,6 +4280,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-subtree" name="opt-subtree"></a>`--subtree` (switch) | Choose the removal policy for descendants. Inspect the native options and preview before removing a branch that still contains required work. |
 | <a id="opt-link" name="opt-link"></a>`--link ID` (repeatable) | Attach the captured code reference to this requirement, verification or test. Each ID creates one typed relationship. See [code-ref capture](#cmd-code-ref-capture). |
 | <a id="opt-accept-file-sha256" name="opt-accept-file-sha256"></a>`--accept-file-sha256 HASH` (value) | Supply the exact file digest you reviewed. For a changed line range, also supply both inclusive line numbers. See [code-ref refresh](#cmd-code-ref-refresh). |
+| <a id="opt-source-map" name="opt-source-map"></a>`--source-map` (file or `-`) | Bind batch imports to [source sections](#source-sections) using a versioned JSON map. Omit for ordinary batches. |
 | <a id="opt-summary" name="opt-summary"></a>`--summary` (switch) | [Plan progress](#cmd-plan-progress) reports counts and blockers. Code-reference writes and [change batch](#cmd-change-batch) report the publication state, plan digest and allocated IDs, including the batch alias mapping. |
 
 <a id="options-files-formats-and-exchange" name="options-files-formats-and-exchange"></a>

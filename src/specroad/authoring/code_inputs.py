@@ -6,10 +6,25 @@ from ..changes.request_ids import AuthoringError
 from ..security.resource_access import opened_resource
 
 
+def _identity(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
 class CodeInputs:
     def __init__(self, boundary):
         self.boundary = boundary
         self.observed = {}
+
+    def read(self, path):
+        """Observe file bytes and their stamp on the same guarded descriptor."""
+        with opened_resource(self.boundary, path) as (descriptor, info):
+            with os.fdopen(descriptor, 'rb', closefd=False) as stream:
+                raw = stream.read()
+            digest = sha256(raw).hexdigest()
+            if path in self.observed and self.observed[path][0] != digest:
+                raise AuthoringError('source_map_input_changed', exit_code=6)
+            self.observed[path] = (digest, _identity(info))
+        return raw, digest
 
     def bind(self, path, digest):
         previous = self.observed.get(path)
@@ -26,7 +41,7 @@ class CodeInputs:
         with opened_resource(self.boundary, path, missing_ok=True) as (descriptor, info):
             if descriptor is None:
                 raise AuthoringError('code_reference_observed_hash_changed', exit_code=6)
-            stamp = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            stamp = _identity(info)
             if previous is None or previous[1] != stamp:
                 actual = sha256()
                 with os.fdopen(descriptor, 'rb', closefd=False) as stream:

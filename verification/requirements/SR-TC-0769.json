@@ -34,7 +34,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Run every assigned independent Plan merge oracle and native regression in the exact stage Apply gate. Bind Base/Ours/Theirs values and original bytes separately; compare precise targets, metadata, unresolved conflicts and absence of unauthorized side effects.",
     "Bind the exact physical Markdown carrier in both native merge-target and publication diagnostics; reject a valid report for different original bytes even when every Plan projection is identical, without writes or approval.",

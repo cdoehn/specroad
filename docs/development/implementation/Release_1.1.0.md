@@ -1,0 +1,531 @@
+# SpecRoad 1.1.0 · Implementierungsplan
+
+**Stand 16. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
+erzeugen. Jede erneute Prüfung soll ihren Auslöser nennen. Eine beschleunigte
+Vollprüfung muss zum selben Ergebnis kommen wie die vollständige Neuberechnung.
+
+```yaml
+plan: SR110
+art: OFF-PLAN
+zielrelease: "1.1.0"
+basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
+basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
+status: in_arbeit
+umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
+bestaetigte_positionen: 0
+geplante_positionen: 21
+naechste_position: SR110-01.W
+```
+
+Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
+auf dem Branch `dev` in Apply1. Dieser Stand trägt intern noch `0.2.2`.
+GitHub `dev` enthält diesen Commit und die Übernahme bis 1.0.0 (`345bd19a`).
+Ab 16. Dezember erfolgt die Umsetzung auf dem jeweils aktuellen GitHub-Stand.
+Die Zielversion des Programms legt keine Versionsnummer für Projekt-, Plan-,
+Nachweis- oder Ergebnisformate fest. Die abgeschlossenen 999 Positionen des
+früheren Plans bleiben abgeschlossen.
+
+[Prioritäten](#prioritaeten) · [README und CLI-Hilfe](#bedienung) ·
+[Ausführung und Release](#release) · [Vorher-Nachher-Vergleich](#vergleich)
+
+<a id="prioritaeten"></a>
+
+## Priorität und Zuschnitt
+
+Die sieben Schritte sind für 1.1.0 vorgesehen. Die Priorität gibt an, was
+zuerst geliefert wird. Jede Zeile bildet eine nutzbare Funktion mit drei
+getrennten Commits. Die vier Pakete ordnen die private Vorbereitung.
+Jeden Commit einzeln auf `dev` pushen. Die automatische Entwicklungsauswahl
+prüft den exakten Commit. Sobald sie läuft, endet der Turn.
+
+| Priorität | Paket | Schritt | Nutzen und Abhängigkeit |
+|---|---|---|---|
+| 1 | A | [01 · Herkunft](#sr110-01) | Unveränderte Einträge behalten ihre Bytes. Grundlage für 02. |
+| 1 | A | [02 · Reviews](#sr110-02) | Jede Zuordnung erhält eine begründete Entscheidung. Nutzt 01. |
+| 2 | B | [03 · Quellwurzel](#sr110-03) | Dieselben Quellen für Lesen, Schreiben und Prüfen. Voraussetzung für 04 und 05. |
+| 2 | B | [04 · Vollprüfung](#sr110-04) | Geprüfte Teilergebnisse wiederverwenden. Nutzt 01–03 und liefert Messpunkte für 06. |
+| 3 | C | [05 · Arbeitskontext](#sr110-05) | Ein Aufruf je Planeintrag. Nutzt 02 und 03, auch ohne Cache. |
+| 3 | C | [06 · Fortschritt](#sr110-06) | Lange Prüfungen beobachtbar machen. Verwendet die Messpunkte aus 04. |
+| 4 | D | [07 · Freigabeprofile](#sr110-07) | Technik, Reviews, Bestätigungen und Ausnahmen getrennt entscheiden. Nutzt 02 und 04. |
+
+**Commitstrategie.** A, B und C umfassen je sechs Commits, D drei. Jede W-Position
+liefert den vollständigen nutzbaren Weg vom Eingabevertrag über den Dienst bis
+zu CLI, Hilfe, README und Verhaltenstests. R bündelt die Randfälle, Fehlerpfade
+und Integrationsgrenzen desselben Schritts. C vereinfacht die Struktur unter
+unverändertem Verhalten und schließt die Vergleichsprüfung ab. Keine separaten
+Commits je Schalter, Ausgabeart, Plattform oder Dokument. Fehlt bei C ein
+sinnvoller Umbau, den Zuschnitt offen neu bewerten. Kein Leercommit.
+
+Aufrufe für noch offene Funktionen sind Entwürfe. Namen und Parameter werden vor der
+jeweiligen Umsetzung am registrierten Befehlskatalog geprüft. Die einschlägigen
+Abschnitte der [Produktspezifikation](../../specification/SpecRoad_Spezifikation.md)
+und die zugehörigen aktiven Anforderungs-, Verifikations-, Szenario- und
+Regressionsbindungen sind im jeweiligen Schritt fortzuschreiben. Eine nötige
+neue Freigabe bleibt eine offene Entscheidung. Die Planung erteilt sie nicht.
+
+## A · Änderungen eingrenzen und Reviews erhalten
+
+<a id="sr110-01"></a>
+
+### 01 · Herkunft je Abschnitt und stabiler Reimport
+
+**Befund.** `model/metadata_fields.py` beschreibt die Felder von `provenance`.
+`qualification/specialists.py` kann die Originalbytes eines gebundenen
+`source`-Artefakts prüfen. Der Metadatensatz allein löst keinen Anker auf.
+`import plan` und `import apply` behandeln Austauschformate. Externe Importe
+können heute jedem Eintrag denselben Dateihash mitgeben. Jede Änderung dieser
+Angabe ändert dann den Artefaktinhalt und unter Umständen auch Planbindungen.
+SpecRoad verlangt diese Vervielfachung des Dateihashs nicht.
+
+**Umsetzung ab 01.W.** Auf GitHub steht die Abnahme von 01.W aus.
+Die Abschnittszuordnung ist optional. Der [Bedienablauf](../../../README.md#source-sections)
+verwendet feste Eintragskennungen, explizite Eltern und Abhängigkeiten sowie
+eindeutige Zeilenpräfixe. Das vermeidet einen formatspezifischen Parser.
+Der Prüfer kann Vorkommen und Bytes kontrollieren. Die Auswahl der relevanten
+Bedingungen bleibt Aufgabe des Importers. Frühere Formate bleiben lesbar.
+
+```sh
+specroad change batch --input changes.json --source-map sections.json \
+  --actor-type human --actor-id editor --dry-run --format json
+```
+
+Externe Importadapter können denselben Dienst verwenden. Das importierende Projekt
+liefert die Zuordnung seiner Einträge zu stabilen Ankern.
+SpecRoad liest und prüft die gebundenen Originale selbst.
+
+- [ ] **SR110-01.W** · Quelle einmal inventarisieren, Dateidigest einmal am
+  Quellstand speichern. Je Eintrag Quell-ID, eindeutigen Anker, relevante
+  Inhaltsbytes, übergeordnete Bedingungen, explizite Abhängigkeiten und
+  Importverfahren samt Version deterministisch binden. Einen stabilen Anker
+  anhand der Quell-ID und der Eintragskennung auflösen. Fundzeilen aktuell
+  ableiten und aus der fachlichen Identität heraushalten. Die Originalbindung
+  eines unveränderten Eintrags bleibt historisch auflösbar. Unveränderte
+  Einträge vor der Operationsbildung aussortieren. Ihre Zeitstempel und IDs
+  bleiben erhalten. Ein vollständiger Wiederholungsimport
+  ohne Änderungen endet erfolgreich ohne normativen Write. Änderungen über
+  Change Plan, Proposal und native Transaktion anwenden. Vorschau benennt
+  fachliche Änderung, Herkunftsänderung, unverändert oder Klärungsbedarf je ID.
+- [ ] **SR110-01.R** · Leerzeilen davor, Verschiebung unter derselben Bedingung,
+  zwei gleiche Texte mit verschiedenen Ankern, neue übergeordnete Bedingung,
+  Inhaltswechsel unter gleichem Anker, geändertes Importverfahren, fehlende
+  und doppelte Anker unterscheiden. Bei Mehrdeutigkeit die betroffenen IDs
+  ausweisen und eine automatische Zuordnung verhindern. Vor Publikation die
+  Eingabe erneut binden. Alte Nachweise mit ihrem ursprünglichen Verfahren
+  prüfen. Einmalige Umstellung ausdrücklich planen, separat bilanzieren und
+  gegen Abbruch und Wiederholung absichern. Keine automatische Umschreibung.
+- [ ] **SR110-01.C** · Quellauflösung, Vergleich und Operationsbildung trennen.
+  Auf einer Kopie zuerst die Migration messen, dann denselben Stand zweimal
+  importieren. Beim zweiten Import bleiben sämtliche verwalteten Dateien
+  bytegleich. Die kleine Änderung anschließend ausgehend vom migrierten
+  Vorherstand nachspielen. Pro Art geänderte Inhalte, reine Herkunft,
+  ungeklärte Zuordnungen und vermiedene Writes zählen. Den kleinsten nötigen
+  Adapterwechsel mit Vorher-/Nachherbeispiel dokumentieren. Auch den
+  Markdown-Plan prüfen. Gleich gebliebene Anforderungsbindungen müssen
+  bytegleich bleiben, fachlich betroffene Bindungen bleiben bis zur
+  ausdrücklichen Neubindung als veraltet erkennbar.
+
+**Anschlüsse.** Spezifikation §12.3, K.2 und X.8, `authoring/compact_batch.py`,
+`exchange/planning.py`, `graph/plan_bindings.py`. Regressionen aus
+`test_metadata.py`, `test_import_planning.py`, `test_linked_authoring.py` und
+`test_change_metadata.py`.
+
+<a id="sr110-02"></a>
+
+### 02 · Wiederverwendung je Beziehung erklären und belegen
+
+**Befund.** `relation status` bewertet Relationsreviews nach Anhang J.
+`verification/_subject_binding.py` bewertet Prüfgegenstände nach Anhang L.
+Beide berücksichtigen Herkunft. L nimmt deren Erfassungszeit aus, J behält
+sie bei. `verification/_run_candidates.py` prüft zusätzlich den ausgewählten
+Prüfstand. Ein KI-Fachnachweis aus einem Prüflauf und ein formaler
+`relation_review` haben verschiedene Bedeutungen. Ein geänderter gemeinsamer
+Prüfstand kann die gesamte alte Laufauswahl ausschließen.
+
+**Entwurf.** `specroad relation status --explain --format json` erweitert den
+bestehenden Leser. Die bisherige Ausgabe bleibt verfügbar. Die neue Auswertung
+trennt Relationsstatus, Gültigkeit des Nachweises und nötige nächste Handlung.
+Sie liefert je Relation IDs, Originalbeleg, früheren Prüfer und Zeitpunkt,
+Grundcode, geänderten Wert oder fehlende Voraussetzung, Abhängigkeitspfad und
+eine aus den Zeilen berechnete Bilanz. Die Menschenansicht fasst dieselben
+Entscheidungen zusammen.
+
+- [ ] **SR110-02.W** · Den ursprünglichen Prüfumfang rekonstruieren. Beide
+  Endpunkte, Kanteninhalt, Test und Oracle, Vertrag, Voraussetzungen, Regeln,
+  Konfiguration, gebundene externe Eingaben und Laufwahl vergleichen.
+  Ein neuer versionierter, je Prüfung gebundener Gleichwertigkeitsnachweis
+  darf die Wiederverwendung nur im belegten Umfang ermöglichen. Die alte
+  Laufbindung bleibt unverändert. Bestehende globale Belege ohne ausreichend
+  feinen Nachweis erfordern eine erneute Prüfung. Keine neue Signatur, kein
+  künstlicher neuer Lauf und keine pauschale Ausnahme vom Standvergleich.
+- [ ] **SR110-02.R** · Kleines Netz mit direkter, indirekter und unbeteiligter
+  Beziehung. Anforderung bei gleichem Titel und gleicher ID, Oracle,
+  Kante, Voraussetzung, Freigaberegel und reine Positionsangabe einzeln
+  verändern. Fehlende, widersprüchliche, veraltete und nur teilweise
+  abgedeckte Belege konservativ behandeln. Unabhängige Statuswerte für
+  Fachreview, formale Bestätigung und technische Testausführung bewahren.
+  Abweichende Builds, ungültige Konfigurationen und abgelehnte Entscheidungen
+  bleiben sichtbar. Kein automatisches `plan rebind`.
+- [ ] **SR110-02.C** · Gemeinsame fachliche Entscheidung in Status, Coverage,
+  Validierung und Readiness nutzen, deren unterschiedliche Freigaberegeln
+  erhalten. Im Vergleichsfall jede Beziehung genau einmal bilanzieren.
+  Direkte Treffer einzeln prüfen, für alle weiteren Neubewertungen den
+  Auslöser bis zum betroffenen Beleg zeigen. Alte globale Bindungen und den
+  zweiten Durchgang mit feineren Bindungen getrennt ausweisen.
+
+**Anschlüsse.** §10.5, §12.21, J, L, `cli/acceptance_readers.py`,
+`graph/review_status.py`, `verification/currentness_input.py`,
+`verification/run_selection.py`. Regressionen aus `test_relation_review_status.py`,
+`test_verification_context.py` und `test_verification_run_selection.py`.
+
+## B · Verlässliche Quellen und schnelle Vollprüfung
+
+<a id="sr110-03"></a>
+
+### 03 · Modell und Quellcode aus getrennten Wurzeln lesen
+
+**Befund.** `ProjectCodeSource` und `code_reader` unterstützen lokale und
+Git-Quellen. Der Host kann einen Dienst übergeben. Erfassung und Einzelprüfung
+greifen teilweise direkt auf die Projektgrenze zu. Nur den Einstieg von
+`validate` umzubauen ließe deshalb widersprüchliche Ergebnisse zu.
+
+**Entwurf.** `specroad validate --project specroad --code-root . --strict --jobs 6 --format json`.
+Beide Optionen relativ zum tatsächlichen Aufrufverzeichnis auflösen.
+Modellpfade gehören zur Projektwurzel, Codepfade zur Quellwurzel. Ein absoluter
+Pfad darf als explizites Wurzelargument dienen. In Modell, Proposal und
+portablen Hashes bleiben Referenzen relativ. Ohne Option gelten die bisherigen
+Regeln einschließlich vorhandener Dienstbindungen.
+
+- [ ] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
+  `validate`, `code-ref capture|check|refresh` und alle weiteren Code lesenden
+  Pfade durchreichen. Dazu gehören die beteiligten Prüfungen von Inspektion,
+  Vorschlägen, Zielstand, gespeicherten Änderungen und Freigabe. Die Wahl der
+  Quelle erfolgt durch den Aufrufer. Ein Modell darf weder einen Hostdienst
+  überschreiben noch still einen anderen Checkout wählen. Git-Commit und
+  Blobbindung, erwartete Revision und bestätigter Digest gelten weiter.
+- [ ] **SR110-03.R** · Zwei Checkouts mit gleichen Pfaden und anderen Bytes,
+  fremdes Arbeitsverzeichnis, fehlende Datei, Digestwechsel und eindeutige
+  Verschiebung prüfen. Traversal, Symlink-Ausbruch, Wurzeltausch und Wechsel
+  zwischen Beobachtung und Schreiben abweisen. Beide Wurzeln vor Abschluss
+  auf Aktualität prüfen. Bei Konflikt mit fest gebundenem Dienst sicher
+  abbrechen. Lesevorgänge verändern keine Quellen. Schreibzugriff bleibt
+  auf die autorisierten Modelländerungen beschränkt.
+- [ ] **SR110-03.C** · Doppelte Leserwahl aus den Adaptern entfernen.
+  Auf einer getrennten Modellkopie Datei, Digest, Status und Diagnose mit
+  den bisherigen Helfern vergleichen. Zusätzlich vollständige strikte Prüfung
+  mit externer Quellwurzel und Regression ohne Option. Den Umstieg vom
+  Hilfsskript auf den nativen Befehl dokumentieren.
+
+**Anschlüsse.** Anhang H.4 und N, `cli/invocation_context.py`,
+`authoring/code_qualification.py`, `authoring/code_links.py`,
+`authoring/code_observation.py`, `authoring/code_inputs.py` und
+`qualification/specialists.py`. Regressionen aus `test_code_reference_sources.py`,
+`test_code_reference_state.py`, `test_linked_authoring_right.py` und
+`test_project_inspection.py`.
+
+<a id="sr110-04"></a>
+
+### 04 · Vollständig prüfen und bewiesene Teilergebnisse wiederverwenden
+
+**Befund.** Der vorhandene Prüfkern teilt Indizes, Quellen, Freigabeeingaben
+und Nachweiskontexte innerhalb eines Laufs. Er verteilt lokale Arbeit über
+`--jobs`. Die kompakte globale Abhängigkeit bestimmt die erreichbare Menge.
+Sie beweist nicht, dass eine einzelne Berechnung bei geänderten Eingaben
+unabhängig ist. Anhang O.3 kennt `--cache off|read`. Der registrierte
+`validate`-Befehl bietet diese Auswahl bisher nicht an.
+
+**Entwurf.** Die vollständige Validierung darf nachgewiesene Treffer nutzen.
+`--cache off` bleibt der vollständige Weg ohne persistente Wiederverwendung,
+`--cache read` liest nur. Für den Aufbau eine ausdrückliche externe Ausgabe
+vorsehen, etwa `--cache read-write --cache-dir DIR` nach Ergänzung von §11
+und O.3. Ohne explizit gewähltes externes Cacheverzeichnis bleibt der
+heutige rein aufruflokale Betrieb erhalten. Keine Cachedateien im Projekt
+oder Quellbaum. Bei unbrauchbarem Cache wird die fachliche Prüfung
+vollständig neu berechnet. Die Betriebsdiagnose zeigt
+Treffer, Neuberechnungen und Rückfallgründe getrennt vom Fachbericht.
+
+- [ ] **SR110-04.W** · Den vollständigen Rechenweg als unabhängige
+  Vergleichsreferenz in der Testunterstützung sichern. Die reguläre CLI
+  verwendet einen Prüfkern mit optionaler Wiederverwendung. Zuerst bei
+  lokalen Artefaktprüfungen, Kontextprojektionen und Nachweisprüfungen die
+  teuren reinen Berechnungen pro unveränderlicher Einheit isolieren.
+  Originalbytes und Mitgliedschaft frisch lesen. Alle Anbieter, ihr Umfang,
+  die Vollständigkeitsprüfung und die endgültige Entscheidung bleiben aktiv.
+  Schon hier Phasenbeginn/-ende, tatsächlich erledigte Einheiten, bekannte
+  Gesamtmenge, aktive Jobs, Treffer und Rückfälle für 06 erfassen.
+- [ ] **SR110-04.R** · Abhängigkeiten je Regel vollständig erfassen und
+  invalidieren. Betroffen sind beide Kantenrichtungen, neu hinzugekommene
+  und entfernte Ziele, globale Mengen, externe Quellen, Profil, effektive
+  Konfiguration, Dienstidentität, Tool-, Regel-, Schema- und Formatversion.
+  Unbekannte Abhängigkeiten erzwingen die Neuberechnung der betroffenen
+  Phase, bei unklarer Grenze des ganzen Laufs. Externe Autorität, Sperren
+  und aktuelle Quellen stets neu prüfen. Cacheinhalte dürfen keine Freigabe
+  erteilen. Nur vollständig validierte, vertrauenswürdig gebundene Einträge
+  verwenden. Ein selbst mitgelieferter Hash allein genügt nicht. Größen und
+  Lesebudgets nach O beachten. Einträge atomar veröffentlichen. Leser sehen
+  nur vollständige Stände. Bei unzureichendem Vertrauen neu rechnen.
+- [ ] **SR110-04.C** · Speicherzugriff, Gültigkeitsentscheidung und fachliche
+  Berechnung trennen. Die vier Messreihen und Ergebnisvergleiche unten
+  durchführen. Die bestehende Referenz der Erreichbarkeitsprüfung bleibt
+  erhalten. Kein Rückgriff auf `--changed-only --against` zur Beschleunigung
+  einer Vollprüfung.
+
+**Vergleich als Abnahmekriterium.** Gleiche Eingaben, Build, Ausführungskontext
+und Jobs für Referenz und Kandidat. Erfolg und Fehler mit fehlendem, kaltem,
+warmem, defektem, manipuliertem, veraltetem und zu großem Cache vergleichen.
+Auch Löschung, Umbenennung, neue Rückkante, gleiches `mtime` und gleiche Größe
+bei anderen Bytes, globale Regeländerung, anderer Checkout, unterbrochener
+Schreibvorgang und konkurrierende Leser gehören dazu. Voll-, ID-, Teil-,
+Änderungs- und zulässige Leerauswahl separat gegen ihren bisherigen Umfang
+prüfen. Exitcode und vollständiger fachlicher JSON-Bericht müssen bei identischem
+Kontext bytegleich sein, einschließlich Reihenfolge, Fundstellen, geprüfter
+IDs, Vollständigkeit, Hashes, Freigabe und Nachweisgültigkeit. SARIF fachlich
+gleich prüfen. Jede fachliche Differenz sperrt die Übernahme.
+
+**Messplan.** Später je sechs Jobs auf demselben freien Rechner unter
+vergleichbarer Last, getrennte Prozesse, mindestens drei gepaarte Wiederholungen.
+Vollständige Neuberechnung von A, leerer Cache auf A, warmer Cache auf A und
+Übergang A → B mit dem Cache von A. Für B zusätzlich die vollständige
+Neuberechnung als eigene Kontrolle. Pro Wiederholung den definierten
+Ausgangscache wiederherstellen. Rohzeiten, Median, Spannweite, RAM-Spitze des
+gesamten Prozessbaums, Cachegröße, neu berechnete und übernommene Einheiten je
+Phase samt Rückfallgrund festhalten. Zeitgewinn für A und B jeweils gegen die
+eigene Kontrolle ausweisen. Auch fehlenden Gewinn und Mehrkosten dokumentieren.
+
+**Anschlüsse.** §12.7, §14.7, O.3, SR-REQ-0588–0591 und 0596,
+`bundles/partial_validation.py`, `qualification/project.py`, `validation/core.py`,
+`validation/dependency_scope.py`, `qualification/_evidence_jobs.py`.
+Regressionen aus `test_validation_dependency_scope.py`, `test_validation_reuse.py`,
+`test_validation_jobs.py` und `test_evidence_jobs.py`.
+
+## C · Arbeit vorbereiten und den Prüflauf beobachten
+
+<a id="sr110-05"></a>
+
+### 05 · Arbeitskontext für einen Planeintrag
+
+**Befund.** `plan context --input FILE` liefert nach X.8.2 einen gebundenen
+Kontext für Anforderungen, Release oder Konfiguration. Die bestehende Auswahl
+löst noch keine einzelne Schrittnummer auf. `plan progress`
+einschließlich `--summary`, `plan coverage`, `plan impact`, `trace`, `impact`
+und `query` liefern Teilinformationen.
+
+**Entwurf.** `specroad plan context --project specroad --step 15.C --code-root . --format json`.
+Genau eine Auswahl über `--input` oder `--step`. Stabile Eintrags-ID oder
+eindeutige Kurznummer zulassen, bei Mehrdeutigkeit mit `--plan PLAN_ID`
+qualifizieren. Der neue Modus erhält einen eigenen Ergebnisvertrag.
+Der bisherige Eingabemodus einschließlich Paging, Work und `result_ref`
+bleibt kompatibel.
+
+- [ ] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
+  Dienste direkt verwenden. Planeintrag, Voraussetzungen, Blocker, betroffene
+  Anforderungen im Wortlaut, Entscheidungen, Abnahmekriterien, Codeverweise
+  samt Aktualität, offene Reviews, vorhandene Nachweise und Risiken liefern.
+  Modellbindung, Plan- und Eintrags-ID, lesbare Nummern, Zuordnungsgrund
+  und alle zutreffenden Pfade erhalten. Gleiche Artefakte nur einmal ausgeben.
+- [ ] **SR110-05.R** · Startbereite, blockierte und erledigte Schritte,
+  mehrdeutige Nummern über zwei Pläne, fehlende Ziele, Zyklen, ungültige
+  Codeverweise und während der Abfrage geänderte Dateien prüfen. Fehlende
+  Verknüpfungen, unbekannte Aktualität und begrenzte Vorschau unterscheiden.
+  Keine Erledigung aus Git, keine Freigabe aus einem Häkchen ableiten.
+  Große Ergebnisse vollständig extern mit gebundener Referenz ausgeben.
+- [ ] **SR110-05.C** · Auswahl, Graphabfrage und Zusammenstellung trennen.
+  Auf der Vergleichskopie alle IDs und Statuswerte mit den Einzelabfragen
+  abgleichen. Direkte und indirekte Treffer sowie Lücken am benannten Schritt
+  festhalten. Aufrufe, Dauer und Gesamtbytes einschließlich referenzierter
+  Ergebnisdateien für beide Wege messen.
+
+**Anschlüsse.** X.8, X.11 und SR-REQ-0756, `cli/plan_context.py`,
+`query/plan_context.py`, `graph/plan_progress.py`, `query/trace.py` und
+`query/impact.py`. Regressionen aus `test_plan_context.py`,
+`test_plan_progress_summary.py`, `test_plan_impact.py` und `test_query_trace.py`.
+
+<a id="sr110-06"></a>
+
+### 06 · Fortschritt langer Validierungen
+
+**Befund.** Laufzeitmessung, interne Kontrollpunkte und Workeraufteilung sind
+vorhanden. Für eine laufende Vollprüfung fehlt ein kontinuierlich lesbarer
+Fortschrittsstand. `work status` beschreibt einen anderen Vorgang.
+
+**Entwurf.** `validate --progress auto|off|always` und optional
+`--status-file FILE`. Automatisch nur am interaktiven Fehlerkanal anzeigen.
+`--quiet` unterdrückt die laufende Anzeige. Die explizit gewählte Statusdatei
+funktioniert auch ohne Terminal. stdout bleibt dem bisherigen Bericht vorbehalten.
+
+- [ ] **SR110-06.W** · Ein Empfänger im Hauptprozess sammelt die Ereignisse aus
+  04 und meldet Phase, bestätigte Arbeit, bekannte Gesamtmenge oder unbekannt,
+  tatsächlich aktive Jobs, verstrichene Zeit, Lebenszeichen und letzten echten
+  Fortschritt. Prozent nur bei belastbarem Nenner, Restzeit als Schätzung
+  bei tragfähiger Datenbasis. Versionierte JSON-Datei an explizitem externem
+  Ziel atomar erneuern. Laufkennung, Stand und Endzustand ausweisen.
+- [ ] **SR110-06.R** · Lange Phase ohne Zuwachs, wechselnde Jobs, unbekannte
+  Menge, Cachetreffer, verworfene Workerresultate und Rückfall prüfen.
+  Keine Doppelzählung. Ausgabefehler, Unterbrechung und reguläres Ende
+  trennen. Nach hartem Abbruch bleibt allenfalls ein erkennbar veraltetes
+  Lebenszeichen. Nur ein tatsächlich abgeschlossener Lauf kann Erfolg melden.
+  Symlinks, fremde Zielbelegung und gleichzeitige Leser berücksichtigen.
+  JSON und SARIF bleiben mit und ohne Anzeige maschinell lesbar und fachlich
+  identisch. Keine Uhrzeit gelangt in Fachhashes.
+- [ ] **SR110-06.C** · Taktung und Zustandsabbildung zentralisieren.
+  Als Ziel höchstens eine periodische Veröffentlichung je Sekunde plus Start
+  und Ende, unabhängig von der Artefaktzahl. Mit steuerbarer Uhr statt
+  Wartezeiten prüfen. Einen Terminalaufruf und eine Skriptauswertung
+  dokumentieren. Mit sechs Jobs bei gleichem Cachezustand Laufzeit, Ergebnis
+  und Zahl der Schreibvorgänge für aus, Anzeige und Statusdatei vergleichen.
+
+**Anschlüsse.** §11, Anhänge N und O, `runtime/control_points.py`,
+`runtime/_local_jobs.py`, `validation/_phase_jobs.py`, `cli/application.py`
+und `cli/_runtime_metrics.py`. Regressionen aus `test_runtime_consumption.py`,
+`test_validation_phases.py`, `test_validation_jobs.py` und
+`test_read_only_validation.py`.
+
+## D · Freigaben nachvollziehbar entscheiden
+
+<a id="sr110-07"></a>
+
+### 07 · Freigabeprofile mit eigener Vorschau
+
+**Befund.** Profilkomposition, `config show`, `coverage`, `release readiness`,
+Blockerprüfungen und Waiver existieren. Die versionierte Readiness-Policy
+legt geschlossene Pflichtprüfungen fest. Eine geänderte Diagnoseschwere
+ersetzt diese Prüfungen nicht. Die Berechtigung zur Freigabe eines eigenen
+KI-Proposals ist keine menschliche Bestätigung.
+
+**Entwurf.** Beispielprofile als prüfbare Daten mit eigenen Versionen.
+`specroad release readiness RELEASE_ID --preview-profile PROFIL --format json`
+vergleicht aktive und hypothetische Regeln schreibfrei. Aktivierung nur über
+eine ausdrücklich autorisierte, versionierte Änderung der Projektvorgaben.
+Die wirksame Konfiguration und die Auswirkungen der Änderung müssen vorab
+sichtbar sein.
+
+| Beispiel | Entscheidung im vorgeschlagenen Profil | Bleibt sichtbar |
+|---|---|---|
+| Einzelentwicklung | Technische Pflichtnachweise und ausdrücklich festgelegte Eigenfreigabe | Fehlende unabhängige Bestätigungen |
+| KI-gestützt | Zulässige KI-Fachreviews für ausdrücklich zugewiesene Aufgaben | Menschlich zu bestätigende Pflichten und offene Fälle |
+| Formal reguliert | Authentifizierte, gültige menschliche Bestätigungen für die festgelegten Pflichten | Jede unerfüllte Pflicht, jede nicht zulässige Ausnahme |
+
+- [ ] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
+  menschliche Bestätigung, autorisierte Ausnahme und wirksame Entscheidung
+  getrennt ausweisen. Effektives Profil, Regelstand, Herkunft, Geltungsbereich,
+  Beleg-IDs und alle erlaubenden und sperrenden Gründe liefern. Bestehende
+  Projekte behalten ihr Verhalten. Neue Freigabewirkung nur unter ausdrücklich
+  gewählter und dafür spezifizierter Policy. Vorschau ohne Aktivierung.
+- [ ] **SR110-07.R** · Dieselben Nachweise unter allen drei Profilen prüfen.
+  Fehlende Berechtigung, Profilwechsel, nachträgliche Verschärfung, fremder
+  Build, fehlende Techniknachweise, ungültige oder abgelaufene Ausnahme und
+  andere Releaseversion abdecken. Jede Ausnahme braucht belegte Autorität,
+  begrenzten Gegenstand, Regel, Zielversion und Begründung. Sie ändert keine
+  historischen Bestätigungen. Unzulässige Ausnahmen bleiben wirkungslos.
+  Keine KI-Bewertung zählt als menschliche Unterschrift. Änderung der Regeln
+  invalidiert betroffene Entscheidungen und Cacheeinträge.
+- [ ] **SR110-07.C** · Gemeinsame Regelauswertung in Vorschau und wirksamer
+  Entscheidung verwenden. Für den Referenzfall je Profil die vollständigen
+  Gründe mit einem identischen Bestand ausweisen. Technische Abnahmen,
+  offen gebliebene Bestätigungen und tatsächliche Ausnahmeentscheidung
+  getrennt belegen. Ohne Originalbeleg bleibt eine historische Freigabe
+  unbelegt. Die Produktprüfung löst keine Veröffentlichung aus.
+
+**Anschlüsse.** §10.5.6 und §10.10, `profiles/composition.py`,
+`planning/_readiness_policy.py`, `planning/_readiness_gates.py`,
+`planning/release_blockers.py`, `cli/verification_reads.py`.
+Regressionen aus `test_profile_composition.py`, `test_release_readiness.py`,
+`test_verification_waivers.py` und `test_release_baseline.py`.
+
+<a id="bedienung"></a>
+
+## Durchgängige Abnahme für Bedienung und Dokumentation
+
+**Entscheidung in 01.W für alle sieben Schritte.** §11.1.1 verlangt eine
+eigenständig nutzbare Hilfe und die vollständige englische
+[README](../../../README.md). So können Anwender ohne Installation
+die Arbeitsabläufe und im Terminal die konkrete Syntax nachschlagen.
+Der registrierte CLI-Vertrag ist die gemeinsame technische Quelle. Die Hilfe
+muss allein am Terminal ausreichen. Die README führt vom Einstieg bis zur
+vollständigen Anwendung mit konkreten Arbeitsabläufen und Fehlerbehebung.
+
+| Schritt | In README, Hilfe und Maschinenvertrag nachvollziehbar |
+|---|---|
+| 01 | Quelldaten, Anker und Zuordnung, Erstimport, Migrationsvorschau, Wiederholung, Konflikt und Korrektur |
+| 02 | Relationsstatus, Beleggültigkeit, Grundcodes und Pfade, Beispiel mit direkter und indirekter Änderung |
+| 03 | Pfadregeln aus zwei Arbeitsverzeichnissen, Git- und Arbeitsdatei, Capture → Check → Refresh → Validate |
+| 04 | Voll- und Teilauswahl, aktuelle Jobs, Cachemodi, Speicherort, Grenzen, Datenschutz, Verlust und Neuberechnung |
+| 05 | Eintrag über ID und Nummer, Qualifizierung, fehlender Kontext und vollständiger Abruf großer Antworten |
+| 06 | Terminal und Skript, stdout/stderr, Statusfelder, Abbruch, veraltete Anzeige und Restzeit |
+| 07 | Drei vollständige Beispiele, Vorschau, Berechtigung, Aktivierung, Rückkehr und versionsgebundene Ausnahme |
+
+**Vollständigkeit vor dem Release.** In jedem Schritt die betroffenen Teile
+sofort aktualisieren. In 07.R den gesamten Katalog einschließlich unveränderter
+Pfade durchgehen und verbleibende Lücken schließen. In 07.C die gemeinsame
+Inventur abschließen und den Abgleich festhalten.
+
+1. Alle öffentlichen Gruppen, Unterbefehle, Aliasse, Positionsargumente und
+   Optionen gegen `capabilities`, `command describe`, `schema list/show` und
+   die tatsächliche Registrierung abgleichen. Pflichtfelder, Typen,
+   Wertebereiche, Defaults, Wiederholbarkeit, Ausschlüsse, Voraussetzungen,
+   Formate, Exitcodes, Rechte und Dateiwirkungen je Befehl erklären.
+2. Hilfe ab `specroad --help` auf jeder Ebene mit `-h`, `--help`,
+   farbiger Ausgabe, Klartext und `--format json` konsistent halten.
+   Kopierbare Beispiele samt benötigter Eingaben, auch bei fehlendem Projekt.
+   `cli/help_*.py`, `cli/request_schema.py` und `cli/result_schemas.py`
+   gemeinsam pflegen. Bestehende Aufrufe und geschlossene v1-Schemata erhalten.
+3. Englische README mit verlinktem Inhaltsverzeichnis, Installation und
+   Upgrade, Schnellstart, Tutorial, KI-Ablauf, allen Befehlsfamilien,
+   Options- und Eingabefeldreferenz, großen Ausgaben, Diagnose und Migration
+   vollständig halten. Generische Beispiele für Menschen und Agenten nutzen.
+   Kein zweites Bedienhandbuch unter `docs/`. Plan bei Übernahme im
+   Entwicklungswegweiser verlinken.
+4. Über alle Vertriebsformen dieselben öffentlichen Verträge anbieten.
+   Menschenansicht und Referenz redaktionell prüfen. Automatisierte Tests
+   prüfen Funktionen, maschinenlesbare Verträge und Seiteneffekte gemäß
+   TD-001. Keine Layout-, Hilfetext- oder README-Snapshots als Produkttests.
+
+<a id="release"></a>
+
+## Ausführung und Releasegrenze
+
+- **Jetzt** ausschließlich Planung. Alle Positionen und Messwerte sind offen.
+  Vor der ersten Umsetzung den neuesten bestätigten GitHub-Stand auf `dev` und die
+  Differenz zu dieser Planbasis abgleichen. Bestehende Funktionalität mit
+  Beleg übernehmen und Änderungen auf verbleibende Lücken begrenzen.
+- **Je Position** Ausgangsbefund, Delta, begründete Pflichtauswahl,
+  beobachtetes Ergebnis, Commit und GitHub-Lauf oder offenen Rest festhalten.
+  Die genannten Testdateien sind Einstiegspunkte. Neue und geänderte Testdateien
+  vollständig und betroffene Regressionen je Zustand auswählen. Kleine native
+  Projekte und unveränderliche Vorlagen nutzen. Die großen Vergleichsdaten
+  bleiben außerhalb von Produkt und regulären Fixtures.
+- **Je Commit** gelten die [Phasenregeln](../Plan_Arbeitsregeln.md) und
+  [Testregeln](../Testing.md). Mehrere Folgestände getrennt vorbereiten.
+  Die fällige gefilterte N=3-Gruppe und die vollständige Pflichtauswahl
+  laufen auf GitHub je Commit einmal als Vereinigungsmenge. Nach einem
+  Fehler zuerst den offenen Schritt per Folgecommit korrigieren und die
+  abhängigen Entwürfe aktualisieren. Erst nach grünem Lauf weitergehen.
+  Die Vergleichsläufe erfolgen später auf separaten Kopien
+  und freien Rechnern. Die abschließenden Belege müssen zum endgültigen
+  Kandidaten passen.
+- **Ziel 1.1.0** · Versionsmetadaten und Beispiele in 07.R umstellen. Dabei
+  Versionsangaben in der README, in der CLI und in den Paketnamen sowie
+  das Upgrade von 1.0.0 auf 1.1.0 prüfen.
+  Frühere Release- und CI-Änderungen vor der Übergabe an den Releasezweig
+  abgleichen und erhalten. Releasekandidat, manuelle Vollregression auf
+  CPython 3.10–3.14 und Paketabnahme auf dieselben Quellbytes beziehen.
+  Wheel, PYZ, Offline- und Chatbot-Paket, Sprachpakete, Lizenzen und Quellen,
+  Ubuntu-Pakete und signierten Upgradepfad berücksichtigen. Keine Übernahme
+  früherer Testergebnisse für einen neuen Build. Manuelle Vollregression, Tag `v1.1.0`,
+  Veröffentlichung und Branchwechsel sind eigene Betreiberentscheidungen.
+
+<a id="vergleich"></a>
+
+### Abschlussprotokoll für denselben Vergleichsfall
+
+| Kriterium | Ausgangsstand bzw. Referenz | Kandidat 1.1.0 | Freigabekriterium |
+|---|---|---|---|
+| Git-Diff je Artefaktart | getrennt nach Ursache | offen | Migration separat, keine vermeidbaren Neuschreibungen |
+| Unveränderter Reimport | identischer Eingabestand | offen | null geänderte verwaltete Dateien |
+| Reviews | alle Zuordnungen einzeln | offen | vollständige Bilanz, keine unbegründete Übernahme |
+| Vollprüfung | Neuberechnung je Stand | offen | identischer Fachbericht und Exitcode |
+| Laufzeit und RAM | Messplan 04 | offen | Median, Streuung, Speicher und Zeitgewinn belegt |
+| Cache | kalt, warm und nach Änderung | offen | Größe, Treffer, Neuberechnung und Rückfälle erklärt |
+| Kontext | Einzelabfragen | offen | gleiche Fakten, Aufrufe, Dauer und Bytes berichtet |
+| Fortschritt | Anzeige aus | offen | gleiches Ergebnis und begrenzte Schreibrate |
+| Profile | identischer Nachweisbestand | offen | jede Entscheidung belegt, offene Pflichten erhalten |
+| Bedienung | kompletter registrierter Katalog | offen | alle Pfade, Argumente und Optionen in beiden Referenzen |

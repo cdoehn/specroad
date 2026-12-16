@@ -5225,7 +5225,7 @@ Jeder Help-Screen erläutert den Zweck und die gültige Aufrufsyntax und enthäl
 
 Im interaktiven Terminal hat die Menschenansicht eine farbige, klar gegliederte Gestaltung. Eine erkennbare Überschriftenhierarchie, Abstände und konsistente farbliche Hervorhebungen machen Aufruf, Unterbefehle, Optionen und Beispiele schnell auffindbar. Bei schmalen Terminals bleiben lange Beschreibungen lesbar und die Befehle kopierbar. Überschriften und Text vermitteln jede Bedeutung auch ohne Farbe. Bei umgeleiteter Ausgabe, `NO_COLOR` oder `--no-color` erscheint die vollständig lesbare Klartextfassung gemäß `SR-REQ-0186` und `SR-REQ-0187`. `--format json` liefert zu demselben Befehlspfad die strukturierten Hilfedaten nach X.11 ohne Terminalformatierung. Die ausführbare Befehlsschnittstelle, `command describe` und die Hilfe verwenden denselben Befehlskatalog.
 
-Die Hilfe ist die einzige redaktionell gepflegte Bedienreferenz für öffentliche SpecRoad-Befehle. Bei der Übernahme bestehender Befehlsdokumentation werden auch Beispiele, Voraussetzungen und Fehlerhinweise in die passende Hilfe überführt. Anschließend entfallen eigenständige Befehlsreferenzen und doppelte Befehlsabschnitte im Repository. Einstiegstexte dürfen auf `specroad --help` oder eine passende Unterhilfe verweisen. Die Produktspezifikation beschreibt die Verträge. Betriebs- und Entwicklungsanleitungen können eigenständige Abläufe wie Messplatzaufbau und Releaseabnahme dokumentieren. Für den separat ausgelieferten SpecRoad-Installer erklärt dessen eigene Hilfe Installation, Upgrade und Deinstallation mit uv und pipx in beiden Geltungsbereichen und ist bereits vor der Installation von SpecRoad aufrufbar.
+Die Hilfe MUSS als vollständige Bedienreferenz am Terminal eigenständig nutzbar sein. Die englische README MUSS dieselben öffentlichen Befehle und Optionen vollständig erklären und mit Einstieg, Arbeitsabläufen und Fehlerbehebung verbinden. Der registrierte CLI-Vertrag ist ihre gemeinsame technische Grundlage. Die Produktspezifikation beschreibt die Verträge. Betriebs- und Entwicklungsanleitungen können eigene Abläufe wie Messplatzaufbau und Releaseabnahme dokumentieren. Für den separat ausgelieferten SpecRoad-Installer erklärt dessen eigene Hilfe Installation, Upgrade und Deinstallation mit uv und pipx in beiden Geltungsbereichen und ist bereits vor der Installation von SpecRoad aufrufbar.
 
 ### 11.2 Mindestbefehle
 
@@ -5856,6 +5856,50 @@ Stabile Identität, Revision und Herkunft tragen Diff, Merge, Baselines, Audit u
 | SR-REQ-0035 | Zeitstempel in normativen Artefakten MÜSSEN RFC-3339-konform in UTC mit dem Suffix `Z` gespeichert werden. | SR-NEED-0007, SR-NEED-0009 | SR-VER-0003 | SR-TC-0035 |
 | SR-REQ-0036 | Jedes Artefakt MUSS `created_at`, `created_by`, `updated_at` und `updated_by` enthalten. | SR-NEED-0003, SR-NEED-0009 | SR-VER-0003 | SR-TC-0036 |
 | SR-REQ-0037 | Jedes Artefakt MUSS seine fachliche Herkunft über `provenance` oder typisierte Beziehungen zu Goal, Need oder Source nachvollziehbar machen können. | SR-NEED-0002, SR-NEED-0009 | SR-VER-0003 | SR-TC-0037 |
+
+#### 12.3.1 Abschnittsherkunft und Wiederimport (SR-REQ-0037, SR-TC-0037)
+
+Für den optionalen Abschnittsimport nach X.14.1 MUSS `change batch` mit
+`--source-map FILE|-` die Zuordnung `specroad-source-map-v1` prüfen. Eingaben
+sind JSON-Objekte. Höchstens eine Eingabe kommt von stdin. Die geschlossene
+Zuordnung enthält `format_version`, `source_id`, `path`, `method` mit `name` und
+`version`, `regions` und `entries`. Die Quelle ist ein vorhandenes Source-Artefakt
+mit passendem Locator ohne eigenständige Byte- oder Auszugsbindung. Die CLI
+liest die angegebene UTF-8-Datei sicher relativ zur Projektwurzel und prüft
+ihren Stand bis zur Übergabe an den Writer. Fremde Nachweise bleiben erhalten.
+
+Jede benannte Region enthält einen nichtleeren, wörtlichen Zeilenanfang
+`start` und optional `end`. Beide müssen eindeutig vorkommen. Eine Region
+umfasst die ganze Anfangszeile bis einschließlich der Endzeile oder nur
+die Anfangszeile. Ihr SHA-256 bindet die unveränderten Bytes einschließlich
+vorhandener Zeilenenden. Jede Region muss verwendet sein. Pro stabiler
+Eintragskennung enthält `entries` ein `target`, eine `region` und optional
+geordnete `parents` und mengenwertige `dependencies` mit Regionsnamen.
+Der Importer erklärt die fachlichen Bedingungen und Abhängigkeiten explizit.
+Eltern beginnen spätestens am Eintrag. Das Verfahren bestimmt keine implizite
+Hierarchie aus dem Layout. Datei und Regionen werden einmal inventarisiert.
+
+Die Quell-ID und die Eintragskennung identifizieren die Zuordnung. Der
+Quellstand führt in `extensions["specroad.source-inventory"]` den Pfad,
+das Format, die Liste `states` der unterschiedlichen Datei-SHA-256 in
+Erfassungsreihenfolge und den aktuellen Index `current`. Bestehende Indizes
+bleiben stabil. Der Herkunftseintrag bindet Quell-ID, Erfassungszeit und
+Abschnittsdigest. In `extensions["specroad.section"]` stehen Format,
+Eintragskennung, Quellindex `snapshot` ab null, Verfahren samt Version
+und die Namen, Anker und Digests der Region, Eltern und Abhängigkeiten.
+Der Importer aktiviert den Vergleich ausdrücklich über die Option.
+Gespeicherte Erweiterungen allein lösen keine Dateizugriffe aus.
+
+Die Entscheidung je ID unterscheidet geänderte Nutzfelder oder Neuanlage
+(`content_changed`), allein geänderte oder neue Herkunft (`provenance_only`),
+unveränderte Einträge (`unchanged`) und notwendige Prüfung (`needs_review`).
+Die Beobachtung in `outcome.source_map.entries` nennt geänderte Eingaben und
+die aktuelle Fundstelle ab Zeile eins. Mehrdeutige, fehlende oder umgekehrte
+Bereiche und widersprüchliche Zielbindungen sperren den gesamten Batch
+mit Konflikt 6 und betroffenen Kennungen in der Diagnose. Zeilennummern,
+aktueller Dateiindex und Beobachtungszeit verändern für sich keine
+Eintragsbindung. Für unveränderte Einträge MUSS der bisherige Nachweis
+einschließlich seines ursprünglichen Index bytegleich erhalten bleiben.
 
 ### 12.4 Artefakttypen und Lebenszyklus
 
@@ -10686,6 +10730,15 @@ Unknown Policies werden mit Code 3 abgewiesen. Die Planformatversion lautet `1.2
 
 ## K.2 Regulärer Change Plan
 
+Bei Abschnittsimporten nach 12.3.1 werden sämtliche Eingabeguards vor der
+Auswahl geprüft. Nur geänderte Einträge erzeugen Zieloperationen. Eine
+Quelloperation prüft den Locator und bindet im passiven Testfeld
+`specroad-source-map-v1` den JCS-Hash der Intention und des Datei-SHA-256.
+Sie aktualisiert bei Bedarf das Inventar. Ein vollständig identischer Import
+liefert einen validierten leeren Plan ohne normativen Write, Receipt oder
+neuen Proposal-Entwurf. Bestätigte Request-IDs folgen der normalen
+Wiederholungsprüfung einschließlich der gebundenen Originalbytes.
+
 Für ein vorhandenes semantisch geändertes Artefakt gilt `revision = base.revision + 1`, genau einmal pro Plan. `updated_at = max(planned_at, base.updated_at + 1 Mikrosekunde)`. `updated_by` ist der gebundene Akteur; `created_at` und `created_by` bleiben unverändert. Operationen derselben ID werden vor Hashbildung in Planreihenfolge gefaltet. Reguläre neue Artefakte erhalten Revision 1 und `created_at=updated_at=planned_at`, `created_by=updated_by=actor`.
 
 `representation_normalize` verändert keine Artefaktwerte. Proposal-Kontrollwrites erhöhen die physische Artefaktrevision nach dieser Regel; Inhaltsrevision und Inhaltshash folgen unabhängig davon Kapitel 10.3. Eine gespeicherte Freigabe bindet den Inhalt und nicht die durch den eigenen Kontrollwrite veränderte Artefaktrevision.
@@ -13693,6 +13746,11 @@ Releaseprofil kann Planabdeckung verlangen; der Default verlangt sie nicht.
 
 ## X.8 Impact, Kontext und Proposals
 
+Auch für den Abschnittsimport nach 12.3.1 gilt der gewöhnliche Planimpact.
+Allein die Änderung eines nicht relevanten Dateiabschnitts darf keine
+Neubindung anderer Anforderungen auslösen. Eine tatsächliche Änderung am
+Anforderungsartefakt bleibt bis zur ausdrücklichen Neubindung sichtbar.
+
 Alle Requirementänderungen einschließlich direktem Authoring, Lifecycle,
 Import, Migration, Merge und Proposal-Anwendung liefern Planbetroffenheit.
 Proposalvorschau/-check liefert erwarteten, erfolgreiche Publikation den
@@ -14945,6 +15003,15 @@ Ergebnisfreigabe. Die Prüfungen der aktuellen Originalquellen bleiben erhalten.
 `change batch --input FILE|-` MUSS ein Objekt mit genau einem nichtleeren Array `operations` in deklarierter Reihenfolge zu einem einzigen nativen Change Plan kompilieren. Zulässige `command_id` sind `artifact.create` (Typ und Felder), `artifact.update` (Ziel, JSON Patch und native Erwartungsbindung), `relation.add`, `relation.remove` und `relation.replace`. Ersatz entfernt die durch ID und Hash gebundene bisherige Kante mit Begründung und legt die neue Kante mit eigener ID an. Die geordnete Gesamtänderung ist atomar. Spezialisierte Lebenszyklus-, Review- und Planoperationen sind keine Batch-Zeilen. Die Regeln der jeweiligen Grundoperation gelten weiterhin.
 
 Ein Erzeugungsschritt darf mit `as` einen eindeutigen lokalen Namen nach `[A-Za-z][A-Za-z0-9_-]{0,63}` deklarieren. `@name` bezeichnet in späteren `source`- oder `target`-Feldern desselben Aufrufs die nativ erzeugte Artefakt-ID. Vorwärtsverweise und doppelte Namen werden abgewiesen. Freitext, JSON Pointer und Patchwerte werden niemals substituiert. Die CLI hält die historischen ID-Reservierungen ein. Sie prüft den vollständigen Zielzustand und veröffentlicht entweder alle Operationen oder keine. AI-Änderungen nutzen die reguläre Proposal-Umleitung; die Freigabe und das Apply eines Proposals bleiben getrennte Entscheidungen. Ein semantisch identischer Retry liefert die ursprünglich gebundenen IDs. Mit `--summary` können normale Schreibaufrufe den Planhash, Status sowie IDs und Aliaszuordnungen ohne Wiederholung aller Operationsdaten ausgeben.
+
+Mit `--source-map` nach 12.3.1 entspricht jede Operation genau einem
+Eintrag. Erlaubt sind benannte Erzeugungen und erwartungsgebundene
+Aktualisierungen. Die Zuordnung verwendet `@name` beziehungsweise die
+Artefakt-ID. Ein unveränderter Erzeugungsauftrag für dieselbe Eintragskennung
+darf keinen zweiten Datensatz erzeugen. Änderungen bestehender Datensätze
+verlangen ein explizites Update. Ein leerer Patch beschränkt es auf die
+Herkunft. Der Importer darf die Provenienz nicht selbst überschreiben.
+Der Modus erfordert reguläre Prüfung und ist nicht per Force übersteuerbar.
 
 ### X.14.2 Rohimport und explizite Zielbindungen
 

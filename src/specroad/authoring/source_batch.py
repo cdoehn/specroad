@@ -1,0 +1,187 @@
+"""Select changed imports before handing ordinary rows to the native batch compiler."""
+import re
+
+from ..changes.request_ids import AuthoringError
+from ..changes.update_preview import preview_update
+from ..model.canonical import canonical_json_bytes as jcs, canonical_json_sha256
+from ..model.paths import PathClass, classify_path
+from .code_inputs import CodeInputs
+from .compact_batch import compile_batch
+from .inputs import normalize_artifact_create_input
+from .source_sections import FORMAT, INVENTORY, SECTION, observe, require, resolve, validate
+
+
+class SectionConflict(AuthoringError):
+    def __init__(self, report):
+        super().__init__('source_map_needs_review', pointer='/source_map/entries', exit_code=6)
+        self.report = report
+
+    def diagnostic(self):
+        return {**super().diagnostic(), 'source_map': self.report}
+
+
+def _inventory(source, digest):
+    """Append distinct file states. References are zero-based and never renumbered."""
+    original = source.get('extensions', {}).get(INVENTORY)
+    states = []
+    if INVENTORY in source.get('extensions', {}):
+        require(type(original) is dict and set(original) == {'format_version', 'path', 'states', 'current'}
+                and original['format_version'] == FORMAT and original['path'] == source['locator'])
+        states = original['states']
+        require(type(states) is list and all(type(v) is str and re.fullmatch('[a-f0-9]{64}', v) for v in states)
+                and len(set(states)) == len(states) and type(original['current']) is int
+                and 0 <= original['current'] < len(states))
+    if digest not in states:
+        states = [*states, digest]
+    return dict(format_version=FORMAT, path=source['locator'], states=states, current=states.index(digest))
+
+
+def _known(artifacts, source):
+    """An entry belongs to a single target within the given source."""
+    entries, targets = {}, {}
+    previous = source.get('extensions', {}).get(INVENTORY, {}).get('states', [])
+    for owner in artifacts.values():
+        for index, row in enumerate(owner.get('provenance', [])):
+            extensions = row.get('extensions', {})
+            if row.get('source_id') != source['id'] or SECTION not in extensions:
+                continue
+            data = extensions[SECTION]
+            require(type(data) is dict and data.get('format_version') == FORMAT
+                    and type(data.get('entry')) is str and type(data.get('snapshot')) is int
+                    and 0 <= data['snapshot'] < len(previous) and type(data.get('region')) is dict
+                    and data['region'].get('sha256') == row.get('content_sha256'))
+            key = data['entry']
+            if key in entries or owner['id'] in targets:
+                raise AuthoringError('source_map_duplicate_binding', exit_code=6)
+            entries[key] = owner['id']
+            targets[owner['id']] = (index, row)
+    return entries, targets
+
+
+def _proof(source_id, binding, snapshot, time):
+    return dict(source_id=source_id, captured_at=time, content_sha256=binding['region']['sha256'],
+                extensions={SECTION: dict(binding, snapshot=snapshot)})
+
+
+def _candidate(row, artifacts, known, source, key):
+    """Check all caller guards, including those on rows that will be omitted."""
+    if row.get('command_id') == 'artifact.create':
+        require(set(row) == {'command_id', 'as', 'artifact_type', 'fields'} and type(row['as']) is str
+                and re.fullmatch('[A-Za-z][A-Za-z0-9_-]{0,63}', row['as']) and type(row['artifact_type']) is str)
+        fields = normalize_artifact_create_input(row['artifact_type'], row['fields']).fields
+        require('provenance' not in fields)
+        if key not in known:
+            return None, True
+        owner = artifacts[known[key]]
+        if (row['artifact_type'] != owner['artifact_type']
+                or any(k not in owner or jcs(v) != jcs(owner[k]) for k, v in fields.items())):
+            raise AuthoringError('source_map_guarded_update_required', exit_code=6)
+        return owner, False
+    require(row.get('command_id') == 'artifact.update' and {'patch', 'target'} <= row.keys()
+            and not row.keys() - {'command_id', 'target', 'patch', 'expected_revision', 'expected_sha256'})
+    owner = artifacts.get(row['target'])
+    require(owner is not None and owner['id'] != source['id'])
+    preview = preview_update(owner, dict(op='update', **{k: v for k, v in row.items() if k != 'command_id'}))
+    require(jcs(preview.candidate.get('provenance')) == jcs(owner.get('provenance')), '/operations/provenance')
+    return owner, preview.changed
+
+
+def _request_digest(intent, digest):
+    return canonical_json_sha256(dict(intent=intent, file_sha256=digest))
+
+
+def _original(source, inputs, path):
+    # A mapped import must never invalidate its own original by publishing the plan.
+    require(classify_path(path, source.configuration) in (PathClass.UNMANAGED, PathClass.ATTACHMENT),
+            '/source_map/path')
+    return inputs.read(path)
+
+
+def verify_replay(intent, source, recorded):
+    """Only a confirmed native request with the same input and original bytes may replay."""
+    mapping = intent['source_map']
+    validate(mapping)
+    _, digest = _original(source, CodeInputs(source.boundary), mapping['path'])
+    guard = recorded[0]
+    if (guard.get('op') != 'update' or guard.get('target') != mapping['source_id']
+            or not guard.get('patch') or guard['patch'][0].get(FORMAT) != _request_digest(intent, digest)):
+        raise AuthoringError('request_operations_conflict', exit_code=6)
+
+
+def compile_sections(intent, sources, actor, time):
+    require(set(intent) == {'command_id', 'operations', 'source_map'})
+    mapping = intent['source_map']
+    by_target = validate(mapping)
+    rows = intent['operations']
+    require(type(rows) is list and len(rows) == len(by_target), '/operations')
+    artifacts = {a['id']: a for a in sources.model.artifacts}
+    source = artifacts.get(mapping['source_id'])
+    require(source is not None and source['artifact_type'] == 'source' and source['locator'] == mapping['path']
+            and not {'content_sha256', 'excerpt'} & source.keys(), '/source_map/source_id')
+    raw, digest = _original(sources.source, sources.code_inputs, mapping['path'])
+    inventory = _inventory(source, digest)
+    known, slots = _known(artifacts, source)
+    regions = resolve(raw, mapping['regions'])
+    changed = inventory != source.get('extensions', {}).get(INVENTORY)
+    report = dict(format_version=FORMAT, source_id=source['id'], file_sha256=digest,
+                  inventory_changed=changed, entries=[])
+    pending = []
+    for row in rows:
+        require(type(row) is dict, '/operations')
+        target = '@' + row['as'] if type(row.get('as')) is str else row.get('target')
+        require(type(target) is str and target in by_target, '/operations')
+        key = by_target.pop(target)
+        observed, binding = observe(mapping, regions, key)
+        report['entries'].append(observed)
+        owner, content_changed = _candidate(row, artifacts, known, source, key)
+        if owner is not None:
+            observed['target'] = owner['id']
+        if binding is None:
+            continue
+        slot = slots.get(observed['target'])
+        if ((key in known and known[key] != observed['target'])
+                or (slot and slot[1]['extensions'][SECTION]['entry'] != key)):
+            observed.update(status='needs_review', reason='identity_conflict')
+            continue
+        old = slot[1]['extensions'][SECTION] if slot else {}
+        previous = {k: v for k, v in old.items() if k != 'snapshot'}
+        differences = [k for k in ('region', 'parents', 'dependencies', 'method') if previous.get(k) != binding[k]]
+        proof_changed = jcs(previous) != jcs(binding)
+        observed.update(status='content_changed' if content_changed else
+                        'provenance_only' if proof_changed else 'unchanged', changed_inputs=differences)
+        if not (proof_changed or content_changed):
+            continue
+        if row['command_id'] == 'artifact.create' and owner is not None:
+            observed.update(status='needs_review', reason='guarded_update_required')
+            continue
+        if proof_changed:
+            proof = _proof(source['id'], binding, inventory['current'], time)
+            if owner is None:
+                row = dict(row, fields=dict(row['fields'], provenance=[proof]))
+            else:
+                history = list(owner.get('provenance', []))
+                if slot:
+                    history[slot[0]] = proof
+                else:
+                    history.append(proof)
+                patch = [*row['patch'], dict(op='add', path='/provenance', value=history)]
+                row = dict(row, patch=patch)
+        pending.append(row)
+    if any(entry['status'] == 'needs_review' for entry in report['entries']):
+        raise SectionConflict(report)
+    if not pending and not changed:
+        return [], report
+    # RFC 6902 keeps the extra digest passive but covered by the operation hash.
+    guard = dict(op='test', path='/locator', value=mapping['path'])
+    guard[FORMAT] = _request_digest(intent, digest)
+    patch = [guard]
+    if changed:
+        extensions = {**source.get('extensions', {}), INVENTORY: inventory}
+        patch.append(dict(op='add', path='/extensions', value=extensions))
+    first = dict(command_id='artifact.update', target=source['id'], expected_revision=source['revision'], patch=patch)
+    operations = compile_batch([first, *pending], sources, actor, time)
+    created = iter(op['artifact']['id'] for op in operations if op['op'] == 'create')
+    for entry in report['entries']:
+        if entry['target'].startswith('@'):
+            entry['target'] = next(created)
+    return operations, report

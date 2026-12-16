@@ -99,7 +99,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "94b028256198aba55264e64816853a424f0b0f2a291b69d181a8188475b68e2c",
+  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
   "steps": [
     "Select exact supplied rule and registry resources; reject duplicate keys, wrong hashes and unsupported grammar.",
     "Evaluate literal field/value mappings and declared relation/hierarchy directions without input or filesystem mutation.",

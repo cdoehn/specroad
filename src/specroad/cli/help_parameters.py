@@ -290,6 +290,8 @@ def option_note(command_id, flag):
         return "Existing absolute directory outside projects for the relative --output path."
     name = flag.removeprefix("--")
     field = name.replace("-", "_")
+    if command_id == 'change.batch' and flag == '--source-map':
+        return 'Read a specroad-source-map-v1 JSON file or - from stdin to bind each imported artifact to source sections.'
     if command_id in ('code-ref.capture', 'code-ref.refresh', 'change.batch') and flag == '--summary':
         return 'Return IDs, batch aliases and plan digest. Omit the full operation audit from normal output.'
     if command_id.startswith('code-ref.'):

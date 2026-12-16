@@ -47,7 +47,11 @@ def _replay(root, intent, actor, request_id, *, as_proposal, proposal_fields, ex
         if not ops or (as_proposal and record is None):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         try:
-            compile_intent(intent, SimpleNamespace(source=source), old['actor'], old['planned_at'], recorded=ops)
+            if intent['command_id'] == 'change.batch' and 'source_map' in intent:
+                from .source_batch import verify_replay
+                verify_replay(intent, source, ops)
+            else:
+                compile_intent(intent, SimpleNamespace(source=source), old['actor'], old['planned_at'], recorded=ops)
         except (KeyError, TypeError, ModelError) as error:
             raise AuthoringError('request_operations_conflict', exit_code=6) from error
         request = prepare_authoring_request(command_id='proposal create' if as_proposal else intent['command_id'].replace('.', ' '),
@@ -142,6 +146,9 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
     requested = ForceRequest(force, force_reason)
     if type(intent) is dict and intent.get('command_id') in LINKED_COMMANDS:
         services = project_code_services(root, services)
+    mapped = type(intent) is dict and intent.get('command_id') == 'change.batch' and 'source_map' in intent
+    if requested.requested and mapped:
+        raise AuthoringError('source_map_requires_guarded_authoring', exit_code=7)
     if requested.requested:
         from .force_native import author_force
         return author_force(root, intent, actor=actor, request_id=request_id, dry_run=dry_run,
@@ -193,9 +200,15 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             raise AuthoringError('explicit_recorded_evidence_required')
         time = record['created_at']
     packages = tuple(ModelDocument(p, sources.snapshot.raw[p]) for p in sources.packages)
+    observations = {}
+
     def prepare():
         sources.verify_current()
-        ops = compile_intent(intent, sources, actor, time)
+        if mapped:
+            from .source_batch import compile_sections
+            ops, observations['source_map'] = compile_sections(intent, sources, actor, time)
+        else:
+            ops = compile_intent(intent, sources, actor, time)
         approval_gates = ()
         if len(ops) == 1:
             op, approval_gates = _approval(model, ops[0], actor, time, services,
@@ -206,7 +219,11 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             transaction_id=None if dry_run else txid, request_id=None if dry_run else request_id)
         gates = native + tuple(g for g in approval_gates if g.gate_id not in {a.gate_id for a in native})
         from .plans import _execution_inputs
-        _, selected_policy, special = _execution_inputs(model, command, ops, actor, time, gates)
+        if mapped and not ops:
+            # The input batch was nonempty. Every guarded candidate compared equal.
+            selected_policy, special = policy, ()
+        else:
+            _, selected_policy, special = _execution_inputs(model, command, ops, actor, time, gates)
         gates = tuple({g.gate_id:g for g in (*special, *gates)}.values())
         checked = prepare_change_target(model, ops, policy=selected_policy, gates=gates,
             actor=actor, planned_at=time, change_plan_id=planid, request_id=request_id,
@@ -218,20 +235,25 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
         checked, gates, original_gates = prepare()
         from ..changes.execution_values import ChangeExecutionResult
         outcome = ChangeExecutionResult._create(checked, dry_run=True, fail_on_change=False).data
-        if as_proposal:
+        if as_proposal and checked.plan.operations:
             from .proposals import prepare_authoring_proposal
             from .native_proposal import proposal_metadata
             proposal = prepare_authoring_proposal(checked.plan, model, command_id=command,
                 gates=original_gates, proposal_fields=proposal_metadata(proposal_fields, sources, checked.plan))
             outcome = {**outcome, 'would_change': True, 'proposal': proposal.data, 'publication_kind': 'proposal_draft'}
         sources.verify_current()
-        return _created_paths({**outcome, 'audit': _audit(checked.plan, command, dry_run=True, write_state='not_committed')}, model.configuration.id_prefix)
+        return _created_paths({**outcome, **observations, 'audit': _audit(checked.plan, command, dry_run=True, write_state='not_committed')}, model.configuration.id_prefix)
     with project_lock(root, kind='writer', command='change apply', project_id=model.binding.project_id,
                       request_id=request_id, transaction_id=txid) as held:
         replay = _replay(root, intent, actor, request_id, as_proposal=as_proposal, proposal_fields=proposal_fields, expected_model_root=expected_model_root)
         if replay is not None:
             return replay
         checked, gates, original_gates = prepare()
+        if mapped and as_proposal and not checked.plan.operations:
+            from ..changes.plan_impact import observed_noop
+            sources.verify_current()
+            audit = _audit(checked.plan, command, dry_run=False, write_state='not_committed')
+            return {**_result(audit, None, impact=observed_noop(checked)), 'created_artifacts': [], **observations}
         if as_proposal:
             from .native_proposal import proposal_metadata
             proposal_fields = proposal_metadata(proposal_fields, sources, checked.plan)
@@ -246,14 +268,18 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
                 from ..changes.guarded_write import publish_guarded_change
                 _attempt['publication_started'] = True
                 completion = publish_guarded_change(preflight, held_lock=held, authority=authority, gates=gates)
-            return _created_paths(_result(_audit(checked.plan, command, dry_run=False,
-                write_state='committed' if completion is not None else 'not_committed'), completion), model.configuration.id_prefix)
+            from ..changes.plan_impact import observed_noop
+            impact = observed_noop(checked) if mapped and completion is None else None
+            result = _result(_audit(checked.plan, command, dry_run=False,
+                write_state='committed' if completion is not None else 'not_committed'), completion, impact=impact)
+            return _created_paths({**result, **observations}, model.configuration.id_prefix)
     from .proposals import publish_authoring_proposal
     _attempt['publication_started'] = True
-    return publish_authoring_proposal(checked.plan, model, command_id=command,
+    result = publish_authoring_proposal(checked.plan, model, command_id=command,
         proposal_fields=proposal_fields, transaction_id=txid, authority=authority,
         gates=original_gates, services=services, package_files=packages,
         source_guard=lambda: sources.verify_history(transaction_id=txid,request_id=request_id))
+    return {**result, **observations}
 
 
 def _created_paths(result, prefix):

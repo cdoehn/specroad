@@ -11,7 +11,7 @@ PURPOSE = {
     "analyzer.run": "Run an analyzer on its declared inputs and return the actual observations.",
     "analyzer.show": "Inspect an analysis result and its recorded provenance.",
     "artifact": "Create, read and revise typed project artifacts.",
-    "change.batch": "Create or update artifacts and links together in one Change Plan.",
+    "change.batch": "Write artifacts and links in one Change Plan or reimport mapped source sections.",
     "code-ref": "Link requirements and tests to exact source bytes.",
     "code-ref.capture": "Capture a file or inclusive line range and link selected artifacts.",
     "code-ref.check": "Check the stored selection and report a unique new position.",
