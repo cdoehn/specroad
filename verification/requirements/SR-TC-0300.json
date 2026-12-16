@@ -105,7 +105,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
+  "specification_sha256": "54b0e64fcbb8935e4da5c474be50f6aa731bd6258cd0c0a8560e7c003d2ad6af",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Resolve source-owned relations using existing native checks, require one incoming contains per section and derive roots/children/preorder using position, target ID and relation ID. Compare nested permutations, stored relations and original bytes; reject cardinality, missing targets, cycles and missing fields; check immutable reports and isolated Core/PYZ parity.",

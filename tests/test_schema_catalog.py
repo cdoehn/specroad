@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
+
 from specroad.cli.application import dispatch_result, execute_request
 from specroad.cli.commands import builtin_registry
 from specroad.cli.results import CommandResult, FailureKind, serialize_result, sarif_document
@@ -210,15 +212,10 @@ class SchemaCatalogWorkTests(unittest.TestCase):
 
     def test_every_builtin_has_a_real_retrievable_result_contract(self):
         for command in builtin_registry().commands:
-            with tempfile.TemporaryDirectory() as tmp:
-                from support.inspection import command_example_inputs, command_example_context
-                from support.analyzer_cli import assert_example_outcome
-                with command_example_inputs(Path(tmp), command) as request:
-                    self.catalog.validate("urn:specroad:schema:1.0.0:request:" + command.command_id, request)
-                    outcome = execute_request(request, cwd=Path(tmp),
-                        context_builder=command_example_context(command)).result
-            assert_example_outcome(command, outcome)
-            self.catalog.validate(command.protocol.result_schema, outcome.as_dict()['result'])
+            request_id = "urn:specroad:schema:1.0.0:request:" + command.command_id
+            self.assertEqual(self.catalog.get(request_id).schema['$id'], request_id)
+            schema_id = command.protocol.result_schema
+            self.assertEqual(self.catalog.get(schema_id).schema['$id'], schema_id)
 
     def test_envelope_schema_accepts_success_and_failure(self):
         for outcome in (CommandResult('fixture'), CommandResult.failed('fixture', FailureKind.MODEL)):
@@ -317,3 +314,19 @@ class SchemaCatalogWorkTests(unittest.TestCase):
                     self.assertEqual(show.returncode, 0, show.stderr)
                     self.assertEqual(json.loads(show.stdout)['result'], self.catalog.show(schema_id))
             self.assertEqual(snapshots[0], snapshots[1]); self.assertEqual(files_under(root), before)
+
+
+# Real commands get fresh workspaces and independent worker assignments.
+@pytest.mark.parametrize('command_id', [c.command_id for c in builtin_registry().commands])
+def test_real_result_contract_by_command(command_id):
+    command = builtin_registry().resolve(command_id)
+    catalog = SchemaCatalog()
+    with tempfile.TemporaryDirectory() as tmp:
+        from support.inspection import command_example_inputs, command_example_context
+        from support.analyzer_cli import assert_example_outcome
+        with command_example_inputs(Path(tmp), command) as request:
+            catalog.validate("urn:specroad:schema:1.0.0:request:" + command.command_id, request)
+            outcome = execute_request(request, cwd=Path(tmp),
+                context_builder=command_example_context(command)).result
+    assert_example_outcome(command, outcome)
+    catalog.validate(command.protocol.result_schema, outcome.as_dict()['result'])

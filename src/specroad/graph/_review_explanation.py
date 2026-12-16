@@ -34,17 +34,21 @@ def formal_review(row, records):
 
 def explain_rows(rows, reviews, model, records, configuration_id, evaluation, original):
     """Count exactly the supplied rows after endpoint filtering."""
-    from ..verification.check_reuse import explain_checks
+    from ..verification.check_reuse import OBSERVATIONS, explain_checks
     details, checks = explain_checks(model, rows, records, configuration_id, evaluation, original)
     counts, verification = Counter(), Counter()
+    observed = {kind: Counter() for kind in OBSERVATIONS}
     decisions = []
     for row in rows:
         formal = formal_review(row, reviews)
         counts[formal['status']] += 1
         check = checks[row['relation_id']]
         verification[check['status']] += 1
+        for kind, status in check['observed'].items():
+            observed[kind][status] += 1
         decisions.append(dict(relation_id=row['relation_id'], source_id=row['source_id'],
                               target_id=row['target_id'], formal_review=formal, verification=check))
     return dict(format_version='relation-explanations-v1', rows=decisions,
                 counts=dict(relations=len(decisions), formal_review=dict(sorted(counts.items())),
-                            verification=dict(sorted(verification.items()))), **details)
+                            verification=dict(sorted(verification.items())),
+                            **{k: dict(sorted(v.items())) for k, v in observed.items()}), **details)

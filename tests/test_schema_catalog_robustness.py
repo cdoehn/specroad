@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
+
 from specroad.cli.application import dispatch_result, execute_request
 from specroad.cli.commands import builtin_registry
 from specroad.cli.contracts import CommandProtocol, PositionalSpec
@@ -47,14 +49,6 @@ class SchemaCatalogRobustnessTests(unittest.TestCase):
             self.assertEqual(actual['examples'], [command.protocol.example.as_dict()])
             for example in actual['examples']:
                 self.catalog.validate(schema['$id'], example)
-                with tempfile.TemporaryDirectory() as tmp:
-                    from support.inspection import command_example_inputs, command_example_context
-                    from support.analyzer_cli import assert_example_outcome
-                    with command_example_inputs(Path(tmp), command) as bound_example:
-                        self.catalog.validate(schema["$id"], bound_example)
-                        result = execute_request(bound_example, cwd=Path(tmp),
-                            context_builder=command_example_context(command)).result
-                        assert_example_outcome(command, result)
 
     def test_requirement_enum_and_examples_have_no_obligation_default(self):
         field = self.catalog.get(domain_schema('requirement')['$id']).schema['properties']['normative_force']
@@ -313,3 +307,21 @@ assert dispatch_result(['schema','show','https://invalid.test/schema']).exit_cod
     def test_schema_id_and_declared_scope_must_agree(self):
         schema=configuration_json_schema(); schema['x-specroad-validation-scope']='full_approval'
         with self.assertRaises(SchemaLookupError): SchemaResource.capture(schema,'0.2.0','configuration')
+
+
+# Real commands get fresh workspaces and independent worker assignments.
+@pytest.mark.parametrize('command_id', [c.command_id for c in builtin_registry().commands])
+def test_executable_request_example_by_command(command_id):
+    command = builtin_registry().resolve(command_id)
+    catalog = SchemaCatalog()
+    schema = request_schema(command)
+    for example in catalog.get(schema['$id']).schema['examples']:
+        catalog.validate(schema['$id'], example)
+        with tempfile.TemporaryDirectory() as tmp:
+            from support.inspection import command_example_inputs, command_example_context
+            from support.analyzer_cli import assert_example_outcome
+            with command_example_inputs(Path(tmp), command) as bound_example:
+                catalog.validate(schema["$id"], bound_example)
+                result = execute_request(bound_example, cwd=Path(tmp),
+                    context_builder=command_example_context(command)).result
+                assert_example_outcome(command, result)

@@ -110,7 +110,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
+  "specification_sha256": "54b0e64fcbb8935e4da5c474be50f6aa731bd6258cd0c0a8560e7c003d2ad6af",
   "steps": [
     "Extract verified native partial bytes, read actual closure members through Python/CLI/alias/structured Show, and compare the original artifact and bounded incoming/outgoing edges.",
     "Reject context-only targets, forged boundaries, altered payloads, unsafe paths, missing markers and concurrent changes; observe no writes and no implicit rehydration.",

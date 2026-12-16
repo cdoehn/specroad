@@ -12,6 +12,29 @@ from .required_checks import _required_resolution, _compare_resolution
 from .run_selection import _evidence_records
 
 
+OBSERVATIONS = ('professional_review', 'technical')
+
+
+def _observed(checks, kind):
+    """Report observations of this kind only. Neither type grants approval."""
+    proofs = [proof for check in checks for proof in check['evidence'] if proof['kind'] == kind]
+    if not proofs:
+        return 'absent'
+    applicable = [proof for proof in proofs if proof['basis'] != 'historical']
+    if not applicable:
+        return 'historical'
+    if any(proof['result'] == 'failed' for proof in applicable):
+        return 'failed'
+    if any(proof['result'] != 'passed' for proof in applicable):
+        return 'incomplete'
+    for check in checks:
+        covered = {proof['run_context']['run_id'] for proof in check['evidence']
+                   if proof['kind'] == kind and proof['basis'] != 'historical'}
+        if not check['expected_run_ids'] or not covered.issuperset(check['expected_run_ids']):
+            return 'incomplete'
+    return 'passed'
+
+
 def _proof(value, raw_hash):
     producer = value['producer']
     return dict(id=value['id'], source_sha256=raw_hash, result=value['result'],
@@ -58,6 +81,9 @@ def _assess(entry, candidates, records, current, original, blockers):
         if proof['reasons']:
             proof['basis'] = 'historical'
         if reason and (not old or transfer):
+            if reason in ('run_subjects_incomplete', 'configuration_missing',
+                          'configuration_policy_unconfirmed'):
+                incomplete = True
             continue
         if proof['reasons']:
             incomplete = True
@@ -91,16 +117,18 @@ def _assess(entry, candidates, records, current, original, blockers):
 
 
 def _decision(checks, reason=None):
+    observed = {kind: _observed(checks, kind) for kind in OBSERVATIONS}
     if not checks:
-        status = 'recheck' if reason else 'not_applicable'
-        return dict(status=status, reasons=[reason or 'no_required_check'], checks=[],
-                    actions=['resolve_check_scope'] if reason else [])
+        unresolved = reason not in (None, 'outside_selected_configuration')
+        return dict(status='recheck' if unresolved else 'not_applicable', observed=observed,
+                    reasons=[reason or 'no_required_check'], checks=[],
+                    actions=['resolve_check_scope'] if unresolved else [])
     status = next(s for s in ('failed', 'recheck', 'global_only', 'reusable')
                   if any(c['status'] == s for c in checks))
     reasons = list(dict.fromkeys(r for c in checks if c['status'] == status for r in c['reasons']))
     actions = {'failed': ['inspect_failure'], 'recheck': ['verify_inputs_or_rerun'],
                'global_only': ['retain_original_binding'], 'reusable': ['retain_original_evidence']}
-    return dict(status=status, reasons=reasons, actions=actions[status], checks=checks)
+    return dict(status=status, observed=observed, reasons=reasons, actions=actions[status], checks=checks)
 
 
 def explain_checks(model, rows, records, configuration_id, evaluation, original_evaluation):
@@ -127,6 +155,8 @@ def explain_checks(model, rows, records, configuration_id, evaluation, original_
     blockers = list(dict.fromkeys(current.reasons + coverage['reasons']))
     if PATH in current.files and current.checks != {_key(c): c for c in native['checks']}:
         blockers.append('current_check_inputs_mismatch')
+    if current.conflicts_with(original):
+        blockers.append('evaluation_identity_conflict')
     if model.force_provenance:
         blockers.append('forced_history_requires_review')
     details['reasons'] = blockers
@@ -143,7 +173,11 @@ def explain_checks(model, rows, records, configuration_id, evaluation, original_
             candidates = [(value, raw_hash) for subjects, value, raw_hash
                           in by_subject[entry['subject_artifact_id']] if entry['contract_id'] in subjects]
             checks[identity].append(_assess(entry, candidates, records, current, original, blockers))
-    for identity in verified:
-        decisions[identity] = _decision(checks[identity], None if checks[identity]
-                                        else 'outside_selected_configuration')
+    excluded = {item['artifact_id'] for item in required['subjects'] if item['status'] == 'excluded'}
+    for row in rows:
+        identity = row['relation_id']
+        if identity in verified:
+            reason = ('outside_selected_configuration' if row['source_id'] in excluded
+                      else 'required_check_unresolved')
+            decisions[identity] = _decision(checks[identity], reason)
     return details, decisions

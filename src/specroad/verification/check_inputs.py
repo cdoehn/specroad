@@ -5,6 +5,7 @@ from hashlib import sha256
 from ..graph._review_projection import context_projection, content_hash
 from ..model.canonical import canonical_json_sha256 as digest
 from ..model.errors import ModelError
+from ..model.relation_values import _relation_id
 from ..storage.json_syntax import parse_json_object
 from ._required_keys import _key
 from ._subject_binding import subject_context_sha256
@@ -85,7 +86,34 @@ def build_inputs(model, records, required):
     return dict(format_version=VERSION, project_id=required['project_id'], checks=checks)
 
 
-def read_inputs(raw, project_id, selection):
+def _complete(entry, parts, configuration):
+    """Check all slices, including unselected neighbours in the old manifest."""
+    root = (entry['relation_id'],)
+    contract = root + (entry['contract_id'],)
+    starts = {root + (entry[k],) for k in KEY_FIELDS[:3] if entry[k] is not None}
+    contexts = {path for path, field in parts if field == 'context'}
+    prerequisites = {path for path, field in parts if field == 'prerequisite'}
+    if (not starts <= contexts or not contexts <= starts | prerequisites
+            or {path for path, field in parts if field == 'verification_context'} != contexts
+            or parts.get((root, 'configuration')) != configuration
+            or (root, 'relation') not in parts or (root, 'rules') not in parts
+            or (contract, 'slot') not in parts or (contract, 'oracle') not in parts
+            or (entry['contract_id'] != entry['test_id'] and (contract, 'preconditions') not in parts)
+            or (entry['test_id'] and (root + (entry['test_id'],), 'oracle') not in parts)):
+        return False
+    targets = {path[-1] for path in contexts}
+    if any(len(path) < 4 or path[:-2] not in contexts or path[-1] not in targets
+           for path in prerequisites):
+        return False
+    return all((path == root and name in ('relation', 'configuration', 'rules'))
+               or (path == contract and name == 'slot')
+               or name == 'prerequisite'
+               or (path in contexts and name in ('context', 'verification_context', 'oracle',
+                                                  'preconditions', 'verification_waiver'))
+               for path, name in parts)
+
+
+def read_inputs(raw, project_id, selection, configuration_hash):
     """An old slice can relax only this one named input, never another file."""
     error = ModelError('check_inputs_invalid')
     data = parse_json_object(raw)
@@ -95,7 +123,10 @@ def read_inputs(raw, project_id, selection):
             or len(data['checks']) != len(selection)):
         raise error
     checks = {}
+    configuration = digest(configuration_hash)
     keys = sorted(selection)
+    relations, pairs, relation_hashes = {}, {}, {}
+    rules = None
     for position, entry in enumerate(data['checks']):
         if (type(entry) is not dict or set(entry) != {*KEY_FIELDS, 'relation_id', 'components'}
                 or type(entry['relation_id']) is not str
@@ -106,18 +137,33 @@ def read_inputs(raw, project_id, selection):
         key = _key(entry)
         if key != keys[position] or entry['test_id'] == '':
             raise error
-        seen = set()
+        relation = _relation_id(entry['relation_id'])
+        pair = key[:2]
+        if (relations.setdefault(relation, pair) != pair
+                or pairs.setdefault(pair, relation) != relation):
+            raise error
+        parts = {}
+        previous = None
         for part in entry['components']:
             if (type(part) is not dict or set(part) != {'field', 'path', 'sha256'}
                     or type(part['field']) is not str or type(part['path']) is not list
                     or not part['path'] or part['path'][0] != entry['relation_id']
-                    or any(type(v) is not str for v in part['path'])
+                    or any(type(v) is not str or not v for v in part['path'])
                     or type(part['sha256']) is not str or len(part['sha256']) != 64
                     or any(c not in '0123456789abcdef' for c in part['sha256'])):
                 raise error
-            identity = part['field'], tuple(part['path'])
-            if identity in seen:
+            identity = tuple(part['path']), part['field']
+            if previous is not None and identity <= previous:
                 raise error
-            seen.add(identity)
+            previous = identity
+            parts[identity] = part['sha256']
+        if not _complete(entry, parts, configuration):
+            raise error
+        if rules is None:
+            rules = parts[(relation,), 'rules']
+        edge = parts[(relation,), 'relation']
+        if (parts[(relation,), 'rules'] != rules
+                or relation_hashes.setdefault(relation, edge) != edge):
+            raise error
         checks[key] = entry
     return checks

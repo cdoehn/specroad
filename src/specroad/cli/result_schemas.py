@@ -133,7 +133,9 @@ def _fields(schema_id):
             'approval_granted': {'const': False}})
     if schema_id == 'acceptance-read-v1':
         reasons = _array(text)
+        observation = {'enum': ['absent', 'historical', 'failed', 'incomplete', 'passed']}
         verification = _object({
+            'observed': _object({'professional_review': observation, 'technical': observation}),
             'status': {'enum': ['reusable', 'global_only', 'failed', 'recheck', 'not_applicable']},
             'reasons': reasons, 'actions': reasons, 'checks': _array({'type': 'object'})})
         row = _object({'relation_id': text, 'source_id': text, 'target_id': text,
@@ -142,7 +144,7 @@ def _fields(schema_id):
             'verification': verification})
         explanation = _object({'format_version': {'const': 'relation-explanations-v1'},
             'counts': _object({'relations': {'type': 'integer', 'minimum': 0},
-                'formal_review': {'type': 'object'}, 'verification': {'type': 'object'}}),
+                'formal_review': obj, 'verification': obj, 'professional_review': obj, 'technical': obj}),
             'rows': _array(row), 'check_inputs': _nullable(obj),
             'evaluation': {'type': 'object'}, 'original_evaluation': {'type': 'object'},
             'reasons': reasons, 'approval_granted': {'const': False},

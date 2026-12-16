@@ -23,10 +23,16 @@ class CheckEvaluation:
         self.files = {row['logical_path']: row for row in self.data['evaluated_subject']['manifest']}
         if not self.reasons and PATH in self.files:
             try:
-                self.checks = read_inputs(inputs[PATH], project_id, self.runs)
+                self.checks = read_inputs(inputs[PATH], project_id, self.runs,
+                                          self.data['configuration_hash'])
             except ModelError as error:
                 self.reasons.append(error.reason)
+                self.binding.update(binding_status='incomplete', reasons=self.reasons)
 
+    def conflicts_with(self, other):
+        return (self.data is not None and other.data is not None
+                and self.binding['evaluation_id'] == other.binding['evaluation_id']
+                and self.binding['evaluation_sha256'] != other.binding['evaluation_sha256'])
 
 
 def _differences(old, new):
@@ -44,14 +50,16 @@ def comparison(entry, current, original):
     """Explain transfer of one historical check. Even equivalent failures still fail."""
     key = _key(entry)
     path = [entry['relation_id']]
-    changes, reasons = [], []
+    measured = current.checks.get(key)
+    mismatch = measured is not None and measured != entry
+    changes = _differences(measured, entry) if mismatch else []
+    reasons = ['current_check_inputs_mismatch'] if mismatch else []
     if original.data is None:
-        return ['original_evaluation_required'], changes
+        return [*reasons, 'original_evaluation_required'], changes
     reasons.extend('original_' + reason for reason in original.reasons)
     if current.data is None:
         return ['evaluation_required'], changes
-    if (original.binding['evaluation_id'] == current.binding['evaluation_id']
-            and original.binding['evaluation_sha256'] != current.binding['evaluation_sha256']):
+    if original.conflicts_with(current):
         reasons.append('evaluation_identity_conflict')
     for field, before, after in (
             ('subject_id', original.data['evaluated_subject']['subject_id'],
@@ -73,7 +81,8 @@ def comparison(entry, current, original):
         reasons.append('original_check_inputs_missing')
     elif digest(old) != digest(entry):
         reasons.append('check_inputs_changed')
-        changes.extend(_differences(old, entry))
+        if old != measured:
+            changes.extend(_differences(old, entry))
     if key not in current.checks:
         reasons.append('current_check_inputs_missing')
     return list(dict.fromkeys(reasons)), changes

@@ -1037,6 +1037,39 @@ and `verification`. Follow `verification.checks[].changes[].path` from the
 relation to the changed input. Inspect `evidence` for each original result,
 including additional failures. `counts` totals the visible rows once per axis.
 
+**Example.** A requires a positive quantity. B depends on A. C checks a
+separate export. Each has one `verified_by` relation. Changing A to accept
+zero affects A directly and B through its `depends_on` link. With the
+original inputs available and all other measured files unchanged, C can keep
+its passing observation. The three checks yield two `recheck` decisions
+and one `reusable` decision. The dependency link itself is `not_applicable`
+for verification. Inspect B's path to see the link and A's ID. Moving a
+source section down one line without changing any measured input leaves
+the comparison intact. Editing a stored relation position changes its content.
+
+To list affected checks across the project, omit the ID filter and save
+the comparison JSON as `../comparison.json`. An ID filter on A alone
+can hide B's verification relation.
+
+```sh
+jq -r '.result.observation.explanation.rows[]
+  | select(.verification.status == "recheck" or .verification.status == "failed")
+  | [.source_id, .target_id, .verification.status, (.verification.reasons | join(","))]
+  | @tsv' ../comparison.json
+```
+
+Read all four counts independently. `formal_review` tracks the formal
+relation decision. Under `verification.observed`, `professional_review`
+groups evidence attributed to people or AI, and `technical` groups tool,
+CI and monitoring evidence. Each shows `absent` for no evidence of that
+kind, `historical` for past evidence only, `failed` for a relevant failure,
+`passed` for positive coverage of all expected runs, or `incomplete` for
+other partial results. A passed AI review can coexist with a failed test
+and a rejected formal decision. Neither observation grants approval.
+Check `verification.status` separately for the next action. An invalid
+input elsewhere in a measured index can block reuse even in a filtered
+report. Preserve the originals and correct the current input before retrying.
+
 | Verification status | What to do |
 | --- | --- |
 | `reusable` | Keep the original proof for this check. All required inputs and passing observations match. |

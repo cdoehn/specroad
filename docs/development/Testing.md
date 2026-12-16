@@ -67,6 +67,15 @@ die Paketanzahl an die verfügbare Kapazität anpassen (1 bis 256). GitHub
 entscheidet, wie viele Jobs gleichzeitig starten. Die übrigen warten auf
 freie Runner. Ein einzelner Test bleibt ungeteilt.
 
+Bei den CLI-Schemata prüfen zwei Katalogtests weiterhin alle registrierten
+Befehle und ihre Verträge. Die Ausführung der Beispiele und die Prüfung
+der tatsächlichen Ergebnisse haben je Befehl eine eigene Test-ID in
+`test_schema_catalog_robustness.py` und `test_schema_catalog.py`.
+Bei Änderungen am gemeinsamen Vertrag beide Dateien vollständig wählen.
+So lassen sich die echten Befehlsaufrufe mit getrennten Arbeitsverzeichnissen
+auf die Worker verteilen. Die früheren Gesamtzeiten gehören weiterhin zu
+den bisherigen IDs und sind keine Einzelmessungen der neuen Fälle.
+
 Der längste verbleibende Test kommt jeweils zum Worker mit der geringsten
 geplanten Last. Bei Gleichstand werden freie Runner zuerst belegt. Für
 unbekannte Laufzeiten dient der längste gemessene Test derselben Datei als

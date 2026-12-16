@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 3
+bestaetigte_positionen: 4
 geplante_positionen: 21
-naechste_position: SR110-02.W
+naechste_position: SR110-02.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -189,7 +189,19 @@ Die Leseauskunft ersetzt weder die Laufwahl noch die formale Freigabe.
 02.R prüft die Grenzen am kleinen Netz. 02.C behandelt die weiteren Leser
 und den getrennten Vergleichsfall.
 
-- [ ] **SR110-02.W** · Den ursprünglichen Prüfumfang rekonstruieren. Beide
+**Abnahme 02.W.** Auf `76de48adad915c5ebaddd1f637d8c6ccc0946ba8` folgte
+die Korrektur `8b2cc8bfb84527ff60df7f4dce8281b8645f2ac8`.
+Der [Entwicklungslauf](https://github.com/cdoehn/specroad/actions/runs/49824011121)
+bestätigte 9.118 Tests einschließlich der 1.470 Pflichttests.
+
+**Umsetzung 02.R.** Drei Prüfaufträge trennen direkte und indirekte
+Auswirkungen von der unbeteiligten Prüfung. Der Vergleich benutzt den
+vollständigen gemessenen Eingang auch bei gefilterter Anzeige. Die Bilanz
+weist die formale Entscheidung, Fachbelege, technische Beobachtungen
+und die Wiederverwendbarkeit getrennt aus. Die Gegenprobe am externen
+Vergleichsbestand bleibt für 02.C offen.
+
+- [x] **SR110-02.W** · Den ursprünglichen Prüfumfang rekonstruieren. Beide
   Endpunkte, Kanteninhalt, Test und Oracle, Vertrag, Voraussetzungen, Regeln,
   Konfiguration, gebundene externe Eingaben und Laufwahl vergleichen.
   Ein neuer versionierter, je Prüfung gebundener Gleichwertigkeitsnachweis

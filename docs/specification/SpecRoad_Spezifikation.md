@@ -3210,6 +3210,33 @@ Beziehungen ohne Prüfauftrag erhalten `not_applicable`. Diese Auskunft
 Coverage, Readiness, menschliche Reviews oder Planbindungen. Der Bericht
 selbst ist als Nachweis eines früheren Laufs unzulässig.
 
+Der Leser MUSS beide verwendeten Prüfeingaben vollständig prüfen, auch
+wenn eine ID nur eine Zeile auswählt. Fehlende Pflichtkomponenten, doppelte
+oder ungeordnete Komponenten, widersprüchliche Regel- oder Kantenhashes
+und abweichende Konfigurationsbindungen
+machen die jeweilige Bindung unvollständig. Eine Auswertungs-ID mit zwei
+verschiedenen Descriptor-Hashes sperrt den Vergleich. Weicht der aktuelle
+Eintrag von der nativen Ableitung ab, weist der Bericht verfügbare
+Feld- und Pfadunterschiede auch ohne früheren Descriptor aus. Eine
+ausgeschlossene Anforderung begründet in der gewählten Konfiguration
+keine Prüfung. Eine unbekannte Konfiguration ist ein Auflösungsfehler.
+
+Pro sichtbarer Beziehung zählt `counts` je einen Wert für `formal_review`,
+`professional_review`, `technical` und `verification`. Neben der formalen
+Entscheidung nach J und dem Gesamturteil enthält `verification.observed`
+die beiden getrennten Beobachtungen. Die deklarierte Herkunft `human`
+oder `ai` zählt zum Fachreview, die übrigen Produzenten zur technischen
+Beobachtung. Ohne Beleg der Art gilt `absent`, bei ausschließlich
+historischen Belegen `historical`. Ein einschlägiger Fehlschlag hat
+Vorrang (`failed`). Für `passed` müssen die einschlägigen Ergebnisse
+dieser Art positiv sein und alle erwarteten Läufe jeder Pflichtprüfung
+abdecken. Sonst gilt `incomplete`. Keine der beiden Arten ist allein
+dadurch vorgeschrieben. Auch ein positiver Einzelwert beweist weder
+die Zulässigkeit der Wiederverwendung noch eine formale Entscheidung.
+Eine bloße Verschiebung der angezeigten Quellzeile im
+unveränderten Erfassungsbereich ändert den Prüfeingang nicht. Die
+gespeicherte Position einer Relation bleibt Teil ihres Inhalts nach J.
+
 #### 10.5.3 Nachvollziehbare Laufablösung
 
 Eine Ablösungsentscheidung enthält exakt `subject_artifact_id`, `contract_id`, `test_id`, `check_id`, `replaced_run_id`, `replaced_evidence_set_sha256`, `replacement_run_ids`, `reason`, `authorized_at` und `authorized_by`. Der umgebende Descriptor bindet geprüften Gegenstand, Produktstand und Konfiguration. `authorized_by.actor_type` muss `human` sein; die Single-User-Akteursdeklaration folgt derselben Vertrauensgrenze wie ein Human-Review, ohne vorgetäuschte kryptografische Authentifizierung. Ein KI-Agent darf eine tatsächlich erklärte menschliche Entscheidung protokollieren, aber keine eigene Zustimmung erfinden.

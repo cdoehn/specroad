@@ -27,7 +27,7 @@ def _detail_rows(values, indent=""):
 def _relation_lines(report):
     counts = report['counts']
     yield f"{counts['relations']} relations"
-    for field in ('formal_review', 'verification'):
+    for field in ('formal_review', 'professional_review', 'technical', 'verification'):
         yield field.replace('_', ' ').capitalize() + '  ' + ', '.join(
             f"{name} {count}" for name, count in sorted(counts[field].items()))
     for reason in report['reasons']:
@@ -35,11 +35,13 @@ def _relation_lines(report):
     for row in report['rows']:
         formal, verification = row['formal_review'], row['verification']
         yield f"{row['relation_id']}  {row['source_id']} -> {row['target_id']}"
-        yield f"  Review  {formal['status']}  {formal['reason']}"
+        yield f"  Formal review  {formal['status']}  {formal['reason']}"
         if formal['proof']:
             proof = formal['proof']
             actor = proof['reviewer'] or {}
             yield f"    {proof['id']}  {actor.get('actor_id', '?')}  {proof['reviewed_at']}"
+        observed = verification['observed']
+        yield f"  Professional review  {observed['professional_review']}  Technical  {observed['technical']}"
         yield f"  Evidence  {verification['status']}  {', '.join(verification['reasons'])}"
         for change in formal['changes']:
             yield '    ' + change['field'] + '  ' + ' -> '.join(change['path'])
@@ -47,7 +49,7 @@ def _relation_lines(report):
             yield f"    {check['check_id']}  {check['status']}  {', '.join(check['reasons'])}"
             for proof in check['evidence']:
                 yield (f"      {proof['id']}  {proof['producer']['producer_id']}  {proof['produced_at']}  "
-                       f"{proof['basis']}  {proof['result']}  {', '.join(proof['reasons'])}")
+                       f"{proof['kind']}  {proof['basis']}  {proof['result']}  {', '.join(proof['reasons'])}")
             for change in check['changes']:
                 yield '      ' + change['field'] + '  ' + ' -> '.join(change['path'])
         for action in formal['actions'] + verification['actions']:
