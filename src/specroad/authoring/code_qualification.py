@@ -41,8 +41,11 @@ class ProjectCodeSource:
     def boundary(self):
         return ProjectBoundary(self.root) if self.checkout is None else self.checkout.boundary
 
+    def reader(self, record, commit=None):
+        return code_reader(self.boundary, record.data, commit, checkout=self.checkout)
+
     def __call__(self, model, record):
-        return code_reader(self.boundary, record.data, checkout=self.checkout)
+        return self.reader(record)
 
 
 def project_code_services(root, services, *, explicit=False, model_root=None):
@@ -62,7 +65,7 @@ def selected_checkout(services):
 
 def native_reader(provider, model, record, commit=None):
     if type(provider) is ProjectCodeSource:
-        return code_reader(provider.boundary, record.data, commit, checkout=provider.checkout)
+        return provider.reader(record, commit)
     return provider(model.snapshot(), record)
 
 

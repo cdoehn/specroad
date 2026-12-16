@@ -38,7 +38,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 5. **[Command reference](#command-reference)**
    - **Set up and edit** · [Discovery and setup](#family-discovery) · [Artifacts, relations and lifecycle](#family-authoring)
    - **Read and plan** · [Search and validation](#family-inspection) · [Documents and diagrams](#family-documents) · [Implementation plans](#family-plans)
-   - **Verify and approve** · [Evidence, baselines and releases](#family-verification) · [Changes, proposals and review](#family-changes) · [Separate code checkout](#code-root)
+   - **Verify and approve** · [Evidence, baselines and releases](#family-verification) · [Changes, proposals and review](#family-changes) · [Separate code checkout](#code-root) · [Replace a source helper](#code-root-migration)
    - **Transfer and run** · [Bundles, export and import](#family-exchange) · [Merge and migration](#family-integration) · [Analyzers and resumable Work](#family-runtime)
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
@@ -2646,10 +2646,24 @@ If a file is absent in the chosen checkout, `check` reports `missing` even if th
 
 When using `--code-root`, keep both directories in place until the command exits. If the file, the stored reference or the project configuration changes during `code-ref check`, repeat the check before using a digest. A conflict at the final comparison returns exit 6. Replacing a directory can trigger a safety failure (exit 7), even with identical contents. If inputs change during review or publication, inspect the current project and any transaction receipt before preparing a fresh change. Never confirm an old digest against a new file.
 
+<a id="code-root-migration" name="code-root-migration"></a>
+##### Replace a source helper with the native CLI
+
+If a wrapper mounts source files under the model or a Python launcher supplies a checkout, you can now pass both directories directly. Keep the existing IDs, revisions and repository-relative paths. For example, when `specroad/specroad.json` and `src/reader.py` are in the same repository, run these read-only commands from the repository root. Set `CODE_ID` to an existing reference to `src/reader.py`.
+
+```sh
+specroad code-ref check "$CODE_ID" --project specroad --code-root . --format json
+specroad validate --project specroad --code-root . --strict --jobs 6 --format json
+```
+
+1. Use the same source revision and model bytes for both runs. Compare the old check with `result.path`, `result.file_sha256`, `result.state`, `result.reason`, `result.diagnostics` and `result.new_position`. For a pinned reference also compare `result.git_commit`. A successful check can report `stale` or `missing`.
+2. Compare the full validation report under `result`, the diagnostics and the process exit code. The project root in the outer envelope identifies the model copy and can differ. A single current reference does not establish that the project passes.
+3. Switch capture, refresh and subsequent review or publication commands to the same pair of options. If the results differ, check the selected Git objects and file bytes before editing the model. Leave any separate sandbox or authorization controls in place. The option only selects the source directory.
+
 <a id="cmd-code-ref-capture" name="cmd-code-ref-capture"></a>
 #### `specroad code-ref capture`
 
-`specroad code-ref capture PATH [--start-line N --end-line M] [--link ID ...] [--git-commit OID]` allocates the code-reference ID, calculates its checksums and creates all requested edges in one change. Omit the line options to bind the complete file, including binary files. For text, specify both bounds, counting from 1 through the last included line. The selector uses strict UTF-8 and normalizes CRLF and CR to LF. The file hash always covers the original bytes. Repeat `--link` once per requirement, test or verification. The relation points **from** the named artifact **to** the new reference.
+`specroad code-ref capture PATH [--project DIR] [--code-root DIR] [--start-line N --end-line M] [--link ID ...] [--git-commit OID]` allocates the code-reference ID, calculates its checksums and creates all requested edges in one change. Omit the line options to bind the complete file, including binary files. For text, specify both bounds, counting from 1 through the last included line. The selector uses strict UTF-8 and normalizes CRLF and CR to LF. The file hash always covers the original bytes. Repeat `--link` once per requirement, test or verification. The relation points **from** the named artifact **to** the new reference.
 
 ```sh
 specroad code-ref capture src/reader.py --start-line 8 --end-line 14 \
@@ -2663,12 +2677,12 @@ The actor identifies the requester. AI authors supply a request ID and use the n
 <a id="cmd-code-ref-check" name="cmd-code-ref-check"></a>
 #### `specroad code-ref check`
 
-`specroad code-ref check ID --format json` reports `revision`, `path`, observed `file_sha256`, `state`, `reason`, `diagnostics` and `new_position`. Use the reported revision for refresh. `current` means the file or stored selection still matches. `relocated` identifies one exact new position. `stale` can mean changed file, lost selection or multiple possible matches. `missing` means the target is absent. These observations can all return exit 0. Read, decoding or boundary errors give a failing exit. A blob-only historical reference requires the explicit full `--git-commit`. Symbol hints alone give no currency decision.
+`specroad code-ref check ID [--project DIR] [--code-root DIR] [--git-commit OID] --format json` reports `revision`, `path`, observed `file_sha256`, `state`, `reason`, `diagnostics` and `new_position`. Use the reported revision for refresh. `current` means the file or stored selection still matches. `relocated` identifies one exact new position. `stale` can mean changed file, lost selection or multiple possible matches. `missing` means the target is absent. These observations can all return exit 0. Read, decoding or boundary errors give a failing exit. A blob-only historical reference requires the explicit full `--git-commit`. Symbol hints alone give no currency decision.
 
 <a id="cmd-code-ref-refresh" name="cmd-code-ref-refresh"></a>
 #### `specroad code-ref refresh`
 
-`specroad code-ref refresh ID --expected-revision N` follows a unique relocation or records the new file hash when only surrounding text changed. It keeps the reference and edge IDs. For changed content, read the source, then pass the observed `--accept-file-sha256 HASH`. For a line reference also supply the reviewed inclusive `--start-line N --end-line M`. A changed full-file reference only needs the hash. An ambiguous automatic move, missing file, obsolete revision or mismatched confirmation stops the change.
+`specroad code-ref refresh ID --expected-revision N [--project DIR] [--code-root DIR] [--git-commit OID]` follows a unique relocation or records the new file hash when only surrounding text changed. It keeps the reference and edge IDs. For changed content, read the source, then pass the observed `--accept-file-sha256 HASH`. For a line reference also supply the reviewed inclusive `--start-line N --end-line M`. A changed full-file reference only needs the hash. An ambiguous automatic move, missing file, obsolete revision or mismatched confirmation stops the change. Use the same [code checkout](#code-root) as for `check`. If a commit is already pinned, `--git-commit` must agree with it. For a pinned range, review the blob contents even when the working file looks current.
 
 ```sh
 specroad code-ref check "$CODE_ID" --format json
@@ -3836,8 +3850,8 @@ specroad merge apply --project /ours --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaa
 
 **Options for this command**
 
-- Required · [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--project`](#opt-project), [`--code-root`](#opt-code-root)
-- Optional · [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--dry-run`](#opt-dry-run), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref), [`--transaction-id`](#opt-transaction-id)
+- Required · [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--project`](#opt-project)
+- Optional · [`--code-root`](#opt-code-root), [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--dry-run`](#opt-dry-run), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref), [`--transaction-id`](#opt-transaction-id)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--base-kind` (local / git / baseline / bundle) · `--ours-kind` (local / git / baseline / bundle) · `--theirs-kind` (local / git / baseline / bundle).

@@ -158,10 +158,10 @@ def refresh(intent, sources, recorded):
                 [item for item in op['patch'] if item['op'] == 'test'] != _refresh_tests(intent)):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         return recorded
-    value, report = observe(sources.source, target, intent.get('git_commit'), checkout=sources.checkout)
+    value, report, reader = observe(sources.source, target, intent.get('git_commit'),
+                                    checkout=sources.checkout)
     if value['revision'] != revision:
         raise AuthoringError('code_reference_revision_changed', pointer='/expected_revision', exit_code=6)
-    reader = code_reader(sources.source.boundary, value, intent.get('git_commit'), checkout=sources.checkout)
     operation = observed_refresh(value, report, reader, intent)
     if sources.checkout is None and report['source_kind'] == 'file':
         sources.code_inputs.bind(value['path'], report['source']['file_sha256'])

@@ -40,7 +40,8 @@ NOTES = {
                  "Model paths stay under --project. Code paths are relative and cannot traverse links.",),
     "code-ref.capture": ("Pass a path relative to the selected source root. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
     "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. "
-                       "A stale or missing target is an observation. Keep both directories in place. "
+                       "Exit 0 can report stale or missing. Inspect result.state and result.reason in JSON. "
+                       "Keep both directories in place. "
                        "After a conflict, repeat the check before using a digest.",),
     "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
     "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
@@ -151,6 +152,13 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "code-ref.capture": ("specroad code-ref capture src/reader.py --project model --code-root checkout "
+                         "--actor-type human --actor-id editor --dry-run --format json",),
+    "code-ref.check": ("specroad code-ref check SR-CODE-00000000000000000000000001 "
+                       "--project model --code-root checkout --format json",),
+    "code-ref.refresh": ("specroad code-ref refresh SR-CODE-00000000000000000000000001 "
+                         "--project model --code-root checkout --expected-revision 1 "
+                         "--actor-type human --actor-id editor --dry-run --format json",),
     "validate": ("specroad validate --jobs 4 --strict --format json",
                  "specroad validate --project model --code-root checkout --strict --format json"),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "

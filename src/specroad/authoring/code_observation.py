@@ -14,16 +14,18 @@ def _record(project, target):
 
 
 def observe(project, target, git_commit=None, *, checkout=None):
+    """Return the reader with the observation so refresh can recheck the selected bytes."""
     record = _record(project, target)
-    reader = code_reader(project.boundary, record.data, git_commit, checkout=checkout)
+    value = record.data
+    reader = code_reader(project.boundary, value, git_commit, checkout=checkout)
     report = assessed(reader, record, checkout).data
     if _record(project, target).source_bytes != record.source_bytes:
         raise AuthoringError('code_reference_record_changed', exit_code=6)
-    return record.data, report
+    return value, report, reader
 
 
 def summary(project, target, git_commit=None, *, checkout=None):
-    value, report = observe(project, target, git_commit, checkout=checkout)
+    value, report, _ = observe(project, target, git_commit, checkout=checkout)
     if checkout is not None:
         path = artifact_path('code_ref', target, project.configuration.id_prefix)
         checkout.bind_check(project, path, report['reference_sha256'])

@@ -301,7 +301,7 @@ def option_note(command_id, flag):
         return 'Return IDs, batch aliases and plan digest. Omit the full operation audit from normal output.'
     if command_id.startswith('code-ref.'):
         note = {'link':'Existing requirement, verification or test ID. Repeat to attach several artifacts.',
-                'git-commit':'Full locally available Git commit object ID.',
+                'git-commit':'Full commit ID in the selected local repository. A stored commit and blob must match.',
                 'accept-file-sha256':'Observed raw-file SHA-256 from check, confirming explicit reselection.',
                 'start-line':'First selected line, counting from 1, inclusive.',
                 'end-line':'Last selected line, inclusive.'}.get(name)

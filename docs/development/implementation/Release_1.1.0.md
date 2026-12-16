@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 7
+bestaetigte_positionen: 8
 geplante_positionen: 21
-naechste_position: SR110-03.R
+naechste_position: SR110-03.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -297,6 +297,21 @@ Dateilänge bei anderen Bytes decken verschiedene Konflikte ab. Ein gemeinsamer
 Batch prüft den Originalbeleg im Modell und einen gleichnamigen Codepfad im
 Checkout. Die Prüfungen folgen H.1.1 und H.4.
 
+**Abnahme 03.R.** Nach der [Korrektur des Testaufbaus](../archive/history/2026-12-16-SR110-03.R.md)
+bestätigte der [Entwicklungslauf](https://github.com/cdoehn/specroad/actions/runs/49867232370)
+für `8396d8aae9bbd8f9007261e771491be97b318a0b` alle 12.524 ausgewählten
+Tests einschließlich der 5.810 Pflichtfälle.
+
+**Umsetzung 03.C.** Bei der Neuauswahl von Zeilen verwendet `refresh`
+denselben Leser wie bei der Beobachtung. Die zweite Lektüre und der
+Hashvergleich bleiben bestehen. Die Dienstadapter wählen den Leser über
+dieselbe Funktion. Die [Umstellung auf die CLI](../../../README.md#code-root-migration)
+beschreibt den Abgleich von Pfad, Digest, Status und Diagnosen.
+Kleine getrennte Modellkopien dienen zum Vergleich mit der lokalen
+Dateiansicht und der strikten Validierung über den bisherigen Hostdienst.
+Das Ergebnis auf den großen Vergleichskopien ist gemäß
+[Abschlussprotokoll](#vergleich) am endgültigen Kandidaten nachzuweisen.
+
 - [x] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
   `validate`, `code-ref capture|check|refresh` und alle weiteren Code lesenden
   Pfade durchreichen. Dazu gehören die beteiligten Prüfungen von Inspektion,
@@ -304,7 +319,7 @@ Checkout. Die Prüfungen folgen H.1.1 und H.4.
   Quelle erfolgt durch den Aufrufer. Ein Modell darf weder einen Hostdienst
   überschreiben noch still einen anderen Checkout wählen. Git-Commit und
   Blobbindung, erwartete Revision und bestätigter Digest gelten weiter.
-- [ ] **SR110-03.R** · Zwei Checkouts mit gleichen Pfaden und anderen Bytes,
+- [x] **SR110-03.R** · Zwei Checkouts mit gleichen Pfaden und anderen Bytes,
   fremdes Arbeitsverzeichnis, fehlende Datei, Digestwechsel und eindeutige
   Verschiebung prüfen. Traversal, Symlink-Ausbruch, Wurzeltausch und Wechsel
   zwischen Beobachtung und Schreiben abweisen. Beide Wurzeln vor Abschluss

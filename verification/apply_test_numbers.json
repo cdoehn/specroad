@@ -32693,6 +32693,9 @@
     "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[edit]",
     "tests/test_code_root_right.py::test_observation_stays_bound_until_delivery[appearance]",
     "tests/test_code_root_right.py::test_linked_parent_cannot_redirect_an_already_bound_root",
-    "tests/test_code_root_right.py::test_git_blob_lost_before_delivery_cannot_be_replaced_by_a_working_file"
+    "tests/test_code_root_right.py::test_git_blob_lost_before_delivery_cannot_be_replaced_by_a_working_file",
+    "tests/test_code_root_comparison.py::test_native_check_matches_the_reader_on_a_separate_model_copy",
+    "tests/test_code_root_comparison.py::test_full_strict_validation_matches_host_bound_copy",
+    "tests/test_code_root_comparison.py::test_manual_range_refresh_reads_the_pinned_blob_for_reselection"
   ]
 }
