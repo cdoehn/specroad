@@ -32700,6 +32700,7 @@
     "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
     "tests/test_validation_cache.py::test_reuse_evidence_only_for_the_exact_record_and_subject_inputs",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
-    "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points"
+    "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points",
+    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode"
   ]
 }

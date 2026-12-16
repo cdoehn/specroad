@@ -96,7 +96,8 @@
     "Verify original-source failures still propagate and actual module/ZIP builds reuse a validated cache without normal adjacency reconstruction.",
     "R: reject excessive cache depth/structure before strict decoding; check native short-read accounting and the selected 160 KiB adapter allocation window, faults, observed file races, descriptor cleanup, no write attempts and unchanged critical input inventory.",
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
-    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy."
+    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
+    "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -191,6 +192,7 @@
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[link]",
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[oversized]",
     "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points",
+    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode",
     "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
     "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",

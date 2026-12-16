@@ -7,8 +7,14 @@ import pytest
 from specroad.bundles import partial_validation
 from specroad.cli.application import execute, execute_request
 from specroad.cli.commands import builtin_registry
+from specroad.cli.contracts import CommandUsageError
+from specroad.cli.requests import CommandRequest
+from specroad.cli.self_description import describe_command
+from specroad.model._schema import validate_builtin
 from specroad.model.canonical import canonical_json_bytes as jcs
+from specroad.model.errors import ModelError
 from specroad.model.paths import artifact_path
+from specroad.model.schema_catalog import SchemaCatalog
 from support import validation_reference_command as original
 from support.read_only import inventory
 from support.reference_project import records, write
@@ -131,3 +137,38 @@ def test_cache_effects_require_explicit_selection_in_both_entry_points(tmp_path)
         request = {'command_id': 'validate', 'options': option}
         assert execute_request(request, cwd=tmp_path).result.exit_code == 2
     assert not list(tmp_path.iterdir())
+
+
+def test_cache_request_schema_matches_binding_for_each_mode():
+    registry = builtin_registry()
+    description = describe_command(registry, 'validate')
+    resource = SchemaCatalog(registry).get(description['request_schema']['$id'])
+    assert resource.schema == description['request_schema']
+    writer, = description['variants']
+    for options, scope in (
+        ({}, 'none'),
+        ({'--cache': 'off'}, 'none'),
+        ({'--cache': 'off', '--cache-dir': 'outside'}, 'none'),
+        ({'--cache': 'read'}, 'none'),
+        ({'--cache': 'read', '--cache-dir': 'outside'}, 'none'),
+        ({'--cache': 'read-write', '--cache-dir': 'outside'}, 'external_output'),
+        ({'--cache-dir': 'outside'}, None),
+        ({'--cache': 'read-write'}, None),
+        ({'--cache': 'on', '--cache-dir': 'outside'}, None),
+        ({'--cache': 'read', '--partial': True, '--changed-only': True}, None),
+    ):
+        request = CommandRequest('validate', options)
+        document = request.as_dict()
+        if scope is None:
+            with pytest.raises(ModelError):
+                resource.validate(document)
+            with pytest.raises(CommandUsageError):
+                registry.bind_request(request)
+        else:
+            resource.validate(document)
+            assert registry.bind_request(request).command.effect_scope.value == scope
+        if scope == 'external_output':
+            validate_builtin(document, writer['request_schema'])
+        else:
+            with pytest.raises(ModelError):
+                validate_builtin(document, writer['request_schema'])

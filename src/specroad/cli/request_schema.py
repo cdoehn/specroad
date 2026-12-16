@@ -20,11 +20,13 @@ def request_schema(command):
     if exclusions:
         options["allOf"] = [{"not": {"required": pair}} for pair in exclusions]
     if '--cache-dir' in options['properties']:
-        options.setdefault('allOf', []).extend([
-            {'if': {'required': ['--cache-dir']}, 'then': {'required': ['--cache']}},
-            {'if': {'required': ['--cache'], 'properties': {'--cache': {'const': 'read-write'}}},
-             'then': {'required': ['--cache-dir']}},
-        ])
+        # Use the catalog's supported vocabulary. A directory needs an
+        # explicit mode, and only the writing mode requires a directory.
+        options['dependentRequired'] = {'--cache-dir': ['--cache']}
+        options['anyOf'] = [
+            {'required': ['--cache-dir']},
+            {'properties': {'--cache': {'not': {'const': 'read-write'}}}},
+        ]
     if '--code-root' in options['properties']:
         options['properties']['--code-root']['description'] = (
             'Read code references from this checkout for this invocation only. '

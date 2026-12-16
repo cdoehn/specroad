@@ -101,7 +101,8 @@
   "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Build complete native inputs and actual bound requests.",
-    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence."
+    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
+    "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0379",
@@ -141,6 +142,7 @@
     "tests/test_agent_contracts_right.py::test_declared_human_only_review_really_refuses_nonhuman_requests[ci]",
     "tests/test_agent_contracts_right.py::test_description_mutation_never_creates_permission_or_registers_a_command",
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
-    "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors"
+    "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
+    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode"
   ]
 }

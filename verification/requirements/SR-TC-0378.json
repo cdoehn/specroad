@@ -98,7 +98,8 @@
   "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Build complete native inputs and actual bound requests.",
-    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence."
+    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
+    "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0378",
@@ -242,6 +243,7 @@
     "tests/test_schema_catalog_robustness.py::test_executable_request_example_by_command[work.prompt]",
     "tests/test_schema_catalog_robustness.py::test_executable_request_example_by_command[work.restore]",
     "tests/test_schema_catalog_robustness.py::test_executable_request_example_by_command[work.resume]",
-    "tests/test_schema_catalog_robustness.py::test_executable_request_example_by_command[work.status]"
+    "tests/test_schema_catalog_robustness.py::test_executable_request_example_by_command[work.status]",
+    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode"
   ]
 }
