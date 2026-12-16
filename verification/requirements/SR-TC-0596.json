@@ -104,7 +104,8 @@
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
     "20.f.R: cache poisoning/loss and same-size same-mtime original changes must use independently current native results in fresh processes.",
     "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
-    "SR110-04.R Compare complete validation reports and exits in identical contexts after dependency, trust and source changes."
+    "SR110-04.R Compare complete validation reports and exits in identical contexts after dependency, trust and source changes.",
+    "SR110-04.C Compare native JSON and SARIF bytes and exit codes against the independent pre-cache reader, excluding only cache statistics."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0596",
@@ -198,6 +199,10 @@
     "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
     "tests/test_validation_cache.py::test_reuse_evidence_only_for_the_exact_record_and_subject_inputs",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
+    "tests/test_validation_cache_parity.py::test_length_budget_and_renamed_root_force_full_recomputation",
+    "tests/test_validation_cache_parity.py::test_native_scopes_and_full_transition_match_both_serializers",
+    "tests/test_validation_cache_parity.py::test_partial_validation_recomputes_and_preserves_write_guard",
+    "tests/test_validation_cache_parity.py::test_removed_target_preserves_diagnostics_and_last_good_snapshot",
     "tests/test_validation_cache_right.py::test_new_build_and_unknown_host_provider_require_fresh_checks",
     "tests/test_validation_cache_right.py::test_new_conflict_in_previously_valid_evidence_pair_cannot_use_old_checks",
     "tests/test_validation_cache_right.py::test_preflight_observes_new_lock_and_preserves_existing_snapshot",

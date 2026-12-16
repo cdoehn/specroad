@@ -132,6 +132,7 @@ NOTES = {
                  "Use --cache read-write --cache-dir ../validation-cache to populate an external cache and "
                  "a private digest in the user state directory. Use --cache read with the same directory to reuse it "
                  "without writing. Keep both directories private and outside the project and source checkout. "
+                 "Extracted partial bundles bypass persistent reuse and reject --cache read-write. "
                  "Changes to incoming or outgoing references invalidate affected entries. "
                  "Locks, external files and authorization are checked again. "
                  "Missing, untrusted or over-budget data triggers fresh checks. Inspect summary.validation_cache in JSON.",

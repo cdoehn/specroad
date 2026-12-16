@@ -6,7 +6,10 @@ computed from the complete current inputs. There is no cached graph closure.
 from hashlib import sha256
 import json
 
+from . import _document_jobs
 from ._model_checks import _declared_targets
+
+_UNRESOLVED = (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError)
 
 
 def neighborhoods(documents, values):
@@ -49,3 +52,53 @@ def neighborhoods(documents, values):
             for endpoint in relations[data['relation_id']]:
                 connect(key, ['review', data['relation_id']], endpoint)
     return {path: links[key].hexdigest() for key, (path, _) in sources.items()}
+
+
+def _match(model, values, endpoints, rows, dependencies):
+    hits, missing = {}, []
+    for doc in model.documents:
+        item = rows.get(doc.path)
+        match = None
+        if type(item) is list and len(item) == 2 and item[0] == dependencies[doc.path]:
+            try:
+                match = _document_jobs.confirm_rows(model, (doc,), values, endpoints, [item[1]])
+            except (TypeError, KeyError, ValueError, IndexError, RecursionError):
+                pass
+        if match:
+            hits[doc.path] = match[0]
+        else:
+            missing.append(doc)
+    return hits, missing
+
+
+def reuse_documents(model, values, jobs, session):
+    """Admit only local facts. Rediscover current endpoints in both directions."""
+    try:
+        dependencies = neighborhoods(model.documents, values)
+        if dependencies is None:
+            return None
+        endpoints = _document_jobs.relation_endpoints(values)
+    except _UNRESOLVED:
+        # Unknown or ill-formed references belong to the native diagnostic path.
+        return None
+    session.dependencies = dependencies
+    count = sum(value['id'] in endpoints for value in values.values())
+    by_path, missing = _match(model, values, endpoints, session.rows, dependencies)
+    session.rows.clear()
+    workers = _document_jobs.worker_count(jobs, len(missing))
+    active = max(workers, 1) if missing else 0
+    session.begin('artifacts', len(values), active)
+    session.begin('contexts', count, active if count else 0)
+    try:
+        fresh = _document_jobs.inspect_remaining(model, missing, values, workers, endpoints)
+    except _UNRESOLVED:
+        # The speculative local pass cannot decide which error the CLI reports.
+        return None
+    if fresh is None:
+        return None
+    reason = session.miss_reason if missing else None
+    context_hits = sum(row.context is not None for row in by_path.values())
+    session.end('contexts', count, context_hits, reason if context_hits < count else None)
+    session.end('artifacts', len(values), len(by_path), reason)
+    by_path.update((row.path, row) for row in fresh)
+    return [by_path[doc.path] for doc in model.documents]

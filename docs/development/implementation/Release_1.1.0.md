@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 10
+bestaetigte_positionen: 11
 geplante_positionen: 21
-naechste_position: SR110-04.R
+naechste_position: SR110-04.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -367,7 +367,11 @@ Treffer, Neuberechnungen und Rückfallgründe getrennt vom Fachbericht.
 
 **Abnahme 04.W.** Nach der [Korrektur des Anforderungsschemas](../archive/history/2026-12-16-SR110-04.W.md)
 bestand die vollständige Entwicklungsauswahl auf `8bcab057`.
-Die Prüfung der Abhängigkeiten in 04.R und der Vergleich in 04.C folgen.
+
+**Abnahme 04.R.** Nach der [Korrektur der Ersatz-ID](../archive/history/2026-12-16-SR110-04.R.md)
+bestanden auf `83b13ecb` alle 12.230 ausgewählten Tests. Für 04.C folgt
+der Vergleich der Prüfumfänge mit dem bisherigen Leser. Die Zeit- und
+Speichermessungen an A und B bleiben dem endgültigen Kandidaten vorbehalten.
 
 - [x] **SR110-04.W** · Den vollständigen Rechenweg als unabhängige
   Vergleichsreferenz in der Testunterstützung sichern. Die reguläre CLI
@@ -378,7 +382,7 @@ Die Prüfung der Abhängigkeiten in 04.R und der Vergleich in 04.C folgen.
   die Vollständigkeitsprüfung und die endgültige Entscheidung bleiben aktiv.
   Schon hier Phasenbeginn/-ende, tatsächlich erledigte Einheiten, bekannte
   Gesamtmenge, aktive Jobs, Treffer und Rückfälle für 06 erfassen.
-- [ ] **SR110-04.R** · Abhängigkeiten je Regel vollständig erfassen und
+- [x] **SR110-04.R** · Abhängigkeiten je Regel vollständig erfassen und
   invalidieren. Betroffen sind beide Kantenrichtungen, neu hinzugekommene
   und entfernte Ziele, globale Mengen, externe Quellen, Profil, effektive
   Konfiguration, Dienstidentität, Tool-, Regel-, Schema- und Formatversion.

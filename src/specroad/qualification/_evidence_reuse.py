@@ -1,5 +1,5 @@
 """Reuse completion of pure per-record checks, never their outcome as a gate."""
-from ..validation._reuse import digest
+from ..validation._cache_snapshot import digest
 
 
 def _keys(active, inputs, ids):
@@ -42,7 +42,7 @@ def check_remaining(active, inputs, subjects, runs, ids, jobs):
     args = inputs.documents, inputs.state
     reason = None
     if missing:
-        reason = 'input_changed_or_new' if session.status == 'loaded' else session.status
+        reason = session.miss_reason
         if workers < 2 or not check_partitions(*args, missing, jobs):
             if workers >= 2:
                 reason = 'worker_fallback'

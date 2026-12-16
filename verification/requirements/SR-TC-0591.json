@@ -98,7 +98,8 @@
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
     "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
     "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations.",
-    "SR110-04.R Check the exact byte limit including the receipt, interrupted publication, protected trees, active locks and read-only state preservation."
+    "SR110-04.R Check the exact byte limit including the receipt, interrupted publication, protected trees, active locks and read-only state preservation.",
+    "SR110-04.C Enforce the read budget, partial boundary and last good publication after failure."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -196,6 +197,9 @@
     "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode",
     "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
+    "tests/test_validation_cache_parity.py::test_length_budget_and_renamed_root_force_full_recomputation",
+    "tests/test_validation_cache_parity.py::test_partial_validation_recomputes_and_preserves_write_guard",
+    "tests/test_validation_cache_parity.py::test_removed_target_preserves_diagnostics_and_last_good_snapshot",
     "tests/test_validation_cache_right.py::test_cache_budget_includes_the_receipt_and_does_not_replace_a_good_entry",
     "tests/test_validation_cache_right.py::test_preflight_observes_new_lock_and_preserves_existing_snapshot",
     "tests/test_validation_cache_right.py::test_protected_root_replacement_and_unsafe_receipt_block_publication",

@@ -3,48 +3,15 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from hashlib import sha256
-import json
-import re
 from pathlib import Path
 import sys
 import unicodedata
 
-from ._cache_store import Store, CacheMiss
+from ._cache_snapshot import decode_snapshot, digest, encode_snapshot, snapshot_binding
+from ._cache_store import CacheMiss, Store
 
 _CURRENT = ContextVar('specroad_validation_reuse', default=None)
-_FORMAT = 'validation-units-v2'
-_SHA = re.compile('[0-9a-f]{64}')
 _OPTIONAL = (OSError, ValueError, TypeError, OverflowError, RuntimeError, MemoryError)
-
-
-def _encode(value):
-    return json.dumps(value, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode()
-
-
-def _unique(items):
-    values = dict(items)
-    if len(values) != len(items):
-        raise CacheMiss('incompatible')
-    return values
-
-
-def _invalid_constant(_):
-    raise CacheMiss('incompatible')
-
-
-def _snapshot(data, limit):
-    encoder = json.JSONEncoder(separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-    buffer = bytearray()
-    for chunk in encoder.iterencode(data):
-        encoded = chunk.encode()
-        if len(encoded) > limit - len(buffer):
-            raise CacheMiss('write_budget')
-        buffer.extend(encoded)
-    return buffer
-
-
-def digest(value):
-    return sha256(_encode(value)).hexdigest()
 
 
 def _tool():
@@ -118,31 +85,14 @@ class Session:
         if inventory is None or model is None or model.legacy_manifest is not None:
             self.status = 'unsupported_scope'
             return False
-        registry = model.language_registry
         try:
-            # Bind profile composition, schema, plans, language packs and
-            # every configuration layer, including inherited selections.
-            configurations = [(path, sha256(record.source_bytes).hexdigest())
-                              for path, record in inventory.by_path.items()
-                              if record.identity.artifact_type == 'configuration']
-            self.binding = digest([_FORMAT, _tool(), self.policy, self.store.sources,
-                model.resources_sha256, configurations, sha256(model.profile.canonical_bytes).hexdigest(),
-                None if registry is None else sha256(registry.source_bytes).hexdigest()])
+            self.binding = snapshot_binding(model, inventory, self.policy, self.store.sources, _tool())
         except (CacheMiss, *_OPTIONAL):
             self.status = 'unknown_build'
             return False
         try:
             # Authenticate the complete bounded byte stream before decoding it.
-            data = json.loads(self.store.load(), object_pairs_hook=_unique,
-                              parse_constant=_invalid_constant)
-            if (type(data) is not dict or set(data) != {'format', 'binding', 'rows', 'evidence'}
-                    or data['format'] != _FORMAT or data['binding'] != self.binding
-                    or type(data['rows']) is not dict or type(data['evidence']) is not list
-                    or not all(type(key) is str and _SHA.fullmatch(key) for key in data['evidence'])
-                    or data['evidence'] != sorted(set(data['evidence']))):
-                raise CacheMiss('incompatible')
-            self.evidence = set(data['evidence'])
-            self.rows = data['rows']
+            self.rows, self.evidence = decode_snapshot(self.store.load(), self.binding)
             self.status = 'loaded'
         except FileNotFoundError:
             self.status = 'missing'
@@ -151,6 +101,10 @@ class Session:
         except _OPTIONAL:
             self.status = 'unavailable'
         return True
+
+    @property
+    def miss_reason(self):
+        return 'input_changed_or_new' if self.status == 'loaded' else self.status
 
     def begin(self, name, total, jobs):
         self.events.append(dict(phase=name, event='start', total=total, done=0, jobs=jobs))
@@ -174,10 +128,8 @@ class Session:
         if (self.mode == 'read-write' and self.store is not None and self.pending
                 and result.complete and result.status.value == 'success'):
             try:
-                data = {'format': _FORMAT, 'binding': self.binding,
-                        'rows': {p: [self.dependencies[p], row] for p, row in self.pending.items()},
-                        'evidence': sorted(self.completed)}
-                self.store.save(_snapshot(data, self.store.limit))
+                self.store.save(encode_snapshot(self.binding, self.dependencies, self.pending,
+                                                self.completed, self.store.limit))
                 self.published = True
             except CacheMiss as error:
                 self.status = str(error)

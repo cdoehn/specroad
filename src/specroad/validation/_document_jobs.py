@@ -124,10 +124,11 @@ def _partition(model, documents, values, endpoints=frozenset(), *, local=False):
     _, rows = json.loads(output)
     if _receipt(request, rows) != output:
         return None
-    return _confirm(model, documents, values, endpoints, rows)
+    return confirm_rows(model, documents, values, endpoints, rows)
 
 
-def _confirm(model, documents, values, endpoints, rows):
+def confirm_rows(model, documents, values, endpoints, rows):
+    """Apply the same live bindings to authenticated cache rows and worker receipts."""
     registry = model.language_registry
     if type(rows) is not list or len(rows) != len(documents):
         return None
@@ -177,14 +178,14 @@ def _confirm(model, documents, values, endpoints, rows):
     return confirmed
 
 
-def _endpoints(values):
+def relation_endpoints(values):
     endpoints = {v['id'] for v in values.values() if v['relations']}
     endpoints.update(edge['target'] for v in values.values() for edge in v['relations'])
     return endpoints
 
 
 def inspect_documents(model, values, workers):
-    return _inspect_groups(model, model.documents, values, workers, _endpoints(values))
+    return _inspect_groups(model, model.documents, values, workers, relation_endpoints(values))
 
 
 def _inspect_groups(model, documents, values, workers, endpoints):
@@ -199,55 +200,14 @@ def _inspect_groups(model, documents, values, workers, endpoints):
     return [row for group in groups for row in group]
 
 
-def reuse_documents(model, values, jobs, session):
-    """Match only local facts. Rediscover current endpoints in both directions."""
-    from ._cache_inputs import neighborhoods
-    try:
-        dependencies = neighborhoods(model.documents, values)
-        if dependencies is None:
+def inspect_remaining(model, documents, values, workers, endpoints):
+    """Use the same receipt checks for worker and in-process partitions."""
+    if workers >= 2:
+        return _inspect_groups(model, documents, values, workers, endpoints)
+    rows = []
+    for start in range(0, len(documents), 512):
+        group = _partition(model, documents[start:start + 512], values, endpoints, local=True)
+        if group is None:
             return None
-        endpoints = _endpoints(values)
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError):
-        # Unknown or ill-formed references belong to the native diagnostic path.
-        return None
-    session.dependencies = dependencies
-    count = sum(value['id'] in endpoints for value in values.values())
-    hits, missing = [], []
-    for doc in model.documents:
-        item = session.rows.get(doc.path)
-        match = None
-        if type(item) is list and len(item) == 2 and item[0] == dependencies[doc.path]:
-            try:
-                match = _confirm(model, (doc,), values, endpoints, [item[1]])
-            except (TypeError, KeyError, ValueError, IndexError, RecursionError):
-                pass
-        if match:
-            hits.extend(match)
-        else:
-            missing.append(doc)
-    session.rows.clear()
-    workers = worker_count(jobs, len(missing))
-    active = max(workers, 1) if missing else 0
-    session.begin('artifacts', len(values), active)
-    session.begin('contexts', count, active if count else 0)
-    try:
-        if workers >= 2:
-            fresh = _inspect_groups(model, missing, values, workers, endpoints)
-        else:
-            fresh = []
-            for start in range(0, len(missing), 512):
-                group = _partition(model, missing[start:start + 512], values, endpoints, local=True)
-                if group is None:
-                    return None
-                fresh.extend(group)
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError):
-        # The speculative local pass cannot decide which error the CLI reports.
-        return None
-    if fresh is None:
-        return None
-    reason = ('input_changed_or_new' if session.status == 'loaded' else session.status) if missing else None
-    context_hits = sum(row.context is not None for row in hits)
-    session.end('contexts', count, context_hits, reason if context_hits < count else None)
-    session.end('artifacts', len(values), len(hits), reason)
-    by_path = {row.path: row for row in hits + fresh}
-    return [by_path[doc.path] for doc in model.documents]
+        rows.extend(group)
+    return rows

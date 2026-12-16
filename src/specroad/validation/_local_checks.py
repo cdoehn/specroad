@@ -69,7 +69,7 @@ def _prepare(model, active, reuse):
     if reuse is None:
         rows = inspect_documents(model, values, workers)
     else:
-        from ._document_jobs import reuse_documents
+        from ._cache_inputs import reuse_documents
         rows = reuse_documents(model, values, active.jobs, reuse)
     if rows is None or not _confirmed_declarations(model, rows):
         active.jobs = 1
