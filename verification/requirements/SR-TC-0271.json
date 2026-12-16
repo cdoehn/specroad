@@ -99,7 +99,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
+  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Recompute the full planning/loss report and target model from original source bytes; verify every source/target byte, current native model and unchanged historical original/hash closure.",
     "Observe a real completed native migration with verified receipts; reject stale or incomplete targets, extra files, unsafe paths, active recovery and tampered bindings/reports without writes.",

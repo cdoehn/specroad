@@ -5332,7 +5332,7 @@ specroad section add|move|remove ...
 specroad block add|update|remove ...
 specroad view create|show|render ...
 specroad diagram trace|architecture|release ...
-specroad validate [artifact-id ...] [--jobs <positive-integer>]
+specroad validate [artifact-id ...] [--jobs <positive-integer>] [--cache off|read|read-write] [--cache-dir DIR]
 specroad lint [artifact-id ...]
 specroad render --view specification|traceability|roadmap|verification
 specroad query [filters]
@@ -5404,7 +5404,8 @@ versteckter Seiteneffekt von `bundle verify` oder `proposal apply`.
 --wall-budget-ms <positive-integer>
 --memory-budget-mib <positive-integer>
 --scratch-budget-mib <positive-integer>
---cache off|read
+--cache off|read|read-write
+--cache-dir DIR
 --metrics
 --work-dir <path>
 --step-cpu-ms <positive-integer>
@@ -5412,6 +5413,14 @@ versteckter Seiteneffekt von `bundle verify` oder `proposal apply`.
 ```
 
 `--format pretty|json` und `--force` sind für alle öffentlichen Befehle anwendbar; SARIF bleibt befehlsspezifisch. `--project`, `--profile`, `--configuration`, `--no-color` und `--quiet` sind nur anwendbar, wenn der maschinenlesbare Command Contract sie nennt. Normative Schreibbefehle unterstützen zusätzlich Akteur, Request-ID und Dry-Run. Unzulässige Optionen sind Nutzungsfehler und werden nie ignoriert. Betriebsoptionen aus Anhang O sind unabhängig von fachlichen Profilen; `--metrics` ist für ausführende und diagnostische Befehle optional. `environment check` besitzt den vollständigen Vertrag aus Anhang N.4.
+
+Die Cacheoptionen gelten für `validate`. Ohne Auswahl oder mit `--cache off`
+entfallen persistente Zugriffe. Ein Verzeichnis setzt eine explizite Moduswahl
+voraus und wird bei `off` ignoriert. `read` liest nur aus einem bezeichneten
+Verzeichnis und prüft ohne Verzeichnis vollständig neu. `read-write` verlangt
+`--cache-dir DIR` und deklariert eine generierte externe Ausgabe einschließlich
+des privaten Prüfwerts nach O.3. Relative Pfade beginnen im Arbeitsverzeichnis.
+Die gleichen Bedingungen gelten für strukturierte Anfragen.
 
 ### 11.4 Konfigurations- und Optionspräzedenz
 
@@ -11200,6 +11209,32 @@ Ein deklarierter Arbeitszielwert ist keine Erlaubnis zur unbegrenzten RAM-Alloka
 Aktive Schreibmarker, bestätigte Checkpoints und für deren Fortsetzung benötigte Snapshots sind keine entbehrlichen Caches. Sie werden nicht gelöscht, um einen neuen Auftrag zu beginnen. Die eigentlichen fertigen Ergebnisse benötigen realen Speicherplatz; Aufteilung erschafft keinen zusätzlichen Datenträgerplatz. Erkennt die Runtime einen echten Mangel, bleiben gesicherter Fortschritt und eine konkrete Abhilfe erhalten.
 
 `--cache read` nutzt ausschließlich vorhandene, durch Inhaltshash, Tool-/Schema-/Policy-/Abhängigkeitsbindung bestätigte Einträge. `--cache off` ignoriert sie. `mtime`, Dateigröße, Pfad oder Hostname allein beweisen keine Gültigkeit. Fehlende, ungültige oder zu teure Caches werden ignoriert. Read-only-Fachbefehle schreiben keine Projektcaches. Externe Work-Zwischenergebnisse nach Anhang P sind ausdrücklich gebundene Arbeitsdaten, nicht implizite Caches.
+
+Für `validate` darf `--cache read-write` nach erfolgreicher vollständiger
+Verarbeitung der angeforderten Auswahl einen externen Stand veröffentlichen.
+Das Verzeichnis, der private Benutzerzustand für die Prüfwerte, das Projekt
+und der ausgewählte Quellbaum müssen für beide Schreibziele überlappungsfrei
+sein. Projekt und Quellbaum dürfen zusammenfallen. Die Nutzung erfordert
+private reguläre Dateien, sichere Verzeichniszugriffe ohne Linkverfolgung
+und atomaren Austausch je Datei. Der Schreiber bindet die selbst erzeugten
+Bytes mit SHA-256 im getrennten privaten Benutzerzustand an den absoluten
+Ausgabepfad. Leser bestätigen vor der Dekodierung die vollständigen Bytes
+gegen diesen Prüfwert. Ein mitgelieferter Hash genügt nicht. Fehlende,
+widersprüchliche, zu große oder nicht vertrauenswürdige Stände führen zur
+Neuberechnung. Das Lesebudget schließt den Prüfwert ein.
+
+Die Bindung umfasst Format, Werkzeug und Regeln, Laufzeit, Profil, Projekt-
+und Konfigurationsauswahl sowie Sprachregister. Pro Einheit sind die aktuellen
+Originalbytes, Pfade, Identitäten und die für die Berechnung maßgeblichen
+Abhängigkeiten zu bestätigen. Wiederverwendbar sind lokale Artefaktprüfungen,
+Kontextprojektionen und vollständig abgeschlossene lokale Nachweisprüfungen
+mit ihren gebundenen Subjekten. Mitgliedschaft, Referenzziele, Prüfumfang,
+Konflikte von Nachweisläufen, externe Quellen, Autorität und Endentscheidung
+sind erneut zu prüfen. Bei unklarer Bindung entfällt die Wiederverwendung.
+Teilbündel und Altschemata verwenden den bisherigen Rechenweg.
+Nur bei ausdrücklicher Moduswahl berichtet `summary.validation_cache`
+Betriebsdaten einschließlich Rückfall, Phasen und Veröffentlichung getrennt
+vom fachlichen Ergebnis. Cachefehler ändern weder Diagnose noch Exitcode.
 
 ## O.4 Entscheidung bei Überschreitung und Veröffentlichung
 

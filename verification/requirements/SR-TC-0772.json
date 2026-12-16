@@ -37,7 +37,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
+  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Run complete assigned native graph/query/trace/why/source-diff/document/view/diagram and Work oracles in this exact stage Apply gate. Compare explicit ID, relation, byte, stored-status and computed-progress values; old integration evidence stays historical.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."

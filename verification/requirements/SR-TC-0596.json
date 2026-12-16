@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
+  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Compare actual direct native validation/graph/SRX outcomes with durable windows of one, two and many units under constrained and standard resource profiles.",
     "Delete the original captured source files and use absent, empty or corrupt project caches; confirm saved inputs and previously completed units are reused.",
@@ -102,7 +102,8 @@
     "Check rehashed incomplete/contradictory retained data and actual changed input/runtime/host prerequisites; retain the actual checkpoint and all required observations, then resume only after a compatible prerequisite is restored.",
     "20.f: compare whole native results and mandatory findings against large-window and independent direct kernels; each measured window confirms unique bound work, finalization and replay preserve exact bytes.",
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
-    "20.f.R: cache poisoning/loss and same-size same-mtime original changes must use independently current native results in fresh processes."
+    "20.f.R: cache poisoning/loss and same-size same-mtime original changes must use independently current native results in fresh processes.",
+    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0596",
@@ -193,6 +194,9 @@
     "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
     "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
     "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
+    "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
+    "tests/test_validation_cache.py::test_reuse_evidence_only_for_the_exact_record_and_subject_inputs",
+    "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[100]",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[1]",
     "tests/test_work_evaluation.py::test_direct_native_results_equal_completed_durable_windows[constrained-100]",

@@ -112,6 +112,8 @@ OPTIONS = {
     "decision": "Record the selected decision.",
     "comment": "Review comment belonging to this decision.",
     "changed-only": "Restrict validation to the explicitly resolved change set.",
+    "cache": "Off by default. Read reuses trusted checks. Read-write also saves them after success in an explicit external directory.",
+    "cache-dir": "Private directory outside model and source roots, relative to the caller. Requires --cache. Never created in read mode.",
     "jobs": "Maximum local workers per phase for artifacts, manifests, languages, plans, SRX rules, formal requirements, relation reviews and evidence. Positive integer, default 1 (serial)."
             " Small batches run serially.",
     "partial": "Request a partial scope and report its boundaries.",

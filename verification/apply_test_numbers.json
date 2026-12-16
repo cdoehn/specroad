@@ -32696,6 +32696,10 @@
     "tests/test_code_root_right.py::test_git_blob_lost_before_delivery_cannot_be_replaced_by_a_working_file",
     "tests/test_code_root_comparison.py::test_native_check_matches_the_reader_on_a_separate_model_copy",
     "tests/test_code_root_comparison.py::test_full_strict_validation_matches_host_bound_copy",
-    "tests/test_code_root_comparison.py::test_manual_range_refresh_reads_the_pinned_blob_for_reselection"
+    "tests/test_code_root_comparison.py::test_manual_range_refresh_reads_the_pinned_blob_for_reselection",
+    "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
+    "tests/test_validation_cache.py::test_reuse_evidence_only_for_the_exact_record_and_subject_inputs",
+    "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
+    "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points"
   ]
 }

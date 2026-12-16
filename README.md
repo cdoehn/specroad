@@ -1189,6 +1189,7 @@ Choose a population, follow its dependencies and check its present state.
 - [**roadmap**](#group-roadmap) — Explain the relationship between goals, milestones and their supporting work.
   - [`explain`](#cmd-roadmap-explain)
 - [`validate`](#cmd-validate)
+  - [Reuse verified validation work](#validation-cache)
 - [`lint`](#cmd-lint)
 
 <a id="group-configuration" name="group-configuration"></a>
@@ -1408,7 +1409,7 @@ specroad roadmap explain --format json SR-GOAL-00000000000000000000000000
 
 Run from the intended root for a project-wide result. Individual IDs, a change set or partial mode restrict the claim you can make. Read diagnostics, scope and completeness before deciding a gate has passed.
 
-**Usage** `specroad validate [<id>] [<additional_ids>...] [--code-root DIR] [--jobs N] [options]`
+**Usage** `specroad validate [<id>] [<additional_ids>...] [--code-root DIR] [--jobs N] [--cache off|read|read-write] [--cache-dir DIR] [options]`
 
 **Examples**
 
@@ -1435,7 +1436,24 @@ SpecRoad can distribute six kinds of work. Each phase has its own minimum worklo
 
 SpecRoad balances larger batches using source sizes, review history lengths or evidence subject counts. The main process resolves references, checks the graph and project-wide language rules, and verifies that the sources are still current. When a worker reports a finding, SpecRoad reproduces it at the usual validation stage. If a batch fails or its results cannot be verified, the affected phase runs again in serial order. Partial bundles, empty selections and projects with migrated history keep their existing validation paths.
 
-Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory is tight. Extra processes need memory and startup time. Even with one worker, SpecRoad can reuse parsed artifacts and hashes within a single run when the path and original bytes match. For formal checks, SpecRoad prepares the common graph and sorted source hashes once per matching input set. Each candidate keeps its own input hash and review requirements. It writes no cache files. Each new invocation reads the project again.
+Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory is tight. Extra processes need memory and startup time. Even with one worker, SpecRoad can reuse parsed artifacts and hashes within a single run when the path and original bytes match. For formal checks, SpecRoad prepares the common graph and sorted source hashes once per matching input set. Each candidate keeps its own input hash and review requirements. By default it writes no cache files. Each new invocation reads the project again.
+
+<a id="validation-cache" name="validation-cache"></a>
+**Reuse verified validation work across runs**
+
+Run these commands from the same project directory. Choose a dedicated private directory outside the model and any code checkout. The first command requests publication after successful validation. The second can reuse work without writing. The third is the baseline for comparison.
+
+```sh
+specroad validate --strict --cache read-write --cache-dir ../validation-cache --format json
+specroad validate --strict --cache read --cache-dir ../validation-cache --format json
+specroad validate --strict --cache off --format json
+```
+
+SpecRoad still determines the requested scope, reads the current files, checks reference targets and conflicting evidence runs, and makes a fresh validation decision. Unchanged artifacts can reuse local checks and review contexts. A local evidence check also depends on the exact subjects it used. A changed record or dependency can cause a miss even when the file size and timestamp match. You can combine this with `--jobs`, explicit IDs or a valid changed-only selection. Use the same selection when comparing reports. Partial bundles bypass persistent reuse.
+
+Only the explicit write mode produces external files. Treat `specroad-validation-v1.json` as private project data. On supported POSIX systems use a directory owned by your account with mode `0700` and no symlinks. The writer also records a digest keyed by the absolute cache path under `$XDG_STATE_HOME/specroad-validation-v1/` (default `$HOME/.local/state/specroad-validation-v1/`). Protect this independent directory and keep it outside the cache and both source trees. Never import trust files from another workspace. To discard cached work, remove the snapshot. Concurrent writers can cause a miss, so use a separate directory for each writer.
+
+With an explicit mode, inspect `summary.validation_cache` in JSON. `status` describes availability, `published` confirms a successful write and `phases` reports work counts, hits, recomputations and fallback reasons for instrumented phases. A loaded snapshot may have zero hits. Missing, incompatible, untrusted or oversized data triggers fresh checks. If publication fails, check directory ownership, permissions, overlap and the resource profile. The validation result and exit code still describe the requested checks.
 
 | Positional argument | Meaning |
 | --- | --- |
@@ -1448,7 +1466,7 @@ Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory i
 
 **Options for this command**
 
-- Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
+- Optional · [`--against`](#opt-against), [`--cache`](#opt-cache), [`--cache-dir`](#opt-cache-dir), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--fail-on` (error / warning).
@@ -4369,6 +4387,8 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-format" name="opt-format"></a>`--format` (value) | Select the result on stdout. Pretty is the default. Use JSON for the complete envelope and SARIF only on the commands that advertise it. An exported file has its own format independent of this switch. |
 | <a id="opt-no-color" name="opt-no-color"></a>`--no-color` (switch) | Keep the same pretty layout without ANSI color sequences. Useful for a text log or accessible terminal. JSON output already has no terminal styling. |
 | <a id="opt-quiet" name="opt-quiet"></a>`--quiet` (switch) | Reduce incidental progress and decoration during unattended runs. Continue to check the process exit code and the structured result. |
+| <a id="opt-cache" name="opt-cache"></a>`--cache MODE` (value) | [Validate](#validation-cache) only. `off` (default) skips persistent access. `read` uses only existing verified data and computes everything afresh if no directory is selected. `read-write` explicitly requests external output and requires `--cache-dir`. |
+| <a id="opt-cache-dir" name="opt-cache-dir"></a>`--cache-dir DIR` (value) | Specify the private external directory relative to the working directory or by absolute path. Requires an explicit `--cache` mode. Ignored with `off`. Use the same path and user state on subsequent reads. |
 | <a id="opt-code-root" name="opt-code-root"></a>`--code-root DIR` (value) | Select one existing local checkout for this invocation. Supply the directory once, relative to the caller or absolute. Code paths are relative to that directory. There is no fallback to another checkout. A conflicting host provider is rejected. See [separate code checkout](#code-root). |
 | <a id="opt-project" name="opt-project"></a>`--project` (value) | Point project discovery at a specific root. Set it in scripts that start outside that root. Some otherwise offline commands use a different contract when this option requests live project binding. |
 | <a id="opt-profile" name="opt-profile"></a>`--profile` (value) | On initialization, choose the registered project profile for the seeded resources. On transport commands, the ai-runtime profile selects a different archive protocol with additional inputs. |

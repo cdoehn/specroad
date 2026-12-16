@@ -54,6 +54,10 @@ class CommandRegistry:
                     requires_project=True, configuration_schema_required=True,
                     preflight_profile=PreflightProfile.PROJECT_READ,
                     protocol=replace(command.protocol, example=example))
+        self._cache_output = None
+        if 'validate' in by_id and any(o.flag == '--cache-dir' for o in by_id['validate'].options):
+            from .document_commands import cache_output_contract
+            self._cache_output = cache_output_contract(by_id['validate'])
         self._plan_output = None
         if 'render' in by_id and any(o.flag == '--plan' for o in by_id['render'].options):
             from .document_commands import plan_output_contract
@@ -67,6 +71,13 @@ class CommandRegistry:
                 self.bind_request(command.protocol.example)
 
     def _bound_variant(self, command, options):
+        if command.command_id == 'validate' and self._cache_output is not None:
+            if '--cache-dir' in options and '--cache' not in options:
+                raise CommandUsageError('Select a cache mode with --cache-dir')
+            if options.get('--cache') == 'read-write':
+                if '--cache-dir' not in options:
+                    raise CommandUsageError('Writing the cache requires --cache-dir')
+                return self._cache_output
         if command.command_id == 'render' and self._plan_output is not None:
             if '--output-root' in options and '--output' not in options:
                 raise CommandUsageError('An output root requires an output file')
@@ -103,6 +114,8 @@ class CommandRegistry:
         return command
 
     def variants(self, command):
+        if command.command_id == 'validate' and self._cache_output is not None:
+            return (self._cache_output,)
         if command.command_id == 'render' and self._plan_output is not None:
             return (self._plan_output,)
         if command.command_id == 'format' and self._format_check is not None:

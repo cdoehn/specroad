@@ -89,13 +89,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
+  "specification_sha256": "a0f5e9910988e30bea3e2deab6f75eaa9a9a3de8dc9af0d06bce23b831cd85d9",
   "steps": [
     "Compare complete incoming, outgoing and combined relation views for every artifact against the independent fresh scan, including isolated sources.",
     "Exercise missing/deleted/stale/malformed entries, binding substitutions and rehashed invalid adjacency; compare exact results and unchanged project file bytes.",
     "Verify original-source failures still propagate and actual module/ZIP builds reuse a validated cache without normal adjacency reconstruction.",
     "R: reject excessive cache depth/structure before strict decoding; check native short-read accounting and the selected 160 KiB adapter allocation window, faults, observed file races, descriptor cleanup, no write attempts and unchanged critical input inventory.",
-    "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate."
+    "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
+    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -189,6 +190,9 @@
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[json]",
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[link]",
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[oversized]",
+    "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points",
+    "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
+    "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
     "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
     "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation",
     "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[empty]",

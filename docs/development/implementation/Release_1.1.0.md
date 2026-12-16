@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 8
+bestaetigte_positionen: 9
 geplante_positionen: 21
-naechste_position: SR110-03.C
+naechste_position: SR110-04.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -312,6 +312,11 @@ Dateiansicht und der strikten Validierung über den bisherigen Hostdienst.
 Das Ergebnis auf den großen Vergleichskopien ist gemäß
 [Abschlussprotokoll](#vergleich) am endgültigen Kandidaten nachzuweisen.
 
+**Abnahme 03.C.** `b3dfe1bf84b4719cea0af51208afebd70ce09336` bestand
+[Entwicklungslauf 14](https://github.com/cdoehn/specroad/actions/runs/49880005913)
+mit 12.591 ausgewählten Tests einschließlich 5.848 Pflichttests.
+[Vergleich und Korrektur](../archive/history/2026-12-16-SR110-03.C.md)
+
 - [x] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
   `validate`, `code-ref capture|check|refresh` und alle weiteren Code lesenden
   Pfade durchreichen. Dazu gehören die beteiligten Prüfungen von Inspektion,
@@ -326,7 +331,7 @@ Das Ergebnis auf den großen Vergleichskopien ist gemäß
   auf Aktualität prüfen. Bei Konflikt mit fest gebundenem Dienst sicher
   abbrechen. Lesevorgänge verändern keine Quellen. Schreibzugriff bleibt
   auf die autorisierten Modelländerungen beschränkt.
-- [ ] **SR110-03.C** · Doppelte Leserwahl aus den Adaptern entfernen.
+- [x] **SR110-03.C** · Doppelte Leserwahl aus den Adaptern entfernen.
   Auf einer getrennten Modellkopie Datei, Digest, Status und Diagnose mit
   den bisherigen Helfern vergleichen. Zusätzlich vollständige strikte Prüfung
   mit externer Quellwurzel und Regression ohne Option. Den Umstieg vom
@@ -343,18 +348,18 @@ Das Ergebnis auf den großen Vergleichskopien ist gemäß
 
 ### 04 · Vollständig prüfen und bewiesene Teilergebnisse wiederverwenden
 
-**Befund.** Der vorhandene Prüfkern teilt Indizes, Quellen, Freigabeeingaben
+**Ausgangslage.** Der vorhandene Prüfkern teilt Indizes, Quellen, Freigabeeingaben
 und Nachweiskontexte innerhalb eines Laufs. Er verteilt lokale Arbeit über
 `--jobs`. Die kompakte globale Abhängigkeit bestimmt die erreichbare Menge.
 Sie beweist nicht, dass eine einzelne Berechnung bei geänderten Eingaben
 unabhängig ist. Anhang O.3 kennt `--cache off|read`. Der registrierte
 `validate`-Befehl bietet diese Auswahl bisher nicht an.
 
-**Entwurf.** Die vollständige Validierung darf nachgewiesene Treffer nutzen.
+**Umsetzung 04.W.** Die vollständige Validierung darf nachgewiesene Treffer nutzen.
 `--cache off` bleibt der vollständige Weg ohne persistente Wiederverwendung,
-`--cache read` liest nur. Für den Aufbau eine ausdrückliche externe Ausgabe
-vorsehen, etwa `--cache read-write --cache-dir DIR` nach Ergänzung von §11
-und O.3. Ohne explizit gewähltes externes Cacheverzeichnis bleibt der
+`--cache read` liest nur. `--cache read-write --cache-dir DIR` erzeugt eine
+ausdrückliche externe Ausgabe nach §11 und O.3 mit
+[separatem Prüfwert](decisions/2026-12-16-SR110-04-cache.md). Ohne explizit gewähltes externes Cacheverzeichnis bleibt der
 heutige rein aufruflokale Betrieb erhalten. Keine Cachedateien im Projekt
 oder Quellbaum. Bei unbrauchbarem Cache wird die fachliche Prüfung
 vollständig neu berechnet. Die Betriebsdiagnose zeigt

@@ -45,6 +45,13 @@ def _reports(inputs, *, jobs, publish=True):
     subjects = _read_subjects(documents, state)
     runs = RecordedRuns(state)
     ids = sorted(key for key, value in state.items() if value['artifact_type'] == 'evidence')
+    if not publish and runs.consistent and getattr(model, 'legacy_manifest', None) is None:
+        from ..validation._inventory import current_inventory
+        active = current_inventory()
+        if active is not None and active.reuse is not None:
+            from ._evidence_reuse import check_remaining
+            if check_remaining(active, inputs, subjects, runs, ids, jobs):
+                return
     if (jobs > 1 and len(ids) > 1 and runs.consistent
             and getattr(model, 'legacy_manifest', None) is None):
         from ._evidence_jobs import check_partitions

@@ -9,7 +9,7 @@ def completed_policy(invocation, outcome, decisions):
     # work, missing inputs, I/O and unavailable engines are never made complete.
     if (not decisions.request.requested or not outcome.complete or outcome.exit_code != 1
             or not (invocation.command.command_class.value == 'read_only' or
-                invocation.command.command_id.startswith('analyzer.') and
+                (invocation.command.command_id == 'validate' or invocation.command.command_id.startswith('analyzer.')) and
                 invocation.command.command_class.value == 'generated_output')):
         return outcome
     command = invocation.command.command_id

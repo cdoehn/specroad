@@ -51,6 +51,8 @@ def command_exit_codes(command):
 
 def variant_condition(variant):
     name = variant.command_id
+    if name == 'validate':
+        return {'--cache': 'read-write'}
     if name == 'render':
         return {'required': ['--plan', '--output']}
     if name.startswith("analyzer."):
@@ -108,7 +110,8 @@ def describe_command(registry, command_id):
             'required_options': sorted(o.flag for o in v.options if o.required),
             'effect_scope': v.effect_scope.value, 'requires_git': v.requires_git,
             'budget_policy_version': v.budget_policy_version, 'work': v.protocol.work.as_dict(),
-            'operating_effects': [] if v.command_id == 'format' else ['external_private_runtime', 'patchharbor_registry_and_repository_locks',
+            'operating_effects': ['external_validation_cache', 'private_user_cache_digest']
+                if v.command_id == 'validate' else [] if v.command_id == 'format' else ['external_private_runtime', 'patchharbor_registry_and_repository_locks',
                                   'external_reference_and_diagnostics', 'external_create_only_handoff']
                 if v.command_id == 'bundle.create' and v.requires_git else ['explicit_external_private_workspace',
                     'standalone_runtime_private_copy', 'passive_reference_file']

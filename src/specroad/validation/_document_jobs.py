@@ -108,18 +108,28 @@ def _worker():
     sys.stdout.buffer.write(_inspect(sys.stdin.buffer.read()))
 
 
-def _partition(model, documents, values, endpoints=frozenset()):
+def _partition(model, documents, values, endpoints=frozenset(), *, local=False):
     registry = model.language_registry
     request = _encode([[(d.path, d.content.decode(), values[d.path]['id'] in endpoints) for d in documents],
                        model.profile.canonical_bytes.decode(), model.configuration_bytes.decode(),
                        None if registry is None else registry.source_bytes.decode()])
-    command, cwd = interpreter(_BOOTSTRAP)
-    result = run_child(command, cwd=cwd, environment={'LANG': 'C.UTF-8'}, input_bytes=request)
-    if result.returncode != 0:
+    if local:
+        output = _inspect(request)
+    else:
+        command, cwd = interpreter(_BOOTSTRAP)
+        result = run_child(command, cwd=cwd, environment={'LANG': 'C.UTF-8'}, input_bytes=request)
+        if result.returncode != 0:
+            return None
+        output = result.stdout
+    _, rows = json.loads(output)
+    if _receipt(request, rows) != output:
         return None
-    _, rows = json.loads(result.stdout)
-    if (type(rows) is not list or len(rows) != len(documents)
-            or _receipt(request, rows) != result.stdout):
+    return _confirm(model, documents, values, endpoints, rows)
+
+
+def _confirm(model, documents, values, endpoints, rows):
+    registry = model.language_registry
+    if type(rows) is not list or len(rows) != len(documents):
         return None
     confirmed = []
     for doc, row in zip(documents, rows):
@@ -167,11 +177,18 @@ def _partition(model, documents, values, endpoints=frozenset()):
     return confirmed
 
 
-def inspect_documents(model, values, workers):
-    """Admit a whole pass or let the caller use the ordered serial algorithms."""
+def _endpoints(values):
     endpoints = {v['id'] for v in values.values() if v['relations']}
     endpoints.update(edge['target'] for v in values.values() for edge in v['relations'])
-    batches = weighted_groups(model.documents, workers, lambda d: len(d.content))
+    return endpoints
+
+
+def inspect_documents(model, values, workers):
+    return _inspect_groups(model, model.documents, values, workers, _endpoints(values))
+
+
+def _inspect_groups(model, documents, values, workers, endpoints):
+    batches = weighted_groups(documents, workers, lambda d: len(d.content))
 
     def check(i):
         return _partition(model, batches[i], values, endpoints)
@@ -180,3 +197,48 @@ def inspect_documents(model, values, workers):
     if groups is None or any(group is None for group in groups):
         return None
     return [row for group in groups for row in group]
+
+
+def reuse_documents(model, values, jobs, session):
+    """Match only local facts. Rediscover current endpoints in both directions."""
+    from ..model.errors import ModelError
+    endpoints = _endpoints(values)
+    count = sum(value['id'] in endpoints for value in values.values())
+    hits, missing = [], []
+    for doc in model.documents:
+        row = session.rows.get(doc.path)
+        match = None
+        if row is not None:
+            try:
+                match = _confirm(model, (doc,), values, endpoints, [row])
+            except (TypeError, KeyError, ValueError, IndexError):
+                pass
+        if match:
+            hits.extend(match)
+        else:
+            missing.append(doc)
+    session.rows.clear()
+    workers = worker_count(jobs, len(missing))
+    active = max(workers, 1) if missing else 0
+    session.begin('artifacts', len(values), active)
+    session.begin('contexts', count, active if count else 0)
+    try:
+        if workers >= 2:
+            fresh = _inspect_groups(model, missing, values, workers, endpoints)
+        else:
+            fresh = []
+            for start in range(0, len(missing), 512):
+                group = _partition(model, missing[start:start + 512], values, endpoints, local=True)
+                if group is None:
+                    return None
+                fresh.extend(group)
+    except (ModelError, ValueError, KeyError, IndexError, TypeError, RecursionError, MemoryError):
+        # The speculative local pass cannot decide which error the CLI reports.
+        return None
+    if fresh is None:
+        return None
+    reason = ('input_changed_or_new' if session.status == 'loaded' else session.status) if missing else None
+    context_hits = sum(row.context is not None for row in hits)
+    session.end('contexts', count, context_hits, reason if context_hits < count else None)
+    session.end('artifacts', len(values), len(hits), reason)
+    return hits + fresh

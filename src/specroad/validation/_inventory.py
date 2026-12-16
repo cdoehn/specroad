@@ -27,6 +27,7 @@ class _Inventory:
         self.plans = {}
         self.relations = {}
         self.jobs = jobs
+        self.reuse = None
 
     def owns(self, record):
         return (type(record) is SourceRelations and type(record.path) is str

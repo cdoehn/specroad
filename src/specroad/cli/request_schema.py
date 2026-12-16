@@ -19,6 +19,12 @@ def request_schema(command):
     exclusions = [list(pair) for pair in exclusive_pairs(command.options)]
     if exclusions:
         options["allOf"] = [{"not": {"required": pair}} for pair in exclusions]
+    if '--cache-dir' in options['properties']:
+        options.setdefault('allOf', []).extend([
+            {'if': {'required': ['--cache-dir']}, 'then': {'required': ['--cache']}},
+            {'if': {'required': ['--cache'], 'properties': {'--cache': {'const': 'read-write'}}},
+             'then': {'required': ['--cache-dir']}},
+        ])
     if '--code-root' in options['properties']:
         options['properties']['--code-root']['description'] = (
             'Read code references from this checkout for this invocation only. '

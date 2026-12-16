@@ -129,6 +129,10 @@ NOTES = {
                  "For a separate checkout use --project model --code-root checkout. "
                  "Both paths start at the working directory. Git comparisons still select model changes. "
                  "Code reads stay in the parent process. Omit --partial when selecting a checkout.",
+                 "Use --cache read-write --cache-dir ../validation-cache to populate an external cache and "
+                 "a private digest in the user state directory. Use --cache read with the same directory to reuse it "
+                 "without writing. Keep both directories private and outside the project and source checkout. "
+                 "Missing or untrusted data triggers fresh checks. Inspect summary.validation_cache in JSON.",
                  "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check JSON, "
                  "profile fields, schemas, relation fields, languages and Markdown text blocks. "
                  "They also prepare file and canonical hashes, manifest entries and review contexts. "

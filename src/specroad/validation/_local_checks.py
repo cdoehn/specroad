@@ -20,11 +20,14 @@ def local_checks(jobs, model):
     token = _ACTIVE.set(None)
     try:
         with inventory(model, jobs) as active:
-            if active is not None and jobs > 1:
-                if len(model.plan_sources) > 1:
+            from ._reuse import current
+            session = current()
+            reuse = session if session is not None and session.load(model) else None
+            if active is not None and (jobs > 1 or reuse is not None):
+                if jobs > 1 and len(model.plan_sources) > 1:
                     from ._plan_jobs import prepare_plans
                     prepare_plans(active, model)
-                _prepare(model, active)
+                _prepare(model, active, reuse)
             yield
     finally:
         _ACTIVE.reset(token)
@@ -54,19 +57,28 @@ def _sources(documents):
     return tuple((d.path, d.content) for d in documents)
 
 
-def _prepare(model, active):
+def _prepare(model, active, reuse):
     """Make observations available before the first native scope calculation."""
     from ._document_jobs import inspect_documents, worker_count
     workers = worker_count(active.jobs, len(model.documents))
-    if workers < 2:
+    if workers < 2 and reuse is None:
         return
 
     native = tuple(active.by_path[d.path] for d in model.documents)
     values = {r.path: r.data for r in native}
-    rows = inspect_documents(model, values, workers)
+    if reuse is None:
+        rows = inspect_documents(model, values, workers)
+    else:
+        from ._document_jobs import reuse_documents
+        rows = reuse_documents(model, values, active.jobs, reuse)
     if rows is None or not _confirmed_declarations(model, rows):
         active.jobs = 1
+        if reuse is not None:
+            reuse.status = 'serial_fallback'
         return
+    if reuse is not None:
+        active.reuse = reuse
+        reuse.pending = {row.path: row for row in rows}
     active.accept(rows)
     registry = model.language_registry
     _ACTIVE.set(_Checked(

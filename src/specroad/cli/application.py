@@ -113,6 +113,10 @@ def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry
             from ..changes.normal_access import guard_code_inputs
             verify = invocation.restore_services.code_source.checkout.verify
             operational_scope.enter_context(guard_code_inputs(verify))
+        validation_session = None
+        if command == 'validate':
+            from ..validation._reuse import session
+            validation_session = operational_scope.enter_context(session(invocation))
         outcome = selected._run_handler(invocation)
         if '--code-root' in options and outcome.complete:
             from ..model.errors import ModelError
@@ -125,6 +129,8 @@ def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry
                 raise OperationFailure(FailureKind.CONFLICT, 'Code input changed during the operation.') from error
         from .force_semantics import completed_policy
         outcome = completed_policy(invocation, outcome, force)
+        if validation_session is not None:
+            outcome = validation_session.finish(outcome)
     except OperationFailure as error:
         outcome = failed_result(command, error.kind, str(error), complete=error.complete, details=error.details)
     except OptionResolutionError as error:
