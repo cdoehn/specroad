@@ -6,9 +6,9 @@ import sys
 
 from verification_support.common import sha256
 from verification_support.process_environment import test_environment
-from test_verification import manifest
 
 ROOT = Path(__file__).resolve().parents[2]
+SPEC_HASH = "a" * 64
 NATIVE_IDS = ["tests/test_subject.py::test_native",
               "tests/test_subject.py::test_parameter[first]",
               "tests/test_subject.py::test_parameter[second]"]
@@ -33,6 +33,20 @@ def test_parameter(value):
 def test_native():
     Path("build/native_started").write_text("yes")
 '''
+
+
+def manifest(*, state="implemented", test_ids=None):
+    return {
+        "test_case_format_version": 1, "test_case_id": "SR-TC-0001", "requirement_id": "SR-REQ-0001",
+        "specification_sha256": SPEC_HASH, "primary_verification_id": "SR-VER-0001",
+        "implementation_status": state, "method": "automated_behavior", "fixture_ids": ["temporary-v1"],
+        "preconditions": ["owned temporary file"], "steps": ["execute operation and observe bytes"],
+        "oracle": {"kind": "behavior", "contract": "actual file bytes are preserved"},
+        "expected_diagnostics": [], "expected_exit_codes": [0], "json_pointers": [],
+        "required_environment": {"implementation": "cpython"}, "resources": {"temporary_disk": True},
+        "evidence_kind": "specroad-dev-unittest-v1", "test_ids": ["test.actual"] if test_ids is None else test_ids,
+        "open_items": [] if state == "implemented" else ["remaining real behavior"],
+    }
 
 
 def make_catalog_project(root, *, ids=None, source=SOURCE):

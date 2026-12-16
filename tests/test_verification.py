@@ -3,32 +3,15 @@
 from dataclasses import replace
 import io
 import json
-from pathlib import Path
-import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from verification import (Case, Catalog, CatalogError, bind_tests, case_evidence, json_bytes,
                           load_catalog, make_report, observe_suite, sha256, validate_manifest)
 from support import temporary_project, tree_state
+from support.catalog_project import SPEC_HASH, manifest
 
-SPEC_HASH = "a" * 64
 BINDING = {"run_id": "9bd58939-7169-402a-a84c-ef7a4d363b19", "tool_build_sha256": "b" * 64,
            "platform_sha256": "c" * 64, "configuration_sha256": "d" * 64}
-
-
-def manifest(*, state="implemented", test_ids=None):
-    return {
-        "test_case_format_version": 1, "test_case_id": "SR-TC-0001", "requirement_id": "SR-REQ-0001",
-        "specification_sha256": SPEC_HASH, "primary_verification_id": "SR-VER-0001",
-        "implementation_status": state, "method": "automated_behavior", "fixture_ids": ["temporary-v1"],
-        "preconditions": ["owned temporary file"], "steps": ["execute operation and observe bytes"],
-        "oracle": {"kind": "behavior", "contract": "actual file bytes are preserved"},
-        "expected_diagnostics": [], "expected_exit_codes": [0], "json_pointers": [],
-        "required_environment": {"implementation": "cpython"}, "resources": {"temporary_disk": True},
-        "evidence_kind": "specroad-dev-unittest-v1", "test_ids": ["test.actual"] if test_ids is None else test_ids,
-        "open_items": [] if state == "implemented" else ["remaining real behavior"],
-    }
 
 
 def as_case(data):

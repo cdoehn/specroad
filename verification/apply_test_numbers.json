@@ -32669,6 +32669,7 @@
     "tests/test_relation_explanation_right.py::test_pair_filter_preserves_inventory_and_all_simultaneous_exclusions",
     "tests/test_relation_explanation_right.py::test_changed_test_oracle_agrees_across_validation_coverage_and_explanation",
     "tests/test_relation_explanation_right.py::test_equivalent_inputs_do_not_select_a_historical_run",
-    "tests/test_relation_explanation_right.py::test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run"
+    "tests/test_relation_explanation_right.py::test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run",
+    "tests/test_parallel_isolation.py::test_first_catalog_import_preserves_worker_search_path"
   ]
 }

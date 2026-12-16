@@ -5,7 +5,7 @@ from pathlib import Path
 import random
 import sys
 
-from support import temporary_project
+from support import run_python, temporary_project
 from support.isolation import ProcessState
 from support.portable import build_distribution
 
@@ -41,6 +41,23 @@ def test_import_path_is_restored():
     finally:
         assert state.restore() == ("sys.path",)
     assert sys.path == state.path
+
+
+def test_first_catalog_import_preserves_worker_search_path(tmp_path):
+    # Other packages can preload these modules during collection. Reproduce
+    # the worker that first imports the fixture inside a running test.
+    root = Path(__file__).resolve().parents[1]
+    paths = [str(root / name) for name in ("tools", "tests", "src")]
+    script = """import sys
+sys.path[:0] = sys.argv[1:]
+before = list(sys.path)
+import support.catalog_project
+assert sys.path == before
+import test_verification
+assert sys.path == before
+"""
+    result = run_python(["-I", "-S", "-B", "-c", script, *paths], tmp_path)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
 
 
 def test_random_state_is_restored():
