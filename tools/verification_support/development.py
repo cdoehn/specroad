@@ -89,6 +89,7 @@ class Push:
     parent: str
     sequence: int
     times: dict
+    matrix: dict | None = None
 
     def snapshot(self, identities):
         return snapshot(self.times, identities)

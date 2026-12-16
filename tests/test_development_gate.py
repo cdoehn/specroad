@@ -6,7 +6,13 @@ import pytest
 
 from test_apply_commit_plan import setup_gate
 from verification_support import apply_gate, apply_rotation, development as dev
-from verification_support.commit_tests import resolve_required
+from verification_support.commit_tests import resolve_required, union_selection
+from verification_support.ci_packages import estimate_on_host
+from verification_support.common import json_bytes
+from verification_support.development_packages import (
+    balanced_shards, checked_times, estimated_tests, matrix_reports, package_plan,
+)
+from test_ci_packages import receipts
 
 SHA = 'a' * 40
 PARENT = 'b' * 40
@@ -102,3 +108,95 @@ def test_push_uses_parent_registry_and_independently_rechecks_exact_selection(tm
     checkout[1] = 'c' * 40
     with pytest.raises(ValueError):
         push.commit_context(root, json.loads(registry))
+
+
+def test_long_jobs_spread_across_hosts_before_filling_worker_queues():
+    tests = [dict(nodeid=str(i), estimate_ns=seconds * 10**9)
+             for i, seconds in enumerate([8, 7, 6, 5, 4, 3, 2, 1])]
+    shards = balanced_shards(tests, 2, 2)
+    assert [s['estimated_seconds'] for s in shards] == [9, 9]
+    assert set(shards[0]['tests']) == {0, 2, 5, 7}
+    assert sorted(i for s in shards for i in s['tests']) == list(range(8))
+    assert len(balanced_shards(tests[:2], 20, 4)) == 2
+    assert balanced_shards(tests, 1, 1)[0]['estimated_seconds'] == 36
+    for invalid in (0, True, 257):
+        with pytest.raises(ValueError):
+            balanced_shards(tests, invalid, 4)
+
+
+def test_new_test_estimates_use_siblings_without_changing_the_frozen_filter():
+    pairs = {'a::1': 'first', 'a::2': 'new', 'b::1': 'b', 'c::1': 'c', 'd::1': 'unknown'}
+    snapshot = dev.snapshot({'first': 12, 'b': 7, 'c': 1}, pairs.values())
+    before = json_bytes(snapshot)
+    planned = estimated_tests(dict(nodeid_to_test_id=pairs), snapshot,
+                              {'a::2': 'new', 'd::1': 'unknown'})
+    assert [t['estimate_ns'] for t in planned] == [12, 7]
+    assert json_bytes(snapshot) == before
+
+
+def test_timing_merge_only_credits_latest_attempts_inside_the_assigned_job():
+    plan = dict(tests=[dict(nodeid='n', test_id='x'), dict(nodeid='m', test_id='y')],
+                plan_sha256='bound', shards=[dict(tests=[0]), dict(tests=[1])])
+    row = dict(test_id='x', duration_ns=8, attempt=1)
+    record = dict(plan_sha256='bound', shard=0, tests=[row])
+    assert checked_times(plan, 0, record, complete=True) == [row]
+    for changes in (dict(tests=[]), dict(tests=[row, row]), dict(shard=1), dict(plan_sha256='old'),
+                    dict(tests=[dict(row, test_id='y')]), dict(tests=[dict(row, duration_ns=None)])):
+        with pytest.raises(ValueError):
+            checked_times(plan, 0, {**record, **changes}, complete=True)
+    row['duration_ns'] = None
+    times = {'x': 7, 'y': 3}
+    dev.update_times(times, checked_times(plan, 0, record, complete=False))
+    assert times == {'x': None, 'y': 3}
+
+
+def test_development_matrix_rechecks_required_union_and_rejects_mixed_receipts(tmp_path, monkeypatch):
+    root, pairs, plan, _ = setup_gate(tmp_path, monkeypatch)
+    plan['commit_id'] = SHA
+    raw = (root / apply_rotation.REGISTRY).read_bytes()
+    registry = json.loads(raw)
+    monkeypatch.setattr(dev, 'git', lambda _, cmd, *args:
+                        SHA + '\n' + PARENT if cmd == 'rev-parse' else raw.decode())
+    resources = dict(format_version=1, available_cpus=1, worker_limit=12, workers=1,
+                     nested=False, nice_minimum=10)
+    matrix = dict(context=dict(sha=SHA, sequence=803, run_id=7, attempt=1, python='3.14'),
+                  host_resources=resources, runners=2)
+    push = dev.Push(SHA, PARENT, 803, {f'case.{i}': i for i in range(12)}, matrix)
+    out = tmp_path / 'gate'
+    out.mkdir()
+    apply_rotation.run_catalog_preflight(root, out / 'catalog.json')
+    catalog = json.loads((out / 'catalog.json').read_bytes())
+    snapshot = push.snapshot(pairs.values())
+    (out / 'runtime-snapshot.json').write_bytes(json_bytes(snapshot))
+    rotation = apply_rotation.select_partition(pairs, registry, 803, registry)
+    filtered, runtime = apply_rotation.filter_latest(rotation, snapshot, allow_empty=True)
+    selected, required = union_selection(filtered, pairs, plan, runtime)
+    receipt = apply_rotation.selection_receipt(registry, raw, selected, SHA, 803, runtime, required)
+    packages = package_plan(matrix, catalog, snapshot, selected, receipt)
+    (out / 'packages.json').write_bytes(json_bytes(packages))
+    jobs = receipts(packages)
+    for result in jobs:
+        job = result['shard']
+        result.update(format_version=2, kind='specroad-ci-package-result-v2', workers=1,
+                      host_resources=resources, estimated_seconds_actual_host=estimate_on_host(packages, job, 1))
+        result['observation']['host_resources'] = dict(resources, nice_actual=11)
+        path = out / 'parts' / str(job) / 'package-result.json'
+        path.parent.mkdir(parents=True)
+        path.write_bytes(json_bytes(result))
+    report, observed = matrix_reports(out, matrix, catalog, snapshot, selected, required,
+                                      runtime, registry, receipt)
+    assert set(observed['test_outcomes']) == {'case.3', 'case.6', 'case.9', 'case.10', 'case.11'}
+    assert report['full_suite_passed'] is None and report['packages'] == 2
+    (out / 'observations.json').write_bytes(json_bytes(observed))
+    (out / 'selection.json').write_bytes(json_bytes(report))
+    args = dict(source='a' * 64, head=SHA, test_plan=plan, development=push)
+    assert apply_gate.verify_commit_gate(root, out, **args)['tests'] == 5
+    for changed in [jobs[0], dict(result, selected_passed=False), dict(result, plan_sha256='stale'),
+                    dict(result, context=dict(matrix['context'], attempt=2)),
+                    dict(result, observation=jobs[0]['observation'])]:
+        path.write_bytes(json_bytes(changed))
+        with pytest.raises(ValueError):
+            apply_gate.verify_commit_gate(root, out, **args)
+    path.parent.rename(out / 'foreign')
+    with pytest.raises(ValueError):
+        apply_gate.verify_commit_gate(root, out, **args)

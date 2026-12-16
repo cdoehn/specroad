@@ -36,6 +36,18 @@ def verify_commit_gate(root, directory, *, source, head, test_plan, development=
     partition = select_partition(pairs, registry, sequence, previous)
     filtered, runtime = filter_latest(partition, snapshot, allow_empty=True)
     selected, required = union_selection(filtered, pairs, test_plan, runtime)
+    if getattr(development, 'matrix', None) is not None:
+        from .development_packages import matrix_reports
+        receipt = selection_receipt(registry, raw, selected, head, sequence, runtime, required)
+        expected, observed = matrix_reports(directory, development.matrix, catalog, snapshot,
+                                            selected, required, runtime, registry, receipt)
+        if (json_bytes(report) != json_bytes(expected)
+                or (directory / 'observations.json').read_bytes() != json_bytes(observed)):
+            raise ValueError('Development gate differs from the verified packages')
+        return {'selection_sha256': receipt['selection_sha256'], 'tests': len(selected),
+                'partition_index': sequence % 3, 'required_tests': len(required['nodeid_to_test_id']),
+                'packages_sha256': report['packages_sha256'],
+                'observations_sha256': sha256(json_bytes(observed)).hexdigest()}
     resources = validate_resources(report["host_resources"]) if enabled(root) else None
     pool = report.get('host_pool')
     if pool is not None:

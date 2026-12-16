@@ -14,13 +14,18 @@ concurrency:
   group: specroad-dev-selection
   cancel-in-progress: false
 
+env:
+  SR_BEFORE: ${{ github.event.before }}
+  SR_RUNNERS: ${{ vars.SPECROAD_DEV_RUNNERS || '20' }}
+
 jobs:
-  development:
-    name: Development selection (N=3 + required)
+  plan:
+    name: Select and balance development tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
-    env:
-      SR_BEFORE: ${{ github.event.before }}
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      digest: ${{ steps.split.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,6 +46,57 @@ jobs:
           python -m pip install uv==0.12.7
           uv venv --python python --no-python-downloads .venv
           uv pip install --python .venv/bin/python --link-mode copy --group dev
+      - name: Collect once and freeze the exact selection
+        id: split
+        run: |
+          .venv/bin/python -I -B tools/development_gate.py split
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dev-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SR_OUT }}
+          if-no-files-found: error
+          retention-days: 1
+      - name: Preserve rotation and latest timings for the next commit
+        if: failure() && env.SR_OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SR_OUT }}/state.json
+          if-no-files-found: error
+          retention-days: 90
+
+  packages:
+    name: Development tests · package ${{ matrix.shard }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      SR_SHARD: ${{ matrix.shard }}
+      SR_DIGEST: ${{ needs.plan.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Choose an isolated report directory
+        run: echo "SR_OUT=$RUNNER_TEMP/dev-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: dev-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SR_OUT }}
+      - name: Install isolated development dependencies
+        run: |
+          python -m pip install uv==0.12.7
+          uv venv --python python --no-python-downloads .venv
+          uv pip install --python .venv/bin/python --link-mode copy --group dev
       - name: Prepare explicit offline language runtime dependencies
         shell: bash
         run: |
@@ -56,20 +112,65 @@ jobs:
           done
           .venv/bin/python -I -B tools/prepare_language_tests.py --python-directory "$SR_LANGUAGE_ROOT/python" --wheelhouse "$SR_LANGUAGE_ROOT/wheels" --output "$SR_LANGUAGE_ROOT/runtimes.json"
           printf '%s\n' "SPECROAD_LANGUAGE_TEST_RUNTIMES=$SR_LANGUAGE_ROOT/runtimes.json" >> "$GITHUB_ENV"
-      - name: Execute and independently verify the selected tests
-        id: selection
+      - name: Run and verify this package
         timeout-minutes: 300
         run: |
           git diff --exit-code HEAD --
           .venv/bin/python -I -B tools/development_gate.py run
           git diff --exit-code HEAD --
-      - name: Back up native phase records including incomplete attempts
+      - name: Preserve native phases and attempted IDs
         if: always() && env.SR_OUT != ''
-        shell: bash
         run: |
-          if [[ -f build/test-runtime-history.sqlite3 || '${{ steps.selection.outcome }}' == success ]]; then
+          if [[ -f build/test-runtime-history.sqlite3 ]]; then
             .venv/bin/python -I -B tools/development_gate.py preserve
           fi
+      - uses: actions/upload-artifact@v7
+        if: always() && env.SR_OUT != ''
+        with:
+          name: dev-part-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: ${{ env.SR_OUT }}/parts
+          if-no-files-found: error
+          retention-days: 1
+
+  development:
+    name: Development selection (N=3 + required)
+    needs: [plan, packages]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SR_DIGEST: ${{ needs.plan.outputs.digest }}
+      SR_PARTS_RESULT: ${{ needs.packages.result }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Choose an isolated report directory
+        run: echo "SR_OUT=$RUNNER_TEMP/dev-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: dev-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SR_OUT }}
+      - name: Install isolated development dependencies
+        run: |
+          python -m pip install uv==0.12.7
+          uv venv --python python --no-python-downloads .venv
+          uv pip install --python .venv/bin/python --link-mode copy --group dev
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dev-part-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ env.SR_OUT }}/gate/parts
+          merge-multiple: true
+      - name: Verify the exact union and collect timings
+        run: |
+          git diff --exit-code HEAD --
+          .venv/bin/python -I -B tools/development_gate.py aggregate
+          git diff --exit-code HEAD --
       - name: Preserve rotation and latest timings for the next commit
         if: always() && env.SR_OUT != ''
         uses: actions/upload-artifact@v7
@@ -87,6 +188,5 @@ jobs:
             ${{ env.SR_OUT }}/plan.json
             ${{ env.SR_OUT }}/gate
             ${{ env.SR_OUT }}/acceptance.json
-            ${{ env.SR_OUT }}/runtime-history.sqlite3
           if-no-files-found: error
           retention-days: 14

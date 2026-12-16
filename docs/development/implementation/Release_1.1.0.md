@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 1
+bestaetigte_positionen: 2
 geplante_positionen: 21
-naechste_position: SR110-01.R
+naechste_position: SR110-01.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -80,6 +80,10 @@ SpecRoad verlangt diese Vervielfachung des Dateihashs nicht.
 **Abnahme 01.W.** Die [Entwicklungstests auf GitHub](https://github.com/cdoehn/specroad/actions/runs/49779533744)
 für `ef0ac9b8e31dcf9479def34ef8f3d4cdece441f8` sind bestanden.
 
+**Abnahme 01.R.** Die [Entwicklungstests auf GitHub](https://github.com/cdoehn/specroad/actions/runs/49787340492)
+für `d8332915bf1ed645d79fe92a8410882126b6cb12` sind bestanden.
+Der Lauf umfasst 9.159 ausgewählte Tests, darunter 1.227 Pflichtfälle.
+
 **Umsetzung ab 01.W.** 01.R trennt den einmaligen Abgleich des alten
 Dateihashs von regulären Importen. Der Eintrag bleibt neben seinem neuen
 Abschnittsnachweis erhalten, damit ein alter Prüfer weiterhin das bisherige
@@ -111,7 +115,7 @@ SpecRoad liest und prüft die gebundenen Originale selbst.
   ohne Änderungen endet erfolgreich ohne normativen Write. Änderungen über
   Change Plan, Proposal und native Transaktion anwenden. Vorschau benennt
   fachliche Änderung, Herkunftsänderung, unverändert oder Klärungsbedarf je ID.
-- [ ] **SR110-01.R** · Leerzeilen davor, Verschiebung unter derselben Bedingung,
+- [x] **SR110-01.R** · Leerzeilen davor, Verschiebung unter derselben Bedingung,
   zwei gleiche Texte mit verschiedenen Ankern, neue übergeordnete Bedingung,
   Inhaltswechsel unter gleichem Anker, geändertes Importverfahren, fehlende
   und doppelte Anker unterscheiden. Bei Mehrdeutigkeit die betroffenen IDs
@@ -129,6 +133,21 @@ SpecRoad liest und prüft die gebundenen Originale selbst.
   Markdown-Plan prüfen. Gleich gebliebene Anforderungsbindungen müssen
   bytegleich bleiben, fachlich betroffene Bindungen bleiben bis zur
   ausdrücklichen Neubindung als veraltet erkennbar.
+
+**Adapterwechsel für 01.C.** Früher ersetzte der Adapter pro Ziel die
+gesamte `/provenance` mit dem Dateihash und der aktuellen Fundzeile.
+Jetzt stellt er für jede stabile ID nur noch seine fachlichen Feldänderungen
+zusammen. Aus `[{"op":"replace","path":"/provenance","value":[…]}]`
+wird bei gleichen Nutzfeldern `[]`. Die [Zuordnung](../../../README.md#source-sections)
+transportiert die unveränderliche Eintragskennung und die benannten Regionen.
+Über `outcome.source_map.entries` lassen sich die vier Klassen mit dem
+Artefakttyp des Zielinventars auswerten. Die Dateioperation wird separat
+gezählt. Eine Migrationsvorschau enthält zusätzlich die eigene Bilanz.
+
+Die getrennte Referenzmessung bleibt erforderlich. Für jeden Lauf die
+ursprünglichen SHA-256 der verwalteten Dateien, Planbytes, Versionsangabe
+des Adapters und die vollständige Eintragsbilanz festhalten. Nur tatsächlich
+durchgeführte Vergleiche als Nachweis eintragen.
 
 **Anschlüsse.** Spezifikation §12.3, K.2 und X.8, `authoring/compact_batch.py`,
 `exchange/planning.py`, `graph/plan_bindings.py`. Regressionen aus
@@ -489,10 +508,10 @@ Inventur abschließen und den Abgleich festhalten.
 
 ## Ausführung und Releasegrenze
 
-- **Jetzt** ausschließlich Planung. Alle Positionen und Messwerte sind offen.
-  Vor der ersten Umsetzung den neuesten bestätigten GitHub-Stand auf `dev` und die
-  Differenz zu dieser Planbasis abgleichen. Bestehende Funktionalität mit
-  Beleg übernehmen und Änderungen auf verbleibende Lücken begrenzen.
+- **Entwicklung** auf dem jeweils bestätigten GitHub-Stand von `dev`.
+  Vor jedem Schritt die Differenz zur Planbasis abgleichen. Bestehende
+  Funktionalität mit Beleg übernehmen und Änderungen auf verbleibende
+  Lücken begrenzen. Die Referenzmessungen bleiben separat offen.
 - **Je Position** Ausgangsbefund, Delta, begründete Pflichtauswahl,
   beobachtetes Ergebnis, Commit und GitHub-Lauf oder offenen Rest festhalten.
   Die genannten Testdateien sind Einstiegspunkte. Neue und geänderte Testdateien

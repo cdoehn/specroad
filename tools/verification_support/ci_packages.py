@@ -260,6 +260,11 @@ def matrix(plans):
 
 def merge_shards(plan, receipts):
     validate_plan(plan)
+    return merge_planned_packages(plan, receipts)
+
+
+def merge_planned_packages(plan, receipts):
+    """Check every observation against a validated full or recomputed dev plan."""
     require(type(receipts) is list and len(receipts) == len(plan['shards']), 'Missing CI packages')
     found = {}; runtime = None
     all_pairs = {}; outcomes = {}; counts = {}
@@ -311,7 +316,7 @@ def merge_shards(plan, receipts):
         all_pairs.update(pairs); outcomes.update(observed['test_outcomes'])
     expected = {t['nodeid']: t['test_id'] for t in plan['tests']}
     require(all_pairs == expected and set(found) == set(range(len(plan['shards']))),
-            'Incomplete full regression')
+            'Incomplete package coverage')
     observation = dict(observation_format_version=1, engine='pytest', nodeids=sorted(all_pairs),
         nodeid_to_test_id=dict(sorted(all_pairs.items())), test_outcomes=dict(sorted(outcomes.items())),
         tests_run=len(all_pairs), suite_passed=True, pytest_exit_code=0,

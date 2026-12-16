@@ -148,26 +148,11 @@ def bind_saved_sections(source, inputs, operations, target):
         inputs.bind_original(_source_path(source, path), digest)
 
 
-def compile_sections(intent, sources, actor, time):
-    require(set(intent) == {'command_id', 'operations', 'source_map'})
-    mapping = intent['source_map']
-    by_target = validate(mapping)
-    rows = intent['operations']
-    require(type(rows) is list and len(rows) == len(by_target), '/operations')
-    artifacts = {a['id']: a for a in sources.model.artifacts}
-    source = artifacts.get(mapping['source_id'])
-    require(source is not None and source['artifact_type'] == 'source' and source['locator'] == mapping['path']
-            and not {'content_sha256', 'excerpt'} & source.keys(), '/source_map/source_id')
-    raw, digest = _original(sources.source, sources.code_inputs, mapping['path'])
-    inventory = _inventory(source, digest)
-    regions = resolve(raw, mapping['regions'])
-    changed = inventory != source.get('extensions', {}).get(INVENTORY)
-    report = dict(format_version=FORMAT, source_id=source['id'], file_sha256=digest,
-                  inventory_changed=changed, entries=[])
+def _compare(rows, mapping, by_target, artifacts, source, regions, report):
+    """No clock, identity allocation or write operations while matching inputs."""
     known, slots = _known(artifacts, source, report)
+    digest = report['file_sha256']
     migrating = 'migration' in mapping
-    if migrating:
-        report['migration'] = dict(method=mapping['migration'], attach=0, already_bound=0)
     pending = []
     for row in rows:
         require(type(row) is dict, '/operations')
@@ -205,32 +190,65 @@ def compile_sections(intent, sources, actor, time):
         if row['command_id'] == 'artifact.create' and owner is not None:
             observed.update(status='needs_review', reason='guarded_update_required')
             continue
-        if proof_changed:
-            proof = _proof(source['id'], binding, inventory['current'], time)
-            if owner is None:
-                row = dict(row, fields=dict(row['fields'], provenance=[proof]))
-            else:
-                history = list(owner.get('provenance', []))
-                if slot:
-                    history[slot[0]] = proof
-                else:
-                    history.append(proof)
-                patch = [*row['patch'], dict(op='add', path='/provenance', value=history)]
-                row = dict(row, patch=patch)
-        pending.append(row)
+        pending.append((row, owner, slot, binding if proof_changed else None))
     if any(entry['status'] == 'needs_review' for entry in report['entries']):
         raise SectionConflict(report)
-    if not pending and not changed:
-        return [], report
+    return pending
+
+
+def _entry_row(row, owner, slot, binding, *, source_id, snapshot, time):
+    if binding is None:
+        return row
+    proof = _proof(source_id, binding, snapshot, time)
+    if owner is None:
+        return dict(row, fields=dict(row['fields'], provenance=[proof]))
+    history = list(owner.get('provenance', []))
+    if slot:
+        history[slot[0]] = proof
+    else:
+        history.append(proof)
+    return dict(row, patch=[*row['patch'], dict(op='add', path='/provenance', value=history)])
+
+
+def _source_row(intent, source, inventory, report):
+    mapping = intent['source_map']
+    digest = report['file_sha256']
     # RFC 6902 keeps the extra digest passive but covered by the operation hash.
     guard = dict(op='test', path='/locator', value=mapping['path'])
     guard[FORMAT] = _request_digest(intent, digest)
     patch = [guard]
-    if changed:
+    if report['inventory_changed']:
         extensions = {**source.get('extensions', {}), INVENTORY: inventory}
         patch.append(dict(op='add', path='/extensions', value=extensions))
-    first = dict(command_id='artifact.update', target=source['id'], expected_revision=source['revision'], patch=patch)
-    operations = compile_batch([first, *pending], sources, actor, time)
+    return dict(command_id='artifact.update', target=source['id'], expected_revision=source['revision'], patch=patch)
+
+
+def compile_sections(intent, sources, actor, time):
+    require(set(intent) == {'command_id', 'operations', 'source_map'})
+    mapping = intent['source_map']
+    by_target = validate(mapping)
+    rows = intent['operations']
+    require(type(rows) is list and len(rows) == len(by_target), '/operations')
+    artifacts = {a['id']: a for a in sources.model.artifacts}
+    source = artifacts.get(mapping['source_id'])
+    require(source is not None and source['artifact_type'] == 'source' and source['locator'] == mapping['path']
+            and not {'content_sha256', 'excerpt'} & source.keys(), '/source_map/source_id')
+    raw, digest = _original(sources.source, sources.code_inputs, mapping['path'])
+    inventory = _inventory(source, digest)
+    regions = resolve(raw, mapping['regions'])
+    changed = inventory != source.get('extensions', {}).get(INVENTORY)
+    report = dict(format_version=FORMAT, source_id=source['id'], file_sha256=digest,
+                  inventory_changed=changed, entries=[])
+    migrating = 'migration' in mapping
+    if migrating:
+        report['migration'] = dict(method=mapping['migration'], attach=0, already_bound=0)
+    pending = _compare(rows, mapping, by_target, artifacts, source, regions, report)
+    if not pending and not changed:
+        return [], report
+    first = _source_row(intent, source, inventory, report)
+    selected = [_entry_row(*item, source_id=source['id'], snapshot=inventory['current'], time=time)
+                for item in pending]
+    operations = compile_batch([first, *selected], sources, actor, time)
     created = iter(op['artifact']['id'] for op in operations if op['op'] == 'create')
     for entry in report['entries']:
         if entry['target'].startswith('@'):

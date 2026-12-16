@@ -54,7 +54,44 @@ den aktuellen Stand. Die langsamsten 20 Prozent der gültig gemessenen Tests
 werden abgerundet aus der Rotation herausgenommen. Neue Tests und Tests mit
 ungültigem letztem Versuch bleiben wählbar. Jede Pflichtauswahl überstimmt
 den Filter. Überschneidungen laufen einmal. Die Übersicht unter **Actions →
-Development tests** zeigt Gruppe, Workerzahl und Umfang.
+Development tests** zeigt Gruppe, Umfang und die geschätzte Testzeit je
+Paket. Nach erfolgreicher Abnahme zeigt sie auch die tatsächliche Workerzahl.
+
+### Verteilung der Entwicklungstests
+
+Der Planungsjob sammelt einmal den gesamten Katalog. Er friert die Auswahl
+und die letzten Laufzeiten für diesen Push ein. Standardmäßig plant er
+20 parallele Pakete wie bei der manuellen CI, höchstens eines pro Test.
+Mit der GitHub-Actions-Repositoryvariablen `SPECROAD_DEV_RUNNERS` lässt sich
+die Paketanzahl an die verfügbare Kapazität anpassen (1 bis 256). GitHub
+entscheidet, wie viele Jobs gleichzeitig starten. Die übrigen warten auf
+freie Runner. Ein einzelner Test bleibt ungeteilt.
+
+Der längste verbleibende Test kommt jeweils zum Worker mit der geringsten
+geplanten Last. Bei Gleichstand werden freie Runner zuerst belegt. Für
+unbekannte Laufzeiten dient der längste gemessene Test derselben Datei als
+Schätzwert. Bei neuen Dateien gilt der obere Median der Dateimaxima,
+ohne jede Messung ein Richtwert von fünf Minuten. Schätzwerte bleiben
+außerhalb der Messhistorie und des Rotationsfilters. Innerhalb jedes
+Pakets verteilt der Planer die erwartete Last auf die Startwarteschlangen
+von pytest-xdist. Jeder Runner nutzt seine verfügbaren CPUs bis zum
+Workerlimit und führt sein Paket mit `worksteal` aus.
+
+Jeder Job rekonstruiert die Zuordnung mit denselben Quellbytes, Test-IDs,
+Laufzeiten, Pflichtfällen, Commit- und Laufkennungen. Nur die tatsächlich
+gestarteten Versuche des eigenen Pakets liefern Messungen. Ein fehlerhafter
+Versuch verdrängt seinen Vorgänger mit unbekannter Laufzeit. Bei fehlenden
+oder ungültigen Zeitdaten gilt das betroffene Paket als ungemessen.
+Andere Pakete laufen bei einem Testfehler zu Ende. Der Abschlussjob prüft
+alle Belege und die vollständige, überschneidungsfreie Vereinigung erneut.
+Fremde, fehlende oder doppelte Tests verhindern die Abnahme. Für einen
+erneuten Versuch den gesamten Workflow wiederholen, damit alle Artefakte
+zum selben Versuch gehören.
+
+### Nachweise und Fehlerbehandlung
+
+- `dev-plan-<Run>-<Attempt>` und `dev-part-<Run>-<Attempt>-<Paket>` dienen
+  dem Austausch zwischen den Jobs. Aufbewahrung ein Tag.
 
 - `dev-state-<Run>-<Attempt>` trägt die letzten Laufzeiten, die
   Rotationsposition und die Pflichtauswahl des Versuchs. Die Laufdaten
@@ -63,8 +100,8 @@ Development tests** zeigt Gruppe, Workerzahl und Umfang.
   gleich. Die geänderten Testdateien werden seit dem letzten bestätigten
   Stand ermittelt. Aufbewahrung 90 Tage.
 - `dev-evidence-<SHA>-<Attempt>` enthält den konkreten Testplan,
-  Auswahl und Beobachtungen, die native SQLite-Phasenhistorie dieses Laufs
-  und bei Erfolg den geprüften Bericht. Auch bei Fehlschlägen werden die
+  Auswahl, Paketzuordnung, Beobachtungen und die SQLite-Phasenhistorie je Paket
+  sowie bei Erfolg den geprüften Bericht. Auch bei Fehlschlägen werden die
   vorhandenen Daten gesichert. Aufbewahrung 14 Tage.
 - Bei fehlendem oder widersprüchlichem Vorgängerbeleg stoppt der Lauf.
   Zuerst den betroffenen Lauf und seine Artefakte untersuchen. Nach einem

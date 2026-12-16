@@ -32428,6 +32428,11 @@
     "tests/test_source_batch_right.py::test_saved_plan_refuses_original_changed_after_preview",
     "tests/test_source_batch_right.py::test_legacy_migration_requires_one_exact_proof_and_never_rebinds",
     "tests/test_source_batch_right.py::test_conflicting_persisted_identities_name_every_affected_target",
-    "tests/test_source_batch_right.py::test_same_length_original_edit_during_authorization_prevents_publication"
+    "tests/test_source_batch_right.py::test_same_length_original_edit_during_authorization_prevents_publication",
+    "tests/test_source_batch_plan.py::test_repeated_import_preserves_carrier_and_only_real_change_needs_rebinding",
+    "tests/test_development_gate.py::test_long_jobs_spread_across_hosts_before_filling_worker_queues",
+    "tests/test_development_gate.py::test_timing_merge_only_credits_latest_attempts_inside_the_assigned_job",
+    "tests/test_development_gate.py::test_development_matrix_rechecks_required_union_and_rejects_mixed_receipts",
+    "tests/test_development_gate.py::test_new_test_estimates_use_siblings_without_changing_the_frozen_filter"
   ]
 }
