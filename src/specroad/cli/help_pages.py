@@ -130,6 +130,8 @@ def help_page(registry, path=()):
                for row in command_options(contract)]
     parameters = [{**row, "description": ARGUMENTS.get(row["name"], "Explicit command input.")}
                   for row in command_parameters(subject)] if subject else []
+    if key == 'code-ref.capture':
+        parameters[0]['description'] = 'Regular file relative to --code-root, or to the project when omitted.'
     children = [{"words": list(route), "canonical": list(child.words if child else route),
                  "purpose": _purpose(route, child)}
                 for route, child in sorted(entries.items())

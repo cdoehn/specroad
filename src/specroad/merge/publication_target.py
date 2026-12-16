@@ -76,7 +76,7 @@ def validate_publication_target(plan, source, target, *, services=None):
     from ..qualification.evidence import evidence_assessments
     from ..qualification.services import native_services
     from ..validation import assess_validation
-    from ..verification.code_reference_state import assess_code_reference
+    from ..authoring.code_qualification import assessed, selected_checkout
     from ..storage.record_artifact import RecordArtifact
     sources,candidate,expected=recheck_plan(plan,source)
     require(target==expected, 'merge_publication_materialized_target')
@@ -96,7 +96,8 @@ def validate_publication_target(plan, source, target, *, services=None):
         if parsed(doc.content)['artifact_type']=='code_ref':
             record=RecordArtifact(doc.content,expected_type='code_ref',path=doc.path)
             require(services.code_source is not None,'merge_publication_code_source_required')
-            observation=assess_code_reference(services.code_source(model.snapshot(),record),record).data
+            observation = assessed(services.code_source(model.snapshot(), record), record,
+                                   selected_checkout(services)).data
             require(observation['state']=='current','merge_publication_code_reference_changed')
             code.append(observation)
     return PublicationValidation(jcs({'format_version':'merge-publication-validation-v1',

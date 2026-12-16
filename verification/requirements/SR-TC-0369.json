@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "54b0e64fcbb8935e4da5c474be50f6aa731bd6258cd0c0a8560e7c003d2ad6af",
+  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
   "steps": [
     "Check conflicting lifecycle states and distinct successor identities against exact independent expected conflicts.",
     "Check byte-identical protected original adoption and exact original-byte observations; every conflict blocks original extraction.",

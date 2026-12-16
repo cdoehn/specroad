@@ -60,7 +60,21 @@ class InvocationContextBuilder:
             services = native_services(self.restore_services)
         resolved = resolve(current, cwd=cwd, profile_layers=profile_layers,
                            configuration_layer=configuration_layer)
-        if current.command.command_id.startswith('proposal.') and resolved.project_root is not None:
+        if '--code-root' in current.options:
+            from pathlib import Path
+            from ..authoring.code_qualification import project_code_services
+            from ..security import SafetyViolation
+            if services is not None and services.code_source is not None:
+                raise OperationFailure(FailureKind.SECURITY, 'The host already selected the code source.')
+            origin = Path.cwd() if cwd is None else Path(cwd)
+            try:
+                services = project_code_services(origin / current.options['--code-root'], services,
+                                                 explicit=True)
+            except (SafetyViolation, RuntimeError) as error:
+                raise OperationFailure(FailureKind.SECURITY, 'Unsafe code root.') from error
+            except OSError as error:
+                raise OperationFailure(FailureKind.ENVIRONMENT, 'Code root unavailable.') from error
+        elif current.command.command_id.startswith('proposal.') and resolved.project_root is not None:
             from ..authoring.code_qualification import project_code_services
             services = project_code_services(resolved.project_root, services)
         return replace(current, publication_authority=self.publication_authority,

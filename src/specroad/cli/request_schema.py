@@ -19,6 +19,11 @@ def request_schema(command):
     exclusions = [list(pair) for pair in exclusive_pairs(command.options)]
     if exclusions:
         options["allOf"] = [{"not": {"required": pair}} for pair in exclusions]
+    if '--code-root' in options['properties']:
+        options['properties']['--code-root']['description'] = (
+            'Read code references from this checkout for this invocation only. '
+            'Resolve a relative directory against the caller working directory, independently of --project. '
+            'Cannot override a host code provider.')
     if '--source-map' in options['properties']:
         options['properties']['--source-map']['description'] = (
             'File containing a specroad-source-map-v1 object or - for standard input. '

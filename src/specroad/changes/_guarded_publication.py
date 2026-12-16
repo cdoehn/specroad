@@ -155,6 +155,8 @@ class _Session:
             require((fd is None and not known) or (fd is not None and set(os.listdir(fd))==known),
                 'write_receipt_namespace_changed')
         self.inputs.inventory_check(self.expected)
+        from .normal_access import verify_code_inputs
+        verify_code_inputs()
         self.held.check()
 
     def receipt_paths(self):

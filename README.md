@@ -38,7 +38,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 5. **[Command reference](#command-reference)**
    - **Set up and edit** · [Discovery and setup](#family-discovery) · [Artifacts, relations and lifecycle](#family-authoring)
    - **Read and plan** · [Search and validation](#family-inspection) · [Documents and diagrams](#family-documents) · [Implementation plans](#family-plans)
-   - **Verify and approve** · [Evidence, baselines and releases](#family-verification) · [Changes, proposals and review](#family-changes)
+   - **Verify and approve** · [Evidence, baselines and releases](#family-verification) · [Changes, proposals and review](#family-changes) · [Separate code checkout](#code-root)
    - **Transfer and run** · [Bundles, export and import](#family-exchange) · [Merge and migration](#family-integration) · [Analyzers and resumable Work](#family-runtime)
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
@@ -636,7 +636,7 @@ specroad project inspect --format json
 **Options for this command**
 
 - Optional · [`--profile`](#opt-profile)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--profile` (repeatable).
 
@@ -778,7 +778,7 @@ specroad artifact create --actor-type human --actor-id author --input goal.json 
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 Draft fields depend on the artifact kind. Use the [required fields by kind](#artifact-kinds) or open the alphabetical list below.
 
@@ -875,7 +875,7 @@ specroad artifact update --actor-type human --actor-id author --set '/title="Upd
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--set`](#opt-set), [`--unset`](#opt-unset)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--set` (repeatable) · `--unset` (repeatable).
 
@@ -908,7 +908,7 @@ specroad relation add --actor-type human --actor-id author --type references --t
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--target`](#opt-target), [`--type`](#opt-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--position`](#opt-position), [`--proposal-input`](#opt-proposal-input), [`--rationale`](#opt-rationale), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--rationale` (proposal and relation edits record the reason).
 
@@ -939,7 +939,7 @@ specroad relation remove --actor-type human --actor-id author --relation-id REL-
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-sha256`](#opt-expected-sha256), [`--reason`](#opt-reason), [`--relation-id`](#opt-relation-id)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Artifacts, relations and lifecycle](#family-authoring)
 
@@ -968,7 +968,7 @@ specroad relation review --input intent.json --actor-type human --actor-id autho
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--comment`](#opt-comment), [`--decision`](#opt-decision), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--reason`](#opt-reason), [`--relation-id`](#opt-relation-id), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--decision` (review commands record the decision taken).
 
@@ -1139,7 +1139,7 @@ specroad lifecycle transition --actor-type human --actor-id author --to proposed
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--reason`](#opt-reason), [`--to`](#opt-to)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--expected-revision`](#opt-expected-revision), [`--expected-sha256`](#opt-expected-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Artifacts, relations and lifecycle](#family-authoring)
 
@@ -1168,7 +1168,7 @@ specroad format --check
 **Options for this command**
 
 - Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--as-proposal`](#opt-as-proposal), [`--check`](#opt-check), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Artifacts, relations and lifecycle](#family-authoring)
 
@@ -1408,7 +1408,7 @@ specroad roadmap explain --format json SR-GOAL-00000000000000000000000000
 
 Run from the intended root for a project-wide result. Individual IDs, a change set or partial mode restrict the claim you can make. Read diagnostics, scope and completeness before deciding a gate has passed.
 
-**Usage** `specroad validate [<id>] [<additional_ids>...] [--jobs N] [options]`
+**Usage** `specroad validate [<id>] [<additional_ids>...] [--code-root DIR] [--jobs N] [options]`
 
 **Examples**
 
@@ -1419,6 +1419,8 @@ specroad validate --partial
 ```
 
 The first two commands check the same project. The second allows up to four local workers on a multi-core machine. For identical inputs and execution context, both produce the same validation report, including checked IDs, source hashes and diagnostic order, and return the same exit code. Neither command runs the tests described by the evidence.
+
+If the model and code live in separate directories, use `specroad validate --project model --code-root checkout --strict --format json` from their parent directory. [Selecting the checkout](#code-root) applies to full validation, a list of IDs and change selection. The Git base for `--changed-only` still describes the model. A code-only edit outside the model may leave that selection empty. Run full validation to check every reference. `--partial` checks a partial bundle and cannot use `--code-root`.
 
 SpecRoad can distribute six kinds of work. Each phase has its own minimum workload and uses at most the requested number of workers.
 
@@ -1447,7 +1449,7 @@ Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory i
 **Options for this command**
 
 - Optional · [`--against`](#opt-against), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--fail-on` (error / warning).
 
@@ -1552,7 +1554,7 @@ specroad document create --input intent.json --actor-type human --actor-id autho
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1577,7 +1579,7 @@ specroad section add --input intent.json --actor-type human --actor-id author --
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1602,7 +1604,7 @@ specroad section move --input intent.json --actor-type human --actor-id author -
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1627,7 +1629,7 @@ specroad section remove --input intent.json --actor-type human --actor-id author
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1652,7 +1654,7 @@ specroad block add --input intent.json --actor-type human --actor-id author --dr
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1677,7 +1679,7 @@ specroad block update --input intent.json --actor-type human --actor-id author -
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1702,7 +1704,7 @@ specroad block remove --input intent.json --actor-type human --actor-id author -
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1727,7 +1729,7 @@ specroad view create --input intent.json --actor-type human --actor-id author --
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Documents, views and diagrams](#family-documents)
 
@@ -1879,7 +1881,7 @@ specroad plan create --actor-type human --actor-id author --input fields.json --
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 Example input for `fields.json`.
 
@@ -1926,7 +1928,7 @@ specroad plan update --actor-type human --actor-id author --input fields.json --
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 Example input for `fields.json` for a title change.
 
@@ -1963,7 +1965,7 @@ specroad plan remove --actor-type human --actor-id author --dry-run SR-IPLAN-000
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--subtree`](#opt-subtree)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 [Back to Implementation plans](#family-plans)
 
@@ -1992,7 +1994,7 @@ specroad plan entry add --actor-type human --actor-id author --input fields.json
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--parent`](#opt-parent), [`--plan`](#opt-plan), [`--position`](#opt-position), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--parent` (plan edits use a native parent ID).
 
@@ -2037,7 +2039,7 @@ specroad plan entry update --actor-type human --actor-id author --input fields.j
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 Example input for `fields.json` for a title change.
 
@@ -2074,7 +2076,7 @@ specroad plan entry move --actor-type human --actor-id author --parent SR-IPLAN-
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--parent`](#opt-parent), [`--position`](#opt-position), [`--target-plan`](#opt-target-plan)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--parent` (plan edits use a native parent ID).
 
@@ -2105,7 +2107,7 @@ specroad plan entry remove --actor-type human --actor-id author --dry-run SR-PEN
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--subtree`](#opt-subtree)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 [Back to Implementation plans](#family-plans)
 
@@ -2134,7 +2136,7 @@ specroad plan entry check --actor-type human --actor-id author --dry-run SR-PENT
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 [Back to Implementation plans](#family-plans)
 
@@ -2163,7 +2165,7 @@ specroad plan entry uncheck --actor-type human --actor-id author --dry-run SR-PE
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 [Back to Implementation plans](#family-plans)
 
@@ -2192,7 +2194,7 @@ specroad plan rebind --actor-type human --actor-id author --input fields.json --
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--plan`](#opt-plan), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 Supply the binding_ids to renew and a reason in the JSON file. Review the new context separately.
 
@@ -2382,7 +2384,7 @@ specroad evidence record --input intent.json --actor-type human --actor-id autho
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--run-context`](#opt-run-context)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Evidence, baselines and release readiness](#family-verification)
 
@@ -2412,7 +2414,7 @@ specroad evidence import --input intent.json --actor-type human --actor-id autho
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--run-context`](#opt-run-context)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Evidence, baselines and release readiness](#family-verification)
 
@@ -2467,7 +2469,7 @@ specroad baseline create --input intent.json --actor-type human --actor-id autho
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--configuration`](#opt-configuration), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--input`](#opt-input), [`--proposal-input`](#opt-proposal-input), [`--release`](#opt-release), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Evidence, baselines and release readiness](#family-verification)
 
@@ -2578,7 +2580,7 @@ specroad release readiness SR-REL-00000000000000000000000000
 **Options for this command**
 
 - Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Evidence, baselines and release readiness](#family-verification)
 
@@ -2607,7 +2609,40 @@ Apply a previously described set of changes. Use `specroad change --help` to bro
 <a id="group-code-ref" name="group-code-ref"></a>
 #### Command group `code-ref`
 
-Use a code reference to say where a requirement is implemented or which source a test examines. The commands read a regular project-relative file or a locally available, explicitly selected Git commit. All three commands accept `--project`, `--format pretty|json`, `--quiet` and `--no-color`.
+Use a code reference to say where a requirement is implemented or which source a test examines. The commands read a regular file or a blob from a locally available Git commit. All three accept `--project`, [`--code-root`](#opt-code-root), `--format pretty|json`, `--quiet` and `--no-color`.
+
+<a id="code-root" name="code-root"></a>
+##### Keep the model and code in separate directories
+
+Suppose `model/specroad.json` describes a project and `checkout/src/reader.py` contains the implementation. From the directory containing both, capture a selection as an authorized human editor. Use `--dry-run` first to preview the operation. For an AI draft, use the [proposal options](#cmd-code-ref-capture) instead.
+
+```sh
+specroad code-ref capture src/reader.py --start-line 8 --end-line 14 \
+  --project model --code-root checkout --actor-type human --actor-id editor \
+  --summary --format json
+```
+
+Copy the ID from `result.outcome.created_artifacts[0]`. Only `src/reader.py` goes into the reference. Both directory arguments start at the working directory. An absolute checkout directory also works. The next two calls select exactly the same file.
+
+```sh
+CODE_ID='paste-the-created-id'
+specroad code-ref check "$CODE_ID" --project model --code-root checkout --format json
+(cd checkout && specroad code-ref check "$CODE_ID" --project ../model --code-root . --format json)
+```
+
+After the selected lines move, inspect `state`, `new_position` and `revision`. For one unique relocation of revision 1, preview the refresh, inspect it and repeat without `--dry-run` to publish. Then validate the model.
+
+```sh
+specroad code-ref refresh "$CODE_ID" --expected-revision 1 --dry-run \
+  --project model --code-root checkout --actor-type human --actor-id editor --format json
+specroad validate --project model --code-root checkout --strict --jobs 4 --format json
+```
+
+To pin a Git object, pass `--git-commit` with the full commit ID at capture. SpecRoad reads the blob from the repository rooted at `checkout`, even when the working file differs. Keep the commit and blob locally available. No checkout or fetch takes place.
+
+Repeat `--code-root` for each command that qualifies the model, including `project inspect`, proposal checks, review and apply, `change apply` with a saved plan, and `release readiness`. The host can already supply a code reader. In that case omit the option. Without either input, `code-ref` uses the project, while full validation can report `VALIDATION_UNAVAILABLE` for a missing provider. Selecting a source grants no write permission. Only the model writer can publish authorized changes. The path of a `--source-map` original stays relative to the project.
+
+If a file is absent in the chosen checkout, `check` reports `missing` even if the project contains a matching name. Use a regular file inside the selected directory. A link, a nested project boundary or a changed directory can invalidate the read. If bytes change during review or publication, inspect the current project and any transaction receipt before preparing a fresh change. Never confirm an old digest against a new file.
 
 <a id="cmd-code-ref-capture" name="cmd-code-ref-capture"></a>
 #### `specroad code-ref capture`
@@ -2641,6 +2676,8 @@ specroad code-ref refresh "$CODE_ID" --expected-revision 1 \
 
 <a id="cmd-change-batch" name="cmd-change-batch"></a>
 #### `specroad change batch`
+
+Use [`--code-root`](#opt-code-root) when the model or the proposed target references a separate code checkout.
 
 Use one call for a group of authored records and edges. The input file or standard input (`--input -`) is an object containing an ordered, nonempty `operations` array. Use the usual [artifact type fields](#cmd-artifact-create). Here two goals and the link between them are prepared together.
 
@@ -2800,7 +2837,7 @@ specroad change apply --actor-type human --actor-id author --dry-run change-plan
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
 - Optional · [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -2825,7 +2862,7 @@ specroad proposal create --actor-type human --actor-id author --title 'Explicit 
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--rationale`](#opt-rationale), [`--title`](#opt-title)
 - Optional · [`--base-scope`](#opt-base-scope), [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--model-provenance`](#opt-model-provenance), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--rationale` (proposal and relation edits record the reason) · `--title` (proposal create names the draft).
 
@@ -2856,7 +2893,7 @@ specroad proposal change add --actor-type human --actor-id author --expected-rev
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--operation`](#opt-operation)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--position`](#opt-position), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -2883,7 +2920,7 @@ Remove `--dry-run` to publish through the authorized host. An invalid entry leav
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--input`](#opt-input)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id). A publishing AI or CI actor must supply a request ID.
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -2913,7 +2950,7 @@ specroad proposal change update --actor-type human --actor-id author --expected-
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--operation`](#opt-operation)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -2943,7 +2980,7 @@ specroad proposal change remove --actor-type human --actor-id author --expected-
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -2973,7 +3010,7 @@ specroad proposal change move --actor-type human --actor-id author --expected-re
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision), [`--position`](#opt-position)
 - Optional · [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -3000,7 +3037,7 @@ specroad proposal show SR-PROP-00000000000000000000000000
 
 **Options for this command**
 
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -3055,7 +3092,7 @@ specroad proposal check SR-PROP-00000000000000000000000000
 **Options for this command**
 
 - Optional · [`--keep-workspace`](#opt-keep-workspace)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -3084,7 +3121,7 @@ specroad proposal review start --expected-revision 1 --actor-type human --actor-
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
 - Optional · [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -3133,7 +3170,7 @@ specroad proposal review --expected-revision 2 --decision approved --actor-type 
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--decision`](#opt-decision), [`--expected-revision`](#opt-expected-revision)
 - Optional · [`--comment`](#opt-comment), [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--decision` (review commands record the decision taken, approved / rejected / withdrawn).
 
@@ -3164,7 +3201,7 @@ specroad proposal apply --expected-revision 3 --actor-type human --actor-id publ
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
 - Optional · [`--checked-work`](#opt-checked-work), [`--dry-run`](#opt-dry-run), [`--request-id`](#opt-request-id)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Changes, proposals and review](#family-changes)
 
@@ -3628,7 +3665,7 @@ specroad import plan --metadata import-request.json --format json csv source.csv
 
 - Required · [`--metadata`](#opt-metadata)
 - Optional · [`--fail-on-change`](#opt-fail-on-change), [`--strict`](#opt-strict)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Bundles, export and import](#family-exchange)
 
@@ -3658,7 +3695,7 @@ specroad import apply --metadata import-request.json --format json --plan import
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--metadata`](#opt-metadata), [`--plan`](#opt-plan)
 - Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--strict`](#opt-strict)
-- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+- Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 [Back to Bundles, export and import](#family-exchange)
 
@@ -3708,7 +3745,7 @@ specroad merge plan --base /base --ours /ours --theirs /theirs --history /inputs
 **Options for this command**
 
 - Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--change-plan-id`](#opt-change-plan-id), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--for-apply`](#opt-for-apply), [`--history`](#opt-history), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--plan-id`](#opt-plan-id), [`--planned-at`](#opt-planned-at), [`--request-id`](#opt-request-id), [`--resolutions`](#opt-resolutions), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
 
 **Values in this command** · `--base-kind` (local / git / baseline / bundle) · `--ours-kind` (local / git / baseline / bundle) · `--theirs-kind` (local / git / baseline / bundle).
 
@@ -3797,7 +3834,7 @@ specroad merge apply --project /ours --expected-plan-sha256 aaaaaaaaaaaaaaaaaaaa
 
 **Options for this command**
 
-- Required · [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--project`](#opt-project)
+- Required · [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--project`](#opt-project), [`--code-root`](#opt-code-root)
 - Optional · [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--base`](#opt-base), [`--base-kind`](#opt-base-kind), [`--base-ref`](#opt-base-ref), [`--dry-run`](#opt-dry-run), [`--ours`](#opt-ours), [`--ours-kind`](#opt-ours-kind), [`--ours-ref`](#opt-ours-ref), [`--theirs`](#opt-theirs), [`--theirs-kind`](#opt-theirs-kind), [`--theirs-ref`](#opt-theirs-ref), [`--transaction-id`](#opt-transaction-id)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--quiet`](#opt-quiet)
 
@@ -3849,7 +3886,7 @@ specroad migrate apply --project /project --to 0.2.0 --plan-root /plans --plan m
 **Options for this command**
 
 - Optional · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--backup`](#opt-backup), [`--backup-root`](#opt-backup-root), [`--expected-inputs-sha256`](#opt-expected-inputs-sha256), [`--expected-plan-sha256`](#opt-expected-plan-sha256), [`--expected-report-sha256`](#opt-expected-report-sha256), [`--inputs`](#opt-inputs), [`--inputs-root`](#opt-inputs-root), [`--plan`](#opt-plan), [`--plan-id`](#opt-plan-id), [`--plan-root`](#opt-plan-root), [`--planned-at`](#opt-planned-at), [`--request-id`](#opt-request-id), [`--to`](#opt-to), [`--transaction-id`](#opt-transaction-id)
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
 
 [Back to Merge and migration](#family-integration)
 
@@ -4173,7 +4210,7 @@ specroad work resume /external/work
 
 **Options for this command**
 
-- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
+- Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 [Back to Analyzers and resumable Work](#family-runtime)
 
@@ -4316,6 +4353,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-format" name="opt-format"></a>`--format` (value) | Select the result on stdout. Pretty is the default. Use JSON for the complete envelope and SARIF only on the commands that advertise it. An exported file has its own format independent of this switch. |
 | <a id="opt-no-color" name="opt-no-color"></a>`--no-color` (switch) | Keep the same pretty layout without ANSI color sequences. Useful for a text log or accessible terminal. JSON output already has no terminal styling. |
 | <a id="opt-quiet" name="opt-quiet"></a>`--quiet` (switch) | Reduce incidental progress and decoration during unattended runs. Continue to check the process exit code and the structured result. |
+| <a id="opt-code-root" name="opt-code-root"></a>`--code-root DIR` (value) | Select one existing local checkout for this invocation. Supply the directory once, relative to the caller or absolute. Code paths are relative to that directory. There is no fallback to another checkout. A conflicting host provider is rejected. See [separate code checkout](#code-root). |
 | <a id="opt-project" name="opt-project"></a>`--project` (value) | Point project discovery at a specific root. Set it in scripts that start outside that root. Some otherwise offline commands use a different contract when this option requests live project binding. |
 | <a id="opt-profile" name="opt-profile"></a>`--profile` (value) | On initialization, choose the registered project profile for the seeded resources. On transport commands, the ai-runtime profile selects a different archive protocol with additional inputs. |
 | <a id="opt-for-command" name="opt-for-command"></a>`--for-command` (value) | Ask environment check about the prerequisites of one named command. Use its registered identity and review the individual results before acting. |

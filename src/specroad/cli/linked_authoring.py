@@ -62,6 +62,7 @@ def compact_result(intent, result):
 
 def check(invocation):
     from ..authoring.code_observation import summary
+    from ..authoring.code_qualification import selected_checkout
     from ..bundles.errors import BundleError
     from ..model.errors import ModelError
     from ..query._read_errors import read_details, read_failure
@@ -73,7 +74,8 @@ def check(invocation):
         source = ProjectSource(invocation.resolved.project_root)
         project = dict(project_id=source.configuration.project_id, project_root=str(source.boundary.root))
         _preflight(source)
-        payload = summary(source, invocation.arguments['target'], invocation.options.get('--git-commit'))
+        payload = summary(source, invocation.arguments['target'], invocation.options.get('--git-commit'),
+                          checkout=selected_checkout(invocation.restore_services))
         _preflight(source)
         return CommandResult('code-ref.check', result=payload, project=project, details=read_details())
     except (ModelError, BundleError, OperationFailure, SafetyViolation, OSError) as error:

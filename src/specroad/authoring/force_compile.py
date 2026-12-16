@@ -48,6 +48,8 @@ def compile_target(sources, intent, actor, time, decisions, *, services=None):
         # A force request can report a native gate override only after it has an
         # unambiguous operation. It cannot infer a missing selector or batch ID.
         require(sources.native is not None, 'native_authoring_sources_required', exit_code=3)
+        from .code_qualification import selected_checkout
+        sources.native.checkout = selected_checkout(services)
         ops = compile_intent(intent, sources.native, actor, time)
     elif sources.native is not None:
         ops = _observe(decisions, lambda: compile_intent(intent, sources.native, actor, time), intent)

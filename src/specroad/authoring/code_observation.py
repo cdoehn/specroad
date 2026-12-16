@@ -1,13 +1,11 @@
 """Read and assess a stored code reference using the H.1–H.3 selection rules."""
-from .code_qualification import code_reader
+from .code_qualification import assessed, code_reader
 
 from ..changes.request_ids import AuthoringError
 from ..model.paths import artifact_path
 from ..storage.record_artifact import read_record_artifact
 from ..verification._code_selection_cursor import stored_line_span
 from ..verification._code_selection_hash import normalized_text, selection_digest, selection_utf8
-from ..verification.code_reference_state import assess_code_reference
-
 
 
 def _record(project, target):
@@ -15,17 +13,17 @@ def _record(project, target):
     return read_record_artifact(project, path, expected_type='code_ref')
 
 
-def observe(project, target, git_commit=None):
+def observe(project, target, git_commit=None, *, checkout=None):
     record = _record(project, target)
-    reader = code_reader(project.boundary, record.data, git_commit)
-    report = assess_code_reference(reader, record).data
+    reader = code_reader(project.boundary, record.data, git_commit, checkout=checkout)
+    report = assessed(reader, record, checkout).data
     if _record(project, target).source_bytes != record.source_bytes:
         raise AuthoringError('code_reference_record_changed', exit_code=6)
     return record.data, report
 
 
-def summary(project, target, git_commit=None):
-    value, report = observe(project, target, git_commit)
+def summary(project, target, git_commit=None, *, checkout=None):
+    value, report = observe(project, target, git_commit, checkout=checkout)
     source = report['source']
     return dict(format_version='code-ref-check-v1', id=target, revision=value['revision'],
                 path=value['path'], state=report['state'], reason=report['reason'],

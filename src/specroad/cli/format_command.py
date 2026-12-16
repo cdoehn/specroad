@@ -6,7 +6,7 @@ from .native_authoring import common_options, command as write_command
 from .results import CommandResult, FailureKind, OperationFailure
 from ..diagnostics import Diagnostic
 
-_WRITE_OPTIONS = frozenset(('--actor-type', '--actor-id', '--request-id', '--dry-run',
+_WRITE_OPTIONS = frozenset(('--code-root', '--actor-type', '--actor-id', '--request-id', '--dry-run',
     '--as-proposal', '--proposal-input', '--expected-model-root-sha256'))
 
 

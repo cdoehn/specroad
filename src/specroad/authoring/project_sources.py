@@ -56,7 +56,9 @@ def _history(value, artifacts, relations, approved):
 
 
 class AuthoringSources:
-    def __init__(self, root):
+    def __init__(self, root, *, services=None):
+        from .code_qualification import selected_checkout
+        self.checkout = selected_checkout(services)
         self.snapshot = InspectionSnapshot(root, None, include_archive_objects=True,
                                            include_plan_sources=True)
         self.source = self.snapshot.source
@@ -126,6 +128,8 @@ class AuthoringSources:
                        normalized_configuration=None):
         """Allow only this writer's new receipts and exact normalization bytes."""
         self.code_inputs.verify()
+        if self.checkout is not None:
+            self.checkout.verify()
         source = self._history_source(normalized_configuration)
         current_archives = set(_archive_paths(source))
         new_archives = {} if new_archives is None else dict(new_archives)

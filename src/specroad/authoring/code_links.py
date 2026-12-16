@@ -43,13 +43,15 @@ def capture(intent, sources, actor, time, recorded):
     fields = dict(path=path, title=path, reference_kind='line_range' if ranged else 'file')
     commit = intent.get('git_commit')
     if recorded is None:
-        reader = code_reader(sources.source.boundary, fields, commit)
+        reader = code_reader(sources.source.boundary, fields, commit, checkout=sources.checkout)
         if commit is None:
             raw = read_file_source(reader, fields)
         else:
             raw, fields['git_commit'], fields['git_blob'] = read_git_source(reader, fields)
         fields['file_sha256'] = sha256(raw).hexdigest()
-        if commit is None:
+        if sources.checkout is not None:
+            sources.checkout.bind(reader, path, fields['file_sha256'])
+        elif commit is None:
             sources.code_inputs.bind(path, fields['file_sha256'])
         if ranged:
             fields.update(select_lines(raw, intent.get('start_line'), intent.get('end_line'), 'utf-8'))
@@ -156,11 +158,11 @@ def refresh(intent, sources, recorded):
                 [item for item in op['patch'] if item['op'] == 'test'] != _refresh_tests(intent)):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         return recorded
-    value, report = observe(sources.source, target, intent.get('git_commit'))
+    value, report = observe(sources.source, target, intent.get('git_commit'), checkout=sources.checkout)
     if value['revision'] != revision:
         raise AuthoringError('code_reference_revision_changed', pointer='/expected_revision', exit_code=6)
-    reader = code_reader(sources.source.boundary, value, intent.get('git_commit'))
+    reader = code_reader(sources.source.boundary, value, intent.get('git_commit'), checkout=sources.checkout)
     operation = observed_refresh(value, report, reader, intent)
-    if report['source_kind'] == 'file':
+    if sources.checkout is None and report['source_kind'] == 'file':
         sources.code_inputs.bind(value['path'], report['source']['file_sha256'])
     return [operation]

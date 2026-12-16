@@ -70,7 +70,7 @@ def command(invocation):
                     fields['record'] = {**record, 'run_context': run}
             intent = {'command_id': name, **fields}
         elif name == 'artifact.create':
-            fields = {k:v for k,v in options.items() if k not in {o.flag for o in common_options()} | {'--input', '--force', '--force-reason'}}
+            fields = {k:v for k,v in options.items() if k not in {o.flag for o in common_options()} | {'--input', '--force', '--force-reason', '--code-root'}}
             prepared = read_artifact_create_input(intent['artifact_type'], options=fields,
                 input=options.get('--input'), cwd=cwd)
             intent['fields'] = prepared.fields

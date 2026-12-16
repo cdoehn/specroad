@@ -113,7 +113,7 @@ def task_gate(project, services):
 
 def external_checks(project, services, subjects, *, refresh_preimage=None):
     from ..storage.record_artifact import RecordArtifact
-    from ..verification.code_reference_state import CodeReferenceState, assess_code_reference
+    from ..verification.code_reference_state import CodeReferenceState
     model = project.model
     preimage = refresh_preimage.data if type(refresh_preimage) is CodeReferenceState else None
     for identity in subjects:
@@ -146,9 +146,10 @@ def external_checks(project, services, subjects, *, refresh_preimage=None):
             continue
         record = RecordArtifact(document.content, expected_type='code_ref', path=document.path)
         code_source = _provider(services, 'code_source', path=identity)
-        from ..authoring.code_qualification import native_reader
+        from ..authoring.code_qualification import assessed, native_reader, selected_checkout
         commit = preimage['git_commit'] if preimage is not None and preimage['reference'] == record.data else None
-        observation = assess_code_reference(native_reader(code_source, model, record, commit), record)
+        observation = assessed(native_reader(code_source, model, record, commit), record,
+                               selected_checkout(services))
         if observation.data['state'] != 'current':
             # A guarded repair may start with its exact observed preimage.
             # All other records and the separately validated target must be current.

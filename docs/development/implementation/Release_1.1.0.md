@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 5
+bestaetigte_positionen: 6
 geplante_positionen: 21
-naechste_position: SR110-02.C
+naechste_position: SR110-03.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -212,6 +212,12 @@ Nachweise und alle zutreffenden Gründe. Die Kontextprüfung aus Anhang L
 gilt ebenso für Validierung, Coverage und Readiness. Die Erklärung einer
 Gleichwertigkeit ändert weder die Laufwahl noch die Freigabe.
 
+**Technische Abnahme 02.C.** Auf `61c69d4b80eb6de65fd3e70dceb704033940e0ef`
+folgte die Korrektur des Suchpfads beim ersten Katalogimport.
+Der [Entwicklungslauf](https://github.com/cdoehn/specroad/actions/runs/49846569495)
+auf `c0da19226c83af6e08542eee29f2b39451a3883f` bestätigte alle 10.964
+ausgewählten Tests einschließlich 3.790 Pflichtfällen.
+
 **Vergleich mit globaler Bindung.** Der statische Vergleich beider
 Git-Bäume erfasst alle 429 Zuordnungen einmal. Bei 13 änderte sich der
 Anforderungstext oder das Testorakel unmittelbar. Für die übrigen 416
@@ -237,7 +243,7 @@ Sie darf keine nachträgliche Freigabe alter Nachweise erzeugen.
   Fachreview, formale Bestätigung und technische Testausführung bewahren.
   Abweichende Builds, ungültige Konfigurationen und abgelehnte Entscheidungen
   bleiben sichtbar. Kein automatisches `plan rebind`.
-- [ ] **SR110-02.C** · Gemeinsame fachliche Entscheidung in Status, Coverage,
+- [x] **SR110-02.C** · Gemeinsame fachliche Entscheidung in Status, Coverage,
   Validierung und Readiness nutzen, deren unterschiedliche Freigaberegeln
   erhalten. Im Vergleichsfall jede Beziehung genau einmal bilanzieren.
   Direkte Treffer einzeln prüfen, für alle weiteren Neubewertungen den
@@ -266,6 +272,17 @@ Modellpfade gehören zur Projektwurzel, Codepfade zur Quellwurzel. Ein absoluter
 Pfad darf als explizites Wurzelargument dienen. In Modell, Proposal und
 portablen Hashes bleiben Referenzen relativ. Ohne Option gelten die bisherigen
 Regeln einschließlich vorhandener Dienstbindungen.
+
+**Umsetzung 03.W.** Die Wahl nach H.1.1 erfolgt einmal vor dem Handler.
+Die gemeinsame Lesefunktion erhält die Quellgrenze auch bei gespeicherten
+Aktualisierungen. Ein zweiter Eingangsabgleich schützt die Publikation
+nach der Autorisierungsentscheidung. Die Trennung von Modell und Checkout
+vermeidet absolute Pfade in portablen Daten und bewahrt die unabhängige
+Bindung der Originale aus 01. Die [Bedienanleitung](../../../README.md#code-root)
+zeigt beide Aufrufverzeichnisse. Die Tests stellen einer gleichnamigen
+Modelldatei andere Quellbytes gegenüber, prüfen Git-Bindung, Inspektion,
+Validierung, Proposal und gespeicherten Plan. Die technische Abnahme und
+der externe Vergleich in 03.C stehen aus.
 
 - [ ] **SR110-03.W** · Eine vertrauenswürdige Quellgrenze pro Aufruf für
   `validate`, `code-ref capture|check|refresh` und alle weiteren Code lesenden

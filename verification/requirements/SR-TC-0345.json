@@ -102,10 +102,11 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "54b0e64fcbb8935e4da5c474be50f6aa731bd6258cd0c0a8560e7c003d2ad6af",
+  "specification_sha256": "cb1d1b71b3a1a87f2f189454a7948d9b43eb6834e1e91c562e9d5114d4795ce4",
   "steps": [
     "12.s.W: Assess original file hashes and exact H.2 line/text/byte selections. Preserve current at the stored position despite outside changes/duplicate matches; report one relocation without rewriting. Observe absent file/Git paths, distinguish absent and ambiguous selections, retain source/selector failures and check detached reports. Recheck missing-path/root/store boundaries and exercise fresh audited Core/PYZ runtimes.",
-    "12.s.R: Cross every H.3 selection outcome with both raw-hash results and native file/SHA-1/SHA-256 sources. Remove bound commits, root/parent trees and blobs for every reference kind; assert missing without fabricated hashes. Corrupt objects, inject malformed/failed batch responses, reject unsafe parents, preserve read errors and verify exact stale reasons for empty/truncated/overlapping/Unicode/newline cases. Retain old reader errors, forbid fetch/fallback and audit fresh Core/PYZ Git reads."
+    "12.s.R: Cross every H.3 selection outcome with both raw-hash results and native file/SHA-1/SHA-256 sources. Remove bound commits, root/parent trees and blobs for every reference kind; assert missing without fabricated hashes. Corrupt objects, inject malformed/failed batch responses, reject unsafe parents, preserve read errors and verify exact stale reasons for empty/truncated/overlapping/Unicode/newline cases. Retain old reader errors, forbid fetch/fallback and audit fresh Core/PYZ Git reads.",
+    "SR110-03.W checks working files and pinned Git sources against an independently selected checkout, including review of saved changes and proposal inputs."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0345",
@@ -340,6 +341,10 @@
     "tests/test_code_reference_state_right.py::test_text_extent_and_normalization_preserve_distinct_stale_reasons[text-truncated]",
     "tests/test_code_reference_state_right.py::test_text_extent_and_normalization_preserve_distinct_stale_reasons[text-unicode]",
     "tests/test_code_reference_state_right.py::test_user_body_file_not_found_remains_an_error_in_optional_guard",
+    "tests/test_code_root.py::test_capture_and_check_keep_project_and_explicit_checkout_separate",
+    "tests/test_code_root.py::test_git_reference_uses_selected_repository_even_with_other_working_bytes",
+    "tests/test_code_root.py::test_proposal_check_reopens_the_relative_code_path_under_the_selected_root",
+    "tests/test_code_root.py::test_validate_and_inspect_share_the_callers_checkout_only_for_one_call",
     "tests/test_linked_authoring.py::test_capture_links_relocation_and_guarded_refresh_preserve_identities",
     "tests/test_linked_authoring_right.py::test_stale_selection_needs_reviewed_bytes_range_and_current_revision"
   ]

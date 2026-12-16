@@ -513,6 +513,17 @@ def builtin_registry() -> CommandRegistry:
     from .analyzer_commands import analyzer_commands
     commands += analyzer_commands()
     from ..model.plan_command_ids import COMMANDS as PLAN_WRITES
+    from ..model.authoring_command_ids import COMMANDS as WRITES, PROPOSAL_COMMANDS
+    # Only handlers which qualify live code references can select a checkout.
+    code_readers = {
+        *WRITES, *PLAN_WRITES, *PROPOSAL_COMMANDS, 'change.apply', 'code-ref.check',
+        'project.inspect', 'validate', 'release.readiness', 'proposal.show', 'proposal.check',
+        'proposal.review.start', 'proposal.review', 'proposal.apply', 'import.plan', 'import.apply',
+        'merge.plan', 'merge.apply', 'work.resume', 'migrate.apply',
+    }
+    commands = tuple(replace(command, options=(*command.options, OptionSpec(
+        '--code-root', takes_value=True, excludes=('--partial',) if command.command_id == 'validate' else ())))
+        if command.command_id in code_readers else command for command in commands)
     readers = {'validate', 'bundle.extract', *PLAN_WRITES, 'plan.context', 'artifact.show', 'query', 'trace', 'why', 'impact', 'diff', 'configuration.evaluate', 'roadmap.explain', 'export', 'bundle.verify', 'render', 'view.render', 'diagram'}
     registry = CommandRegistry(tuple(replace(command, options=command.options + _read_runtime_options(),
         budget_policy_version='runtime-budget-v2') if command.command_id in readers else command

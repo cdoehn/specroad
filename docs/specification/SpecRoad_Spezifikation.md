@@ -6965,9 +6965,9 @@ Testergebnisse und Codebezüge werden importiert beziehungsweise hashgebunden re
 | SR-REQ-0339 | Jeder Evidence-Import MUSS Originaldatei, unveränderten SHA-256-Hash, Importformat, Mappinghash, Parserprofil und Toolversion als Provenienz oder unveränderbaren Anhang binden. | SR-NEED-0005, SR-NEED-0009, SR-NEED-0016 | SR-VER-0025 | SR-TC-0339 |
 | SR-REQ-0340 | Der erneute Import derselben Ergebnisdatei mit demselben Mapping, identischem normalisiertem Laufkontext und derselben Request-ID MUSS idempotent denselben Evidence-Satz zurückgeben; eine veränderte gebundene Eingabe unter derselben Request-ID ist der bestehende Konfliktfall mit Code 6. | SR-NEED-0005, SR-NEED-0007, SR-NEED-0016 | SR-VER-0025 | SR-TC-0340 |
 | SR-REQ-0341 | Ein Evidence-Import MUSS vollständig geplant, validiert und als eine Transaktion veröffentlicht werden. | SR-NEED-0005, SR-NEED-0011, SR-NEED-0013 | SR-VER-0025 | SR-TC-0341 |
-| SR-REQ-0342 | Ein `code_ref`-Artefakt MUSS mindestens projektrelativen Repository-Pfad, Referenzart und Rohdateihash sowie optionalen Git-Commit- und Blobhash enthalten. | SR-NEED-0004, SR-NEED-0009, SR-NEED-0016 | SR-VER-0025 | SR-TC-0342 |
+| SR-REQ-0342 | Ein `code_ref`-Artefakt MUSS mindestens einen zur gewählten Quellwurzel relativen Repository-Pfad nach H.1, Referenzart und Rohdateihash sowie optionalen Git-Commit- und Blobhash enthalten. | SR-NEED-0004, SR-NEED-0009, SR-NEED-0016 | SR-VER-0025 | SR-TC-0342 |
 | SR-REQ-0343 | Die Referenzart eines `code_ref` MUSS `file`, `line_range`, `text_anchor`, `symbol_hint` oder `generated_artifact` sein und `symbol_hint` ohne eingebauten Resolver ausschließlich informativ behandeln, sodass es allein keine Aktualität beweist. | SR-NEED-0004, SR-NEED-0012, SR-NEED-0016 | SR-VER-0025 | SR-TC-0343 |
-| SR-REQ-0344 | SpecRoad MUSS Code-Referenzpfade und optionale Git-Objekte lesen, ohne den Arbeitsbaum auszuchecken oder Quellcode auszuführen, und dabei dieselben Projektroot- und Symlink-Grenzen wie für Anhänge anwenden. | SR-NEED-0004, SR-NEED-0011, SR-NEED-0016 | SR-VER-0025 | SR-TC-0344 |
+| SR-REQ-0344 | SpecRoad MUSS Code-Referenzpfade und optionale Git-Objekte lesen, ohne den Arbeitsbaum auszuchecken oder Quellcode auszuführen, und an der gewählten Quellwurzel nach H.1 dieselben Pfad- und Symlink-Grenzen wie für Anhänge anwenden. | SR-NEED-0004, SR-NEED-0011, SR-NEED-0016 | SR-VER-0025 | SR-TC-0344 |
 | SR-REQ-0345 | SpecRoad MUSS den Zustand eines `code_ref` ausschließlich nach der disjunkten Entscheidungstabelle in Anhang H.3 berechnen und über die lesende CLI nach H.4 ausgeben. | SR-NEED-0004, SR-NEED-0009, SR-NEED-0016 | SR-VER-0025 | SR-TC-0345 |
 | SR-REQ-0346 | Eine Code-Relokation DARF nur durch genau einen exakten Byte- oder normalisierten Texttreffer außerhalb der gespeicherten Position festgestellt werden. Die explizite Aktualisierung nach H.4 MUSS Identitäten und Beziehungen erhalten. | SR-NEED-0004, SR-NEED-0007, SR-NEED-0016 | SR-VER-0025 | SR-TC-0346 |
 | SR-REQ-0347 | Die Relation `implemented_by` MUSS `code_ref` als Zieltyp unterstützen. Die CLI MUSS Referenz und Verknüpfungen nach H.4 aus dem Quellpfad und optionalen Zeilengrenzen erzeugen können. | SR-NEED-0003, SR-NEED-0004, SR-NEED-0006 | SR-VER-0025 | SR-TC-0347 |
@@ -10709,6 +10709,44 @@ SpecRoad ist ein Spezifikations- und Traceability-Werkzeug. Run-Zustände eines 
 
 Der Rohdateihash ist SHA-256 über die unveränderten Dateibytes. Ein nicht auffindbarer oder außerhalb des erlaubten Roots aufgelöster Pfad liefert keinen Hash.
 
+### H.1.1 Quellwurzel eines Aufrufs
+
+`--code-root DIR` wählt für genau einen Aufruf ein bestehendes lokales
+Quellverzeichnis. Relative Wurzelargumente beziehen sich unabhängig
+voneinander auf das Aufrufverzeichnis. Absolute Wurzelargumente sind
+zulässig. Bestehende strengere Vorgaben für die Modellwurzel eines
+Spezialbefehls bleiben erhalten. Nur der Aufrufer darf die Quellwurzel
+wählen. Ein bereits gebundener Quelldienst und eine explizite Wahl
+schließen sich aus (Exitcode 7). Ohne Option gilt der bisherige
+Dienstvertrag des Befehls. Insbesondere stellt die CLI für H.4 und den
+Proposal-Weg standardmäßig das Projekt bereit. Fehlt bei der Vollprüfung
+ein erforderlicher Dienst, bleibt die Prüfung unvollständig.
+
+Der reguläre Pfad eines `code_ref` ist relativ zu dieser einen Grenze.
+Absolute Pfade in Referenzen, Aufstieg, verlinkte Dateien oder Eltern
+und der Durchgriff auf verschachtelte Projekte sind unzulässig.
+Ein fehlendes Ziel löst keinen zweiten Leseversuch im Modellverzeichnis
+oder einem anderen Checkout aus. Git-Objekte stammen aus dem ausgewählten
+Repository. Commit und Blob bleiben bindend. Die Wahl der Quelle ändert
+weder Code noch Modell. Sie erteilt keine Autorität und wird weder in
+Artefakte, Proposals und gespeicherte Pläne noch in portable Hashes
+übernommen. Die Modellgrenze bleibt für Konfiguration, Anhänge, Originale
+nach `--source-map`, Git-Vergleiche des Modellstands und alle bisherigen
+Modelländerungen maßgeblich.
+
+Alle beteiligten Leser eines Aufrufs MÜSSEN dieselbe Wahl verwenden.
+Das gilt für H.4, Validierung, Projektinspektion, fachliche Prüfungen von
+Vorschlägen, Ausgangs- und Zielständen, gespeicherten Änderungen und
+Freigabebereitschaft. Reine Strukturprüfungen starten keine neue Fachprüfung.
+Bei jedem erneuten Aufruf sind die Eingaben neu zu binden. Vor Abschluss
+und an den Publikationsgrenzen sind die Verzeichnisidentität und die
+beobachteten Dateien, fehlenden Pfade und gebundenen Git-Objekte erneut
+zu prüfen. Änderungen dürfen keinen alten Erfolg bestätigen. Für genau
+eine nach H.4 reproduzierbare Aktualisierung in einem gespeicherten Plan
+gilt bei expliziter Wurzel derselbe Abgleich des vollständigen Änderungsbefehls
+mit dem beobachteten Vorzustand wie bei einem Proposal. Alle weiteren
+Referenzen und der gesamte Zielstand müssen weiterhin gültig sein.
+
 ## H.2 Zeilen und Auswahlhash
 
 Für `line_range` und textbasierte `text_anchor` wird die Datei im gespeicherten Encoding dekodiert. CRLF und CR werden zu LF normalisiert; andere Zeichen und ein vorhandener abschließender Zeilenumbruch bleiben erhalten. Start- und Endzeile sind 1-basiert und inklusiv. Der Auswahlhash ist SHA-256 über die UTF-8-Bytes des normalisierten ausgewählten Texts. Bytebasierte Anker verwenden unveränderte Bytes und deklarieren dies ausdrücklich.
@@ -10733,7 +10771,7 @@ Ein Treffer an der gespeicherten Position ist niemals `relocated`. Eine Dateiän
 
 ## H.4 Codeverweise über die CLI
 
-`code-ref capture <PFAD>` MUSS aus einem projektrelativen regulären Quellpfad einen Draft des Typs `code_ref` mit automatisch vergebener ID, Titel gleich Pfad und Rohdateihash erzeugen. Ohne Zeilengrenzen gilt `file`. Gemeinsam angegebene `--start-line` und `--end-line` bezeichnen einen existierenden inklusiven UTF-8-Bereich ab Zeile 1 nach H.2. Die CLI berechnet den Auswahlhash. Wiederholtes `--link ID` bindet eine Anforderung über `implemented_by`, ein Test- oder Verifikationsartefakt über `references`. Der Change Plan enthält die Erzeugung und alle gerichteten Relationen als eine atomare Änderung. Ungültige oder doppelte Verknüpfungen dürfen keine Teilwirkung haben.
+`code-ref capture <PFAD>` MUSS aus einem zur Quellwurzel nach H.1 relativen regulären Quellpfad einen Draft des Typs `code_ref` mit automatisch vergebener ID, Titel gleich Pfad und Rohdateihash erzeugen. Ohne Zeilengrenzen gilt `file`. Gemeinsam angegebene `--start-line` und `--end-line` bezeichnen einen existierenden inklusiven UTF-8-Bereich ab Zeile 1 nach H.2. Die CLI berechnet den Auswahlhash. Wiederholtes `--link ID` bindet eine Anforderung über `implemented_by`, ein Test- oder Verifikationsartefakt über `references`. Der Change Plan enthält die Erzeugung und alle gerichteten Relationen als eine atomare Änderung. Ungültige oder doppelte Verknüpfungen dürfen keine Teilwirkung haben.
 
 `code-ref check <ID>` liest ausschließlich. Es liefert mindestens Revision, Pfad, beobachteten Rohdateihash, H.3-Zustand, Grund und gegebenenfalls die eindeutige neue Position. Ein fachlicher Negativbefund ist ein erfolgreich erhobener Befund. Unzulässiger Pfad, nicht auswertbare Referenzart und Lesefehler sind Fehler. Für Git-Bindungen ist der gespeicherte beziehungsweise explizite vollständige lokale `--git-commit` maßgeblich; ein gespeicherter Blob bleibt bindend. Capture mit Git-Bindung speichert Commit und Blob. Es gilt dieselbe Root- und Lesepolitik wie in H.1–H.3.
 
@@ -15001,6 +15039,11 @@ profil-/sprachpaketgebundene Literalprojektionen und SRX-Regeln bleiben
 zusätzlich wirksam. Lint startet keinen optionalen Analyzer. Die Auswahl
 `--changed-only --against` bindet tatsächliche Git-/aktuelle Bytes samt allen
 Regelabhängigkeiten; eine leere Änderung ist kein vorgetäuschter Vollcheck.
+
+Für `validate` gilt die Quellwahl nach H.1.1 bei Vollprüfung, ID-Auswahl
+und Git-Änderungsauswahl. Der Hauptprozess prüft die lokalen Quellen.
+Eine leere zulässige Änderungsauswahl bleibt leer. `--partial` verwendet
+die bereits gebundene Teilmenge eines Bundles und schließt `--code-root` aus.
 
 #### Lokale Prüfphasen von validate
 

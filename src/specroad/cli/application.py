@@ -109,7 +109,20 @@ def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry
         if invocation.resolved.project_root is not None:
             from ..bundles._command_guard import require_partial_command
             require_partial_command(invocation)
+        if '--code-root' in options:
+            from ..changes.normal_access import guard_code_inputs
+            verify = invocation.restore_services.code_source.checkout.verify
+            operational_scope.enter_context(guard_code_inputs(verify))
         outcome = selected._run_handler(invocation)
+        if '--code-root' in options and outcome.complete:
+            from ..model.errors import ModelError
+            from ..security import SafetyViolation
+            try:
+                verify()
+            except SafetyViolation as error:
+                raise OperationFailure(FailureKind.SECURITY, 'Unsafe code source.') from error
+            except (ModelError, OSError) as error:
+                raise OperationFailure(FailureKind.CONFLICT, 'Code input changed during the operation.') from error
         from .force_semantics import completed_policy
         outcome = completed_policy(invocation, outcome, force)
     except OperationFailure as error:

@@ -32670,6 +32670,11 @@
     "tests/test_relation_explanation_right.py::test_changed_test_oracle_agrees_across_validation_coverage_and_explanation",
     "tests/test_relation_explanation_right.py::test_equivalent_inputs_do_not_select_a_historical_run",
     "tests/test_relation_explanation_right.py::test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run",
-    "tests/test_parallel_isolation.py::test_first_catalog_import_preserves_worker_search_path"
+    "tests/test_parallel_isolation.py::test_first_catalog_import_preserves_worker_search_path",
+    "tests/test_code_root.py::test_capture_and_check_keep_project_and_explicit_checkout_separate",
+    "tests/test_code_root.py::test_validate_and_inspect_share_the_callers_checkout_only_for_one_call",
+    "tests/test_code_root.py::test_git_reference_uses_selected_repository_even_with_other_working_bytes",
+    "tests/test_code_root.py::test_saved_refresh_requires_the_exact_external_preimage_and_target",
+    "tests/test_code_root.py::test_proposal_check_reopens_the_relative_code_path_under_the_selected_root"
   ]
 }

@@ -35,6 +35,8 @@ OPTIONS = {
     "force": "Request explicit Force handling and retain all overridden decisions in the result.",
     "force-reason": "Explain why Force was requested for this operation.",
     "force-owner": "Identify an affected owner for the Force decision.",
+    "code-root": "Read code references from this checkout for this call. Relative to the working directory, "
+                 "independent of --project. No fallback or host override. Omit to keep the normal source policy.",
     "project": "Use this project root. Project commands normally discover it from the working directory.",
     "profile": "Select an applicable project or operating profile.",
     "configuration": "Select the configuration identity used to evaluate the project scope.",

@@ -176,7 +176,7 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
         replay = _replay(root, intent, actor, request_id, as_proposal=as_proposal, proposal_fields=proposal_fields, expected_model_root=expected_model_root)
         if replay is not None:
             return replay
-    sources = AuthoringSources(root); model = sources.model
+    sources = AuthoringSources(root, services=services); model = sources.model
     if expected_model_root is not None and model.manifest(model.artifacts, _default_scope()).sha256 != expected_model_root:
         raise AuthoringError('target_base_root_mismatch', exit_code=6)
     from ..qualification.project import validate_project

@@ -55,7 +55,8 @@ def _translate(error):
     if isinstance(error, FileNotFoundError):
         return PublicationCheckError('publication_resource_missing')
     if isinstance(error, ModelError):
-        code = 6 if error.reason in ('configuration_changed', 'project_identity_mismatch') else 3
+        code = 6 if error.reason in ('configuration_changed', 'project_identity_mismatch',
+                                     'code_reference_observed_hash_changed') else 3
         return PublicationCheckError(error.reason, exit_code=code)
     if isinstance(error, SafetyViolation):
         return PublicationCheckError('unsafe_publication_path', exit_code=7)
@@ -180,6 +181,8 @@ def _recheck_with_inputs(preflight, request, *, held_lock, transaction_id, autho
             raise PublicationCheckError('publication_footprint_changed')
         _same_request(request, preflight._request)
         lock_check()
+        from .normal_access import verify_code_inputs
+        verify_code_inputs()
         return PublicationRecheck._create(request, held_lock, authority), inputs
     except (OSError, SafetyViolation, ModelError) as error:
         if isinstance(error, PublicationCheckError):

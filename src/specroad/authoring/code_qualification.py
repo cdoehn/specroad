@@ -11,13 +11,17 @@ from ..storage.record_artifact import RecordArtifact
 from ..verification.code_reference_state import assess_code_reference
 
 
-def code_reader(boundary, value, commit=None):
+def code_reader(boundary, value, commit=None, *, checkout=None):
+    if checkout is not None:
+        boundary = checkout.boundary
     pinned = value.get('git_commit')
     if commit is not None and (type(commit) is not str or not re.fullmatch(r'(?:[a-f0-9]{40}|[a-f0-9]{64})', commit)
                                or pinned is not None and pinned != commit):
         raise AuthoringError('code_reference_git_commit_mismatch', pointer='/git_commit')
     if commit or pinned:
         from ..query.git_source import GitObjectSource
+        if checkout is not None:
+            return checkout.git_reader(commit or pinned)
         return GitObjectSource(boundary.root, commit or pinned)
     if 'git_blob' in value:
         raise AuthoringError('code_reference_git_source_required', pointer='/git_commit')
@@ -26,30 +30,48 @@ def code_reader(boundary, value, commit=None):
 
 class ProjectCodeSource:
     """Hold one checkout boundary throughout this invocation, binding it on first use."""
-    def __init__(self, root):
+    def __init__(self, root, *, explicit=False):
         self.root = root
+        self.checkout = None
+        if explicit:
+            from .code_checkout import CodeCheckout
+            self.checkout = CodeCheckout(root)
 
     @cached_property
     def boundary(self):
-        return ProjectBoundary(self.root)
+        return ProjectBoundary(self.root) if self.checkout is None else self.checkout.boundary
 
     def __call__(self, model, record):
-        return code_reader(self.boundary, record.data)
+        return code_reader(self.boundary, record.data, checkout=self.checkout)
 
 
-def project_code_services(root, services):
-    """Supply the selected checkout only when the host did not bind its own reader."""
+def project_code_services(root, services, *, explicit=False):
+    """Never let a caller-selected checkout silently displace a host source."""
     services = native_services(services)
     if services.code_source is not None:
+        if explicit:
+            raise AuthoringError('code_source_already_bound', pointer='/code_root')
         return services
+    return replace(services, code_source=ProjectCodeSource(root, explicit=explicit))
 
-    return replace(services, code_source=ProjectCodeSource(root))
+
+def selected_checkout(services):
+    provider = getattr(services, 'code_source', None)
+    return provider.checkout if type(provider) is ProjectCodeSource else None
 
 
 def native_reader(provider, model, record, commit=None):
     if type(provider) is ProjectCodeSource:
-        return code_reader(provider.boundary, record.data, commit)
+        return code_reader(provider.boundary, record.data, commit, checkout=provider.checkout)
     return provider(model.snapshot(), record)
+
+
+def assessed(reader, record, checkout):
+    observation = assess_code_reference(reader, record)
+    if checkout is not None:
+        report = observation.data
+        checkout.bind(reader, report['path'], report['source']['file_sha256'] if report['source'] else None)
+    return observation
 
 
 def refresh_preimage(model, intent, services, *, proposed=None):
@@ -62,7 +84,7 @@ def refresh_preimage(model, intent, services, *, proposed=None):
     if record.data['revision'] != intent['expected_revision']:
         raise AuthoringError('code_reference_revision_changed', pointer='/expected_revision', exit_code=6)
     reader = native_reader(services.code_source, model, record, intent.get('git_commit'))
-    observed = assess_code_reference(reader, record)
+    observed = assessed(reader, record, selected_checkout(services))
     if proposed is not None:
         from .code_links import observed_refresh
         if observed_refresh(record.data, observed.data, reader, intent) != proposed:
@@ -74,7 +96,11 @@ def proposal_refresh_preimage(model, original, services):
     """Reconstruct a single guarded H.4 refresh from its immutable operation and source."""
     if services is None or services.code_source is None:
         return None
-    operations = original.data['change_plan']['operations']
+    return saved_refresh_preimage(model, original.data['change_plan']['operations'], services)
+
+
+def saved_refresh_preimage(model, operations, services):
+    """Only an exact, reproducible single refresh can repair a stale preimage."""
     if len(operations) != 1 or operations[0]['op'] != 'update':
         return None
     from .code_links import is_refresh, refresh_intent

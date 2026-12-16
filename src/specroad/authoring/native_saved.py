@@ -54,13 +54,18 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
             if replay['plan_sha256'] != plan.sha256:
                 raise AuthoringError('request_plan_conflict', exit_code=6)
             return replay
-    sources = AuthoringSources(root); model = sources.model
+    sources = AuthoringSources(root, services=services); model = sources.model
     scope = data['base']['scope_descriptor']
     base = model.manifest(model.artifacts, scope).sha256
     if base != data['base']['model_root_sha256']:
         raise AuthoringError('target_base_root_mismatch', exit_code=6)
     from ..qualification.project import validate_project
-    validate_project({**sources.snapshot.raw, **sources.receipts.payloads}, services=services)
+    preimage = None
+    if sources.checkout is not None:
+        from .code_qualification import saved_refresh_preimage
+        preimage = saved_refresh_preimage(model, operations, services)
+    validate_project({**sources.snapshot.raw, **sources.receipts.payloads}, services=services,
+                     _refresh_preimage=preimage)
     folded, normalize, _ = fold_saved_plan(plan, model, observed_base_root=base, observed_scope=scope)
     from ..model.paths import artifact_path
     candidates = tuple(ModelDocument(artifact_path(v['artifact']['artifact_type'],v['artifact']['id'],model.configuration.id_prefix), jcs(v['artifact']))

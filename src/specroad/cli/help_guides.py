@@ -33,7 +33,12 @@ NOTES = {
         "Remove migration before importing changes. Saved plans and proposals recheck the original on publication. "
         "Mapped imports cannot use --force, including when applying a plan or proposal.",
     ),
-    "code-ref.capture": ("Pass a project-relative path. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
+    "code-ref": ("Use --project model --code-root checkout from their parent directory. "
+                 "From the checkout use --project ../model --code-root . instead. "
+                 "Repeat --code-root for every check, refresh, proposal and validation. "
+                 "A pinned commit and blob must be available in that checkout. "
+                 "Model paths stay under --project. Code paths are relative and cannot traverse links.",),
+    "code-ref.capture": ("Pass a path relative to the selected source root. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
     "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. A stale or missing target is an observation.",),
     "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
     "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
@@ -118,6 +123,9 @@ NOTES = {
               "Step budgets affect scheduling, while --depth sets the actual traversal boundary.",),
     "validate": ("Use the diagnostics and exit code to identify which checks failed. "
                  "An explicitly partial result applies to its declared scope.",
+                 "For a separate checkout use --project model --code-root checkout. "
+                 "Both paths start at the working directory. Git comparisons still select model changes. "
+                 "Code reads stay in the parent process. Omit --partial when selecting a checkout.",
                  "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check JSON, "
                  "profile fields, schemas, relation fields, languages and Markdown text blocks. "
                  "They also prepare file and canonical hashes, manifest entries and review contexts. "
@@ -141,7 +149,8 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
-    "validate": ("specroad validate --jobs 4 --strict --format json",),
+    "validate": ("specroad validate --jobs 4 --strict --format json",
+                 "specroad validate --project model --code-root checkout --strict --format json"),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",

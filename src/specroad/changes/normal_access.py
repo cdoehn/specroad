@@ -10,6 +10,27 @@ from .write_guard_values import WriteGuardError
 
 _writer = ContextVar('specroad_native_writer', default=None)
 _reader = ContextVar('specroad_native_read_mutex', default=None)
+_code_guard = ContextVar('specroad_code_input_guard', default=None)
+
+
+@contextmanager
+def guard_code_inputs(verify):
+    """Add a freshness check to every native writer without lending it read authority."""
+    token = _code_guard.set(verify)
+    try:
+        yield
+    finally:
+        _code_guard.reset(token)
+
+
+def verify_code_inputs():
+    verify = _code_guard.get()
+    if verify is not None:
+        from ..model.errors import ModelError
+        try:
+            verify()
+        except ModelError as error:
+            raise WriteGuardError(error.reason, exit_code=6) from error
 
 
 @contextmanager
