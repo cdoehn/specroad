@@ -138,12 +138,12 @@ def _fields(schema_id):
             'reasons': reasons, 'actions': reasons, 'checks': _array({'type': 'object'})})
         row = _object({'relation_id': text, 'source_id': text, 'target_id': text,
             'formal_review': _object({'status': text, 'reason': text, 'actions': reasons,
-                'changes': _array({'type': 'object'}), 'proof': {'type': ['object', 'null']}}),
+                'changes': _array({'type': 'object'}), 'proof': _nullable(obj)}),
             'verification': verification})
         explanation = _object({'format_version': {'const': 'relation-explanations-v1'},
             'counts': _object({'relations': {'type': 'integer', 'minimum': 0},
                 'formal_review': {'type': 'object'}, 'verification': {'type': 'object'}}),
-            'rows': _array(row), 'check_inputs': {'type': ['object', 'null']},
+            'rows': _array(row), 'check_inputs': _nullable(obj),
             'evaluation': {'type': 'object'}, 'original_evaluation': {'type': 'object'},
             'reasons': reasons, 'approval_granted': {'const': False},
             'test_code_executed': {'const': False}})

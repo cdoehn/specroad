@@ -1,5 +1,6 @@
 """Formal decisions, historical context and technical candidates are distinct."""
 from specroad.authoring.relation_status import relation_status_report
+from specroad.cli.result_schemas import validate_result_document
 from specroad.verification._run_candidates import exclusion_reason
 from test_relation_review_status import endpoints, review
 from test_relation_status_policy import bound
@@ -13,7 +14,10 @@ def test_explanation_uses_selected_record_and_never_promotes_an_obsolete_decisio
                    source_context_sha256='0' * 64)
     model = bound([source, target, later, valid])
     result = relation_status_report(model, target['id'], explain=True)
+    validate_result_document('acceptance-read-v1', dict(format_version='acceptance-read-v1',
+        command_id='relation.status', observation=result))
     explanation = result.pop('explanation')
+    assert explanation['check_inputs'] is None
     assert result == relation_status_report(model, target['id'])
     assert explanation['counts']['formal_review'] == {'current': 1}
     row, = explanation['rows']
@@ -40,23 +44,27 @@ def test_legacy_state_exclusion_is_distinct_from_a_failed_run():
     assert exclusion_reason(item, key, contract, evaluation.data) == 'subject_state_changed'
 
 
-def inputs_for(records, key, *, original=False, external=b'build', runs=('ci:observed',)):
+def inputs_for(records, cfg, key, *, original=False, external=b'build', runs=('ci:observed',)):
+    from specroad.configurations import resolve_configuration
+    from specroad.migration.model_inputs import records as native_records
     from specroad.model.canonical import canonical_json_bytes
     from specroad.verification.check_inputs import PATH
     from support.targets import model
     from test_verification_evaluation import descriptor
-    data = relation_status_report(model(records), explain=True)['explanation']['check_inputs']
+    supplied = model(records)
+    configuration = resolve_configuration(native_records(supplied), cfg)
+    data = relation_status_report(supplied, configuration_id=cfg, explain=True)['explanation']['check_inputs']
     assert data is not None
     raw = canonical_json_bytes(data)
     files = {PATH: raw + (b'\n' if original else b''), 'build/product': external}
     evaluation = descriptor(evaluation_id='EVAL-' + '0' * 25 + ('1' if original else '2'),
-        inputs=files, required_runs=[{**key, 'run_ids': list(runs)}])
+        configuration=configuration, inputs=files, required_runs=[{**key, 'run_ids': list(runs)}])
     return dict(evaluation=evaluation, inputs=files, input_roles={path: 'input' for path in files})
 
 
-def decision(records, current, previous=None):
+def decision(records, cfg, current, previous=None):
     from support.targets import model
-    result = relation_status_report(model(records), explain=True,
+    result = relation_status_report(model(records), configuration_id=cfg, explain=True,
         evaluation=current, original_evaluation=previous)
     assert not result['approval_granted']
     row, = result['explanation']['rows']
@@ -65,47 +73,49 @@ def decision(records, current, previous=None):
 
 
 def test_only_originally_bound_inputs_can_explain_equivalent_runs():
-    records, _, _, key = case(configured=False, with_test=True)
-    old = inputs_for(records, key, original=True)
-    now = inputs_for(records, key)
+    records, _, cfg, key = case(with_test=True)
+    old = inputs_for(records, cfg, key, original=True)
+    now = inputs_for(records, cfg, key)
     assert old['evaluation'].state_sha256 != now['evaluation'].state_sha256
     passed = observation(records, old['evaluation'], key, result='passed')
     records.append(passed)
-    assert decision(records, now)['status'] == 'recheck'
-    result = decision(records, now, old)
+    assert decision(records, cfg, now)['status'] == 'recheck'
+    result = decision(records, cfg, now, old)
     assert result['status'] == 'reusable', result
     proof, = result['checks'][0]['evidence']
     assert proof['id'] == passed['id'] and proof['basis'] == 'equivalent'
+    assert proof['configuration_hash'] is not None
+    assert proof['configuration_hash'] == now['evaluation'].data['configuration_hash']
     assert proof['run_context'] == passed['run_context'] and proof['kind'] == 'technical'
     failure = observation(records, old['evaluation'], key, token='2', result='failed')
-    result = decision(records + [failure], now, old)
+    result = decision(records + [failure], cfg, now, old)
     assert result['status'] == 'failed' and len(result['checks'][0]['evidence']) == 2
 
 
 def test_changed_or_unavailable_external_bytes_and_run_choice_block_transfer():
-    records, _, _, key = case(configured=False, with_test=True)
-    old = inputs_for(records, key, original=True)
+    records, _, cfg, key = case(with_test=True)
+    old = inputs_for(records, cfg, key, original=True)
     records.append(observation(records, old['evaluation'], key, result='passed'))
-    changed = inputs_for(records, key, external=b'other')
-    result = decision(records, changed, old)
+    changed = inputs_for(records, cfg, key, external=b'other')
+    result = decision(records, cfg, changed, old)
     assert result['status'] == 'recheck' and 'external_input_changed' in result['reasons']
     assert result['checks'][0]['changes'][0]['path'][-1] == 'build/product'
-    now = inputs_for(records, key, runs=('ci:new',))
-    result = decision(records, now, old)
+    now = inputs_for(records, cfg, key, runs=('ci:new',))
+    result = decision(records, cfg, now, old)
     assert 'run_ids_changed' in result['reasons']
     assert result['checks'][0]['missing_run_ids'] == ['ci:new']
     forged = dict(old, inputs={**old['inputs'], 'build/product': b'other'})
-    assert decision(records, inputs_for(records, key), forged)['status'] == 'recheck'
+    assert decision(records, cfg, inputs_for(records, cfg, key), forged)['status'] == 'recheck'
 
 
 def test_changed_oracle_identifies_its_contract_even_with_unchanged_ids():
-    records, _, _, key = case(configured=False, with_test=True)
-    old = inputs_for(records, key, original=True)
+    records, _, cfg, key = case(with_test=True)
+    old = inputs_for(records, cfg, key, original=True)
     records.append(observation(records, old['evaluation'], key, result='passed'))
     contract = records[1]
     contract['oracle'] = 'Every required field is present and nonempty.'
     contract['revision'] += 1
-    result = decision(records, inputs_for(records, key), old)
+    result = decision(records, cfg, inputs_for(records, cfg, key), old)
     assert result['status'] == 'recheck'
     change, = [c for c in result['checks'][0]['changes'] if c['field'] == 'oracle']
     assert change['before'] != change['after']
@@ -114,18 +124,17 @@ def test_changed_oracle_identifies_its_contract_even_with_unchanged_ids():
 
 def test_legacy_proof_stays_global_and_cannot_be_upgraded_after_the_run():
     from test_verification_evaluation import INPUTS
-    records, evaluation, _, key = case(configured=False, with_test=True, expected=('ci:observed',))
+    records, evaluation, cfg, key = case(with_test=True, expected=('ci:observed',))
     legacy = dict(evaluation=evaluation, inputs=INPUTS, input_roles={p: 'input' for p in INPUTS})
     records.append(observation(records, evaluation, key, result='passed'))
-    assert decision(records, legacy)['status'] == 'global_only'
-    result = decision(records, inputs_for(records, key), legacy)
+    assert decision(records, cfg, legacy)['status'] == 'global_only'
+    result = decision(records, cfg, inputs_for(records, cfg, key), legacy)
     assert result['status'] == 'recheck'
     assert 'original_check_inputs_missing' in result['reasons']
 
 
 def test_registered_explanation_returns_bound_data_without_mutating_the_project(tmp_path):
     from specroad.cli.application import execute
-    from specroad.cli.result_schemas import validate_result_document
     from support.linked_authoring import linked_project
     from support.native_plan_authoring import files
     root = tmp_path / 'project'
@@ -139,6 +148,7 @@ def test_registered_explanation_returns_bound_data_without_mutating_the_project(
     validate_result_document('acceptance-read-v1', payload)
     explanation = payload['observation']['explanation']
     assert explanation['counts']['relations'] == 1
+    assert explanation['rows'][0]['formal_review']['proof'] is None
     assert explanation['check_inputs']['checks'][0]['contract_id'] == key['contract_id']
     assert not explanation['approval_granted']
     from specroad.model.canonical import canonical_json_bytes as jcs
