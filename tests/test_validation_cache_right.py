@@ -11,6 +11,7 @@ from support.model import put
 from support.read_only import inventory
 from support.records import record_value
 from support.reference_project import records, write
+from support.relations import aid
 from test_evidence_jobs import _sample
 from test_validation_cache import _baseline, _cached, _phase
 
@@ -84,10 +85,13 @@ def test_recheck_missing_and_reintroduced_target_with_a_new_identity(tmp_path):
     path = project / artifact_path('requirement', requirement['id'], 'SR')
     raw = path.read_bytes()
     path.unlink()
-    assert _check_read(project, cache)[0] != 0
-    other = dict(requirement, id='SR-REQ-' + '9' * 26)
+    missing = _check_read(project, cache)
+    assert missing[0] == 3
+    # Change only the identity. The block still points to the removed requirement.
+    other = dict(requirement, id=aid('requirement', number=1))
+    assert other['id'] != requirement['id']
     alternate = put(project, artifact_path('requirement', other['id'], 'SR'), jcs(other))
-    assert _check_read(project, cache)[0] != 0
+    assert _check_read(project, cache)[0] == missing[0]
     alternate.unlink()
     path.write_bytes(raw)
     assert _check_read(project, cache) == valid
