@@ -46,6 +46,21 @@ def context_fixture(tmp_path,*,large=False):
     return root,request,expected
 
 
+def test_zero_padded_preview_survives_file_selection_and_resume(tmp_path):
+    root, work = tmp_path / 'project', tmp_path / 'work'
+    reqs, _ = data(root, count=1, plans=1)
+    selection = dict(format_version='plan-context-request-v1', requirement_ids=[reqs[0]['id']])
+    request = tmp_path / 'selection.json'
+    request.write_bytes(jcs(selection))
+    first = start(root, work, 'context', ['--input', str(request), '--offset', '0' * 5000 + '1',
+                                         '--limit', '1'])
+    assert first.exit_code == 8 and first.result is None, first.as_dict()
+    actual = payload(finish(work, tmp_path))['data']
+    from specroad.query.plan_context import read_plan_context
+    expected = payload(read_plan_context(root, selection, offset=1, limit=1))
+    assert actual == expected and len(actual['page']['node_ids']) == 1
+
+
 def test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes(tmp_path):
     root=tmp_path/'project';_,pairs=data(root,count=1,plans=1)
     p,e=pairs[0];path='spec/implementation-plans/'+p['id']+'.md'

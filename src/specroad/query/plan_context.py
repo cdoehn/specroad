@@ -87,8 +87,9 @@ def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None,
         identities=[n['id'] for n in payload['context']['nodes']]
         payload['page']=dict(offset=offset,limit=limit,total=len(identities),node_ids=identities[offset:offset+limit])
         yield 'evaluated'
-        _current(source,names,originals)
-        _input_current(input_binding)
+        if step is None:
+            _current(source,names,originals)
+            _input_current(input_binding)
         from ..cli.result_schemas import validate_result_document
         validate_result_document(schema, payload)
         raw=canonical_json_bytes(payload)
@@ -105,6 +106,10 @@ def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None,
                 reference = publish_context(raw, source.boundary, schema=schema, protected=protected)
             _current(source,names,originals)
             _input_current(input_binding)
+            if checkout is not None:
+                # A source can move or appear while the external file is written.
+                # A bound host checkout also needs this guard without --code-root.
+                checkout.verify()
             return CommandResult('plan.context',project=project,details=details,result_ref=reference)
         return CommandResult('plan.context',project=project,details=details,result=payload)
     except SnapshotCaptureError as error:

@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 12
+bestaetigte_positionen: 13
 geplante_positionen: 21
-naechste_position: SR110-05.W
+naechste_position: SR110-05.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -456,7 +456,23 @@ liefern. Alle Vorgängerkanten bleiben auch bei gemeinsamen Zielen erhalten.
 Ohne gebundenen Checkout bleibt die Aktualität unbekannt. Die strukturierte
 Anfrage muss dieselben Optionskombinationen ablehnen wie die CLI.
 
-- [ ] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
+**Abnahme 05.W.** [Entwicklungslauf 20](https://github.com/cdoehn/specroad/actions/runs/49919693672)
+bestätigte `c1bb8439f00f5992e82e9a63c6496858a142cc1c` mit 12.534
+ausgewählten Tests in 20 Paketen, darunter 5.831 Pflichtfälle. Alle vier
+neuen Tests in `test_plan_step_context.py` bestanden.
+
+**Umsetzung 05.R.** Bei Beiträgen über Plangrenzen bleibt auch der
+Originaltext des Plans mit dem Claim erhalten. Weitere Schritte dieses
+Trägers gehören dadurch nicht zur Auswahl. Die Quellprüfung an der
+Ausgabegrenze gilt auch für eine vom Host gebundene Arbeitskopie.
+Kleine native Projekte prüfen folgende Grenzen nach X.8.3 und H.1.1.
+Mehrdeutige Nummern, defekte Verweise und Zyklen dürfen keinen vollständigen
+Kontext ergeben. Änderungen während der Abfrage verhindern die Übergabe.
+Eine leere Vorschau muss die Rückgabe des vollständigen Kontexts über
+`result_ref` zulassen. Der [Bedienablauf](../../../README.md#cmd-plan-context)
+zeigt beide Ausgabepfade. Abnahme durch den eigenen Entwicklungslauf offen.
+
+- [x] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
   Dienste direkt verwenden. Planeintrag, Voraussetzungen, Blocker, betroffene
   Anforderungen im Wortlaut, Entscheidungen, Abnahmekriterien, Codeverweise
   samt Aktualität, offene Reviews, vorhandene Nachweise und Risiken liefern.

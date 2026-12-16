@@ -21,19 +21,15 @@ def context_command(invocation):
     from ..storage.json_syntax import parse_json_object
     from ..security import ProjectBoundary, SafetyViolation
     from ..query._read_errors import read_failure, read_details
+    from ..query._plan_context_inputs import preview_numbers
     from ..query.plan_context import _plan_context_steps
     from ..query.read_work import complete_read_steps
     try:
-        page={}
-        for flag,default in (('--offset',0),('--limit',100)):
-            value=invocation.options.get(flag,str(default))
-            if type(value) is not str or not value.isascii() or not value.isdigit():
-                raise ModelError('plan_context_nonnegative_page_required')
-            page[flag[2:]]=int(value)
+        offset, limit = preview_numbers(invocation.options)
         if '--step' in invocation.options:
             return complete_read_steps(_plan_context_steps(invocation.resolved.project_root, None,
                 step=invocation.options['--step'], plan_id=invocation.options.get('--plan'),
-                services=invocation.restore_services, **page), call=invocation.consumption_call)
+                services=invocation.restore_services, offset=offset, limit=limit), call=invocation.consumption_call)
         path=Path(invocation.options['--input'])
         if not path.is_absolute():path=invocation.resolved.working_directory/path
         boundary=ProjectBoundary(path.parent);raw=boundary.read_bytes(path.name)
@@ -44,7 +40,7 @@ def context_command(invocation):
             request = context_request(request)
             return start(invocation,selection=request)
         return complete_read_steps(_plan_context_steps(invocation.resolved.project_root,request,
-            **page,input_binding=(boundary,path.name,raw)),call=invocation.consumption_call)
+            offset=offset,limit=limit,input_binding=(boundary,path.name,raw)),call=invocation.consumption_call)
     except (ModelError,SafetyViolation,OSError) as error:
         return read_failure('plan.context',error,None,read_details())
 

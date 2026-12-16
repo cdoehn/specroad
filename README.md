@@ -2321,13 +2321,15 @@ one of [`--step`](#opt-step) and [`--input`](#opt-input).
 ```sh
 specroad plan context --project model --step 15.C --code-root . --format json
 specroad plan context --project model --step 15.C --plan "$PLAN_ID" --format json
+specroad plan context --project model --step "$ENTRY_ID" --format json
 ```
 
-Use the stable entry ID from [plan progress](#cmd-plan-progress) for automation.
-An exact display number also works when unique. If several plans use `15.C`,
-set `PLAN_ID` to the owning plan's stable ID and use the second form. A stable
-ID takes precedence over a number. An unknown, ambiguous or mismatched entry
-stops selection with exit 3.
+Use the first form when `15.C` is unique across the project. If several plans
+use that number, set `PLAN_ID` to the owning plan's stable ID. For automation,
+set `ENTRY_ID` to the stable entry ID from [plan progress](#cmd-plan-progress).
+A stable ID takes precedence over a number. An unknown, ambiguous or
+mismatched entry stops selection with exit 3. Resolve missing targets and
+cyclic prerequisites in the model before requesting the context again.
 
 In `plan-step-context-v1`, start with `context.progress` and the prerequisites.
 Check inherited blockers and `open_reviews` before starting work. Look up the
@@ -2335,13 +2337,24 @@ IDs in `groups` in `nodes` to read the original requirements, decisions,
 tasks, risks, code references, tests and evidence. Follow `criteria` to the
 corresponding acceptance and completion fields. Each artifact appears once.
 Follow its `paths` back to the entry to explain each link, skipping an ID
-already visited on the same path. `missing_links` lists empty groups.
-Neither a checked box nor an existing test record grants approval.
+already visited on the same path. A coverage claim can live in another
+plan. Match both `plan_id` and `claim_id` and read its original text in
+`plan_carriers`. Other steps in that file can be outside the selected work.
 
-Use [`--code-root`](#opt-code-root) to check code against a local checkout.
-Without a bound checkout, freshness is `unknown`. Compare `model_sha256` and
-the source hashes before reusing a result. A change to a bound source during
-the read can invalidate the request. Repeat it against a stable snapshot.
+**Interpret gaps and blockers**
+
+| Observation | What to do |
+|---|---|
+| `progress.readiness.contradiction` is true | Inspect `blockers` even if the entry is checked. Neither the checkbox nor Git grants approval. |
+| `missing_links` contains `code_ref` | No code reference was linked to this work. Check the assignments. |
+| `code_references` reports `unknown` | Supply [`--code-root`](#opt-code-root) to check the linked paths against a specific checkout. |
+| A reference is `missing`, `stale` or `relocated` | Inspect the path, reason and possible new position with [code-ref check](#cmd-code-ref-check). The stored reference stays unchanged. |
+| `page.node_ids` is empty | Check `page.total` and the requested offset. Read `context.nodes` for all selected artifacts. |
+
+Compare `model_sha256` and the source hashes before reusing a result. The
+model hash covers the model files. Checking the same model against a changed
+checkout can change `context_sha256`. If the project or a bound file changes
+during the read, discard the attempt and repeat against a stable snapshot.
 
 **Collect a selection from a file**
 
@@ -2351,11 +2364,40 @@ specroad plan context --input selection.json --format json
 
 The file mode returns `plan-context-v1` and supports resumable work with
 [`--work-dir`](#opt-work-dir). Step mode runs synchronously. Both modes use
-`plan.context` for structured requests. [`--offset`](#opt-offset) and
-[`--limit`](#opt-limit) control the additional page preview. They do not
-remove entries from the full context. For results over 262,144 canonical
-bytes, follow `result_ref` to the complete file and check its byte count
-and digest before reading it.
+`plan.context` for structured requests.
+
+**Read the complete result**
+
+[`--offset`](#opt-offset) and [`--limit`](#opt-limit) take nonnegative integers
+(defaults 0 and 100). They control only the additional preview. Even with
+`--limit 0`, results over 262,144 canonical bytes go to a private directory
+under `TMPDIR` or `/tmp`. Choose a writable location outside the project and
+checkout. Keep the referenced file until its consumers have finished.
+
+This Python example reads the envelope directly from your local invocation.
+Use a real project and step. Only follow paths supplied by a trusted process.
+
+```python
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+command = ["specroad", "plan", "context", "--project", "model",
+           "--step", "15.C", "--format", "json"]
+envelope = json.loads(subprocess.check_output(command))
+ref = envelope["result_ref"]
+if ref is None:
+    payload = envelope["result"]
+else:
+    raw = Path(ref["path"]).read_bytes()
+    if len(raw) != ref["size"] or hashlib.sha256(raw).hexdigest() != ref["sha256"]:
+        raise ValueError("The context file has changed")
+    payload = json.loads(raw)
+if payload["format_version"] != "plan-step-context-v1":
+    raise ValueError("Unexpected context format")
+print(payload["context"]["progress"]["readiness"])
+```
 
 **Output formats** · `pretty`, `json`. Default `pretty`.
 
@@ -2366,7 +2408,7 @@ and digest before reading it.
 - Preview · [`--limit`](#opt-limit), [`--offset`](#opt-offset)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms), [`--work-dir`](#opt-work-dir)
 
-Request sources explicitly in the JSON file.
+For `--input`, request sources explicitly in `selection.json`.
 
 ```json
 {

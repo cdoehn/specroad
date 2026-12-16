@@ -46,7 +46,8 @@ def evaluate(control, files, projections, *, prepare=False):
         payload = planning_context(records, configuration, control['selection'],
             [dict(path=p, size=len(raw), sha256=sha256(raw).hexdigest()) for p,raw in sorted(files.items()) if p in control['model_paths']], carriers)
         ids = [row['id'] for row in payload['context']['nodes']]
-        offset, limit = int(options.get('--offset', '0')), int(options.get('--limit', '100'))
+        from ..query._plan_context_inputs import preview_numbers
+        offset, limit = preview_numbers(options)
         payload['page'] = dict(offset=offset, limit=limit, total=len(ids), node_ids=ids[offset:offset+limit])
     else:
         target = control['arguments']['target']
@@ -95,6 +96,7 @@ def close_context(control,files,prepared,state):
     from ..graph.plan_context import finish_context
     payload=finish_context(prepared,state)
     ids=[row['id'] for row in payload['context']['nodes']]
-    offset=int(control['options'].get('--offset','0'));limit=int(control['options'].get('--limit','100'))
+    from ..query._plan_context_inputs import preview_numbers
+    offset, limit = preview_numbers(control['options'])
     payload['page']=dict(offset=offset,limit=limit,total=len(ids),node_ids=ids[offset:offset+limit])
     return document(control,files,payload)

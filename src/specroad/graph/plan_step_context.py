@@ -106,7 +106,10 @@ def step_context(records, step, plan_id, sources, carriers, observe):
 
     by_id = {r.identity.id: r for r in records}
     nodes, code, criteria, requirements = [], [], [], []
-    included_plans = set()
+    # A claim is local to its declaring plan, which need not own any
+    # selected entry. Include that original without traversing its other work.
+    included_plans = {edge['plan_id'] for edges in incoming.values() for edge in edges
+                      if edge['type'] == 'contribution'}
     for identity in sorted(incoming):
         value, record = index[identity], by_id[identity]
         kind = value['artifact_type']
@@ -126,7 +129,8 @@ def step_context(records, step, plan_id, sources, carriers, observe):
             carrier_sha256=getattr(record, 'carrier_sha256', None),
             paths=sorted(incoming[identity], key=lambda edge: (
                 edge['source_id'], edge['type'], edge.get('relation_id') or '',
-                edge.get('claim_id', ''), edge.get('pointer', ''), edge['direction']))))
+                edge.get('plan_id', ''), edge.get('claim_id', ''),
+                edge.get('pointer', ''), edge['direction']))))
 
     def ids(kind):
         return [row['id'] for row in nodes if row['artifact_type'] == kind]

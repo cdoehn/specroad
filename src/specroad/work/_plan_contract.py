@@ -75,9 +75,9 @@ def checked(current):
         and set(control['model_paths']) <= set(paths), 'plan_work_model_inventory_invalid')
     if value['command_id'] == 'plan.context':
         from ..graph._plan_context_request import context_request
-        from ..query._plan_context_inputs import _page
+        from ..query._plan_context_inputs import preview_numbers
         context_request(control['selection'])
-        _page(int(control['options'].get('--offset','0')),int(control['options'].get('--limit','100')))
+        preview_numbers(control['options'])
     else:
         require(control['selection'] is None, 'plan_work_selection_changed')
     tasks, done = current.entries('tasks'), current.entries('completed')

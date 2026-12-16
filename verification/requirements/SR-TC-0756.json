@@ -36,7 +36,8 @@
   "steps": [
     "Read the complete bound planning context and compare independent membership/original-byte oracles before and after pagination, retained snapshot work and actual native file delivery.",
     "Check command descriptions against actual request and result contracts. File selection supports resumable Work under X.8.2. Step selection is synchronous under X.8.3.",
-    "SR110-05.W compares both selectors and distinct routes to a shared requirement, inherited blockers, linked criteria, evidence, reviews and freshness with and without a separate checkout."
+    "SR110-05.W compares both selectors and distinct routes to a shared requirement, inherited blockers, linked criteria, evidence, reviews and freshness with and without a separate checkout.",
+    "SR110-05.R checks qualified selection, blockers, claim originals, missing and cyclic targets, live code observations, preview values across resume, protected output and changes during evaluation and delivery."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0756",
@@ -71,9 +72,22 @@
     "tests/test_plan_context_right.py::test_snapshot_capture_change_is_detected_before_graph_evaluation",
     "tests/test_plan_context_right.py::test_variant_exclusion_retains_boundary_relation_and_original_binding",
     "tests/test_plan_context_right.py::test_whitespace_only_original_change_rebinds_context_despite_equal_semantics",
+    "tests/test_plan_resource_work_right.py::test_zero_padded_preview_survives_file_selection_and_resume",
     "tests/test_plan_step_context.py::test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes",
     "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
     "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
-    "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts"
+    "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts",
+    "tests/test_plan_step_context_right.py::test_cross_plan_claims_keep_declaring_carriers_without_sibling_work",
+    "tests/test_plan_step_context_right.py::test_cycle_in_other_plan_cannot_be_hidden_by_empty_preview",
+    "tests/test_plan_step_context_right.py::test_missing_declared_subject_prevents_a_partial_step_result",
+    "tests/test_plan_step_context_right.py::test_preview_is_separate_from_missing_groups_and_the_full_hash",
+    "tests/test_plan_step_context_right.py::test_repeated_number_requires_qualification_and_never_grants_approval",
+    "tests/test_plan_step_context_right.py::test_stored_checkmark_does_not_remove_a_blocker",
+    "tests/test_plan_step_context_sources.py::test_file_status_and_relocation_never_read_a_fallback_or_rewrite_sources",
+    "tests/test_plan_step_context_sources.py::test_invalid_code_record_and_link_escape_are_errors_not_freshness_states",
+    "tests/test_plan_step_context_sources.py::test_large_step_is_complete_and_external_even_when_preview_is_empty",
+    "tests/test_plan_step_context_sources.py::test_missing_code_appearing_during_publication_invalidates_host_binding",
+    "tests/test_plan_step_context_sources.py::test_private_result_directory_cannot_overlap_the_checkout",
+    "tests/test_plan_step_context_sources.py::test_same_size_model_edit_after_evaluation_rejects_the_step"
   ]
 }

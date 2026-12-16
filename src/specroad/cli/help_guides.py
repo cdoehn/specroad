@@ -104,8 +104,13 @@ NOTES = {
                       "Partial contributions, alternatives and stale evidence have distinct meanings.",),
     "plan.context": ('Select one entry with --step or a JSON selection with --input. '
                      'Qualify a repeated display number with --plan. Use --code-root for source checks. '
-                     'Without a bound checkout, code state is unknown. A stored checkmark grants no approval. '
-                     'Follow result_ref for a large complete result. Only --input supports resumable Work.',
+                     'Only --input supports resumable Work.',
+                     'Inspect progress.readiness.blockers even for a checked step. A checkmark grants no approval. '
+                     'missing_links lists empty groups. A linked file is unknown without a bound checkout. '
+                     'A missing file was checked and could not be found.',
+                     'Offset and limit affect only page.node_ids. Above 262144 canonical bytes, read the full '
+                     'JSON file at result_ref.path after checking its size and SHA-256. Keep TMPDIR outside '
+                     'the project and checkout. Retry against stable inputs after a source conflict.',
                      'The JSON input identifies the required sources, for example '
                      '{"format_version":"plan-context-request-v1","requirement_ids":["REQ_ID"]}. '
                      'Substitute a real requirement identity.',),
@@ -174,7 +179,9 @@ EXAMPLES = {
                  "specroad validate --project model --code-root checkout --strict --format json"),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
-    "plan.context": ("specroad plan context --project model --step 15.C --code-root . --format json",),
+    "plan.context": ("specroad plan context --project model --step 15.C --code-root . --format json",
+                     "specroad plan context --project model --step SR-PENTRY-00000000000000000000000002 --format json",
+                     "specroad plan context --project model --step 15.C --plan SR-IPLAN-00000000000000000000000001 --format json"),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",
                       "specroad plan progress SR-PENTRY-00000000000000000000000002 --format json"),
     "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),
