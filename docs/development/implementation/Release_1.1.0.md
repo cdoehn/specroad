@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 9
+bestaetigte_positionen: 10
 geplante_positionen: 21
-naechste_position: SR110-04.W
+naechste_position: SR110-04.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -365,7 +365,11 @@ oder Quellbaum. Bei unbrauchbarem Cache wird die fachliche Prüfung
 vollständig neu berechnet. Die Betriebsdiagnose zeigt
 Treffer, Neuberechnungen und Rückfallgründe getrennt vom Fachbericht.
 
-- [ ] **SR110-04.W** · Den vollständigen Rechenweg als unabhängige
+**Abnahme 04.W.** Nach der [Korrektur des Anforderungsschemas](../archive/history/2026-12-16-SR110-04.W.md)
+bestand die vollständige Entwicklungsauswahl auf `8bcab057`.
+Die Prüfung der Abhängigkeiten in 04.R und der Vergleich in 04.C folgen.
+
+- [x] **SR110-04.W** · Den vollständigen Rechenweg als unabhängige
   Vergleichsreferenz in der Testunterstützung sichern. Die reguläre CLI
   verwendet einen Prüfkern mit optionaler Wiederverwendung. Zuerst bei
   lokalen Artefaktprüfungen, Kontextprojektionen und Nachweisprüfungen die

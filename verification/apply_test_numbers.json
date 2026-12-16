@@ -32701,6 +32701,17 @@
     "tests/test_validation_cache.py::test_reuse_evidence_only_for_the_exact_record_and_subject_inputs",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
     "tests/test_validation_cache.py::test_cache_effects_require_explicit_selection_in_both_entry_points",
-    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode"
+    "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode",
+    "tests/test_validation_cache_right.py::test_recheck_external_file_after_checkout_switch_and_same_stat_edit",
+    "tests/test_validation_cache_right.py::test_recheck_missing_and_reintroduced_target_with_a_new_identity",
+    "tests/test_validation_cache_right.py::test_reader_during_receipt_replacement_rejects_mixed_generations",
+    "tests/test_validation_cache_right.py::test_cache_budget_includes_the_receipt_and_does_not_replace_a_good_entry",
+    "tests/test_validation_cache_right.py::test_retarget_between_existing_endpoints_rechecks_both_neighborhoods",
+    "tests/test_validation_cache_right.py::test_same_configuration_id_with_changed_selection_invalidates_all_units",
+    "tests/test_validation_cache_right.py::test_new_conflict_in_previously_valid_evidence_pair_cannot_use_old_checks",
+    "tests/test_validation_cache_right.py::test_new_build_and_unknown_host_provider_require_fresh_checks",
+    "tests/test_validation_cache_right.py::test_preflight_observes_new_lock_and_preserves_existing_snapshot",
+    "tests/test_validation_cache_right.py::test_protected_root_replacement_and_unsafe_receipt_block_publication",
+    "tests/test_validation_cache_right.py::test_receipt_loss_or_incompatible_snapshot_never_enrolls_cache_bytes"
   ]
 }

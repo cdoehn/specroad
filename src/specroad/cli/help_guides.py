@@ -132,7 +132,9 @@ NOTES = {
                  "Use --cache read-write --cache-dir ../validation-cache to populate an external cache and "
                  "a private digest in the user state directory. Use --cache read with the same directory to reuse it "
                  "without writing. Keep both directories private and outside the project and source checkout. "
-                 "Missing or untrusted data triggers fresh checks. Inspect summary.validation_cache in JSON.",
+                 "Changes to incoming or outgoing references invalidate affected entries. "
+                 "Locks, external files and authorization are checked again. "
+                 "Missing, untrusted or over-budget data triggers fresh checks. Inspect summary.validation_cache in JSON.",
                  "Try --jobs 4 for large projects. From 512 native JSON artifacts, workers can check JSON, "
                  "profile fields, schemas, relation fields, languages and Markdown text blocks. "
                  "They also prepare file and canonical hashes, manifest entries and review contexts. "

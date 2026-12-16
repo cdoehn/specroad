@@ -201,17 +201,25 @@ def _inspect_groups(model, documents, values, workers, endpoints):
 
 def reuse_documents(model, values, jobs, session):
     """Match only local facts. Rediscover current endpoints in both directions."""
-    from ..model.errors import ModelError
-    endpoints = _endpoints(values)
+    from ._cache_inputs import neighborhoods
+    try:
+        dependencies = neighborhoods(model.documents, values)
+        if dependencies is None:
+            return None
+        endpoints = _endpoints(values)
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError):
+        # Unknown or ill-formed references belong to the native diagnostic path.
+        return None
+    session.dependencies = dependencies
     count = sum(value['id'] in endpoints for value in values.values())
     hits, missing = [], []
     for doc in model.documents:
-        row = session.rows.get(doc.path)
+        item = session.rows.get(doc.path)
         match = None
-        if row is not None:
+        if type(item) is list and len(item) == 2 and item[0] == dependencies[doc.path]:
             try:
-                match = _confirm(model, (doc,), values, endpoints, [row])
-            except (TypeError, KeyError, ValueError, IndexError):
+                match = _confirm(model, (doc,), values, endpoints, [item[1]])
+            except (TypeError, KeyError, ValueError, IndexError, RecursionError):
                 pass
         if match:
             hits.extend(match)
@@ -232,7 +240,7 @@ def reuse_documents(model, values, jobs, session):
                 if group is None:
                     return None
                 fresh.extend(group)
-    except (ModelError, ValueError, KeyError, IndexError, TypeError, RecursionError, MemoryError):
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError):
         # The speculative local pass cannot decide which error the CLI reports.
         return None
     if fresh is None:
@@ -241,4 +249,5 @@ def reuse_documents(model, values, jobs, session):
     context_hits = sum(row.context is not None for row in hits)
     session.end('contexts', count, context_hits, reason if context_hits < count else None)
     session.end('artifacts', len(values), len(hits), reason)
-    return hits + fresh
+    by_path = {row.path: row for row in hits + fresh}
+    return [by_path[doc.path] for doc in model.documents]

@@ -1449,9 +1449,15 @@ specroad validate --strict --cache read --cache-dir ../validation-cache --format
 specroad validate --strict --cache off --format json
 ```
 
-SpecRoad still determines the requested scope, reads the current files, checks reference targets and conflicting evidence runs, and makes a fresh validation decision. Unchanged artifacts can reuse local checks and review contexts. A local evidence check also depends on the exact subjects it used. A changed record or dependency can cause a miss even when the file size and timestamp match. You can combine this with `--jobs`, explicit IDs or a valid changed-only selection. Use the same selection when comparing reports. Partial bundles bypass persistent reuse.
+SpecRoad still determines the requested scope, reads the current files, checks reference targets and conflicting evidence runs, and makes a fresh validation decision. Unchanged artifacts can reuse local checks and review contexts. A local evidence check also depends on the exact subjects it used. A changed record or dependency can cause a miss even when the file size and timestamp match.
+
+For example, moving a reference from one requirement to another invalidates local checks for the edited source and both affected targets. This also applies when other references still point to both targets. Changing an inherited configuration, a profile, the selected code checkout, the tool build or the snapshot format can invalidate the whole snapshot. SpecRoad checks locks, external sources and authorization again, including on a warm run. If a custom host service has no supported binding, validation runs without persistent reuse.
+
+You can combine caching with `--jobs`, explicit IDs or a valid changed-only selection. Use the same selection when comparing reports. Partial bundles bypass persistent reuse.
 
 Only the explicit write mode produces external files. Treat `specroad-validation-v1.json` as private project data. On supported POSIX systems use a directory owned by your account with mode `0700` and no symlinks. The writer also records a digest keyed by the absolute cache path under `$XDG_STATE_HOME/specroad-validation-v1/` (default `$HOME/.local/state/specroad-validation-v1/`). Protect this independent directory and keep it outside the cache and both source trees. Never import trust files from another workspace. To discard cached work, remove the snapshot. Concurrent writers can cause a miss, so use a separate directory for each writer.
+
+The snapshot and its 32-byte receipt share one size limit. The limit is the smallest of the profile's cache allowance (32 MiB for `constrained` or 128 MiB for `standard`), one eighth of the memory budget and the scratch budget. A snapshot above that limit is skipped. A write that would exceed it leaves the previous snapshot in place.
 
 With an explicit mode, inspect `summary.validation_cache` in JSON. `status` describes availability, `published` confirms a successful write and `phases` reports work counts, hits, recomputations and fallback reasons for instrumented phases. A loaded snapshot may have zero hits. Missing, incompatible, untrusted or oversized data triggers fresh checks. If publication fails, check directory ownership, permissions, overlap and the resource profile. The validation result and exit code still describe the requested checks.
 

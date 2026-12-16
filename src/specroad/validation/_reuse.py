@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from dataclasses import replace
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import sys
 import unicodedata
@@ -11,12 +12,24 @@ import unicodedata
 from ._cache_store import Store, CacheMiss
 
 _CURRENT = ContextVar('specroad_validation_reuse', default=None)
-_FORMAT = 'validation-units-v1'
-_OPTIONAL = (OSError, ValueError, TypeError, OverflowError, RecursionError, MemoryError)
+_FORMAT = 'validation-units-v2'
+_SHA = re.compile('[0-9a-f]{64}')
+_OPTIONAL = (OSError, ValueError, TypeError, OverflowError, RuntimeError, MemoryError)
 
 
 def _encode(value):
     return json.dumps(value, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode()
+
+
+def _unique(items):
+    values = dict(items)
+    if len(values) != len(items):
+        raise CacheMiss('incompatible')
+    return values
+
+
+def _invalid_constant(_):
+    raise CacheMiss('incompatible')
 
 
 def _snapshot(data, limit):
@@ -60,13 +73,16 @@ def _store(invocation):
         raise CacheMiss('partial')
     if '--cache-dir' not in flags:
         raise CacheMiss('no_directory')
+    if invocation.migration_gates or invocation.publication_authority is not None:
+        raise CacheMiss('host_provider')
     protected = [invocation.resolved.project_root]
     for name, service in vars(invocation.restore_services).items():
         if service is None:
             continue
-        if name != 'code_source' or type(service) is not ProjectCodeSource:
+        if (name != 'code_source' or type(service) is not ProjectCodeSource or
+                service.checkout is None or '--code-root' not in flags):
             raise CacheMiss('host_provider')
-        protected.append(service.root)
+        protected.append(service.checkout.boundary.root)
     policy = resolve_resource_policy({k: flags[k] for k in RESOURCE_OPTIONS if k in flags})
     limits = policy['effective_budgets']
     limit = min(limits['persistent_cache_read']['value'], limits['memory']['value'] // 8,
@@ -78,11 +94,12 @@ def _store(invocation):
 class Session:
     def __init__(self, invocation):
         self.mode = invocation.options.get('--cache', 'off')
-        self.configuration = invocation.options.get('--configuration')
+        self.policy = dict(invocation.resolved.values)
         self.status = 'off'
         self.store = None
         self.events = []
         self.rows = {}
+        self.dependencies = {}
         self.evidence = set()
         self.pending = {}
         self.completed = set()
@@ -95,28 +112,34 @@ class Session:
             except _OPTIONAL:
                 self.status = 'unavailable'
 
-    def load(self, model):
+    def load(self, model, inventory):
         if self.store is None:
             return False
-        if model is None or model.legacy_manifest is not None:
+        if inventory is None or model is None or model.legacy_manifest is not None:
             self.status = 'unsupported_scope'
             return False
         registry = model.language_registry
         try:
-            self.binding = digest([_FORMAT, _tool(), self.configuration,
-                sha256(model.configuration_bytes).hexdigest(),
-                sha256(model.profile.canonical_bytes).hexdigest(),
+            # Bind profile composition, schema, plans, language packs and
+            # every configuration layer, including inherited selections.
+            configurations = [(path, sha256(record.source_bytes).hexdigest())
+                              for path, record in inventory.by_path.items()
+                              if record.identity.artifact_type == 'configuration']
+            self.binding = digest([_FORMAT, _tool(), self.policy, self.store.sources,
+                model.resources_sha256, configurations, sha256(model.profile.canonical_bytes).hexdigest(),
                 None if registry is None else sha256(registry.source_bytes).hexdigest()])
         except (CacheMiss, *_OPTIONAL):
             self.status = 'unknown_build'
             return False
         try:
             # Authenticate the complete bounded byte stream before decoding it.
-            data = json.loads(self.store.load())
-            if (not isinstance(data, dict) or set(data) != {'binding', 'rows', 'evidence'}
-                    or data['binding'] != self.binding or type(data['rows']) is not dict
-                    or type(data['evidence']) is not list
-                    or not all(type(key) is str for key in data['evidence'])):
+            data = json.loads(self.store.load(), object_pairs_hook=_unique,
+                              parse_constant=_invalid_constant)
+            if (type(data) is not dict or set(data) != {'format', 'binding', 'rows', 'evidence'}
+                    or data['format'] != _FORMAT or data['binding'] != self.binding
+                    or type(data['rows']) is not dict or type(data['evidence']) is not list
+                    or not all(type(key) is str and _SHA.fullmatch(key) for key in data['evidence'])
+                    or data['evidence'] != sorted(set(data['evidence']))):
                 raise CacheMiss('incompatible')
             self.evidence = set(data['evidence'])
             self.rows = data['rows']
@@ -151,7 +174,8 @@ class Session:
         if (self.mode == 'read-write' and self.store is not None and self.pending
                 and result.complete and result.status.value == 'success'):
             try:
-                data = {'binding': self.binding, 'rows': self.pending,
+                data = {'format': _FORMAT, 'binding': self.binding,
+                        'rows': {p: [self.dependencies[p], row] for p, row in self.pending.items()},
                         'evidence': sorted(self.completed)}
                 self.store.save(_snapshot(data, self.store.limit))
                 self.published = True

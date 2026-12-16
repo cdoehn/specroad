@@ -79,11 +79,15 @@ def _read(directory, name, limit):
         return raw
 
 
-def _publish(directory, name, data):
+def _check_destination(directory, name):
     try:
         _private_file(os.stat(name, dir_fd=directory, follow_symlinks=False))
     except FileNotFoundError:
         pass
+
+
+def _publish(directory, name, data):
+    _check_destination(directory, name)
     temporary = '.specroad-' + secrets.token_hex(16)
     fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
                  0o600, dir_fd=directory)
@@ -101,6 +105,21 @@ def _publish(directory, name, data):
             pass
 
 
+def _destination(path):
+    # Reject ambiguous paths before collapsing '..' across a symlink.
+    absolute = Path(os.path.abspath(path))
+    if absolute != Path(path).resolve():
+        raise CacheMiss('unsafe_parent')
+    return absolute
+
+
+def _identity(resolved):
+    info = resolved.stat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise CacheMiss('source_changed')
+    return sha256(os.fsencode(resolved)).hexdigest(), info.st_dev, info.st_ino
+
+
 class Store:
     def __init__(self, path, protected, limit):
         if os.name != 'posix' or not hasattr(os, 'O_NOFOLLOW'):
@@ -108,20 +127,35 @@ class Store:
         home = os.environ.get('XDG_STATE_HOME') or str(Path.home() / '.local/state')
         if not Path(home).is_absolute():
             raise CacheMiss('state_unavailable')
-        self.root = Path(os.path.abspath(path))
-        self.state = Path(os.path.abspath(home)) / 'specroad-validation-v1'
+        self.root = _destination(path)
+        self.state = _destination(Path(home) / 'specroad-validation-v1')
         self.stamp = sha256(os.fsencode(self.root)).hexdigest() + '.sha256'
         self.limit = limit - 32
         if self.limit <= 0:
             raise CacheMiss('read_budget')
         _separate(self.root, self.state)
-        for directory in (self.root, self.state):
-            for source in protected:
-                _separate(directory, Path(source).resolve(strict=True))
+        self.protected = tuple(Path(source) for source in protected)
+        self.sources = self._sources()
+
+    def _sources(self):
+        identities = []
+        for source in self.protected:
+            current = source.resolve(strict=True)
+            _separate(self.root, current)
+            _separate(self.state, current)
+            identities.append(_identity(current))
+        return identities
+
+    def _verify_sources(self):
+        if self._sources() != self.sources:
+            raise CacheMiss('source_changed')
 
     def load(self):
+        self._verify_sources()
         with _directory(self.state, False) as state:
             expected = _read(state, self.stamp, 32)
+            if len(expected) != 32:
+                raise CacheMiss('untrusted')
         with _directory(self.root, False) as root:
             data = _read(root, _NAME, self.limit)
         if sha256(data).digest() != expected:
@@ -131,8 +165,11 @@ class Store:
     def save(self, data):
         if len(data) > self.limit:
             raise CacheMiss('write_budget')
+        self._verify_sources()
         with ExitStack() as stack:
             root = stack.enter_context(_directory(self.root, True))
             state = stack.enter_context(_directory(self.state, True))
+            self._verify_sources()
+            _check_destination(state, self.stamp)
             _publish(root, _NAME, data)
             _publish(state, self.stamp, sha256(data).digest())

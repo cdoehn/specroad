@@ -10,8 +10,9 @@ def _keys(active, inputs, ids):
     bindings = {}
     for key, doc in inputs.documents.items():
         row = active.reuse.pending.get(doc.path)
-        if (row is None or row.identity != key or
-                active.by_path[doc.path].source_bytes != doc.content):
+        source = active.by_path.get(doc.path)
+        if (row is None or row.identity != key or source is None or
+                source.source_bytes != doc.content):
             return None
         bindings[key] = (doc.path, row.checksum)
     order = {key: i for i, key in enumerate(state)}
@@ -20,7 +21,8 @@ def _keys(active, inputs, ids):
         for key in ids:
             refs = {item['artifact_id'] for item in state[key]['subjects']}
             ordered = sorted(refs, key=order.__getitem__)
-            keys[key] = digest([bindings[key], [bindings[ref] for ref in ordered]])
+            keys[key] = digest([active.reuse.binding, bindings[key],
+                                [bindings[ref] for ref in ordered]])
     except (TypeError, KeyError):
         return None  # preserve ordered diagnostics for unbound or malformed subjects
     return keys

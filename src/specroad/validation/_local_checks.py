@@ -22,7 +22,7 @@ def local_checks(jobs, model):
         with inventory(model, jobs) as active:
             from ._reuse import current
             session = current()
-            reuse = session if session is not None and session.load(model) else None
+            reuse = session if session is not None and session.load(model, active) else None
             if active is not None and (jobs > 1 or reuse is not None):
                 if jobs > 1 and len(model.plan_sources) > 1:
                     from ._plan_jobs import prepare_plans

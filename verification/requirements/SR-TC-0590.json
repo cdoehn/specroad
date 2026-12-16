@@ -97,7 +97,8 @@
     "R: reject excessive cache depth/structure before strict decoding; check native short-read accounting and the selected 160 KiB adapter allocation window, faults, observed file races, descriptor cleanup, no write attempts and unchanged critical input inventory.",
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
     "20.f.R: cache poisoning/loss and same-size same-mtime original changes must use independently current native results in fresh processes.",
-    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy."
+    "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
+    "SR110-04.R Reject torn pairs, malformed or incompatible envelopes, unsafe files and over-budget snapshots."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0590",
@@ -233,6 +234,11 @@
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[json]",
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[link]",
     "tests/test_relation_cache_work.py::test_unusable_optional_entry_is_ignored_without_repair[oversized]",
-    "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision"
+    "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
+    "tests/test_validation_cache_right.py::test_cache_budget_includes_the_receipt_and_does_not_replace_a_good_entry",
+    "tests/test_validation_cache_right.py::test_new_build_and_unknown_host_provider_require_fresh_checks",
+    "tests/test_validation_cache_right.py::test_protected_root_replacement_and_unsafe_receipt_block_publication",
+    "tests/test_validation_cache_right.py::test_reader_during_receipt_replacement_rejects_mixed_generations",
+    "tests/test_validation_cache_right.py::test_receipt_loss_or_incompatible_snapshot_never_enrolls_cache_bytes"
   ]
 }

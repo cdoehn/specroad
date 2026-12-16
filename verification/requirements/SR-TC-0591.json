@@ -97,7 +97,8 @@
     "R: reject excessive cache depth/structure before strict decoding; check native short-read accounting and the selected 160 KiB adapter allocation window, faults, observed file races, descriptor cleanup, no write attempts and unchanged critical input inventory.",
     "20.f: real new module/PYZ processes retain exact complete six-reader results; separately exercise actual optional content-bound relation cache hits/off and independent fresh scans; operational metrics stay separate.",
     "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
-    "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations."
+    "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations.",
+    "SR110-04.R Check the exact byte limit including the receipt, interrupted publication, protected trees, active locks and read-only state preservation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -195,6 +196,12 @@
     "tests/test_validation_cache.py::test_cache_request_schema_matches_binding_for_each_mode",
     "tests/test_validation_cache.py::test_persistent_reuse_preserves_full_report_and_rereads_same_size_edits",
     "tests/test_validation_cache.py::test_untrusted_or_overlapping_storage_never_changes_the_decision",
+    "tests/test_validation_cache_right.py::test_cache_budget_includes_the_receipt_and_does_not_replace_a_good_entry",
+    "tests/test_validation_cache_right.py::test_preflight_observes_new_lock_and_preserves_existing_snapshot",
+    "tests/test_validation_cache_right.py::test_protected_root_replacement_and_unsafe_receipt_block_publication",
+    "tests/test_validation_cache_right.py::test_reader_during_receipt_replacement_rejects_mixed_generations",
+    "tests/test_validation_cache_right.py::test_receipt_loss_or_incompatible_snapshot_never_enrolls_cache_bytes",
+    "tests/test_validation_cache_right.py::test_recheck_external_file_after_checkout_switch_and_same_stat_edit",
     "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
     "tests/test_validation_indexes.py::test_relation_metadata_matches_owned_json_after_mutation",
     "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[empty]",
