@@ -46,7 +46,6 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     hash is an explicit declaration, not proof of available product inputs.
     """
     from ..changes.target_model import TargetModel
-    from ..changes._evidence_runs import RecordedRuns
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
@@ -56,23 +55,7 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     required = coverage.data
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     selected = None if evaluation is None else evaluation.data
-    evidence = []
-    for document in model.documents:
-        if parse_json_object(document.content)['artifact_type'] == 'evidence':
-            record = RecordArtifact(document.content, expected_type='evidence', path=document.path)
-            value = record.data
-            run = value['run_context']
-            if run is not None:
-                namespace, separator, local = run['run_id'].partition(':')
-                if (not separator or not namespace.strip() or not local.strip()
-                        or run['run_id'] != run['run_id'].strip()):
-                    raise VerificationEvaluationError('namespaced_evidence_run_id_required',
-                        path=document.path, pointer='/run_context/run_id')
-            evidence.append((record, value))
-    evidence.sort(key=lambda pair: pair[1]['id'].encode('utf-8'))
-    history = RecordedRuns({value['id']: value for _, value in evidence})
-    for _, value in evidence:
-        history.check(value)
+    evidence = _evidence_records(model)
     inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
                   'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
     checks, used = [], set()
@@ -112,3 +95,25 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     result = object.__new__(VerificationRunSelection)
     object.__setattr__(result, '_encoded', canonical_json_bytes(report))
     return result
+
+
+def _evidence_records(model):
+    from ..changes._evidence_runs import RecordedRuns
+    evidence = []
+    for document in model.documents:
+        if parse_json_object(document.content)['artifact_type'] == 'evidence':
+            record = RecordArtifact(document.content, expected_type='evidence', path=document.path)
+            value = record.data
+            run = value['run_context']
+            if run is not None:
+                namespace, separator, local = run['run_id'].partition(':')
+                if (not separator or not namespace.strip() or not local.strip()
+                        or run['run_id'] != run['run_id'].strip()):
+                    raise VerificationEvaluationError('namespaced_evidence_run_id_required',
+                        path=document.path, pointer='/run_context/run_id')
+            evidence.append((record, value))
+    evidence.sort(key=lambda pair: pair[1]['id'].encode('utf-8'))
+    history = RecordedRuns({value['id']: value for _, value in evidence})
+    for _, value in evidence:
+        history.check(value)
+    return evidence

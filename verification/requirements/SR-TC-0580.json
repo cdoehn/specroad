@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
+  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
   "steps": [
     "Run explicitly requested children synchronously with exact binary input/output and actual nonzero or signal status; observe completed child ownership through native waitpid.",
     "Exercise literal arguments, explicit environment, closed implicit stdin and closed unrelated descriptors. Reject malformed contracts before launch and preserve actual native launch failure without retry.",

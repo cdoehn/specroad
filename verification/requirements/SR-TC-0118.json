@@ -86,7 +86,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
+  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
   "steps": [
     "Load valid per-type drafts, reject invalid field values, and compare original data and relevant status axes.",
     "Check stored non-draft field gates and malformed statuses without inferring approval or evidence outcomes."

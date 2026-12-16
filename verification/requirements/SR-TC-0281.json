@@ -91,12 +91,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
+  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
   "steps": [
     "Observe independently expected machine-readable policy/status/repair values from actual profile composition and supplied model bytes; verify invalid policy rejection, immutable input and no write attempts.",
     "Compare legacy and enriched policy diagnostics; exercise structural/negative error floors and owned input boundaries; inspect actual native confirmation, unchanged proposed Requirement bytes and receipt replay.",
     "Re-execute unchanged W/R behavioral oracles after extracting pure status row projection; retain public query behavior, error contracts, policy binding and absence of writes.",
-    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
+    "SR110-02.W compares the formal review and the original measured check inputs, preserves failed runs and rejects incomplete or changed bindings."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0281",
@@ -152,6 +153,13 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_explanation.py::test_changed_or_unavailable_external_bytes_and_run_choice_block_transfer",
+    "tests/test_relation_explanation.py::test_changed_oracle_identifies_its_contract_even_with_unchanged_ids",
+    "tests/test_relation_explanation.py::test_explanation_uses_selected_record_and_never_promotes_an_obsolete_decision",
+    "tests/test_relation_explanation.py::test_legacy_proof_stays_global_and_cannot_be_upgraded_after_the_run",
+    "tests/test_relation_explanation.py::test_legacy_state_exclusion_is_distinct_from_a_failed_run",
+    "tests/test_relation_explanation.py::test_only_originally_bound_inputs_can_explain_equivalent_runs",
+    "tests/test_relation_explanation.py::test_registered_explanation_returns_bound_data_without_mutating_the_project",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[source]",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[target]",
     "tests/test_relation_status_policy.py::test_audit_only_revision_difference_is_displayed_without_repair",

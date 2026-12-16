@@ -32433,6 +32433,13 @@
     "tests/test_development_gate.py::test_long_jobs_spread_across_hosts_before_filling_worker_queues",
     "tests/test_development_gate.py::test_timing_merge_only_credits_latest_attempts_inside_the_assigned_job",
     "tests/test_development_gate.py::test_development_matrix_rechecks_required_union_and_rejects_mixed_receipts",
-    "tests/test_development_gate.py::test_new_test_estimates_use_siblings_without_changing_the_frozen_filter"
+    "tests/test_development_gate.py::test_new_test_estimates_use_siblings_without_changing_the_frozen_filter",
+    "tests/test_relation_explanation.py::test_explanation_uses_selected_record_and_never_promotes_an_obsolete_decision",
+    "tests/test_relation_explanation.py::test_legacy_state_exclusion_is_distinct_from_a_failed_run",
+    "tests/test_relation_explanation.py::test_only_originally_bound_inputs_can_explain_equivalent_runs",
+    "tests/test_relation_explanation.py::test_changed_or_unavailable_external_bytes_and_run_choice_block_transfer",
+    "tests/test_relation_explanation.py::test_changed_oracle_identifies_its_contract_even_with_unchanged_ids",
+    "tests/test_relation_explanation.py::test_legacy_proof_stays_global_and_cannot_be_upgraded_after_the_run",
+    "tests/test_relation_explanation.py::test_registered_explanation_returns_bound_data_without_mutating_the_project"
   ]
 }

@@ -93,15 +93,23 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
+  "specification_sha256": "e501b03d0a50fb754f4338ace2cd0ae1e42b9e4b26fabbbbc26637c1a55780fc",
   "steps": [
     "Project the Appendix L subject fields and calculate the RFC 8785 SHA-256.",
     "Compare recorded subject identity/context and exact configuration; grant independence only from the matching, context-current explicit contract and recorded check/test.",
-    "Observe freshness independently of Evidence result, product/run selection and release readiness."
+    "Observe freshness independently of Evidence result, product/run selection and release readiness.",
+    "SR110-02.W compares the formal review and the original measured check inputs, preserves failed runs and rejects incomplete or changed bindings."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0137",
   "test_ids": [
+    "tests/test_relation_explanation.py::test_changed_or_unavailable_external_bytes_and_run_choice_block_transfer",
+    "tests/test_relation_explanation.py::test_changed_oracle_identifies_its_contract_even_with_unchanged_ids",
+    "tests/test_relation_explanation.py::test_explanation_uses_selected_record_and_never_promotes_an_obsolete_decision",
+    "tests/test_relation_explanation.py::test_legacy_proof_stays_global_and_cannot_be_upgraded_after_the_run",
+    "tests/test_relation_explanation.py::test_legacy_state_exclusion_is_distinct_from_a_failed_run",
+    "tests/test_relation_explanation.py::test_only_originally_bound_inputs_can_explain_equivalent_runs",
+    "tests/test_relation_explanation.py::test_registered_explanation_returns_bound_data_without_mutating_the_project",
     "tests/test_verification_context.py::test_assessment_requires_owned_context_and_evidence_values",
     "tests/test_verification_context.py::test_audit_lifecycle_tags_and_relations_do_not_stale_subject_evidence[changes0-requirement]",
     "tests/test_verification_context.py::test_audit_lifecycle_tags_and_relations_do_not_stale_subject_evidence[changes0-test]",

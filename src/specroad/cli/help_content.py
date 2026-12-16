@@ -109,7 +109,7 @@ PURPOSE = {
     "relation.add": "Create a typed link from the source artifact to the selected target.",
     "relation.remove": "Remove the named link after checking its expected content.",
     "relation.review": "Record the review of a relation using the supplied evidence.",
-    "relation.status": "Show the current state and review bindings of relations.",
+    "relation.status": "Inspect relation reviews. Use --explain to trace review changes and compare bound check inputs without granting approval.",
     "release": "Inspect a release's verification and readiness findings.",
     "release.readiness": "Evaluate the readiness of the selected release and list outstanding findings.",
     "render": "Render a document, built-in view, or complete implementation plan.",

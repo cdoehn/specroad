@@ -11,11 +11,14 @@ from .results import CommandResult, FailureKind, OperationFailure
 
 class VerificationFiles:
     """Explicit independent roles; neither filenames nor the descriptor infer a build."""
-    def __init__(self, invocation):
+    def __init__(self, invocation, *, original=False):
         from ..authoring.inputs import _read_input
         from ..storage.json_syntax import parse_json_object
         from ..security import ProjectBoundary
         options, cwd = invocation.options, invocation.resolved.working_directory
+        if original:
+            options = {name.replace('--original-', '--', 1): value
+                       for name, value in options.items() if name.startswith('--original-')}
         self.observed = []
         self.inputs = self.roles = self.evaluation = None
         def read(path):
@@ -41,6 +44,9 @@ class VerificationFiles:
                 raw = boundary.read_bytes(path)
                 self.inputs[path] = raw
                 self.observed.append((lambda p=path: boundary.read_bytes(p), raw))
+
+    def arguments(self):
+        return dict(evaluation=self.evaluation, inputs=self.inputs, input_roles=self.roles)
 
     def verify_current(self):
         from ..verification.read_input import VerificationReadBindingConflict

@@ -1,6 +1,6 @@
 """Read-only status and repair data over a byte-bound supplied project model.
 
-This is an owned report API, not disk discovery or a registered CLI command.
+The CLI owns disk discovery and rechecks the input files before publication.
 History is supplied evidence; neither its authenticity nor approval is granted.
 """
 from dataclasses import replace
@@ -15,7 +15,8 @@ from ..graph._relation_status_projection import (
 from ..graph.review_status import RelationReviewStatuses
 
 
-def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=False):
+def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=False, explain=False,
+                           configuration_id=None, evaluation=None, original_evaluation=None):
     """Stable outgoing/incoming observations for an optional existing artifact.
 
     All supplied inputs are validated before filtering. Revision differences
@@ -51,6 +52,14 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
     assessment = assess_diagnostics(findings,
         checked_ids=tuple(sorted({value.source_id for value in selected})),
         complete=True, fail_on=fail_on, strict=strict)
-    return {**assessment.as_dict(), **({'force_provenance': list(owned.force_provenance)} if owned.force_provenance else {}), 'report_version': 'relation-status-v1',
+    if type(explain) is not bool:
+        raise TargetError('relation_explain_boolean_required')
+    result = {**assessment.as_dict(), **({'force_provenance': list(owned.force_provenance)} if owned.force_provenance else {}), 'report_version': 'relation-status-v1',
         'validation_scope': 'supplied_relation_status_policy_only', 'approval_granted': False,
         'artifact_filter': artifact_id, 'profile': owned.profile.binding(), 'relations': rows}
+    if explain:
+        from ..graph._review_explanation import explain_rows
+        result['explanation'] = explain_rows(rows, reviews, owned,
+            {i: record.data for i, record in index.items()}, configuration_id,
+            evaluation or {}, original_evaluation or {})
+    return result

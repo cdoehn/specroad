@@ -985,7 +985,73 @@ Use this when an edge appears in a trace but its review may have expired. Inspec
 
 ```sh
 specroad relation status
+specroad relation status "$REQ_ID" --explain
 ```
+
+<a id="relation-check-inputs"></a>
+
+**Can I keep a check after editing a requirement?** Read the formal review
+and the evidence separately. A reviewer can confirm the relation even when a
+test fails. A passing run cannot confirm a relation on a reviewer's behalf.
+`--explain` shows the original actor, time, record, reasons and next actions.
+An ID filters incoming and outgoing rows. It never shrinks the check inventory.
+
+**Before a run**, ask for the complete check inputs. The following example
+uses `jq` and an existing directory named `measured` outside the project.
+
+```sh
+specroad relation status --explain --format json > ../scope.json
+jq -ce '.result.observation.explanation.check_inputs | select(.checks | length > 0)' \
+  ../scope.json > ../measured/specroad-checks-v1.json
+```
+
+Use the same `--configuration ID` throughout if the product is configured.
+Stop on an unexpected diagnostic or missing inputs. The runner must actually
+use the indicated check slice and verify the corresponding model values.
+Include this file under that exact logical name in the evaluation manifest
+along with every other consumed input, such as the build and external rules.
+Preserve the descriptor, byte originals, role inventory and recorded Evidence.
+An inventory for a run consuming just the index and one executable could be
+
+```json
+{"format_version":"verification-files-v1","root":"../measured","roles":{"specroad-checks-v1.json":"input","bin/product":"input"}}
+```
+
+Resolve `root` from the command's working directory. Keep the report, selection
+metadata and results out of the measured files. This command runs no tests.
+
+**After a change**, prepare the current inputs the same way in a different
+directory. Supply the preserved and current evaluations, each with its own
+inventory. The current descriptor must reflect the actual obligations. Never
+invent a run or edit the original to make it match.
+
+```sh
+specroad relation status "$REQ_ID" --explain \
+  --evaluation ../current.json --evaluation-inputs ../current-files.json \
+  --original-evaluation ../original.json --original-evaluation-inputs ../original-files.json \
+  --format json
+```
+
+Read `result.observation.explanation.rows[]`. Each row has `formal_review`
+and `verification`. Follow `verification.checks[].changes[].path` from the
+relation to the changed input. Inspect `evidence` for each original result,
+including additional failures. `counts` totals the visible rows once per axis.
+
+| Verification status | What to do |
+| --- | --- |
+| `reusable` | Keep the original proof for this check. All required inputs and passing observations match. |
+| `global_only` | Keep it only for the identical global state. A later report cannot supply missing historical inputs. |
+| `recheck` | Resolve missing inputs or repeat the affected check. Review the reasons and missing run IDs first. |
+| `failed` | Investigate the failure even if another run passed. |
+| `not_applicable` | The relation has no verification obligation. Inspect the formal review separately. |
+
+Only the named check index permits comparison by slice. All other measured
+files must match byte for byte. Preserve evidence of what the runner actually
+consumed. SpecRoad can check declared bindings but cannot authenticate an
+external execution. Exit status still follows the relation policy, including
+`--strict` and `--fail-on`. A zero exit code alone says nothing about a
+check passing. This read leaves signatures, coverage, readiness and plan
+bindings untouched.
 
 | Positional argument | Meaning |
 | --- | --- |
@@ -997,7 +1063,7 @@ specroad relation status
 
 **Options for this command**
 
-- Optional · [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
+- Optional · [`--explain`](#opt-explain), [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--original-evaluation`](#opt-original-evaluation), [`--original-evaluation-inputs`](#opt-original-evaluation-inputs), [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--fail-on` (error / warning).
@@ -4367,6 +4433,9 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-request" name="opt-request"></a>`--request` (value) | Supply the original analyzer request file. Use its exact bound inputs on a remote runner or when reopening the saved report. |
 | <a id="opt-run-context" name="opt-run-context"></a>`--run-context` (value) | Supply the context binding for this analysis run. It identifies the circumstances in which observations may be interpreted or imported. |
 | <a id="opt-model-provenance" name="opt-model-provenance"></a>`--model-provenance` (value) | Supply the model origin or identity required to interpret the findings. Retain the actual provenance of the engine that produced the observations. |
+| <a id="opt-explain" name="opt-explain"></a>`--explain` (flag) | Show review and evidence decisions separately, including changed dependencies and next actions. The evaluation options on relation status require this flag. |
+| <a id="opt-original-evaluation" name="opt-original-evaluation"></a>`--original-evaluation` (value) | Supply the preserved evaluation descriptor for the original run alongside --evaluation. |
+| <a id="opt-original-evaluation-inputs" name="opt-original-evaluation-inputs"></a>`--original-evaluation-inputs` (value) | Supply the original verification-files-v1 inventory with --original-evaluation. Its files must match the measured manifest. |
 | <a id="opt-evaluation" name="opt-evaluation"></a>`--evaluation` (value) | Choose the registered evaluation to perform. Read its population, policy and any required supporting inputs before interpreting a score. |
 | <a id="opt-evaluation-inputs" name="opt-evaluation-inputs"></a>`--evaluation-inputs` (value) | Supply the supporting inputs required by that evaluation. Preserve them with the result when comparing two evaluations or builds. |
 | <a id="opt-resource-profile" name="opt-resource-profile"></a>`--resource-profile` (value) | Choose constrained or standard soft execution targets. Pick according to the host and inspect actual measurements. Both use the declared scope of the operation. |

@@ -24,6 +24,37 @@ def _detail_rows(values, indent=""):
             yield indent, label + ": " + text
 
 
+def _relation_lines(report):
+    counts = report['counts']
+    yield f"{counts['relations']} relations"
+    for field in ('formal_review', 'verification'):
+        yield field.replace('_', ' ').capitalize() + '  ' + ', '.join(
+            f"{name} {count}" for name, count in sorted(counts[field].items()))
+    for reason in report['reasons']:
+        yield '  ' + reason
+    for row in report['rows']:
+        formal, verification = row['formal_review'], row['verification']
+        yield f"{row['relation_id']}  {row['source_id']} -> {row['target_id']}"
+        yield f"  Review  {formal['status']}  {formal['reason']}"
+        if formal['proof']:
+            proof = formal['proof']
+            actor = proof['reviewer'] or {}
+            yield f"    {proof['id']}  {actor.get('actor_id', '?')}  {proof['reviewed_at']}"
+        yield f"  Evidence  {verification['status']}  {', '.join(verification['reasons'])}"
+        for change in formal['changes']:
+            yield '    ' + change['field'] + '  ' + ' -> '.join(change['path'])
+        for check in verification['checks']:
+            yield f"    {check['check_id']}  {check['status']}  {', '.join(check['reasons'])}"
+            for proof in check['evidence']:
+                yield (f"      {proof['id']}  {proof['producer']['producer_id']}  {proof['produced_at']}  "
+                       f"{proof['basis']}  {proof['result']}  {', '.join(proof['reasons'])}")
+            for change in check['changes']:
+                yield '      ' + change['field'] + '  ' + ' -> '.join(change['path'])
+        for action in formal['actions'] + verification['actions']:
+            yield '  ' + action
+    yield 'Read-only comparison. No approval granted.'
+
+
 class PrettyRenderer:
     """Narrow, append-only phases, progress, diagnostics and final summaries.
 
@@ -78,6 +109,10 @@ class PrettyRenderer:
             self._line(stream, ("─" if self.unicode else "-") * length, style="help_rule" if is_help else "muted")
         if is_help:
             render_help(self._terminal, stream, payload)
+        elif (outcome.command == 'relation.status' and isinstance(payload, dict)
+              and 'explanation' in payload.get('observation', {})):
+            for line in _relation_lines(payload['observation']['explanation']):
+                self._line(stream, line)
         elif payload is not None:
             self._line(stream, json.dumps(payload, ensure_ascii=True, indent=2, allow_nan=False))
         if document['project'] is not None:

@@ -3152,6 +3152,64 @@ Evidence eines anderen Produktstands ist `historical_other_state`, Evidence ohne
 
 Innerhalb eines maßgeblichen Laufs werden sämtliche Evidence-Ergebnisse derselben Pflichtprüfung aggregiert: mindestens ein aktuelles `failed` ergibt einen fehlgeschlagenen Lauf; aktuelle bestandene Ergebnisse ergeben nur dann einen bestandenen Lauf, wenn keine nicht abgelöste stale, unvollständige oder widersprüchliche Pflichtbeobachtung dieses Laufs übrig ist. Ein ausdrücklich als solcher neu ausgeführter Retest erhält eine neue Lauf-ID. Doppelte Importe desselben Ursprungs bleiben nach dem bestehenden Idempotenzvertrag derselbe Nachweis. Nicht als `passed` oder `failed` aufgelöste Pflichtergebnisse sind unvollständig und niemals erfolgreicher Default.
 
+#### 10.5.2.1 Gebundener Einzelvergleich für Relationsstatus (SR-REQ-0281, SR-REQ-0137)
+
+`relation status [<ID>] --explain` erweitert die Beobachtung um
+`explanation` mit `format_version=relation-explanations-v1`. Ohne Schalter
+bleiben Ausgabe und Aufruf unverändert. Die Beobachtung zählt jede sichtbare
+Beziehung genau einmal je Achse. Sie trennt den formalen Status nach J samt
+ausgewähltem oder historischem Original von der Nachweisprüfung nach L.
+Sie zeigt IDs, Akteur, Zeitpunkt, Ergebnis, Grundcodes, Abweichungen mit
+Abhängigkeitspfad und nächste Handlungen. Die ID schränkt nur die Anzeige
+ein. Die Pflichtmenge folgt weiterhin §10.5.2 für das gesamte Projekt mit
+der gegebenenfalls durch `--configuration` bezeichneten Konfiguration.
+Auch bei einem vollständigen Vergleich gelten die Exitregeln des
+Relationsstatus. Ein Erfolg der Leseoperation erteilt keine Freigabe.
+
+Für einen auf einzelne Prüfungen begrenzten Vergleich MUSS der Prüfer vor
+dem Lauf `check_inputs` als `specroad-checks-v1.json` tatsächlich verwenden.
+Diese Eingabe bindet die für die jeweiligen Prüfungen verwendeten Werte.
+Sie gehört mit ihren unveränderten Bytes ins Produktmanifest. Die Datei
+enthält genau `format_version=specroad-check-inputs-v1`, `project_id` und
+`checks` in Pflichtreihenfolge. Pro Schlüssel gibt es genau einen Eintrag
+mit den vier Schlüsselfeldern, `relation_id` und nach Pfad und Feld geordneten
+`components`. Jede Komponente enthält `field`, `path` (beginnend mit
+der Relations-ID) und `sha256`. Die Hashbildung folgt der kanonischen
+JSON-Darstellung, Dateihashes binden Originalbytes. Die Eingabe bindet
+den Kanteninhalt nach J, die Kontexte beider Endpunkte und des Slot-Tests
+nach J und L, Slot einschließlich Dimension, Oracle, Vorbedingungen,
+Waiver, wirksame Konfiguration, Projektkonfiguration, Profile, Ressourcen,
+Sprachpakete und etwaige erzwungene Herkunft. Verknüpfte Voraussetzungen
+werden transitiv und zyklensicher über ausgehende Kanten verfolgt.
+`constrains`, `conflicts_with`, `duplicates` und `supersedes` wirken auch
+eingehend. Andere `verified_by`-Prüfungen haben eigene Einträge.
+`produces` verweist auf Ergebnisse. Weitere tatsächlich verwendete Eingaben
+einschließlich externer Build- und Regeldateien MÜSSEN eigenständig ins
+Manifest. Laufwahl, Berichte und Nachweise bleiben außerhalb der Eingabe.
+
+`--evaluation` und `--evaluation-inputs` bezeichnen den aktuellen Descriptor
+und die unabhängige Rollen- und Dateiinventur. `--original-evaluation` und
+`--original-evaluation-inputs` bezeichnen deren aufbewahrte Originale.
+Beide Bindungen müssen §10.5.1 erfüllen. Der aktuelle Eingang muss mit der
+unabhängigen Ableitung übereinstimmen. Bei geändertem Gesamtstand darf nur
+der benannte Eingang je Prüfung verglichen werden. Sein vollständiger
+Eintrag muss kanonisch gleich sein. Alle übrigen Manifestpfade, Größen und
+Dateihashes müssen übereinstimmen. Der ursprüngliche Nachweis muss mit
+Produkt-ID und Standhash auf das Original verweisen. Pflichtidentität,
+Konfiguration, gültige Subjektbindungen, vollständige erwartete Laufliste
+und sämtliche zusätzlichen einschlägigen Beobachtungen bleiben maßgeblich.
+Eine Laufablösung bedarf der eigenen Abnahme nach §10.5.3.
+
+Die Leseauskunft meldet `reusable` nur bei belegter Deckung des Schlüssels
+und positiven Ergebnissen. Ein alter rein globaler Beleg gilt allenfalls am
+identischen Stand (`global_only`). Eine maßgebliche aktuelle Fehlbeobachtung
+hat Vorrang (`failed`). Fehlende oder widersprüchliche Grundlagen sperren
+die Wiederverwendung (`recheck`) oder liefern die bestehende native Diagnose.
+Beziehungen ohne Prüfauftrag erhalten `not_applicable`. Diese Auskunft
+ändert weder den historischen `run_context` noch die Auswahl nach §10.5.2,
+Coverage, Readiness, menschliche Reviews oder Planbindungen. Der Bericht
+selbst ist als Nachweis eines früheren Laufs unzulässig.
+
 #### 10.5.3 Nachvollziehbare Laufablösung
 
 Eine Ablösungsentscheidung enthält exakt `subject_artifact_id`, `contract_id`, `test_id`, `check_id`, `replaced_run_id`, `replaced_evidence_set_sha256`, `replacement_run_ids`, `reason`, `authorized_at` und `authorized_by`. Der umgebende Descriptor bindet geprüften Gegenstand, Produktstand und Konfiguration. `authorized_by.actor_type` muss `human` sein; die Single-User-Akteursdeklaration folgt derselben Vertrauensgrenze wie ein Human-Review, ohne vorgetäuschte kryptografische Authentifizierung. Ein KI-Agent darf eine tatsächlich erklärte menschliche Entscheidung protokollieren, aber keine eigene Zustimmung erfinden.

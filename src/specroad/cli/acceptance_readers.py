@@ -7,6 +7,27 @@ from .registry import CommandClass, CommandSpec, EffectScope, OptionSpec, Prefli
 from .results import CommandResult, FailureKind, OperationFailure
 
 
+_FILES = ('--evaluation', '--evaluation-inputs', '--original-evaluation', '--original-evaluation-inputs')
+
+
+def _explanation_inputs(invocation):
+    from .verification_reads import VerificationFiles
+    options = invocation.options
+    if not options.get('--explain'):
+        if any(name in options for name in (*_FILES, '--configuration')):
+            raise OperationFailure(FailureKind.USAGE, 'Evaluation options require --explain.')
+        return {}, ()
+    if (('--evaluation-inputs' in options and '--evaluation' not in options)
+            or ('--original-evaluation-inputs' in options and '--original-evaluation' not in options)
+            or ('--original-evaluation' in options and '--evaluation' not in options)
+            or sum(options.get(name) == '-' for name in _FILES) > 1):
+        raise OperationFailure(FailureKind.USAGE, 'Pair each input set with its evaluation and use stdin once.')
+    current = VerificationFiles(invocation)
+    original = VerificationFiles(invocation, original=True)
+    return dict(explain=True, configuration_id=options.get('--configuration'),
+                evaluation=current.arguments(), original_evaluation=original.arguments()), (current, original)
+
+
 def command(invocation):
     from ..bundles.errors import BundleError
     from ..query._read_errors import read_details, read_failure
@@ -24,9 +45,12 @@ def command(invocation):
             from ..authoring._inspection_snapshot import InspectionSnapshot
             from ..authoring.relation_status import relation_status_report
             snapshot = InspectionSnapshot(source.boundary.root, None, include_plan_sources=True)
+            kwargs, files = _explanation_inputs(invocation)
             observed = relation_status_report(snapshot.model, invocation.arguments.get('id'),
                 fail_on=invocation.resolved.values['fail_on'],
-                strict=invocation.resolved.values['strict'])
+                strict=invocation.resolved.values['strict'], **kwargs)
+            for inputs in files:
+                inputs.verify_current()
             snapshot.verify_current()
             code = observed['exit_code']
         elif name == 'baseline.compare':
@@ -78,7 +102,8 @@ def commands():
         arguments = {} if optional else {'id': 'SR-BASE-' + '0' * 26}
         if name == 'baseline.compare':
             arguments['other'] = 'SR-BASE-' + '0' * 25 + '1'
-        extra = (global_options('--fail-on', '--strict') if optional else
+        extra = ((*global_options('--fail-on', '--strict'), OptionSpec('--explain'),
+                  *(OptionSpec(key, takes_value=True) for key in ('--configuration', *_FILES))) if optional else
                  (OptionSpec('--configuration', takes_value=True),
                   OptionSpec('--fail-on-change')) if name == 'baseline.compare' else ())
         result.append(CommandSpec(name, tuple(name.split('.')), CommandClass.READ_ONLY,

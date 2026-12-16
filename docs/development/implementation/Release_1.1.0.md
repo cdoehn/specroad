@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 2
+bestaetigte_positionen: 3
 geplante_positionen: 21
-naechste_position: SR110-01.C
+naechste_position: SR110-02.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -84,6 +84,11 @@ für `ef0ac9b8e31dcf9479def34ef8f3d4cdece441f8` sind bestanden.
 für `d8332915bf1ed645d79fe92a8410882126b6cb12` sind bestanden.
 Der Lauf umfasst 9.159 ausgewählte Tests, darunter 1.227 Pflichtfälle.
 
+**Technische Abnahme 01.C.** Die [Entwicklungstests auf GitHub](https://github.com/cdoehn/specroad/actions/runs/49809936864)
+für `29793b2684db11de7203aff26cfd27d3ec15037c` sind bestanden.
+Der Lauf umfasst 8.633 ausgewählte Tests, darunter 535 Pflichtfälle in der
+Gesamtauswahl. Die gesonderte Vergleichsmessung auf einer Kopie bleibt offen.
+
 **Umsetzung ab 01.W.** 01.R trennt den einmaligen Abgleich des alten
 Dateihashs von regulären Importen. Der Eintrag bleibt neben seinem neuen
 Abschnittsnachweis erhalten, damit ein alter Prüfer weiterhin das bisherige
@@ -123,7 +128,7 @@ SpecRoad liest und prüft die gebundenen Originale selbst.
   Eingabe erneut binden. Alte Nachweise mit ihrem ursprünglichen Verfahren
   prüfen. Einmalige Umstellung ausdrücklich planen, separat bilanzieren und
   gegen Abbruch und Wiederholung absichern. Keine automatische Umschreibung.
-- [ ] **SR110-01.C** · Quellauflösung, Vergleich und Operationsbildung trennen.
+- [x] **SR110-01.C** · Quellauflösung, Vergleich und Operationsbildung trennen.
   Auf einer Kopie zuerst die Migration messen, dann denselben Stand zweimal
   importieren. Beim zweiten Import bleiben sämtliche verwalteten Dateien
   bytegleich. Die kleine Änderung anschließend ausgehend vom migrierten
@@ -173,6 +178,16 @@ Sie liefert je Relation IDs, Originalbeleg, früheren Prüfer und Zeitpunkt,
 Grundcode, geänderten Wert oder fehlende Voraussetzung, Abhängigkeitspfad und
 eine aus den Zeilen berechnete Bilanz. Die Menschenansicht fasst dieselben
 Entscheidungen zusammen.
+
+**Umsetzung 02.W.** Ein nachträglich berechneter Ausschnitt beweist keine
+frühere Verwendung. Daher bindet §10.5.2.1 das Prüfmaterial bereits vor dem
+Lauf als fachliche Eingabe des bestehenden Manifests. Nur darin lässt sich
+der Umfang je Schlüssel vergleichen. Andere Eingabedateien müssen bytegleich
+bleiben. Die [Bedienanleitung](../../../README.md#relation-check-inputs)
+zeigt die getrennte Aufbewahrung von Originalen und aktuellem Stand.
+Die Leseauskunft ersetzt weder die Laufwahl noch die formale Freigabe.
+02.R prüft die Grenzen am kleinen Netz. 02.C behandelt die weiteren Leser
+und den getrennten Vergleichsfall.
 
 - [ ] **SR110-02.W** · Den ursprünglichen Prüfumfang rekonstruieren. Beide
   Endpunkte, Kanteninhalt, Test und Oracle, Vertrag, Voraussetzungen, Regeln,

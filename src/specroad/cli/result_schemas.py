@@ -132,9 +132,24 @@ def _fields(schema_id):
             'change_required': {'type': 'boolean'}, 'project_writes_performed': {'const': False},
             'approval_granted': {'const': False}})
     if schema_id == 'acceptance-read-v1':
+        reasons = _array(text)
+        verification = _object({
+            'status': {'enum': ['reusable', 'global_only', 'failed', 'recheck', 'not_applicable']},
+            'reasons': reasons, 'actions': reasons, 'checks': _array({'type': 'object'})})
+        row = _object({'relation_id': text, 'source_id': text, 'target_id': text,
+            'formal_review': _object({'status': text, 'reason': text, 'actions': reasons,
+                'changes': _array({'type': 'object'}), 'proof': {'type': ['object', 'null']}}),
+            'verification': verification})
+        explanation = _object({'format_version': {'const': 'relation-explanations-v1'},
+            'counts': _object({'relations': {'type': 'integer', 'minimum': 0},
+                'formal_review': {'type': 'object'}, 'verification': {'type': 'object'}}),
+            'rows': _array(row), 'check_inputs': {'type': ['object', 'null']},
+            'evaluation': {'type': 'object'}, 'original_evaluation': {'type': 'object'},
+            'reasons': reasons, 'approval_granted': {'const': False},
+            'test_code_executed': {'const': False}})
         return _object({'format_version': {'const': 'acceptance-read-v1'},
             'command_id': {'enum': ['relation.status', 'baseline.show', 'baseline.verify', 'baseline.compare']},
-            'observation': {'type': 'object'}})
+            'observation': _object({'explanation': explanation}, required=[], extra=True)})
     if schema_id == 'plan-context-v1':
         return _object({'format_version':{'const':'plan-context-v1'},
             'context':_object({

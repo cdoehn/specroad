@@ -1,0 +1,50 @@
+"""Explain Appendix J observations independently of technical run evidence."""
+from collections import Counter
+from copy import deepcopy
+
+
+def formal_review(row, records):
+    """Explain the selected review, or show the closest available historical record."""
+    selected = row['selected_review']
+    historical = selected if selected is not None else row['latest_review']
+    changes = []
+    proof = None
+    if historical is not None:
+        record = records[historical['id']]
+        proof = dict(id=record['id'], decision=record['decision'],
+                     reviewer=deepcopy(record.get('reviewer')), reviewed_at=record.get('reviewed_at'),
+                     created_at=record['created_at'], selected=selected is not None)
+        for end in ('source', 'target'):
+            current = row['current_' + end]
+            key = end + '_context_sha256'
+            if current is None or record[key] != current['context_sha256']:
+                changes.append(dict(field=key, before=record[key],
+                    after=None if current is None else current['context_sha256'],
+                    path=[row['relation_id'], row[end + '_id']]))
+        field = 'relation_content_sha256'
+        if record[field] != row[field]:
+            changes.append(dict(field=field, before=record[field], after=row[field],
+                                path=[row['relation_id']]))
+    reason = row['reason'] or {'current': 'review_context_matches',
+        'suspect': 'review_context_changed', 'invalid': 'relation_invalid',
+        'unreviewed': 'review_missing'}[row['status']]
+    return dict(status=row['status'], reason=reason, proof=proof, changes=changes,
+                actions=list(row['required_repair']))
+
+
+def explain_rows(rows, reviews, model, records, configuration_id, evaluation, original):
+    """Count exactly the supplied rows after endpoint filtering."""
+    from ..verification.check_reuse import explain_checks
+    details, checks = explain_checks(model, rows, records, configuration_id, evaluation, original)
+    counts, verification = Counter(), Counter()
+    decisions = []
+    for row in rows:
+        formal = formal_review(row, reviews)
+        counts[formal['status']] += 1
+        check = checks[row['relation_id']]
+        verification[check['status']] += 1
+        decisions.append(dict(relation_id=row['relation_id'], source_id=row['source_id'],
+                              target_id=row['target_id'], formal_review=formal, verification=check))
+    return dict(format_version='relation-explanations-v1', rows=decisions,
+                counts=dict(relations=len(decisions), formal_review=dict(sorted(counts.items())),
+                            verification=dict(sorted(verification.items()))), **details)
