@@ -77,8 +77,13 @@ def test_full_strict_validation_matches_host_bound_copy(tmp_path):
         assert control.exit_code == native.exit_code
         assert control.complete == native.complete
         old, new = control.as_dict(), native.as_dict()
-        for field in ('status', 'result', 'summary', 'diagnostics'):
-            assert jcs({field: old[field]}) == jcs({field: new[field]})
+        # Each copy has its own absolute path in both the envelope and preflight.
+        # Check those bindings independently, then compare every other field.
+        for body, root in ((old, original), (new, model)):
+            for section in (body['project'], body['summary']['preflight']):
+                assert section['project_root'] == str(root.resolve())
+                del section['project_root']
+        assert jcs(old) == jcs(new)
         if content == raw:
             assert native.exit_code == 0 and native.complete, new
             assert value['id'] in native.result['checked_ids']
