@@ -277,6 +277,7 @@ def test_linked_parent_cannot_redirect_an_already_bound_root(tmp_path):
     raw = b'one\n'
     record = record_value('code_ref', path='reader.py', file_sha256=sha256(raw).hexdigest())
     root = tmp_path / 'caller'
+    root.mkdir()
     linked_project(root / 'model', [record])
     put(root / 'checkout', record['path'], raw)
 
