@@ -8,6 +8,6 @@ Diese maßgebliche Stelle fortschreiben, statt Regeln in Testdateien zu kopieren
 Dev erstellt Tests und Pflichtauswahl, führt aber keine Testkörper, Fixtures
 oder Test-Unterprozesse aus. Reine Collection ist kein Verhaltenstest-Erfolg.
 Jede neue/geänderte Testdatei und jede relevante Helferregression gehört gemäß
-den bestehenden Regeln in das Apply-Gate. Keine Dokumentations-, Markdown-
+den bestehenden Regeln in die automatische GitHub-Auswahl auf `dev`. Keine Dokumentations-, Markdown-
 oder Darstellungstests hinzufügen. Diese Datei enthält portable Projektregeln
 und keine lokale Konfiguration oder Freigabe zum Start von Diensten/CI.

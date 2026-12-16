@@ -11,7 +11,8 @@ Betriebskonfigurationen und keine Dienst-/Teststartfreigabe.
   darauf. Wiederkehrende Prozessregeln nicht in jeden Planschritt kopieren.
 - Reine Umstrukturierung erhält Anforderungen, Abnahmen, Kennungen, Entscheidungen
   und Belege. Geänderte relative Links und bestehende Sprungmarken berücksichtigen.
-- Planstatus nur anhand tatsächlicher Apply-Ergebnisse fortschreiben. Vorbereitete
+- Planstatus bei direkten Commits auf `dev` nur anhand des erfolgreichen
+  Entwicklungslaufs zur exakten SHA fortschreiben. Vorbereitete
   Zielzustände, Collection und Paketvalidierung sind keine bestandenen Tests.
 - Historische Logs, Konfigurationen, Zugangsdaten und Session-/Threadkennungen
   nicht als neue Dokumentation kopieren. Benötigte Result-Nachweise mit ihren

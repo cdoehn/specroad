@@ -1,6 +1,11 @@
 # Gemeinsame Regeln des Implementierungsplans
 
-Diese zentralen Regeln gelten für alle verlinkten Meilensteine. Die aktuellen Nutzeranweisungen und lokalen Betriebsregeln sowie die neueren Regeln in Spezifikation 2.5 haben bei älteren Workflowangaben Vorrang. Insbesondere: Dev führt keine Verhaltenstests aus; Apply führt vor jedem Commit die gefilterte fällige N=3-Gruppe plus Pflichtauswahl aus. Historische Volltest-/Dev-Testangaben ändern das nicht.
+Diese Regeln gelten für alle verlinkten Meilensteine. Seit dem 16. Dezember
+2026 ersetzt der [direkte GitHub-Ablauf](Testing.md) auf `dev` die frühere
+Apply-Übergabe. Pro Push gilt ein Commit mit eigenem automatischem Gate aus
+gefilterter N=3-Gruppe und vollständiger Pflichtauswahl. Der nächste reguläre
+Schritt setzt den Erfolg des vorherigen voraus. Korrekturen erfolgen als neue
+Commits. Die Entwicklungsumgebung führt keine Verhaltenstests aus.
 
 [Projektentwicklung](README.md) · [Planpflege](implementation/AGENTS.md) · [Apply-Verfahren](Apply_Commit_Plans.md) · [Aktueller Testbetrieb](Testing.md)
 

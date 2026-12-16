@@ -8,6 +8,15 @@ Explizite Nutzerentscheidungen und die für den Arbeitsort geltenden AGENTS.md
 bleiben maßgeblich. Lokale Konfigurationen, Zugangsdaten und Sitzungskennungen
 gehören nicht in das Repository oder in Produkt-Payloads.
 
+## Übergabe auf dev
+
+Seit dem 16. Dezember 2026 gilt der [direkte GitHub-Ablauf](Testing.md).
+Mehrere Änderungen privat vorbereiten, pro Übergabe einen Commit auf `dev`
+pushen und den Start von **Development tests** prüfen. Bei einem Fehler
+folgen Korrekturcommit und Anpassung der abhängigen Entwürfe. Der frühere
+Apply-/Control-Ablauf bleibt für die Einordnung alter Nachweise dokumentiert.
+Die vollständige Regression bleibt manuell.
+
 ## Wegweiser
 
 - [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
@@ -68,42 +77,29 @@ python311="$(uv python find --managed-python --no-project 3.11)"
 ```
 
 Die zusätzlichen Interpreter erhalten dadurch keine eigene Kopie der
-Dev-Pakete; diese liegen in der regulären `.venv` für Python 3.14. Dev führt keine Tests aus, sondern liefert eine Pflichtauswahl je Commit.
-Apply prüft diese zusätzlich zur gefilterten N=3-Gruppe; die Messhistorie
-läuft dabei weiter. Siehe [Testing.md](Testing.md). Der Umgebungsaufbau startet keine Tests und ändert weder Apply-Rotation
-noch CI, Control oder den PatchHarbor-Watcher.
+Dev-Pakete. Diese liegen in der regulären `.venv` für Python 3.14.
+Die Einrichtung startet keine Tests und ändert keine Dienste.
 
 ## Vor einem Entwicklungsauftrag
 
-1. Den Auftrag und das neueste vollständig geprüfte Result lesen. Seine vier
-   Bindungswerte und sein vollständiger Snapshot einschließlich erhaltener
-   Änderungen sind die technische Basis. Eine vorbereitete ZIP, ein Git-Commit
-   allein oder eine Fortschrittszeile sind kein Test-/Apply-Nachweis.
-2. Der [archivierte Plan](archive/implementation/SpecRoad_Implementierungsplan.md) endet mit `20.n.C`. Für neue Planarbeit den dazu bestätigten Plan und seine nächste Position lesen. Für Wartungsaufträge den betroffenen Meilenstein, seine Ergänzungen sowie die benötigten Requirements, Regressionen und Spezifikationsabschnitte heranziehen.
-   Historische Erfolgs- oder Offen-Aussagen gelten nur für ihre damalige Quelle.
-3. Scope, Abhängigkeiten und vollständige Abnahmen des Schritts erhalten.
-   Zusätzliche fachliche Detailklärungen richten sich ausschließlich nach
-   SPECROAD-DECISION-1 und dem tatsächlich gültigen Entscheidungsvertrag;
-   diese Dokumentationsstruktur erteilt keine zusätzliche Klärungsbefugnis.
+1. Den aktuellen `dev`-Commit, seinen Entwicklungslauf und die offene
+   Pflichtauswahl prüfen. Auch ein fehlgeschlagener Commit ist veröffentlicht.
+2. Der [archivierte Plan](archive/implementation/SpecRoad_Implementierungsplan.md)
+   endet mit `20.n.C`. Für neue Planarbeit den dazu bestätigten Plan und
+   seine nächste Position lesen. Für Wartungsaufträge den betroffenen
+   Meilenstein, seine Ergänzungen und die relevanten Anforderungen prüfen.
+3. Umfang, Abhängigkeiten und Abnahmen erhalten. Für zusätzliche fachliche
+   Detailklärungen gelten SPECROAD-DECISION-1 und der Entscheidungsvertrag.
 
 ## Umsetzung und Nachweis
 
-W, R und C bleiben echte unterschiedliche Zustände mit ihrem jeweiligen
-Apply-Testgate vor dem Commit. Eine Änderung ohne neues Produktverhalten,
-wie die reine Aufteilung vorhandener Dokumente, wird als sachlich vollständiger
-OFF-PLAN-Dokumentationscommit geführt; keine leeren W/R/C-Alibicommits und
-keine Anrechnung auf eine Produktposition. Normale Produktarbeit behält ihre
-vorgesehene W/R/C-Folge und vollständige Integrationsabnahme.
-
-Die [gemeinsamen Planregeln](Plan_Arbeitsregeln.md) beschreiben
-die Phasen; [Apply-Commitpläne](Apply_Commit_Plans.md) und
-[Testing](Testing.md) beschreiben die bestehenden Gates.
-Dev entwickelt Verhaltenstests und deren Pflichtauswahl, führt aber keine
-Testkörper, Fixtures oder Test-Unterprozesse aus. Reine Collection, Syntax-
-und Paketprüfungen sind keine Verhaltensabnahme. Dokumentations-, Markdown-
-und Darstellungstests werden gemäß TD-001 nicht als Produkttests eingeführt.
-Die bestehende Apply-Rotation, Laufzeithistorie und stabile Testnummerierung
-bleiben unverändert; GitHub-CI wird nur vom Nutzer manuell gestartet.
+Die [gemeinsamen Planregeln](Plan_Arbeitsregeln.md) beschreiben die Phasen,
+[Testing](Testing.md) die Pflichtauswahl und den GitHub-Nachweis je Commit.
+Dev entwickelt Verhaltenstests und führt ausschließlich statische Prüfungen
+und Collection durch. Jeder W/R/C-Zustand braucht einen eigenen grünen Lauf.
+Reine Dokumentations- und Infrastrukturänderungen außerhalb des Plans bleiben
+eigenständige OFF-PLAN-Commits ohne Anrechnung auf den Produktplan.
+Die vollständige Regression und die Freigabe bleiben getrennt.
 
 ## Verhaltenstests effizient gestalten
 
@@ -121,7 +117,7 @@ Der [Testbereich](../../tests/AGENTS.md) verweist auf dieselbe maßgebliche Rege
   Fortschrittsstelle. Die Checkliste der betroffenen Detailposition wird im
   selben Commit konsistent gepflegt. Erfolgreiche und noch offene Teile einer
   unterbrochenen Folge bleiben getrennt. Geplante Zielwerte eines Bundles sind
-  vor erfolgreichem Apply keine bestätigten aktuellen Ergebnisse.
+  vor erfolgreichem Entwicklungslauf keine bestätigten aktuellen Ergebnisse.
 - **Fachlicher Plan:** Umfang, Voraussetzungen und Abnahmen direkt beim Schritt
   ändern. Wiederkehrende allgemeine Regeln an ihrer gemeinsamen Stelle pflegen
   und verlinken; keine Kopien in jedem W/R/C-Abschnitt.
@@ -148,7 +144,7 @@ Die [Fixture-Bereinigung](archive/technical-notes/Test_Fixture_Efficiency_202611
 erweitert kleine native Testdaten auf passende Merge-/Release-Fälle und trennt
 die Vorbereitung reiner Eingabeprüfungen von Prüfungen lebender Quellen.
 
-## Control und manuelle Vorbereitung
+## Bisheriger Control-Betrieb und manuelle Vorbereitung
 
 Das [Test-Profiling](Test_Profiling.md) bereitet ausdrücklich
 beauftragte Diagnoseläufe für alle Tests, die langsamsten Tests oder freie
@@ -256,7 +252,7 @@ bleiben lokal. Keine Einrichtung oder Dienstaktion als Nebenwirkung eines Bundle
 Testabdeckung und Prioritäten nach den [Testregeln](Testing.md)
 erhalten; echte W/R/C-Zustände bleiben getrennt.
 
-## Vorausschauende Umsetzung und expliziter Wiederanlauf
+## Früherer Bundlebetrieb und expliziter Wiederanlauf
 
 Nutzerauftrag START-CURRENT-685 vom 14. November 2026: Den aktuell priorisierten
 Plan einschließlich seiner verlinkten OFF-PLAN-Folge vor jeder Änderung lesen.

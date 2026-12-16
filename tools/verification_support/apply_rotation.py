@@ -80,7 +80,7 @@ def parallel_command(root, outdir, expected, workers, worker_limit=DEFAULT_WORKE
             "@" + str(outdir / "nodeids.txt")]
 
 
-def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORKER_LIMIT, runner=None, test_plan=None, commit_id=None, hosts=None, live_hosts=False, host_workers=None):
+def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORKER_LIMIT, runner=None, test_plan=None, commit_id=None, hosts=None, live_hosts=False, host_workers=None, development=None):
     root = Path(root).resolve()
     required_policy = plan_required(root)
     if (test_plan is None) != (commit_id is None) or (required_policy and test_plan is None):
@@ -103,7 +103,13 @@ def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORK
     if (root / REGISTRY).read_bytes() != registry_raw:
         raise ValueError("Apply registry changed while it was being read")
     validate_registry_shape(registry)
-    head, sequence, previous = commit_context(root, registry)
+
+    def read_context():
+        if development is not None:
+            return development.commit_context(root, registry)
+        return commit_context(root, registry)
+
+    head, sequence, previous = read_context()
     selected = select_partition(catalog["nodeid_to_test_id"], registry, sequence, previous)
     policy = runtime_policy(root)
     baseline = load_baseline(root)
@@ -115,7 +121,9 @@ def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORK
             raise ValueError('Current runtime filtering requires N=3')
         with RuntimeHistory(root) as history:
             history.seed(root)
-            snapshot = history.snapshot(catalog['nodeid_to_test_id'].values())
+            identities = catalog['nodeid_to_test_id'].values()
+            snapshot = (history.snapshot(identities) if development is None
+                        else development.snapshot(identities))
         selected, runtime_filter = filter_latest(selected, snapshot, allow_empty=plan is not None)
         snapshot_raw = json_bytes(snapshot)
         (outdir / 'runtime-snapshot.json').write_bytes(snapshot_raw)
@@ -143,7 +151,7 @@ def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORK
                 or runtime_policy(root) != policy
                 or plan_required(root) != required_policy
                 or (test_plan is not None and read_object(test_plan)[0] != plan_raw)
-                or commit_context(root, registry) != (head, sequence, previous)):
+                or read_context() != (head, sequence, previous)):
             raise ValueError("Apply inputs changed before the selected tests could start")
     # Only the execution order changes. Rotation, filtering, required-test union
     # and their receipt remain bound to the exact same identity set.
@@ -183,7 +191,7 @@ def run_apply_partition(root, outdir, *, workers=None, worker_limit=DEFAULT_WORK
                 or plan_required(root) != required_policy
                 or (test_plan is not None and read_object(test_plan)[0] != plan_raw)
                 or (snapshot_raw is not None and (outdir / 'runtime-snapshot.json').read_bytes() != snapshot_raw)
-                or commit_context(root, registry) != (head, sequence, previous)):
+                or read_context() != (head, sequence, previous)):
             raise ValueError("Nonpassing, changed or unbound Apply selection")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
         errors.append("nonpassing_or_unbound_partition")

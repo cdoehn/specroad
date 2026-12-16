@@ -1,4 +1,81 @@
-# APPLY-ONLY-535: Testauswahl in Dev, Ausführung im Apply
+# Entwicklungstests auf GitHub
+
+Seit dem 16. Dezember 2026 geht jede Entwicklungsänderung als einzelner
+Commit auf `dev` an [Development tests](../../.github/workflows/development.yml).
+Dieser Auftrag ersetzt für direkte Entwicklungscommits die frühere Übergabe
+nach §2.5.2. Die alten Regeln unten beschreiben den bisherigen Bundleweg.
+Am Produkt und am Austauschformat für Anwender ändert sich dadurch nichts.
+
+## Vom Entwurf zum geprüften Commit
+
+1. Den aktuellen Stand von `dev` und das Ergebnis des letzten passenden
+   Entwicklungsjobs prüfen. Mehrere zusammengehörige Schritte privat
+   vorbereiten. W, R und C sind eigenständige Zustände mit eigenen Tests.
+   Vorab nur statisch prüfen und Test-IDs sammeln. Neue IDs am Ende von
+   `verification/apply_test_numbers.json` ergänzen. Alte Nummern bleiben fest.
+2. Genau einen fachlich vollständigen Commit pushen. Der Commit enthält
+   seinen Testplan als Git-Trailer nach einer Leerzeile. Dateinamen und
+   Test-IDs dürfen sich als separate Trailer wiederholen. Die Begründung
+   erklärt die betroffenen Verträge. Ohne eigenen Grund gilt der Betreff.
+
+   ```text
+   ci: verify rotation when carrying a failed selection
+
+   SpecRoad-Test-File: tests/test_apply_commit_plan.py
+   SpecRoad-Test-ID: tests/test_apply_thirds.py::test_migration_preserves_all_existing_numbers_and_appends_new_ids
+   SpecRoad-Test-Reason: Check the required union and stable registry numbers.
+   ```
+
+3. Neue und geänderte `tests/**/test_*.py` kommen vollständig hinzu.
+   Für Produktcode, gemeinsame Helfer und entfernte Tests die betroffenen
+   noch vorhandenen Regressionen explizit auswählen. Ein leerer Plan,
+   ungültige Selektoren und fehlende Test-IDs sperren die Abnahme.
+4. Der Push startet auf GitHub automatisch die parallele Auswahl unter
+   Ubuntu 24.04 mit CPython 3.14. Sobald der Lauf für die neue SHA läuft,
+   endet der Entwicklungsturn. Die Änderungen sind bereits öffentlich.
+   Erst ein erfolgreicher Lauf bestätigt sie. Keine zweite Auslösung.
+5. Beim nächsten Auftrag Fehler zuerst in einem neuen Commit korrigieren.
+   Den offenen Pflichtumfang und die abhängigen privaten Entwürfe mitführen.
+   Den nächsten regulären Schritt erst nach Erfolg veröffentlichen.
+   Mehrere Commits in einem Push würden Zwischenstände überspringen und
+   werden abgewiesen. Keine Historie umschreiben.
+
+## Auswahl, Laufzeiten und Fehler
+
+`tools/development_gate.py` verwendet dieselbe Sammlung, Nummerierung,
+Filterung, Vereinigung, parallele Ausführung und unabhängige Nachweisprüfung
+wie das bisherige Gate. Die Rotation beginnt nach der letzten erfolgreichen
+Gruppe 1 in `d71ccd3a` mit Gruppe 2, danach 0, 1, 2. Die Übernahme in die
+Releasehistorie bis `345bd19a` lässt die Testrotation unverändert.
+
+Der erste GitHub-Lauf verwendet den portablen Stand aus
+`verification/ci_runtime_estimates.json`. Danach liefert der vorherige Push
+den aktuellen Stand. Die langsamsten 20 Prozent der gültig gemessenen Tests
+werden abgerundet aus der Rotation herausgenommen. Neue Tests und Tests mit
+ungültigem letztem Versuch bleiben wählbar. Jede Pflichtauswahl überstimmt
+den Filter. Überschneidungen laufen einmal. Die Übersicht unter **Actions →
+Development tests** zeigt Gruppe, Workerzahl und Umfang.
+
+- `dev-state-<Run>-<Attempt>` trägt die letzten Laufzeiten, die
+  Rotationsposition und die Pflichtauswahl des Versuchs. Die Laufdaten
+  stammen ausschließlich vom Entwicklungsworkflow auf `dev`. Nur ein
+  grüner, verifizierter Lauf schaltet weiter. Bei Fehler bleibt die Gruppe
+  gleich. Die geänderten Testdateien werden seit dem letzten bestätigten
+  Stand ermittelt. Aufbewahrung 90 Tage.
+- `dev-evidence-<SHA>-<Attempt>` enthält den konkreten Testplan,
+  Auswahl und Beobachtungen, die native SQLite-Phasenhistorie dieses Laufs
+  und bei Erfolg den geprüften Bericht. Auch bei Fehlschlägen werden die
+  vorhandenen Daten gesichert. Aufbewahrung 14 Tage.
+- Bei fehlendem oder widersprüchlichem Vorgängerbeleg stoppt der Lauf.
+  Zuerst den betroffenen Lauf und seine Artefakte untersuchen. Nach einem
+  Infrastrukturfehler vor der Übergabe des Zustands den betroffenen Lauf
+  wiederherstellen. Keine Gruppe raten und keinen Test als bestanden werten.
+- Dieser Teilnachweis ist getrennt von der
+  [manuellen Vollregression](CI_Packages.md) für CPython 3.10–3.14.
+  Nur die Entwicklungsauswahl startet automatisch auf `dev`. Weder
+  der Releaseablauf noch die vollständige Matrix werden dabei ausgelöst.
+
+## Bisheriger Bundleweg unter APPLY-ONLY-535
 
 Verbindliche Nutzeranweisung vom 1. November 2026; Spezifikation 2.5.2.
 Dev schreibt Code und Tests und bereitet echte aufeinanderfolgende
@@ -202,9 +279,9 @@ vorhandenen Starter bleiben dafür verfügbar. `run_selected_tests.py` ist
 kein normaler Entwicklungsschritt mehr. Manuelle Auswahlen sind ungefiltert
 und messen ebenfalls. Collection allein startet keine Testkörper.
 
-GitHub-CI bleibt ausschließlich vom Nutzer manuell über workflow_dispatch
-gestartet. Alle Tests laufen über die bestehende zeitgewichtete Paketmatrix
-auf CPython 3.10–3.14. Keine automatische CI, keine automatische Vollsuite
+Die vollständige GitHub-Regression startet ausschließlich manuell über
+`workflow_dispatch`. Alle Tests laufen über die bestehende zeitgewichtete Paketmatrix
+auf CPython 3.10–3.14. Die Entwicklungsauswahl startet keine Vollsuite
 zur Messung. Die Anleitungen in [CI_Packages.md](CI_Packages.md) gelten weiter.
 
 ## Historische Infrastruktur und Nachweise

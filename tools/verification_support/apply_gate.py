@@ -13,7 +13,7 @@ from .selected_contract import verify_observation
 from .host_execution import enabled, validate_resources, verify_resources
 
 
-def verify_commit_gate(root, directory, *, source, head, test_plan):
+def verify_commit_gate(root, directory, *, source, head, test_plan, development=None):
     root, directory = Path(root), Path(directory)
     validate_plan(test_plan, test_plan.get('commit_id'))
     report = _load_report(directory / 'selection.json')
@@ -22,13 +22,15 @@ def verify_commit_gate(root, directory, *, source, head, test_plan):
     snapshot = _load_report(directory / 'runtime-snapshot.json')
     raw = (root / REGISTRY).read_bytes()
     registry = _load_report(root / REGISTRY)
-    current, sequence, previous = commit_context(root, registry)
+    current, sequence, previous = (commit_context(root, registry) if development is None
+                                   else development.commit_context(root, registry))
     pairs = catalog['nodeid_to_test_id']
     if (current != head or source_identity(root) != source
             or not catalog['catalog_valid'] or catalog['collection_exit_code'] != 0
             or catalog['errors'] or catalog['tests_run'] != 0 or catalog['source_sha256'] != source
             or catalog['collected_tests'] != len(pairs)
             or [r['test_id'] for r in snapshot['tests']] != sorted(pairs.values())
+            or (development is not None and snapshot != development.snapshot(pairs.values()))
             or snapshot_raw != json_bytes(snapshot)):
         raise ValueError('Gate catalog, source, history or measurement snapshot changed')
     partition = select_partition(pairs, registry, sequence, previous)

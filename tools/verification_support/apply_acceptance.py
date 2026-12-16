@@ -17,12 +17,13 @@ from .identity import source_identity
 from .integration_matrix import load_integration_matrix, integration_report
 
 
-def assemble_apply_acceptance(root, directory, *, source, head, test_plan):
+def assemble_apply_acceptance(root, directory, *, source, head, test_plan, development=None):
     """Bind every current case to its actually observed subset in a native gate."""
     root, directory = Path(root), Path(directory)
     names = ('selection.json', 'catalog.json', 'observations.json', 'runtime-snapshot.json')
     inputs = {name: (directory / name).read_bytes() for name in names}
-    proof = verify_commit_gate(root, directory, source=source, head=head, test_plan=test_plan)
+    proof = verify_commit_gate(root, directory, source=source, head=head, test_plan=test_plan,
+                               development=development)
     collection, _ = read_object(directory / 'catalog.json')
     selection, _ = read_object(directory / 'selection.json')
     observed, _ = read_object(directory / 'observations.json')
