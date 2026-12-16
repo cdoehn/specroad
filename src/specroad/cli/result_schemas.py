@@ -88,9 +88,14 @@ def _source_map_report():
         'entry': name, 'target': name, 'start_line': line, 'end_line': line,
         'status': {'enum': ['content_changed', 'provenance_only', 'unchanged']},
         'changed_inputs': _array({'enum': ['region', 'parents', 'dependencies', 'method']})})
-    return _object({'format_version': {'const': 'specroad-source-map-v1'}, 'source_id': name,
+    entry['properties']['migration'] = {'enum': ['attach', 'already_bound']}
+    report = _object({'format_version': {'const': 'specroad-source-map-v1'}, 'source_id': name,
                     'file_sha256': {'type': 'string', 'pattern': '^[0-9a-f]{64}$'},
                     'inventory_changed': {'type': 'boolean'}, 'entries': _array(entry)})
+    count = {'type': 'integer', 'minimum': 0}
+    report['properties']['migration'] = _object({
+        'method': {'const': 'file-sha256-v1'}, 'attach': count, 'already_bound': count})
+    return report
 
 
 def _fields(schema_id):

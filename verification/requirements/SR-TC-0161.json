@@ -109,7 +109,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
+  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
   "steps": [
     "Recheck original bytes, normative JSON membership, destination ancestry/permissions and lock/recovery state immediately before invoking the trusted publisher.",
     "Prepare the four ordered authoring actions and reset changed open Proposals to draft with one physical/content revision.",

@@ -97,7 +97,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f8706d268d6028129684c901fa4a26611bdb758e7ced90eedb4050ad95765898",
+  "specification_sha256": "8e6ffb17b082b996d89405640df0cf229bdf8d7138e8347cb4e64b5b66104e42",
   "steps": [
     "12.q.W: Read the selected file or bound historical Git tree for each code reference kind; compare exact original bytes, size, SHA-256 and optional Git identities. Check immutable owned snapshots and unchanged worktree/index. Keep selectors and symbol hints passive. Reject mismatched bindings, missing paths and unsafe source boundaries. Resolve implemented_by targets through the native relation validator. Exercise the public read API in fresh Core/PYZ processes without third-party modules."
   ],

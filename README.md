@@ -2638,6 +2638,12 @@ An empty `patch` checks or attaches provenance alone. Existing guards still appl
 
 The source's `extensions["specroad.source-inventory"].states` holds one SHA-256 per distinct file state. In an entry's provenance, `extensions["specroad.section"].snapshot` indexes that array from zero on the named source. Retain the source history separately if you need to retrieve original bytes. An entirely unchanged import creates no new receipt or proposal.
 
+**One-time migration of whole-file proofs.** On a copy of the exact old file and model, add `"migration": "file-sha256-v1"` at the map root. Use only explicit updates with empty patches and the current revision. Preview first. This checks one matching legacy proof per target against the original raw file digest and any recorded `path#Lfirst-Llast` range. The old proof remains readable. Inspect `outcome.source_map.migration.attach` and `already_bound` separately. Resolve any ambiguity from the old source before publishing.
+
+Publish with a fresh request ID. If interrupted, check the write state and resolve any pending recovery before retrying the same submission with that ID. A new comparison with refreshed revisions should show zero attachments. Remove the migration field before importing edits.
+
+Applying a saved plan or an approved proposal rechecks the mapped original against the source inventory, including after host authorization. A changed original stops publication. Prepare a new plan for the reviewed bytes. The same restriction on `--force` applies to these paths.
+
 <a id="group-proposal" name="group-proposal"></a>
 #### Command group `proposal`
 

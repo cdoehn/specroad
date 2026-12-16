@@ -13,6 +13,10 @@ def gates(snapshot, original, target, after, operation, services):
     # has already happened. Persisted applied readers still need real receipts.
     read_apply_observation(after, ProposalContext(original, snapshot.model))
     expected = {d.path: d.content for d in target.documents}
+    from ..authoring.code_inputs import CodeInputs
+    from ..authoring.source_batch import bind_saved_sections
+    inputs = CodeInputs(snapshot.source.boundary)
+    bind_saved_sections(snapshot.source, inputs, original.data['change_plan']['operations'], target)
     from ..authoring.code_qualification import proposal_refresh_preimage
     preimage = proposal_refresh_preimage(snapshot.model, original, services)
     remainder = {p: b for p, b in target.source_files.items() if p != after.path}
@@ -21,6 +25,7 @@ def gates(snapshot, original, target, after, operation, services):
         return context.all_model_dependencies()
 
     def check(context):
+        inputs.verify()
         require({d.path: d.content for d in context.documents} == expected,
                 'proposal_apply_target_changed', exit_code=6)
         require(assessment(snapshot, original, services) == raw,

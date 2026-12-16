@@ -66,6 +66,9 @@ def _native(sources, path, value, intent, actor, time, services):
     if command == 'proposal.apply':
         from ._apply_control import assessment, operation, prepare_apply_candidates, GATE
         from ._apply_checks import gates as apply_gates
+        from ..authoring.source_batch import section_guards
+        require(not any(section_guards(original.data['change_plan']['operations'])),
+                'source_map_requires_guarded_authoring', exit_code=7)
         if 'checked_work' in intent:
             from ._work_handoff import check_work_handoff
             check_work_handoff(intent['checked_work'], snapshot, original, services)

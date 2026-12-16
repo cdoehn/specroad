@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 0
+bestaetigte_positionen: 1
 geplante_positionen: 21
-naechste_position: SR110-01.W
+naechste_position: SR110-01.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -77,7 +77,13 @@ können heute jedem Eintrag denselben Dateihash mitgeben. Jede Änderung dieser
 Angabe ändert dann den Artefaktinhalt und unter Umständen auch Planbindungen.
 SpecRoad verlangt diese Vervielfachung des Dateihashs nicht.
 
-**Umsetzung ab 01.W.** Auf GitHub steht die Abnahme von 01.W aus.
+**Abnahme 01.W.** Die [Entwicklungstests auf GitHub](https://github.com/cdoehn/specroad/actions/runs/49779533744)
+für `ef0ac9b8e31dcf9479def34ef8f3d4cdece441f8` sind bestanden.
+
+**Umsetzung ab 01.W.** 01.R trennt den einmaligen Abgleich des alten
+Dateihashs von regulären Importen. Der Eintrag bleibt neben seinem neuen
+Abschnittsnachweis erhalten, damit ein alter Prüfer weiterhin das bisherige
+Verfahren anwenden kann. Die technischen Abnahmen erfolgen je Commit.
 Die Abschnittszuordnung ist optional. Der [Bedienablauf](../../../README.md#source-sections)
 verwendet feste Eintragskennungen, explizite Eltern und Abhängigkeiten sowie
 eindeutige Zeilenpräfixe. Das vermeidet einen formatspezifischen Parser.
@@ -93,7 +99,7 @@ Externe Importadapter können denselben Dienst verwenden. Das importierende Proj
 liefert die Zuordnung seiner Einträge zu stabilen Ankern.
 SpecRoad liest und prüft die gebundenen Originale selbst.
 
-- [ ] **SR110-01.W** · Quelle einmal inventarisieren, Dateidigest einmal am
+- [x] **SR110-01.W** · Quelle einmal inventarisieren, Dateidigest einmal am
   Quellstand speichern. Je Eintrag Quell-ID, eindeutigen Anker, relevante
   Inhaltsbytes, übergeordnete Bedingungen, explizite Abhängigkeiten und
   Importverfahren samt Version deterministisch binden. Einen stabilen Anker

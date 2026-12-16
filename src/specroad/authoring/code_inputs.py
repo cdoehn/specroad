@@ -14,6 +14,7 @@ class CodeInputs:
     def __init__(self, boundary):
         self.boundary = boundary
         self.observed = {}
+        self.originals = set()
 
     def read(self, path):
         """Observe file bytes and their stamp on the same guarded descriptor."""
@@ -24,12 +25,17 @@ class CodeInputs:
             if path in self.observed and self.observed[path][0] != digest:
                 raise AuthoringError('source_map_input_changed', exit_code=6)
             self.observed[path] = (digest, _identity(info))
+            self.originals.add(path)
         return raw, digest
+
+    def bind_original(self, path, digest):
+        self.originals.add(path)
+        self.bind(path, digest)
 
     def bind(self, path, digest):
         previous = self.observed.get(path)
         if previous is not None and previous[0] != digest:
-            raise AuthoringError('code_reference_observed_hash_changed', exit_code=6)
+            raise AuthoringError(self._reason(path), exit_code=6)
         self.observed[path] = (digest, self._stamp(path, digest, previous))
 
     def verify(self):
@@ -37,10 +43,14 @@ class CodeInputs:
             current = self._stamp(path, digest, (digest, stamp))
             self.observed[path] = (digest, current)
 
+    def _reason(self, path):
+        return 'source_map_original_changed' if path in self.originals else 'code_reference_observed_hash_changed'
+
     def _stamp(self, path, digest, previous):
+        changed = self._reason(path)
         with opened_resource(self.boundary, path, missing_ok=True) as (descriptor, info):
             if descriptor is None:
-                raise AuthoringError('code_reference_observed_hash_changed', exit_code=6)
+                raise AuthoringError(changed, exit_code=6)
             stamp = _identity(info)
             if previous is None or previous[1] != stamp:
                 actual = sha256()
@@ -48,5 +58,5 @@ class CodeInputs:
                     for part in iter(lambda: stream.read(1024 * 1024), b''):
                         actual.update(part)
                 if actual.hexdigest() != digest:
-                    raise AuthoringError('code_reference_observed_hash_changed', exit_code=6)
+                    raise AuthoringError(changed, exit_code=6)
         return stamp

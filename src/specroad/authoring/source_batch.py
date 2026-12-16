@@ -31,14 +31,17 @@ def _inventory(source, digest):
         require(type(states) is list and all(type(v) is str and re.fullmatch('[a-f0-9]{64}', v) for v in states)
                 and len(set(states)) == len(states) and type(original['current']) is int
                 and 0 <= original['current'] < len(states))
+    if digest is None:
+        require(original is not None, '/source_map/source_id')
+        return original
     if digest not in states:
         states = [*states, digest]
     return dict(format_version=FORMAT, path=source['locator'], states=states, current=states.index(digest))
 
 
-def _known(artifacts, source):
+def _known(artifacts, source, report):
     """An entry belongs to a single target within the given source."""
-    entries, targets = {}, {}
+    entries, targets, conflicts = {}, {}, set()
     previous = source.get('extensions', {}).get(INVENTORY, {}).get('states', [])
     for owner in artifacts.values():
         for index, row in enumerate(owner.get('provenance', [])):
@@ -51,10 +54,18 @@ def _known(artifacts, source):
                     and 0 <= data['snapshot'] < len(previous) and type(data.get('region')) is dict
                     and data['region'].get('sha256') == row.get('content_sha256'))
             key = data['entry']
-            if key in entries or owner['id'] in targets:
-                raise AuthoringError('source_map_duplicate_binding', exit_code=6)
-            entries[key] = owner['id']
-            targets[owner['id']] = (index, row)
+            identity = owner['id']
+            if key in entries:
+                conflicts.update(((key, identity), (key, entries[key])))
+            if identity in targets:
+                other = targets[identity][1]['extensions'][SECTION]['entry']
+                conflicts.update(((key, identity), (other, identity)))
+            entries[key] = identity
+            targets[identity] = (index, row)
+    if conflicts:
+        report['entries'] = [dict(entry=k, target=i, status='needs_review', reason='duplicate_binding')
+                             for k, i in sorted(conflicts)]
+        raise SectionConflict(report)
     return entries, targets
 
 
@@ -90,11 +101,15 @@ def _request_digest(intent, digest):
     return canonical_json_sha256(dict(intent=intent, file_sha256=digest))
 
 
-def _original(source, inputs, path):
+def _source_path(source, path):
     # A mapped import must never invalidate its own original by publishing the plan.
     require(classify_path(path, source.configuration) in (PathClass.UNMANAGED, PathClass.ATTACHMENT),
             '/source_map/path')
-    return inputs.read(path)
+    return path
+
+
+def _original(source, inputs, path):
+    return inputs.read(_source_path(source, path))
 
 
 def verify_replay(intent, source, recorded):
@@ -106,6 +121,31 @@ def verify_replay(intent, source, recorded):
     if (guard.get('op') != 'update' or guard.get('target') != mapping['source_id']
             or not guard.get('patch') or guard['patch'][0].get(FORMAT) != _request_digest(intent, digest)):
         raise AuthoringError('request_operations_conflict', exit_code=6)
+
+
+def section_guards(operations):
+    """Only explicit locator tests carry the source-map publication contract."""
+    for operation in operations:
+        if operation['op'] != 'update':
+            continue
+        for guard in operation['patch']:
+            if FORMAT not in guard or guard.get('op') != 'test' or guard.get('path') != '/locator':
+                continue
+            require(type(guard[FORMAT]) is str and re.fullmatch('[a-f0-9]{64}', guard[FORMAT]))
+            yield operation['target'], guard['value']
+
+
+def bind_saved_sections(source, inputs, operations, target):
+    """Recheck only originals named by a guard and the validated source inventory."""
+    owners = None
+    for identity, path in section_guards(operations):
+        if owners is None:
+            owners = {item['id']: item for item in target.artifacts}
+        owner = owners.get(identity)
+        require(owner and owner['artifact_type'] == 'source' and owner['locator'] == path)
+        inventory = _inventory(owner, None)
+        digest = inventory['states'][inventory['current']]
+        inputs.bind_original(_source_path(source, path), digest)
 
 
 def compile_sections(intent, sources, actor, time):
@@ -120,11 +160,14 @@ def compile_sections(intent, sources, actor, time):
             and not {'content_sha256', 'excerpt'} & source.keys(), '/source_map/source_id')
     raw, digest = _original(sources.source, sources.code_inputs, mapping['path'])
     inventory = _inventory(source, digest)
-    known, slots = _known(artifacts, source)
     regions = resolve(raw, mapping['regions'])
     changed = inventory != source.get('extensions', {}).get(INVENTORY)
     report = dict(format_version=FORMAT, source_id=source['id'], file_sha256=digest,
                   inventory_changed=changed, entries=[])
+    known, slots = _known(artifacts, source, report)
+    migrating = 'migration' in mapping
+    if migrating:
+        report['migration'] = dict(method=mapping['migration'], attach=0, already_bound=0)
     pending = []
     for row in rows:
         require(type(row) is dict, '/operations')
@@ -147,6 +190,14 @@ def compile_sections(intent, sources, actor, time):
         previous = {k: v for k, v in old.items() if k != 'snapshot'}
         differences = [k for k in ('region', 'parents', 'dependencies', 'method') if previous.get(k) != binding[k]]
         proof_changed = jcs(previous) != jcs(binding)
+        if migrating:
+            from .source_migration import migration_status
+            require(row['command_id'] == 'artifact.update' and row['patch'] == [], '/operations')
+            problem = migration_status(owner, mapping, digest, observed, slot, proof_changed)
+            if problem:
+                observed.update(status='needs_review', reason=problem)
+                continue
+            report['migration'][observed['migration']] += 1
         observed.update(status='content_changed' if content_changed else
                         'provenance_only' if proof_changed else 'unchanged', changed_inputs=differences)
         if not (proof_changed or content_changed):

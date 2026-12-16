@@ -25,6 +25,9 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
     if expected_model_root is not None and expected_model_root != data['base']['model_root_sha256']:
         raise AuthoringError('target_base_root_mismatch', exit_code=6)
     if force or 'force' in data:
+        from .source_batch import section_guards
+        if any(section_guards(data['operations'])):
+            raise AuthoringError('source_map_requires_guarded_authoring', exit_code=7)
         from ..changes.force_write import apply_force_plan, bind_force_plan
         if force and 'force' not in data:
             from ..storage.project import ProjectSource
@@ -74,6 +77,8 @@ def apply_saved(root, intent, *, actor, request_id=None, dry_run=False,
         from ..changes._normalization_target import normalization_documents
         normalized, normalized_resources, _ = normalization_documents(model, operations)
         target = materialize_target(model, normalized + normalized_resources)
+    from .source_batch import bind_saved_sections
+    bind_saved_sections(sources.source, sources.code_inputs, operations, target)
     # Native Plan guards are evaluated for every ordered intent by the fold.
     txid = 'saved-' + str(uuid4())
     gates = publication_gates(sources, target, services=services,

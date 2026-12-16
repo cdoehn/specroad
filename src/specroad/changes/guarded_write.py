@@ -11,9 +11,10 @@ from ..model.paths import CURRENT_JSON_CLASSES, PathClass
 from ..validation import ModelDocument, validate_model, assess_validation
 from ._target_materialization import materialize_target, validation_resources
 from ._target_checks import _gates, _empty_target_gates
-from .publication_check import recheck_publication, _same_request
+from .publication_check import _recheck_with_inputs, _same_request
 from .publication_values import PublicationPreflight, PublicationAuthority
-from .write_guard_values import require
+from .request_ids import AuthoringError
+from .write_guard_values import WriteGuardError, require
 from ._guarded_publication import _Inputs, _run as _publish
 
 
@@ -30,13 +31,18 @@ def publish_guarded_change(preflight, *, held_lock, authority, gates=()):
     require(type(preflight) is PublicationPreflight and type(authority) is PublicationAuthority,
             'native_write_inputs_required',exit_code=2)
     gates=tuple(gates);request=preflight.request;plan=request.plan;model=preflight._model
-    recheck_publication(preflight,request,held_lock=held_lock,
+    _, originals = _recheck_with_inputs(preflight,request,held_lock=held_lock,
         transaction_id=held_lock.record.data['transaction_id'],authority=authority,gates=gates)
     before={**model.source_files,**{d.path:d.content for d in preflight._package_files}}
     target={**before,**{d.path:d.content for d in request.documents}}
     for path in request.data.get('deleted_paths', []):
         target.pop(path)
     def inventory_check(expected):
+        try:
+            originals.verify()
+        except AuthoringError as error:
+            # The marker may already be durable. Do not promise a safe retry.
+            raise WriteGuardError(error.reason, exit_code=error.exit_code) from error
         from ..model.configuration import ProjectConfiguration
         config=ProjectConfiguration(parsed(expected['specroad.json']))
         from ..model.paths import classify_path
@@ -64,5 +70,4 @@ def publish_guarded_change(preflight, *, held_lock, authority, gates=()):
     try:
         return _run(inputs,held_lock)
     except OSError as error:
-        from .write_guard_values import WriteGuardError
         raise WriteGuardError('publication_io_failure', exit_code=5) from error

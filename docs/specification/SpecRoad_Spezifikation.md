@@ -5901,6 +5901,23 @@ aktueller Dateiindex und Beobachtungszeit verändern für sich keine
 Eintragsbindung. Für unveränderte Einträge MUSS der bisherige Nachweis
 einschließlich seines ursprünglichen Index bytegleich erhalten bleiben.
 
+Die optionale Angabe `migration: file-sha256-v1` am Wurzelobjekt erlaubt
+nur einzeln erwartungsgebundene Updates mit leerem Patch. Der Altbeleg muss
+über die Quell-ID oder den Pfad eindeutig sein. Der vollständige Datei-SHA-256
+und der gegebenenfalls angegebene Zeilenbereich `#Lvon-Lbis` müssen stimmen.
+Der bestehende Beleg bleibt erhalten. Der Bericht weist neu zu bindende
+und schon gebundene Einträge getrennt aus. Konflikte sperren die gesamte
+Umstellung. Eine Wiederholung darf den neuen Nachweis nicht duplizieren.
+
+Der Quellimport kennzeichnet den `test` auf `/locator` der Quelle mit
+`specroad-source-map-v1`. Das Feld enthält den SHA-256 der kanonischen
+JSON-Darstellung von `intent` und `file_sha256` in einem gemeinsamen Objekt.
+Die Patch-Auswertung ignoriert das Zusatzfeld. Bei der Veröffentlichung
+bindet der Writer die Originaldatei über Locator und aktuellen Hash im
+Zielinventar erneut, auch nach der Freigabe durch den Host. Das gilt auch
+für gespeicherte Pläne und die Anwendung eines Proposals. `--force` ist
+für diesen Importweg unzulässig.
+
 ### 12.4 Artefakttypen und Lebenszyklus
 
 Das Kernmetamodell trennt fachliche Aussagen, Planung, Dokumentation, Entscheidungen und Nachweise.

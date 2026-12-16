@@ -19,9 +19,11 @@ def _text(value):
 
 def validate(mapping):
     """The importer names context explicitly. There is no implicit document grammar."""
-    require(type(mapping) is dict and set(mapping) == {
+    require(type(mapping) is dict and set(mapping) - {'migration'} == {
         'format_version', 'source_id', 'path', 'method', 'regions', 'entries'})
     require(mapping['format_version'] == FORMAT and _text(mapping['source_id']) and _text(mapping['path']))
+    if 'migration' in mapping:
+        require(mapping['migration'] == 'file-sha256-v1', '/source_map/migration')
     method = mapping['method']
     require(type(method) is dict and set(method) == {'name', 'version'} and all(map(_text, method.values())),
             '/source_map/method')

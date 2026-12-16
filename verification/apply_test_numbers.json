@@ -32422,6 +32422,12 @@
     "tests/test_development_gate.py::test_push_uses_parent_registry_and_independently_rechecks_exact_selection",
     "tests/test_source_batch.py::test_import_replay_and_unrelated_edits_preserve_the_original_snapshot",
     "tests/test_source_batch.py::test_preview_separates_content_from_provenance_and_reports_ambiguous_targets",
-    "tests/test_source_batch.py::test_named_create_in_an_ai_proposal_binds_the_allocated_id_without_a_direct_write"
+    "tests/test_source_batch.py::test_named_create_in_an_ai_proposal_binds_the_allocated_id_without_a_direct_write",
+    "tests/test_source_batch_right.py::test_byte_identity_excludes_relocation_and_distinguishes_context_and_method",
+    "tests/test_source_batch_right.py::test_whole_file_migration_checks_original_locator_and_digest_before_any_write",
+    "tests/test_source_batch_right.py::test_saved_plan_refuses_original_changed_after_preview",
+    "tests/test_source_batch_right.py::test_legacy_migration_requires_one_exact_proof_and_never_rebinds",
+    "tests/test_source_batch_right.py::test_conflicting_persisted_identities_name_every_affected_target",
+    "tests/test_source_batch_right.py::test_same_length_original_edit_during_authorization_prevents_publication"
   ]
 }

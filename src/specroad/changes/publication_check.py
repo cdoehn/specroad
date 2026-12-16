@@ -125,6 +125,13 @@ def recheck_publication(preflight, request, *, held_lock, transaction_id,
     state are checked again. Returned observations cannot be used for a later
     write without another fresh check. No file mutation occurs here.
     """
+    observation, _ = _recheck_with_inputs(preflight, request, held_lock=held_lock,
+        transaction_id=transaction_id, authority=authority, gates=gates)
+    return observation
+
+
+def _recheck_with_inputs(preflight, request, *, held_lock, transaction_id, authority, gates):
+    """Keep the original file bindings alive through the native writer guards."""
     if type(preflight) is not PublicationPreflight or type(held_lock) is not HeldProjectLock:
         raise PublicationCheckError('preflight_and_native_writer_lock_required', exit_code=2)
     if type(authority) is not PublicationAuthority or type(gates) not in (tuple, list):
@@ -134,9 +141,10 @@ def recheck_publication(preflight, request, *, held_lock, transaction_id,
     package_files = preflight._package_files
     try:
         source = _root(model)
+        data = plan.data
         def lock_check():
             held_lock.require_publication(source, command='change apply',
-                request_id=plan.data['request_id'], transaction_id=transaction_id)
+                request_id=data['request_id'], transaction_id=transaction_id)
         lock_check()
         _require_uncompleted_request(source, request)
         first = _observe(source, model, request, package_files)
@@ -157,12 +165,22 @@ def recheck_publication(preflight, request, *, held_lock, transaction_id,
             raise PublicationCheckError('publication_authorization_denied', exit_code=7)
         lock_check()
         _require_uncompleted_request(source, request)
+        # Mapped originals live outside the normal model inventory. A host
+        # callback can change one even after the last target gate succeeded.
+        from ..authoring.source_batch import bind_saved_sections
+        from ..authoring.code_inputs import CodeInputs
+        from .request_ids import AuthoringError
+        inputs = CodeInputs(source.boundary)
+        try:
+            bind_saved_sections(source, inputs, data['operations'], checked)
+        except AuthoringError as error:
+            raise PublicationCheckError(error.reason, exit_code=error.exit_code) from error
         # Last complete read, after callbacks and immediately before the boundary.
         if canonical_json_bytes(_observe(source, model, request, package_files)) != preflight._footprint:
             raise PublicationCheckError('publication_footprint_changed')
         _same_request(request, preflight._request)
         lock_check()
-        return PublicationRecheck._create(request, held_lock, authority)
+        return PublicationRecheck._create(request, held_lock, authority), inputs
     except (OSError, SafetyViolation, ModelError) as error:
         if isinstance(error, PublicationCheckError):
             raise

@@ -28,6 +28,10 @@ NOTES = {
         "and dependencies by region name. Keep the entry key stable. Review outcome.source_map.entries for content_changed, "
         "provenance_only or unchanged. Resolve needs_review conflicts before retrying. Existing proofs are preserved. "
         "Repeat without --dry-run to publish. A fresh unchanged import writes nothing. Use a new request ID for new inputs.",
+        "For a separate migration preview add migration set to file-sha256-v1 to the map and use only guarded updates "
+        "with empty patches against the original file. Check attach and already_bound. Old whole-file proofs stay intact. "
+        "Remove migration before importing changes. Saved plans and proposals recheck the original on publication. "
+        "Mapped imports cannot use --force, including when applying a plan or proposal.",
     ),
     "code-ref.capture": ("Pass a project-relative path. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
     "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. A stale or missing target is an observation.",),
