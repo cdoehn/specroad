@@ -13,6 +13,7 @@ from ..graph.plan_sources import own_sources, records as plan_records, check_ref
 from ..model.errors import ModelError
 from ..profiles.fields import observe_profile_fields
 from ..profiles.composition_values import EffectiveProfile
+from ..runtime._validation_activity import units
 from ..storage.json_syntax import parse_json_object
 from ..graph.relations import SourceRelations
 from ..graph.references import RelationReferences
@@ -320,7 +321,6 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     names = sorted(set(HOOK_NAMES) | set(gate_index))
     applicable = _gate_subjects(sources, names, applies)
     dependency_errors = []
-    from ..runtime._validation_activity import units
     for gate in units("dependencies", sorted(gates, key=lambda g:g.gate_id)):
         subjects = applicable[gate.gate_id]
         if not subjects:
