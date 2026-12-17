@@ -9,10 +9,15 @@ from pathlib import Path
 import sqlite3
 import sys
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cli import Target, Terminal, error_output, number, parser_for, terminal
-from availability import capture_native_file
+if __package__:
+    from .availability import capture_native_file
+    from .cli import Target, Terminal, error_output, number, parser_for, terminal
+else:
+    if __name__ == '__main__':
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from availability import capture_native_file
+    from cli import Target, Terminal, error_output, number, parser_for, terminal
 
 
 def duration(nanoseconds):

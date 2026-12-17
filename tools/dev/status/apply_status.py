@@ -14,13 +14,17 @@ import sqlite3
 import sys
 import time
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cli import Target, Terminal, error_output, parser_for, terminal
-
-
-from availability import capture_native_file, repository_availability
-from runtime_read import connection
+if __package__:
+    from .availability import capture_native_file, repository_availability
+    from .cli import Target, Terminal, error_output, parser_for, terminal
+    from .runtime_read import connection
+else:
+    if __name__ == '__main__':
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from availability import capture_native_file, repository_availability
+    from cli import Target, Terminal, error_output, parser_for, terminal
+    from runtime_read import connection
 
 
 AVAILABILITY = {

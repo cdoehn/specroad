@@ -1,12 +1,14 @@
 """Attempt migration races, failure retention and bounded independent operators."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+from pathlib import Path
 import sqlite3
 
 import pytest
 
 from dev.test_control.moves import move
 from dev.test_control.store import Owner
+from support.processes import run_python
 from verification_support.runtime_history import RuntimeHistory
 from test_test_control_move import finish
 
@@ -86,6 +88,22 @@ def test_repeated_parallel_move_commands_are_one_request_and_cannot_cross_lanes(
         assert json.loads((two.root/'moves.json').read_text())['requests'] == []
     finally:
         one.close(); two.close()
+
+
+def test_first_monitor_import_preserves_the_worker_search_path(tmp_path):
+    # Other test modules may have loaded the monitor during collection.
+    tools = Path(__file__).resolve().parents[1] / 'tools'
+    script = """
+import sys
+sys.path.insert(0, sys.argv[1])
+before = sys.path.copy()
+from dev.status.monitor_data import run_tests
+from dev.status.test_time import ranking
+assert sys.path == before
+assert not {'cli', 'availability', 'runtime_read'}.intersection(sys.modules)
+"""
+    result = run_python(['-I', '-S', '-B', '-c', script, str(tools)], tmp_path)
+    assert result.returncode == 0, result.stderr
 
 
 def test_monitor_keeps_cancelled_attempt_and_ranks_only_new_complete_measurement(tmp_path):
