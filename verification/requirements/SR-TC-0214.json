@@ -98,7 +98,8 @@
     "Execute each listed unittest once in the current full suite.",
     "Observe the declared file effects, returned data and exit statuses without matching human text.",
     "SR110-06.W Inspect the validation-progress-v1 envelope version and a consistent invocation identity across snapshots.",
-    "SR110-06.R Keep a stable run identity across reader snapshots and interrupted publications."
+    "SR110-06.R Keep a stable run identity across reader snapshots and interrupted publications.",
+    "SR110-06.C Preserve one run identifier and observe each complete status document through the native writer."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0214",
@@ -107,6 +108,9 @@
     "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
     "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
     "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
+    "tests/test_validation_progress_cadence.py::test_delivery_writes_only_start_one_sample_per_second_and_the_final_state",
+    "tests/test_validation_progress_cadence.py::test_idle_heartbeat_never_advances_work_or_uses_wall_time_for_estimates",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
     "tests/test_validation_progress_delivery.py::test_continuing_reader_and_reopening_reader_get_whole_snapshots",
     "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
     "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record"

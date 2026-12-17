@@ -105,7 +105,8 @@
     "Re-run the unchanged W/R behavioral cases after separating internal runtime options from semantic constraints; retain the same result values, errors, origins and side effects.",
     "20.f: compare whole native results and mandatory findings against large-window and independent direct kernels; each measured window confirms unique bound work, finalization and replay preserve exact bytes.",
     "SR110-06.W Observe completed units independently of the selected job limit and unchanged domain report.",
-    "SR110-06.R Observe active callbacks, nested phases, discarded speculation and a serial evidence retry."
+    "SR110-06.R Observe active callbacks, nested phases, discarded speculation and a serial evidence retry.",
+    "SR110-06.C Compute a rate from confirmed samples and share the publication interval across overlapping phases."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0575",
@@ -164,6 +165,10 @@
     "tests/test_validation_live_progress_right.py::test_observer_is_invocation_local_on_interruption",
     "tests/test_validation_live_progress_right.py::test_rejected_evidence_partition_and_cache_hits_count_the_same_two_records",
     "tests/test_validation_live_progress_right.py::test_workers_join_one_parent_across_active_phases_and_failed_results",
+    "tests/test_validation_progress_cadence.py::test_delivery_writes_only_start_one_sample_per_second_and_the_final_state",
+    "tests/test_validation_progress_cadence.py::test_publication_budget_is_per_invocation_even_with_overlapping_phases",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
+    "tests/test_validation_progress_cadence.py::test_third_advance_and_elapsed_second_are_both_required_for_a_phase_estimate",
     "tests/test_validation_progress_delivery.py::test_idle_or_active_work_never_certifies_an_unfinished_phase"
   ]
 }

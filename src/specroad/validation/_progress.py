@@ -2,14 +2,44 @@
 from dataclasses import dataclass
 from threading import Lock
 
+SECOND_NS = 1_000_000_000
+
 
 @dataclass
 class Phase:
     total: int | None
+    started: int
     confirmed: int = 0
     samples: int = 0
-    started: int = 0
     advanced: int | None = None
+
+    def confirm(self, count, clock):
+        if (type(count) is not int or count < self.confirmed
+                or self.total is not None and count > self.total):
+            raise ValueError('invalid validation progress')
+        if count > self.confirmed:
+            self.advanced = clock()
+            self.confirmed = count
+            self.samples += 1
+
+    def snapshot(self, name):
+        count, total = self.confirmed, self.total
+        row = dict(phase=name, done=count, total=total)
+        if not total:
+            return row
+        row['percent'] = count * 100 // total
+        # A heartbeat is not a sample. Use the last real advance.
+        if self.samples >= 3 and count < total:
+            elapsed = self.advanced - self.started
+            if elapsed >= SECOND_NS:
+                row['estimated_remaining_ns'] = elapsed * (total - count) // count
+        return row
+
+
+def _latest(last, current):
+    if last is None:
+        return current
+    return last if current is None else max(last, current)
 
 
 class Progress:
@@ -54,10 +84,8 @@ class Progress:
                 return
             if phase.total is not None and event['done'] != phase.total:
                 raise ValueError('unfinished phase')
-            self._confirm(name, event['done'])
-            if phase.advanced is not None:
-                if self.last_completed is None or self.last_completed < phase.advanced:
-                    self.last_completed = phase.advanced
+            phase.confirm(event['done'], self.clock)
+            self.last_completed = _latest(self.last_completed, phase.advanced)
             self.finished[name] = phase.confirmed
             del self.active[name]
         else:
@@ -65,17 +93,7 @@ class Progress:
 
     def confirm(self, name, count):
         with self.lock:
-            self._confirm(name, count)
-
-    def _confirm(self, name, count):
-        phase = self.active[name]
-        if (type(count) is not int or count < phase.confirmed
-                or phase.total is not None and count > phase.total):
-            raise ValueError('invalid validation progress')
-        if count > phase.confirmed:
-            phase.advanced = self.clock()
-            phase.confirmed = count
-            phase.samples += 1
+            self.active[name].confirm(count, self.clock)
 
     def snapshot(self):
         with self.lock:
@@ -85,19 +103,8 @@ class Progress:
         phases = []
         last = self.last_completed
         for name, phase in self.active.items():
-            if phase.advanced is not None and (last is None or last < phase.advanced):
-                last = phase.advanced
-            count, total = phase.confirmed, phase.total
-            row = dict(phase=name, done=count, total=total)
-            if total:
-                row['percent'] = count * 100 // total
-                # A heartbeat is not a sample. Idle time alone cannot
-                # establish a rate or change an existing estimate.
-                if phase.samples >= 3 and count < total:
-                    elapsed = phase.advanced - phase.started
-                    if elapsed >= 1_000_000_000:
-                        row['estimated_remaining_ns'] = elapsed * (total - count) // count
-            phases.append(row)
+            last = _latest(last, phase.advanced)
+            phases.append(phase.snapshot(name))
         return dict(elapsed_ns=now - self.started, active_jobs=len(self.jobs),
                     last_progress_ns=None if last is None else last - self.started,
                     active=phases, completed=dict(self.finished))

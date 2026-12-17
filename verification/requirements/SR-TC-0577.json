@@ -105,7 +105,8 @@
     "Check intermediate unknown/regression/source changes, actual native publication phase boundaries and unchanged authority/receipt contracts for the selected cases.",
     "20.f: compare whole native results and mandatory findings against large-window and independent direct kernels; each measured window confirms unique bound work, finalization and replay preserve exact bytes.",
     "SR110-06.W Keep elapsed time, last confirmed progress and abandoned work separate.",
-    "SR110-06.R Separate timer ticks from sampled rates and from confirmed monotonic activity."
+    "SR110-06.R Separate timer ticks from sampled rates and from confirmed monotonic activity.",
+    "SR110-06.C Use the monotonic clock for deadlines and estimates even when wall time reverses or many intervals pass."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0577",
@@ -148,6 +149,11 @@
     "tests/test_validation_live_progress_right.py::test_failed_pass_then_serial_retry_credits_only_confirmed_total",
     "tests/test_validation_live_progress_right.py::test_idle_time_cannot_create_or_revise_a_rate_without_another_sample",
     "tests/test_validation_live_progress_right.py::test_no_denominator_or_empty_collection_never_invents_a_rate",
+    "tests/test_validation_progress_cadence.py::test_delivery_writes_only_start_one_sample_per_second_and_the_final_state",
+    "tests/test_validation_progress_cadence.py::test_idle_heartbeat_never_advances_work_or_uses_wall_time_for_estimates",
+    "tests/test_validation_progress_cadence.py::test_publication_budget_is_per_invocation_even_with_overlapping_phases",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
+    "tests/test_validation_progress_cadence.py::test_third_advance_and_elapsed_second_are_both_required_for_a_phase_estimate",
     "tests/test_validation_progress_delivery.py::test_continuing_reader_and_reopening_reader_get_whole_snapshots",
     "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
     "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record"

@@ -107,7 +107,8 @@
     "SR110-04.R Compare complete validation reports and exits in identical contexts after dependency, trust and source changes.",
     "SR110-04.C Compare native JSON and SARIF bytes and exit codes against the independent pre-cache reader, excluding only cache statistics.",
     "SR110-06.W Compare counts and native validation outcomes for cold and warm evidence with monitoring enabled.",
-    "SR110-06.R Compare the serial report to a rejected worker batch with fallback and a warm read."
+    "SR110-06.R Compare the serial report to a rejected worker batch with fallback and a warm read.",
+    "SR110-06.C Check the same complete native report with persistent reuse explicitly disabled in all three modes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0596",
@@ -215,6 +216,7 @@
     "tests/test_validation_cache_right.py::test_same_configuration_id_with_changed_selection_invalidates_all_units",
     "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
     "tests/test_validation_live_progress_right.py::test_rejected_evidence_partition_and_cache_hits_count_the_same_two_records",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[100]",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[1]",
     "tests/test_work_evaluation.py::test_direct_native_results_equal_completed_durable_windows[constrained-100]",

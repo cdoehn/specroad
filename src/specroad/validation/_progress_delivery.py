@@ -3,7 +3,10 @@ from threading import Event, Thread
 from time import monotonic_ns, time_ns
 from uuid import uuid4
 
-from ._progress import Progress
+from ._progress import Progress, SECOND_NS
+
+_HEARTBEAT_NS = SECOND_NS
+_DELIVERED = ('succeeded', 'forced', 'partial')
 
 
 class Delivery:
@@ -13,7 +16,7 @@ class Delivery:
         self.on_failure = on_failure
         self.wall = wall
         self.run_id = str(uuid4())
-        self.last = None
+        self.next_sample_ns = 0
         self.stop = Event()
         self.thread = None
         self.closed = False
@@ -23,15 +26,24 @@ class Delivery:
         return dict(kind='validation-progress-v1', format_version='1.0.0', run_id=self.run_id,
                     state=state, heartbeat_unix_ns=self.wall(), exit_code=exit_code, **data)
 
-    def _emit(self, state, exit_code=None):
+    def _sample(self):
+        """One deadline for the entire invocation. Never replay missed ticks."""
+        data = self.progress.snapshot()
+        elapsed = data['elapsed_ns']
+        if elapsed < self.next_sample_ns:
+            return
+        self.write(self._record('running', None, data))
+        self.next_sample_ns = elapsed + _HEARTBEAT_NS
+
+    def _final_record(self, state, exit_code):
+        # The final document is due even at the instant of a running sample.
+        if (state not in (*_DELIVERED, 'failed', 'interrupted')
+                or (state in _DELIVERED) != (exit_code == 0)):
+            raise ValueError('inconsistent final progress')
         data = self.progress.snapshot()
         if exit_code == 0 and (data['active'] or data['active_jobs']):
             raise ValueError('unfinished validation work')
-        elapsed = data['elapsed_ns']
-        if state == 'running' and self.last is not None and elapsed - self.last < 1_000_000_000:
-            return
-        self.write(self._record(state, exit_code, data))
-        self.last = elapsed
+        return self._record(state, exit_code, data)
 
     def _failed(self, error, *, interrupted=False):
         # The independent status sink can still work after a stream failure.
@@ -40,14 +52,14 @@ class Delivery:
         interrupted = interrupted or isinstance(error, KeyboardInterrupt)
         state, code = ('interrupted', 130) if interrupted else ('failed', 5)
         try:
-            self.on_failure(self._record(state, code, self.progress.snapshot()))
+            self.on_failure(self._final_record(state, code))
         except Exception:
             pass  # Keep the original error if both destinations failed.
 
     def _heartbeat(self):
         try:
-            while not self.stop.wait(1):
-                self._emit('running')
+            while not self.stop.wait(_HEARTBEAT_NS / SECOND_NS):
+                self._sample()
         except BaseException as error:
             self.failure = error
 
@@ -56,7 +68,7 @@ class Delivery:
             raise RuntimeError('progress already started')
         thread = Thread(target=self._heartbeat, name='specroad-validation-progress')
         try:
-            self._emit('running')
+            self._sample()
             thread.start()
             self.thread = thread
             return self.progress
@@ -76,11 +88,7 @@ class Delivery:
             self.thread.join()
             if self.failure is not None and state != 'interrupted':
                 raise self.failure
-            delivered = ('succeeded', 'forced', 'partial')
-            if (state not in (*delivered, 'failed', 'interrupted')
-                    or (state in delivered) != (exit_code == 0)):
-                raise ValueError('inconsistent final progress')
-            self._emit(state, exit_code)
+            self.write(self._final_record(state, exit_code))
         except BaseException as error:
             self.thread.join()
             self._failed(error, interrupted=state == 'interrupted')

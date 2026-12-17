@@ -1442,21 +1442,53 @@ Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory i
 <a id="validation-progress" name="validation-progress"></a>
 **Monitor a running validation**
 
-Keep a machine report on stdout and follow the current phases on stderr. The default `--progress auto` displays updates when stderr is a terminal. Choose `always` for redirected logs or `off` to suppress updates. `--quiet` suppresses the display even with `always`.
+**In a terminal.** Run this from your project directory. The shell saves stdout as a JSON report in a new temporary file and prints its path. Follow the current phases, active jobs and elapsed time on stderr.
 
 ```sh
-specroad validate --jobs 6 --progress always --format json > report.json
+report=$(mktemp) || exit 1
+echo "$report"
+specroad validate --jobs 6 --progress always --format json > "$report"
 ```
 
-To let another process monitor a run, create a private directory outside the project, the bound code checkout and any active cache and trust directories. On POSIX, use a directory you own with mode `0700` and no symlinks. Pick a **new filename for each invocation**. Relative paths start at the caller's working directory. The status file works with `--quiet` and all report formats. The usual restrictions on external writes in partial projects still apply.
+The default `--progress auto` displays updates when stderr is a terminal. Choose `always` for redirected logs or `off` to suppress updates. `--quiet` suppresses the display even with `always`. A requested status file stays active.
+
+**From a script.** Choose a **new filename for each invocation** in an existing private directory outside the project, bound code checkout and active cache and trust directories. On POSIX, use a directory you own with mode `0700` and no symlinks. Relative paths start at the caller's working directory. The usual restrictions on external writes in partial projects apply.
+
+This example assumes the system temporary directory is outside those inputs. It prints the monitor path before starting. You can reopen that file in another terminal once preflight has finished. The Python check requires a complete, successful report, the matching exit code and a successful final snapshot. It rejects forced and partial outcomes even with exit 0.
 
 ```sh
-monitor=$(mktemp -d)
-echo "$monitor/run.json"
-specroad validate --quiet --status-file "$monitor/run.json" --format json > "$monitor/report.json"
+monitor=$(mktemp -d) || exit 1
+echo "$monitor/status.json"
+rc=0
+specroad validate --jobs 6 --quiet --format json \
+  --status-file "$monitor/status.json" > "$monitor/report.json" || rc=$?
+python3 - "$monitor" "$rc" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+
+directory, code = Path(sys.argv[1]), int(sys.argv[2])
+try:
+    status = json.loads((directory / "status.json").read_bytes())
+    report = json.loads((directory / "report.json").read_bytes())
+    passed = (status["kind"] == "validation-progress-v1"
+              and status["format_version"] == "1.0.0"
+              and status["state"] == "succeeded"
+              and status["exit_code"] == code == 0
+              and report["command"] == "validate"
+              and report["status"] == "success"
+              and report["summary"]["complete"] is True)
+    print(status["run_id"], status["state"], status["completed"])
+except (OSError, ValueError, KeyError, TypeError) as error:
+    print("Cannot verify validation output", error, file=sys.stderr)
+    sys.exit(code or 1)
+sys.exit(0 if passed else (code or 1))
+PYTHON
 ```
 
-Use the printed path in another terminal. Reopen it for each snapshot because the writer replaces the file atomically. The file first appears after preflight. An occupied name is a conflict (exit 6). An unsafe location is rejected (exit 7). Delivery errors can end the command with exit 5. Leave the file and its directory untouched until the process exits. SpecRoad stops updating a file it detects has been replaced, even if the new copy has identical contents. If the progress stream fails, the command reports a delivery failure and marks the status file as failed when it can still write safely.
+Inspect `report.json` in the same directory for the checks and diagnostics. Keep the report and status file together for that invocation. A live reader should reopen the path for every sample because the writer replaces the file atomically. Remember the first `run_id` and reject observations for a different invocation.
+
+An occupied name is a conflict (exit 6). An unsafe location is rejected (exit 7). Delivery errors can end the command with exit 5. Leave the file and its directory untouched until the process exits. SpecRoad stops updating a file it detects has been replaced, even if the new copy has identical contents. If the progress stream fails, the command reports a delivery failure and marks the status file as failed when it can still write safely.
 
 | Field in the UTF-8 JSON snapshot | How to interpret it |
 | --- | --- |

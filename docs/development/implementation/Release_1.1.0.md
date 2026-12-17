@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 16
+bestaetigte_positionen: 17
 geplante_positionen: 21
-naechste_position: SR110-06.R
+naechste_position: SR110-06.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -562,7 +562,33 @@ Zwei Nachweise reichen für die Gegenprobe von verworfener Parallelprüfung,
 serieller Wiederholung und späteren Cachetreffern. Ein geöffneter Deskriptor
 hält die zuletzt publizierte Datei bis zum nächsten Austausch eindeutig.
 Die Prüfungen umfassen laufende Leser, verlorene Ausgabekanäle, Abbruch,
-negative Befunde und Force. Die technische Abnahme von 06.R steht aus.
+negative Befunde und Force.
+
+**Abnahme 06.R.** [Entwicklungslauf 26](https://github.com/cdoehn/specroad/actions/runs/49955471369)
+bestätigte `86f9386e24da713a3ed506a8424959cf0f878973` mit 12.457
+bestandenen Tests in 20 Paketen. Alle 17 neuen Fälle gehörten zu den
+5.881 Pflichtfällen.
+
+**Umsetzung 06.C.** Eine Phase verarbeitet die bestätigten Mengen und
+berechnet ihren Status. Eine gemeinsame Frist steuert alle laufenden
+Meldungen eines Aufrufs. Sie geht vom letzten veröffentlichten Stand
+aus, auch nach einer langen Pause. Der Abschluss hat keine Wartefrist.
+Die steuerbare Uhr prüft die Sekundengrenze, überlappende Phasen,
+rückläufige Kalenderzeit und das sofortige Ende. Die Pflichtauswahl
+umfasst zusätzlich alle bisherigen Fortschrittsfälle, die Auftrags-,
+Cache- und Ausgabeprüfungen sowie den Vergleich am kleinen nativen Projekt.
+Die technische Abnahme von 06.C steht aus.
+
+**Vergleich am Releasekandidaten.** Auf denselben getrennten Kopien wie
+in [04](#sr110-04) je drei gepaarte Durchläufe mit sechs Jobs und
+`--cache off` durchführen. Die Reihenfolge von ausgeschalteter Anzeige,
+`--progress always` und `--progress off --status-file FILE` wechseln.
+Denselben vollständigen JSON-Bericht und Exitcode verlangen. Laufzeiten,
+Median und Spannweite sowie die Anzahl der veröffentlichten Meldungen
+auf stderr bzw. der vollständig installierten Statusdokumente festhalten.
+Start und Ende getrennt zählen. Zwischen periodischen Ständen muss
+mindestens eine monotone Sekunde liegen. Diesen Vergleich erst am
+endgültigen Stand durchführen und getrennt vom CI-Ergebnis belegen.
 
 - [x] **SR110-06.W** · Ein Empfänger im Hauptprozess sammelt die Ereignisse aus
   04 und meldet Phase, bestätigte Arbeit, bekannte Gesamtmenge oder unbekannt,
@@ -570,7 +596,7 @@ negative Befunde und Force. Die technische Abnahme von 06.R steht aus.
   Fortschritt. Prozent nur bei belastbarem Nenner, Restzeit als Schätzung
   bei tragfähiger Datenbasis. Versionierte JSON-Datei an explizitem externem
   Ziel atomar erneuern. Laufkennung, Stand und Endzustand ausweisen.
-- [ ] **SR110-06.R** · Lange Phase ohne Zuwachs, wechselnde Jobs, unbekannte
+- [x] **SR110-06.R** · Lange Phase ohne Zuwachs, wechselnde Jobs, unbekannte
   Menge, Cachetreffer, verworfene Workerresultate und Rückfall prüfen.
   Keine Doppelzählung. Ausgabefehler, Unterbrechung und reguläres Ende
   trennen. Nach hartem Abbruch bleibt allenfalls ein erkennbar veraltetes

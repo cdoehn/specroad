@@ -138,13 +138,21 @@ NOTES = {
                  "For a separate checkout use --project model --code-root checkout. "
                  "Both paths start at the working directory. Git comparisons still select model changes. "
                  "Code reads stay in the parent process. Omit --partial when selecting a checkout.",
-                 "Watch long runs with --progress always, or select off for no live display. "
-                 "The default auto uses interactive stderr only. To monitor scripts, use --status-file "
-                 "../private/run.json with a fresh name in an existing private directory outside model, "
-                 "checkout and cache. Relative names start at the working directory. "
-                 "This explicit output also works with --quiet and is unavailable on extracted partial bundles. "
-                 "Reopen the file for each sample. Never move or edit it during the run. "
-                 "Check the final report and exit code. A stale running state cannot confirm success.",
+                 "Keep stdout for the report. --progress auto uses interactive stderr only. "
+                 "Use always for redirected logs. Either off or --quiet hides the display.",
+                 "For scripts, --status-file writes validation-progress-v1 JSON even with --quiet. "
+                 "Use a fresh name in an existing private directory (0700) outside the model, checkout "
+                 "and cache. Avoid symlinks. Relative paths start at the working directory. "
+                 "Extracted partial bundles reject this write. Reopen the file at each sample and "
+                 "match run_id. Never move or edit the file during the run.",
+                 "Read active_jobs and active phases (done, total or null). A positive total permits "
+                 "percent. estimated_remaining_ns needs three advances and at least one second. "
+                 "Compare last_progress_ns with elapsed_ns. A new heartbeat_unix_ns alone means "
+                 "no additional work was confirmed. Expect at most one update per second plus start and end.",
+                 "Check the report, exit_code and final state. A killed process may leave running. "
+                 "A caught interrupt records interrupted and 130. A failed run carries its error code. "
+                 "Only succeeded confirms delivery of a passing report. Even with exit 0, "
+                 "forced and partial do not certify a pass.",
                  "Use --cache read-write --cache-dir ../validation-cache to populate an external cache and "
                  "a private digest in the user state directory. Use --cache read with the same directory to reuse it "
                  "without writing. Keep both directories private and outside the project and source checkout. "
@@ -183,7 +191,9 @@ EXAMPLES = {
                          "--project model --code-root checkout --expected-revision 1 "
                          "--actor-type human --actor-id editor --dry-run --format json",),
     "validate": ("specroad validate --jobs 4 --strict --format json",
-                 "specroad validate --project model --code-root checkout --strict --format json"),
+                 "specroad validate --project model --code-root checkout --strict --format json",
+                 "specroad validate --jobs 6 --progress always --format json",
+                 "specroad validate --quiet --status-file ../private/run.json --format json"),
     "proposal.change.add-batch": ("specroad proposal change add-batch SR-PROP-00000000000000000000000001 --input operations.json "
                                   "--expected-revision 1 --actor-type ai --actor-id author --request-id draft-ops-1 --dry-run",),
     "plan.context": ("specroad plan context --project model --step 15.C --code-root . --format json",

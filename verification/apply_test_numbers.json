@@ -32759,6 +32759,11 @@
     "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record",
     "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input",
     "tests/test_validation_progress_delivery.py::test_idle_or_active_work_never_certifies_an_unfinished_phase",
-    "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success"
+    "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
+    "tests/test_validation_progress_cadence.py::test_delivery_writes_only_start_one_sample_per_second_and_the_final_state",
+    "tests/test_validation_progress_cadence.py::test_idle_heartbeat_never_advances_work_or_uses_wall_time_for_estimates",
+    "tests/test_validation_progress_cadence.py::test_third_advance_and_elapsed_second_are_both_required_for_a_phase_estimate",
+    "tests/test_validation_progress_cadence.py::test_publication_budget_is_per_invocation_even_with_overlapping_phases",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes"
   ]
 }

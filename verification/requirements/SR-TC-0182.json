@@ -92,7 +92,8 @@
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "SR110-06.W Keep periodic observations on stderr and deliver one unchanged result on stdout.",
-    "SR110-06.R Require successful result and progress delivery before certifying completion."
+    "SR110-06.R Require successful result and progress delivery before certifying completion.",
+    "SR110-06.C Preserve the complete report on stdout across disabled, interactive and file delivery."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0182",
@@ -395,6 +396,7 @@
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]",
     "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
     "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
     "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
     "tests/test_validation_progress_delivery.py::test_stderr_failure_invalidates_start_and_end_even_if_the_file_is_writable"
   ]

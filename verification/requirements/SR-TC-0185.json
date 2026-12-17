@@ -92,7 +92,8 @@
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "SR110-06.W Require exit 6 for an occupied status name and 7 for a destination in the project.",
-    "SR110-06.R Distinguish negative, forced, partial, interrupted, undelivered and stale observations."
+    "SR110-06.R Distinguish negative, forced, partial, interrupted, undelivered and stale observations.",
+    "SR110-06.C Deliver an interruption immediately after a heartbeat and preserve an ordinary successful exit."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0185",
@@ -398,6 +399,8 @@
     "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes",
     "tests/test_validation_live_progress_right.py::test_status_never_adopts_another_inode_even_with_the_same_json",
     "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
+    "tests/test_validation_progress_cadence.py::test_idle_heartbeat_never_advances_work_or_uses_wall_time_for_estimates",
+    "tests/test_validation_progress_cadence.py::test_six_job_cli_preserves_the_report_across_all_three_publication_modes",
     "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input",
     "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
     "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record",
