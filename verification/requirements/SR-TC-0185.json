@@ -88,12 +88,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "SR110-06.W Require exit 6 for an occupied status name and 7 for a destination in the project.",
     "SR110-06.R Distinguish negative, forced, partial, interrupted, undelivered and stale observations.",
-    "SR110-06.C Deliver an interruption immediately after a heartbeat and preserve an ordinary successful exit."
+    "SR110-06.C Deliver an interruption immediately after a heartbeat and preserve an ordinary successful exit.",
+    "SR110-07.W Preserve the active exit code during preview and reject unknown selections with usage status."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0185",
@@ -394,6 +395,10 @@
     "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]",
+    "tests/test_release_profile_preview.py::test_a_stored_policy_cannot_supply_its_own_authority",
+    "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
+    "tests/test_release_profile_preview.py::test_preview_preserves_the_original_decision_and_every_native_gate",
+    "tests/test_release_profile_preview.py::test_unknown_profile_cannot_silently_select_a_different_policy",
     "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes",
     "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
     "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes",

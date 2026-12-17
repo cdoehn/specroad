@@ -6,7 +6,7 @@ readiness input. Project data cannot install a provider or supply a pass flag.
 Blocker completion requires an exact, currently authenticated human review;
 a terminal label is not proof. This does not open the Release baseline gate.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..changes import TargetModel
 from ..graph.scope_descriptors import ScopeDescriptor
@@ -33,10 +33,11 @@ class ReleaseReadinessContext:
     _work_encoded: bytes
     _model: TargetModel
     _verification: object
+    _profile_provider: object = field(repr=False, compare=False)
 
     def __init__(self, model, release_id, *, scope_bindings, evaluated_at,
                  configuration_id=None, evaluation=None, inputs=None, input_roles=None,
-                 waiver_reviews=None, waiver_verifier=None):
+                 waiver_reviews=None, waiver_verifier=None, profile_provider=None):
         if type(model) is not TargetModel:
             raise ModelError('release_readiness_target_model_required')
         model = model.snapshot()
@@ -72,6 +73,9 @@ class ReleaseReadinessContext:
             'evaluation_sha256': None if evaluation is None else evaluation.sha256,
             'verification_input_sha256': None if verification is None else verification.sha256,
             'evaluated_at': evaluated_at}
+        if policy.get('format_version') == '1.2.0':
+            from .release_profiles import rules
+            binding['profile_rules_sha256'] = canonical_json_sha256(rules())
         data = {'binding': binding, 'policy': policy, 'policy_reason': policy_reason,
             'scope_error': scope_error, 'selection': selection,
             'input_sha256': canonical_json_sha256(binding)}
@@ -84,6 +88,9 @@ class ReleaseReadinessContext:
             'evaluated_at': evaluated_at, 'input_sha256': data['input_sha256']}))
         object.__setattr__(self, '_model', model)
         object.__setattr__(self, '_verification', verification)
+        if profile_provider is not None and not callable(profile_provider):
+            raise ModelError('release_profile_provider_required')
+        object.__setattr__(self, '_profile_provider', profile_provider)
 
     @property
     def data(self):
@@ -130,7 +137,8 @@ class ReleaseReadiness:
         raise TypeError('Readiness is not a lifecycle or publication permit')
 
 
-def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_verifier=None):
+def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_verifier=None,
+                             preview_profile=None):
     """Compute all gates, keeping unavailable providers and every blocker.
 
     ModelGate callbacks are explicitly trusted host code, as in the ordinary
@@ -150,6 +158,13 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
         {'gate_id': g.gate_id, 'version': g.version, 'resources_sha256': g.resources_sha256}
         for g in gates], key=lambda g: g['gate_id'].encode('utf-8')),
         'blocker_review_inputs': review_binding}
+    from . import release_profiles
+    if preview_profile is not None and preview_profile not in release_profiles.PROFILE_NAMES:
+        raise ModelError('release_review_profile_invalid')
+    active = None
+    if data['policy'].get('format_version') == '1.2.0':
+        active = data['policy']['review_profile']['profile']
+        binding_data['profile_review_inputs'], claims, checker = release_profiles.review_inputs(context, data)
     binding = ReadinessBinding.from_value(binding_data)
     scope = binding_data['release_scope']
     records = {v['id']: v for v in model.artifacts}
@@ -174,6 +189,20 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
             rows['coverage'].finding(finding['artifact_id'], finding['reason'], status='failed')
 
     report = readiness_report(binding, data['selection'], rows, complete=complete)
+    if active is not None or preview_profile is not None:
+        native = report
+        observations = release_profiles.observe_reviews(binding, claims, checker) if active else []
+        current = release_profiles.decision(native, active, observations, origin='stored')
+        if active is not None:
+            for reason in current['supplemental_blockers']:
+                status = 'failed' if reason.endswith(('_rejected', '_forbidden')) else 'incomplete'
+                rows['approval'].finding(release_id, reason, status=status)
+            report = readiness_report(binding, data['selection'], rows, complete=complete)
+            report['profile_decision'] = current
+        if preview_profile is not None:
+            candidate = release_profiles.decision(native, preview_profile, observations, origin='preview')
+            report['profile_preview'] = dict(input_sha256=native['input_sha256'], active=current,
+                candidate=candidate, activated=False)
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
     value = object.__new__(ReleaseReadiness)

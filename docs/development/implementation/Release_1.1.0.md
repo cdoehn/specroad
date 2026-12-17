@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 17
+bestaetigte_positionen: 18
 geplante_positionen: 21
-naechste_position: SR110-06.C
+naechste_position: SR110-07.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -577,7 +577,10 @@ Die steuerbare Uhr prüft die Sekundengrenze, überlappende Phasen,
 rückläufige Kalenderzeit und das sofortige Ende. Die Pflichtauswahl
 umfasst zusätzlich alle bisherigen Fortschrittsfälle, die Auftrags-,
 Cache- und Ausgabeprüfungen sowie den Vergleich am kleinen nativen Projekt.
-Die technische Abnahme von 06.C steht aus.
+**Abnahme 06.C.** [Entwicklungslauf 27](https://github.com/cdoehn/specroad/actions/runs/49960718858)
+bestätigte `da47574bca6e6073eb59b082842870862b33c97d` mit 12.390
+bestandenen Tests in 20 Paketen. Alle 28 Fortschrittsfälle einschließlich
+der fünf neuen Fälle waren Teil der 5.886 Pflichtfälle.
 
 **Vergleich am Releasekandidaten.** Auf denselben getrennten Kopien wie
 in [04](#sr110-04) je drei gepaarte Durchläufe mit sechs Jobs und
@@ -604,7 +607,7 @@ endgültigen Stand durchführen und getrennt vom CI-Ergebnis belegen.
   Symlinks, fremde Zielbelegung und gleichzeitige Leser berücksichtigen.
   JSON und SARIF bleiben mit und ohne Anzeige maschinell lesbar und fachlich
   identisch. Keine Uhrzeit gelangt in Fachhashes.
-- [ ] **SR110-06.C** · Taktung und Zustandsabbildung zentralisieren.
+- [x] **SR110-06.C** · Taktung und Zustandsabbildung zentralisieren.
   Als Ziel höchstens eine periodische Veröffentlichung je Sekunde plus Start
   und Ende, unabhängig von der Artefaktzahl. Mit steuerbarer Uhr statt
   Wartezeiten prüfen. Einen Terminalaufruf und eine Skriptauswertung
@@ -629,7 +632,7 @@ legt geschlossene Pflichtprüfungen fest. Eine geänderte Diagnoseschwere
 ersetzt diese Prüfungen nicht. Die Berechtigung zur Freigabe eines eigenen
 KI-Proposals ist keine menschliche Bestätigung.
 
-**Entwurf.** Beispielprofile als prüfbare Daten mit eigenen Versionen.
+**Bedienung.** Beispielprofile als prüfbare Daten mit eigenen Versionen.
 `specroad release readiness RELEASE_ID --preview-profile PROFIL --format json`
 vergleicht aktive und hypothetische Regeln schreibfrei. Aktivierung nur über
 eine ausdrücklich autorisierte, versionierte Änderung der Projektvorgaben.
@@ -641,6 +644,16 @@ sichtbar sein.
 | Einzelentwicklung | Technische Pflichtnachweise und ausdrücklich festgelegte Eigenfreigabe | Fehlende unabhängige Bestätigungen |
 | KI-gestützt | Zulässige KI-Fachreviews für ausdrücklich zugewiesene Aufgaben | Menschlich zu bestätigende Pflichten und offene Fälle |
 | Formal reguliert | Authentifizierte, gültige menschliche Bestätigungen für die festgelegten Pflichten | Jede unerfüllte Pflicht, jede nicht zulässige Ausnahme |
+
+**Umsetzung 07.W.** Die [Detailentscheidung](decisions/2026-12-17-SR110-07-profiles.md)
+ergänzt §10.5.6 um die Policy `1.2.0`. Die Vorschau vergleicht `solo`,
+`ai-assisted` oder `regulated` mit dem wirksamen Stand. Der Host prüft
+Originale für die Zusatzpflicht und deren Autorisierung. Kein Profil kann
+ein natives Gate ersetzen. Pflichtfälle prüfen den unveränderten
+Bestandsbericht, den CLI-Vertrag, gebundene Reviewrollen, den fehlenden
+Host, die begrenzte Ausnahme und die gemeinsame Gateauswertung. Dazu
+kommen betroffene Readiness-, Profil-, Work-, Baseline-, Verifikations-
+und CLI-Regressionen. Die technische Abnahme von 07.W steht aus.
 
 - [ ] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
   menschliche Bestätigung, autorisierte Ausnahme und wirksame Entscheidung

@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash.",
     "20.h.R: full six-reader CLI/request parity in fresh cwd for both distributions/all minors; real no-pip unactivated venvs, structured missing-input failures and unavailable python-bundled profiles; all W cases retained.",

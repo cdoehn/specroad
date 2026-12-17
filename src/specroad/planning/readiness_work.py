@@ -11,7 +11,7 @@ from .readiness import ReleaseReadinessContext
 
 def resume_release_readiness_context(model, raw, *, expected_sha256,
         scope_bindings, inputs=None, input_roles=None, waiver_reviews=None,
-        waiver_verifier=None):
+        waiver_verifier=None, profile_provider=None):
     """Re-evaluate saved selection/time, never deserialize a readiness pass.
 
     The caller obtains bytes and their independent hash from the native Work
@@ -38,7 +38,8 @@ def resume_release_readiness_context(model, raw, *, expected_sha256,
         scope_bindings=scope_bindings, evaluated_at=data['evaluated_at'],
         configuration_id=data['configuration_id'], evaluation=evaluation,
         inputs=inputs, input_roles=input_roles, waiver_reviews=waiver_reviews,
-        waiver_verifier=waiver_verifier)
+        waiver_verifier=waiver_verifier,
+        profile_provider=profile_provider)
     if restored.work_input != raw:
         raise VerificationReadBindingConflict('readiness_work_observation_changed')
     return restored

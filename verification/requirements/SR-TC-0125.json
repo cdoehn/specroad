@@ -3,6 +3,7 @@
   "expected_diagnostics": [],
   "expected_exit_codes": [
     0,
+    2,
     3,
     6
   ],
@@ -19,7 +20,9 @@
     "/gates",
     "/ready",
     "/status",
-    "/provisional"
+    "/provisional",
+    "/profile_decision",
+    "/profile_preview"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -101,12 +104,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
     "For 13.f.R: Evaluate exact current human Risk/Issue completion reviews, explicit guarded legacy migration, effective parent manifests, native Waivers and mandatory slot/error classification. Retain all blockers and never infer authority from a terminal status or warning threshold.",
-    "Keep a missing native profile minimum blocking even with info/warning diagnostics; preserve the original provider severity."
+    "Keep a missing native profile minimum blocking even with info/warning diagnostics; preserve the original provider severity.",
+    "SR110-07.W Keep all eight gates, isolate the hypothetical review and verify activation, review roles, target identity, authorization and exception scope."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
@@ -178,6 +182,16 @@
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-akzeptiert]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-done]",
+    "tests/test_release_profile_preview.py::test_a_nonhuman_activation_never_unlocks_an_otherwise_complete_self_review",
+    "tests/test_release_profile_preview.py::test_a_stored_policy_cannot_supply_its_own_authority",
+    "tests/test_release_profile_preview.py::test_active_human_review_requires_authority_for_its_assigned_role",
+    "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
+    "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
+    "tests/test_release_profile_preview.py::test_preview_is_an_optional_read_only_argument_of_readiness_alone",
+    "tests/test_release_profile_preview.py::test_preview_preserves_the_original_decision_and_every_native_gate",
+    "tests/test_release_profile_preview.py::test_profiled_cli_reads_the_host_inventory_once_and_never_waives_a_missing_build",
+    "tests/test_release_profile_preview.py::test_review_profile_selection_is_a_closed_versioned_change_intention",
+    "tests/test_release_profile_preview.py::test_unknown_profile_cannot_silently_select_a_different_policy",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-in_progress-failed]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-legacy_done-incomplete]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-open-failed]",

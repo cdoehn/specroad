@@ -1,6 +1,17 @@
 """Operating examples that supplement the registry's bound request examples."""
 
 NOTES = {
+    "release.readiness": (
+        "Run against a release ID. Use a stored verification evaluation and --evaluation-inputs FILE "
+        "for original bytes. A conflicting --evaluation is rejected (6). Missing proof blocks readiness (3).",
+        "Preview one profile per call. solo requires a human self-review, ai-assisted an assigned AI "
+        "review and regulated an independent human. All eight native gates still apply.",
+        "Read profile_preview.active and candidate in JSON. Only an authorized change to readiness_policy "
+        "1.2.0 with review_profile (profile, version 1.0.0, release_version) selects a profile. "
+        "Restore a reviewed previous policy through the same change process. No preview activates it.",
+        "The trusted host must authenticate activation and reviews. Only solo and ai-assisted allow a "
+        "human exception for release_review on this target before its UTC deadline. It leaves the review open.",
+    ),
     "render": ("Select one document, built-in view, or plan. A plan uses HTML by default. "
                "A bare --output filename belongs to the generated directory. PDF and DOCX require a file and LibreOffice Writer. "
                "A verified partial plan can be read inline.",),
@@ -183,6 +194,11 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "release.readiness": (
+        "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile solo --format json",
+        "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile ai-assisted --format json",
+        "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile regulated --format json",
+    ),
     "code-ref.capture": ("specroad code-ref capture src/reader.py --project model --code-root checkout "
                          "--actor-type human --actor-id editor --dry-run --format json",),
     "code-ref.check": ("specroad code-ref check SR-CODE-00000000000000000000000001 "

@@ -3538,6 +3538,61 @@ Bis dahin bleiben die fachlichen Lücken maschinenlesbar `incomplete` und
 `ready=false`. Bereits versiegelte Baselines und historische Resultate bleiben
 an ihre damaligen unveränderten Bytes gebunden.
 
+##### 10.5.6.1 Ergänzende Freigabeprofile · SR110-07
+
+Die [Entscheidung SR110-07](../development/implementation/decisions/2026-12-17-SR110-07-profiles.md)
+konkretisiert SR-REQ-0125 und SR-REQ-0450. Nur die ausdrücklich gewählte
+Policy `format_version=1.2.0` ergänzt die Felder von `1.1.0` einschließlich
+der optionalen Planabdeckung um das Pflichtobjekt `review_profile`. Es
+enthält genau `profile` aus der Tabelle, `version="1.0.0"` sowie die
+explizite nichtleere `release_version`. Auswahl und Rückkehr erfordern
+den regulären autorisierten Änderungsweg. Bestehende Versionen behalten
+ihre Feldmengen und Wirkung. §10.10, die acht Pflichtgates, verbindliche
+menschliche Bestätigungen und die Regeln für Baselines gelten unverändert.
+
+| Profil | Zusätzliche Pflicht `release_review` für genau dieses Release | Ausnahme |
+|---|---|---|
+| `solo` | ausdrücklich zugewiesene menschliche Eigenprüfung `self_review` | befristet zulässig |
+| `ai-assisted` | zugewiesene fachliche KI-Prüfung `ai_review` | befristet zulässig |
+| `regulated` | unabhängige menschliche Bestätigung `independent_review` | unzulässig |
+
+Das Approval-Gate verlangt für die neue Policy zusätzlich die aktuell
+autorisierte menschliche `activation` des gewählten Profils und die
+Profilpflicht. Eine gültige `exception` darf allein diese Zusatzpflicht
+im angegebenen Profil ersetzen. Ein aktuell autorisiertes negatives Votum
+für die Aktivierung oder die verlangte Prüfung sperrt. Die ursprüngliche
+Pflicht bleibt bei einer Ausnahme als offen sichtbar. Jede andere Pflicht
+bleibt wirksam. Ohne gespeicherte Bewertung mit gebundenem Produktstand
+ist keine positive Profilentscheidung möglich.
+
+Der vertrauenswürdige Host liefert die Originale einmal pro Bewertung.
+Jeder Beleg bindet über `target_sha256` die kanonische Zielbeschreibung mit
+Projekt, Modell und Ressourcen, Scope, Konfiguration, Release-ID und
+Zielversion, Policy, Regelkatalog, Bewertung und Produktzustand. Die
+Beleg-ID `review_id` ist eindeutig. `kind` bezeichnet die Rolle, `reviewer`
+den Akteur nach dem Auditvertrag, `reviewed_at` den UTC-Zeitpunkt, `decision`
+ist `confirmed` oder `rejected` und `reason` die Begründung. Aktivierung
+und Ausnahme nennen zusätzlich `profile`. Die Ausnahme nennt die Regel
+`rule=release_review` und die exklusive UTC-Grenze `expires_at`.
+Der Host muss genau den Akteur, dessen aktuelle Befugnis für Rolle und
+Gegenstand einschließlich Zuweisung oder Unabhängigkeit sowie die
+Aktualität zur Prüfzeit bestätigen. Die Beobachtung bindet die vollständige
+Prüfeingabe und den Originalbeleg per SHA-256. Projektfelder, gespeicherte
+Ergebnisse und Eigenerklärungen genügen nie. Nur `ai_review` ist einer KI
+zuweisbar. Ein fehlender oder ungültiger Beleg wirkt niemals erlaubend.
+
+`release readiness ID --preview-profile PROFIL` vergleicht diese Regeln
+schreibfrei mit identischem Scope, Prüfzeitpunkt und Nachweisbestand. Der
+optionale Schalter ist einmal zulässig. Unbekannte Namen sind Bedienfehler.
+`profile_preview` im Ergebnis `release-readiness-v1` enthält `active`,
+`candidate`, die Eingabebindung und `activated=false`. Eine Vorschau
+bestätigt keine hypothetischen künftigen Bytes. Für die Policy 1.2.0
+ist die aktive Auswertung auch ohne Vorschau als `profile_decision`
+enthalten. Sie zeigt Herkunft und Regelhash, technische Befunde, Beleg-IDs
+und Gültigkeit nach Rolle, offene Bestätigungen, wirksame Ausnahme, positive
+und sperrende Gründe getrennt. Nur die aktive Prüfung bestimmt `ready`
+und Exitcode. Eine Projektion erteilt keine Schreib- oder Releasebefugnis.
+
 ### 10.6 Schreibzustände und Abbruchsperre
 
 Die folgende Zustandsmaschine beschreibt den Normalmodus. X.12 erlaubt ausdrücklich neue erzwungene Operationen gegen die beobachtete Sperre, ohne Abschluss/Recovery der alten Operation oder einen falschen clean-Nachweis. Alte Unterbrechungsbelege bleiben erhalten.

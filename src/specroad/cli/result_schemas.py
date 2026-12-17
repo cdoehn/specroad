@@ -116,7 +116,31 @@ def _fields(schema_id):
     if schema_id in ('proposal-authoring-v1', 'proposal-show-v1'):
         return _object({'format_version': {'const': schema_id}, 'proposal': obj,
             'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
-    if schema_id in ('release-readiness-v1', 'verification-coverage-v1'):
+    if schema_id == 'release-readiness-v1':
+        from ..model._release_profiles import PROFILE_NAMES
+        result = _object({'format_version': {'const': schema_id}, 'input_sha256': sha,
+            'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
+        review = _object({'review_id': nonempty, 'kind': nonempty, 'reviewer': obj,
+            'target_sha256': sha, 'reason': nonempty, 'reviewed_at': nonempty, 'sha256': sha,
+            'decision': {'enum': ['confirmed', 'rejected']}, 'status': nonempty})
+        review['properties'].update({'profile': nonempty, 'rule': {'const': 'release_review'},
+                                     'expires_at': nonempty})
+        rule = _object({'version': nonempty, 'required': nonempty, 'exception_allowed': boolean})
+        decision = _object({'profile': _nullable({'enum': list(PROFILE_NAMES)}),
+            'origin': {'enum': ['stored', 'preview']}, 'policy_sha256': sha,
+            'release_id': nonempty, 'release_version': _nullable(nonempty), 'scope_descriptor': obj,
+            'configuration_sha256': _nullable(sha), 'target_sha256': _nullable(sha),
+            'build_sha256': _nullable(sha), 'gate_statuses': obj, 'technical_passed': boolean,
+            'evidence_ids': strings,
+            'reviews': _array(review), 'independent_confirmation_open': boolean,
+            'allowing_reasons': strings, 'blocking_reasons': strings, 'eligible': boolean,
+            'rule': _nullable(rule), 'confirmed': obj, 'exception_ids': strings,
+            'review_open': boolean, 'supplemental_blockers': strings, 'supplemental_reasons': strings})
+        result['properties']['profile_decision'] = decision
+        result['properties']['profile_preview'] = _object({'activated': {'const': False},
+            'input_sha256': sha, 'active': decision, 'candidate': decision})
+        return result
+    if schema_id == 'verification-coverage-v1':
         return _object({'format_version': {'const': schema_id}, 'input_sha256': sha,
             'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
     if schema_id == 'native-lint-v1':

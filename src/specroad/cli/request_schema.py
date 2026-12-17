@@ -32,6 +32,10 @@ def request_schema(command):
             'Read code references from this checkout for this invocation only. '
             'Resolve a relative directory against the caller working directory, independently of --project. '
             'Cannot override a host code provider.')
+    if '--preview-profile' in options['properties']:
+        options['properties']['--preview-profile']['description'] = (
+            'Compare one additional release review policy on the same inputs. '
+            'The stored policy alone determines readiness and the exit code.')
     if '--source-map' in options['properties']:
         options['properties']['--source-map']['description'] = (
             'File containing a specroad-source-map-v1 object or - for standard input. '

@@ -92,12 +92,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
     "SR110-06.W Check the external validation variant against real binding and the published request schema.",
-    "SR110-06.R Resolve destinations within the invocation and reject aliases and conflicts with protected roots."
+    "SR110-06.R Resolve destinations within the invocation and reject aliases and conflicts with protected roots.",
+    "SR110-07.W Check option scope and reject unknown profile names in structured requests."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0180",
@@ -111,6 +112,8 @@
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
     "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
     "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
+    "tests/test_release_profile_preview.py::test_preview_is_an_optional_read_only_argument_of_readiness_alone",
+    "tests/test_release_profile_preview.py::test_unknown_profile_cannot_silently_select_a_different_policy",
     "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects",
     "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
     "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input"

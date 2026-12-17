@@ -96,7 +96,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Compare unchanged and changed native files and independently supplied current JSON resources; retain all four currentness states and each full selected report.",
     "Use actual write/process/network traps and byte inventories; expose all structurally differing variants with analyzer/engine provenance and no synthetic evidence or combined probability.",

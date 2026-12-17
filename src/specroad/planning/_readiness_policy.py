@@ -13,9 +13,13 @@ def readiness_policy(value):
     if 'format_version' not in value:
         return value, 'legacy_readiness_policy_unsupported'
     allowed = {'format_version', 'blocker_decisions', 'verification_evaluation'}
-    if value['format_version'] == '1.1.0':
+    if value['format_version'] in ('1.1.0', '1.2.0'):
         allowed.add('planning_coverage')
-    if (value['format_version'] not in ('1.0.0', '1.1.0') or
+    if value['format_version'] == '1.2.0':
+        from .release_profiles import validate_profile
+        allowed.add('review_profile')
+        validate_profile(value.get('review_profile'))
+    if (value['format_version'] not in ('1.0.0', '1.1.0', '1.2.0') or
             not {'format_version', 'blocker_decisions'} <= set(value) or set(value) - allowed):
         raise ModelError('release_readiness_policy_fields_invalid')
     if 'planning_coverage' in value:

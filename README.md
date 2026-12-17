@@ -2498,7 +2498,7 @@ Record observations, capture a baseline and assess the intended release.
 - [**baseline**](#group-baseline) — Capture and compare bound project states.
   - [`create`](#cmd-baseline-create) · [`show`](#cmd-baseline-show) · [`verify`](#cmd-baseline-verify) · [`compare`](#cmd-baseline-compare)
 - [**release**](#group-release) — Inspect a release's verification and readiness findings.
-  - [`readiness`](#cmd-release-readiness)
+  - [`readiness`](#cmd-release-readiness) · [Compare release review profiles](#release-review-profiles)
 
 <a id="group-evidence" name="group-evidence"></a>
 #### Command group `evidence`
@@ -2741,8 +2741,104 @@ specroad release readiness SR-REL-00000000000000000000000000
 
 **Options for this command**
 
-- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs)
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--preview-profile`](#opt-preview-profile)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
+
+<a id="release-review-profiles" name="release-review-profiles"></a>
+##### Compare release review profiles
+
+A release can have an additional review of the release as a whole. Each
+profile keeps all eight native gates for scope, approval, implementation,
+verification, coverage, risks, issues and relations. An AI approval of a
+proposal gives no credit toward a required human signature.
+
+Run these examples from the project root. Replace the example ID with
+your release ID. Use the same `verification-files-v1` inventory for each
+call. For example, put the following in `../files.json` if `../measured/bin/app`
+is the only input in the stored evaluation. Resolve `root` from the working
+directory. List all paths and their real roles for your own build.
+
+```json
+{"format_version":"verification-files-v1","root":"../measured","roles":{"bin/app":"input"}}
+```
+
+```sh
+release=SR-REL-00000000000000000000000000
+specroad release readiness "$release" --evaluation-inputs ../files.json --preview-profile solo --format json
+specroad release readiness "$release" --evaluation-inputs ../files.json --preview-profile ai-assisted --format json
+specroad release readiness "$release" --evaluation-inputs ../files.json --preview-profile regulated --format json
+```
+
+| Example | Extra evidence needed for `release_review` | What to check |
+| --- | --- | --- |
+| `solo` | A human authorized for `self_review` confirms the release. | An independent review can still be open. |
+| `ai-assisted` | An AI explicitly assigned `ai_review` confirms the release. | The AI review never supplies a human confirmation. |
+| `regulated` | A human authorized for `independent_review` confirms it independently. | A self-review, AI review or exception cannot satisfy this obligation. |
+
+**Read the result.** Each invocation evaluates the active policy and one
+candidate on the same original inputs and clock. Compare
+`result.profile_preview.active` with `candidate` inside the same object.
+Look at the rule and policy hashes, release and build, gate statuses and
+`evidence_ids` first. `technical_passed` summarizes scope, implementation,
+verification and coverage. It can be true while approval or another gate
+blocks the release. Inspect `reviews` for the original IDs, actor roles,
+reasons and verification status. `confirmed` groups accepted IDs by role.
+`review_open` and `independent_confirmation_open` describe the extra review.
+`allowing_reasons` and `blocking_reasons` explain `eligible`. For the native
+findings and their subjects, follow `result.gates`.
+
+Only `result.ready` is the active outcome. Exit 0 means ready, 3 means the
+checks did not establish readiness, 2 signals invalid usage and 6 can indicate
+a conflicting evaluation. A reported candidate never changes this exit code.
+A stored evaluation has precedence. An external `--evaluation FILE` alone
+is provisional and cannot establish the build for profile approval.
+Without a stored profile, the active profile is `null`. The preview then
+reports missing version and authority instead of guessing either one.
+
+**Select a profile or change it back.** Save the complete previous
+`readiness_policy` first. For a versioned `1.0.0` or `1.1.0` policy, retain
+`blocker_decisions`, the existing `verification_evaluation` and any
+`planning_coverage`. Use an authorized [artifact update](#cmd-artifact-update)
+to prepare the following two field changes together. For example, on an
+editable revision 4 with the target version `2.3.0`, review this dry run.
+
+```sh
+specroad artifact update "$release" --expected-revision 4 --actor-type human --actor-id maintainer \
+  --set '/readiness_policy/format_version="1.2.0"' \
+  --set '/readiness_policy/review_profile={"profile":"solo","version":"1.0.0","release_version":"2.3.0"}' \
+  --dry-run --format json
+```
+
+Use your own authorized identity and the actual revision. Check the change,
+then submit it through your normal guarded writer or proposal process.
+For a switch, replace the entire `review_profile` object. For rollback,
+restore the reviewed previous policy with a fresh revision guard. Recheck
+the release, including any affected native reviews. Changing a policy,
+version or build invalidates earlier bindings. A release using `1.2.0`
+always returns `profile_decision`, even without a preview.
+
+**Host authority.** A stored selection needs a current human `activation`
+for that exact profile and target. The standalone reader has no default
+signing authority. Without a trusted host it shows missing proofs and
+keeps the release blocked. Changing `--actor-type` or passing `--force`
+cannot authenticate a review. An embedding supplies
+`QualificationServices.release_profiles(target)` through
+`InvocationContextBuilder.restore_services`. Return the original
+`ProfileReview` values and a `ReviewVerifier`. Its callback receives the
+bound request and one claim. Verify the signer's identity, current status
+and authority for that exact role, including assignment or independence,
+before returning `ProfileVerification` with the request and review hashes.
+The target digest covers the project, model, scope, configuration, policy,
+rule set, release version and evaluated build. Never sign a value just
+because the request supplies it.
+
+**Time-limited exception.** Only `solo` and `ai-assisted` accept a human
+`exception` for the extra `release_review` on the bound target. It needs a
+reason, authority for the specific profile and an exclusive UTC deadline.
+For example, an exception for `2.3.0` ending at `2027-01-01T00:00:00Z`
+cannot cover `2.3.1` or that deadline itself. Check `exception_ids` and
+the open review separately. A dispensation cannot override a current
+rejection or any native gate. No report publishes a release.
 
 [Back to Evidence, baselines and release readiness](#family-verification)
 
@@ -4537,6 +4633,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-cache-dir" name="opt-cache-dir"></a>`--cache-dir DIR` (value) | Specify the private external directory relative to the working directory or by absolute path. Requires an explicit `--cache` mode. Ignored with `off`. Use the same path and user state on subsequent reads. |
 | <a id="opt-code-root" name="opt-code-root"></a>`--code-root DIR` (value) | Select one existing local checkout for this invocation. Supply the directory once, relative to the caller or absolute. Code paths are relative to that directory. There is no fallback to another checkout. A conflicting host provider is rejected. See [separate code checkout](#code-root). |
 | <a id="opt-project" name="opt-project"></a>`--project` (value) | Point project discovery at a specific root. Set it in scripts that start outside that root. Some otherwise offline commands use a different contract when this option requests live project binding. |
+| <a id="opt-preview-profile" name="opt-preview-profile"></a>`--preview-profile NAME` (value) | [Release readiness](#release-review-profiles) only. Compare one of `solo`, `ai-assisted` or `regulated` against the stored decision. Omit for the active report alone. No write, no new authority and no change to the active exit code. |
 | <a id="opt-profile" name="opt-profile"></a>`--profile` (value) | On initialization, choose the registered project profile for the seeded resources. On transport commands, the ai-runtime profile selects a different archive protocol with additional inputs. |
 | <a id="opt-for-command" name="opt-for-command"></a>`--for-command` (value) | Ask environment check about the prerequisites of one named command. Use its registered identity and review the individual results before acting. |
 | <a id="opt-for-apply" name="opt-for-apply"></a>`--for-apply` (switch) | Include publication prerequisites in the environment check. This helps diagnose a blocked installation before asking an authorized host to write. |

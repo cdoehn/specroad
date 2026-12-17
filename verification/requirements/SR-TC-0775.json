@@ -34,7 +34,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Check all three explicit carrier profiles, exact bytes/projections/spans, native Markdown import and writer receipts. Check local byte conflicts, loss manifests, mapping and source changes, unknown content, migration originals, Force and preserved existing format/Plan gates.",
     "Retain every original exchange oracle; missing plan/resource gates and current failed or changed host checks must keep imports invalid and files unchanged.",

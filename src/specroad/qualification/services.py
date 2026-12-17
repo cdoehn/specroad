@@ -33,6 +33,8 @@ class QualificationServices:
     returns native TaskImplementation values, and code_source(model, record)
     returns an explicit native ProjectBoundary or GitObjectSource. No provider
     result or external verifier observation is cached by this adapter.
+    release_profiles(target) supplies (ProfileReview originals, ReviewVerifier)
+    for an explicit profiled policy. The verifier checks the role on this target.
     """
     requirement_review: Callable | None = field(default=None, repr=False)
     task_done: Callable | None = field(default=None, repr=False)
@@ -40,11 +42,12 @@ class QualificationServices:
     source_content: Callable | None = field(default=None, repr=False)
     proposal_inputs: Callable | None = field(default=None, repr=False)
     release_blockers: Callable | None = field(default=None, repr=False)
+    release_profiles: Callable | None = field(default=None, repr=False)
 
     def __post_init__(self):
         if any(value is not None and not callable(value) for value in
                (self.requirement_review, self.task_done, self.code_source, self.source_content,
-                self.proposal_inputs, self.release_blockers)):
+                self.proposal_inputs, self.release_blockers, self.release_profiles)):
             raise ModelError('restore_native_services_required')
 
 

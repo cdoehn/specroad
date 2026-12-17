@@ -132,6 +132,7 @@ OPTIONS = {
     "analysis-id": "Analysis identity, 1–128 characters, starting with a letter or digit.",
     "analyzer": "Select a registered analyzer by its identity.",
     "explain": "Separate formal decisions, professional reviews and technical results. Show changed paths and next actions. JSON includes check_inputs for all obligations even with an ID filter.",
+    "preview-profile": "Compare solo, ai-assisted or regulated with the active release policy on the same inputs. Read only. The exit code follows the active policy.",
     "original-evaluation": "Compare the preserved run descriptor with --evaluation. Requires --explain.",
     "original-evaluation-inputs": "Read the original verification-files-v1 inventory. Supply both original and current bytes to establish equivalence.",
     "evaluation": "Select the evaluation whose results are needed.",

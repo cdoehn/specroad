@@ -100,13 +100,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
+  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
     "For 13.f.R: Keep stored native selection and Verification priority, including waived/running/not-evaluated outcomes and independently declared mandatory checks. Replay and stale evidence do not grant readiness.",
     "13.g.W: accept identical repeated stored selection; prepare and publish a sealed Release Baseline only after all current native gates. Recheck revocable human review at publication, reject absent providers, failed evidence, replayed flags or same-named success callbacks; retain original source and archive bytes and native transaction replay.",
-    "13.g.R: use native descriptor normalization for identical repeated stored choices while preserving their complete original stored bytes/hash. Reject different or incomplete alternatives with Code 6, including legacy policies. Provisional external selection, each of eight failed native gates, unbound human completion, changed time/configuration, and forged archive selection metadata cannot publish a Release Baseline. Confirm actual sealed publication with current bound synthetic risk/issue completion and verify its archive."
+    "13.g.R: use native descriptor normalization for identical repeated stored choices while preserving their complete original stored bytes/hash. Reject different or incomplete alternatives with Code 6, including legacy policies. Provisional external selection, each of eight failed native gates, unbound human completion, changed time/configuration, and forged archive selection metadata cannot publish a Release Baseline. Confirm actual sealed publication with current bound synthetic risk/issue completion and verify its archive.",
+    "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -166,6 +167,11 @@
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[unbound]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[untyped]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[wrong_subject]",
+    "tests/test_release_profile_preview.py::test_a_stored_policy_cannot_supply_its_own_authority",
+    "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
+    "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
+    "tests/test_release_profile_preview.py::test_preview_preserves_the_original_decision_and_every_native_gate",
+    "tests/test_release_profile_preview.py::test_profiled_cli_reads_the_host_inventory_once_and_never_waives_a_missing_build",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-in_progress-failed]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-legacy_done-incomplete]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-open-failed]",

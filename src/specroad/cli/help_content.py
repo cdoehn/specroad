@@ -111,7 +111,7 @@ PURPOSE = {
     "relation.review": "Record the review of a relation using the supplied evidence.",
     "relation.status": "Inspect relation reviews. Use --explain to compare formal decisions, professional reviews and technical observations, trace changed inputs and identify checks to repeat. This grants no approval.",
     "release": "Inspect a release's verification and readiness findings.",
-    "release.readiness": "Evaluate the readiness of the selected release and list outstanding findings.",
+    "release.readiness": "Evaluate all release gates. Compare an optional review profile without changing the active decision.",
     "render": "Render a document, built-in view, or complete implementation plan.",
     "roadmap": "Explain the relationship between goals, milestones and their supporting work.",
     "roadmap.explain": "Trace the roadmap rationale for the selected identity.",

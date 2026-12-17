@@ -107,7 +107,8 @@ def command(invocation):
                 raise ModelError('readiness_model_binding_mismatch')
             context = ReleaseReadinessContext(model, release, scope_bindings=bindings,
                 evaluated_at=now, configuration_id=configuration,
-                evaluation=files.evaluation, inputs=files.inputs, input_roles=files.roles)
+                evaluation=files.evaluation, inputs=files.inputs, input_roles=files.roles,
+                profile_provider=invocation.restore_services.release_profiles)
             reviews, verifier = (), None
             provider = invocation.restore_services.release_blockers
             if provider is not None:
@@ -116,7 +117,8 @@ def command(invocation):
                     raise ModelError('release_blocker_native_inputs_required')
                 reviews, verifier = supplied
             readiness = assess_release_readiness(context, gates=gates,
-                blocker_reviews=reviews, blocker_verifier=verifier)
+                blocker_reviews=reviews, blocker_verifier=verifier,
+                preview_profile=invocation.options.get('--preview-profile'))
             payload, code = readiness.data, readiness.exit_code
             diagnostics = (() if code == 0 else (Diagnostic('CORE_MODEL', 'error', 'readiness',
                 'The native Release gates do not establish readiness.'),))
@@ -133,6 +135,7 @@ def command(invocation):
 
 
 def commands():
+    from ..model._release_profiles import PROFILE_NAMES
     result = []
     for name in ('coverage', 'release.readiness'):
         release = name == 'release.readiness'
@@ -143,7 +146,8 @@ def commands():
             options=(OptionSpec('--project', takes_value=True),
                 OptionSpec('--configuration', takes_value=True),
                 OptionSpec('--evaluation', takes_value=True), OptionSpec('--evaluation-inputs', takes_value=True),
-                *((OptionSpec('--release', takes_value=True), *global_options('--fail-on', '--strict')) if not release else ()),
+                *((OptionSpec('--preview-profile', takes_value=True, choices=PROFILE_NAMES),)
+                  if release else (OptionSpec('--release', takes_value=True), *global_options('--fail-on', '--strict'))),
                 OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
                 OptionSpec('--quiet'), OptionSpec('--no-color')),
             protocol=CommandProtocol('release-readiness-v1' if release else 'verification-coverage-v1',
