@@ -95,7 +95,8 @@
     "SR110-06.W Compare the entire delivered JSON report with progress disabled and enabled.",
     "SR110-06.R Compare native JSON including every finding under a negative and a forced decision.",
     "SR110-06.C Compare all JSON bytes and the exit code with six jobs and identical cache settings.",
-    "SR110-07.W Check the release result contract including the decision, claims and preview."
+    "SR110-07.W Check the release result contract including the decision, claims and preview.",
+    "SR110-07.R Require the bound profile, rule and deadline for every exception returned by the release decision."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0183",
@@ -402,6 +403,7 @@
     "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
     "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
     "tests/test_release_profile_preview.py::test_preview_preserves_the_original_decision_and_every_native_gate",
+    "tests/test_release_profile_preview_right.py::test_exception_result_requires_a_profile_rule_and_deadline",
     "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
     "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
     "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes",

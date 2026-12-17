@@ -265,6 +265,9 @@
       "workflow_nodes": [
         "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
         "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
+        "tests/test_release_profile_preview_right.py::test_authority_is_rechecked_before_release_baseline_admission",
+        "tests/test_release_profile_preview_right.py::test_one_inventory_is_compared_without_promoting_an_ai_actor_to_a_human",
+        "tests/test_release_profile_preview_right.py::test_stricter_stored_policy_requires_fresh_activation_and_forbids_an_exception",
         "tests/test_release_readiness.py::test_complete_release_with_native_capability_task_done_and_evidence_is_ready",
         "tests/test_release_readiness.py::test_native_evidence_failures_block_verification_and_coverage"
       ]

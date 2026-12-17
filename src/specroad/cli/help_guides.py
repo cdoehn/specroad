@@ -9,8 +9,12 @@ NOTES = {
         "Read profile_preview.active and candidate in JSON. Only an authorized change to readiness_policy "
         "1.2.0 with review_profile (profile, version 1.0.0, release_version) selects a profile. "
         "Restore a reviewed previous policy through the same change process. No preview activates it.",
-        "The trusted host must authenticate activation and reviews. Only solo and ai-assisted allow a "
-        "human exception for release_review on this target before its UTC deadline. It leaves the review open.",
+        "A trusted host must verify human activation and the assigned reviewer on this build. "
+        "The standalone reader has no signing authority. Only solo and ai-assisted allow a human "
+        "exception for release_review before its exclusive UTC deadline. The review remains open.",
+        "Check technical_passed, then reviews, exception_ids and blocking_reasons. Missing evidence "
+        "freshness blocks the technical result. After a change to the build, rules or release version, "
+        "obtain fresh proofs. Only the active policy determines ready and the exit code.",
     ),
     "render": ("Select one document, built-in view, or plan. A plan uses HTML by default. "
                "A bare --output filename belongs to the generated directory. PDF and DOCX require a file and LibreOffice Writer. "
@@ -18,7 +22,8 @@ NOTES = {
     "help": (
         "Run specroad, python3 -m specroad, or python3 specroad.pyz with the same arguments. "
         "Use --help or -h after any group or command, even outside a project.",
-        "Start with version and capabilities to identify the installed build. "
+        "After an upgrade, check version and refresh capabilities and command descriptions. "
+        "Program, project schema and release policy versions are independent. "
         "Use environment check before changing a project and validate to inspect current findings.",
         "For installation, upgrade and removal, run python3 tools/install_specroad.py --help "
         "from the release, or python3 install_specroad.py --help beside a copied installer.",
@@ -50,11 +55,11 @@ NOTES = {
                  "A pinned commit and blob must be available in that checkout. "
                  "Model paths stay under --project. Code paths are relative and cannot traverse links.",),
     "code-ref.capture": ("Pass a path relative to the selected source root. Give both 1-based inclusive line bounds for a UTF-8 selection. Repeat --link for requirement, test or verification IDs. Hashes and audit fields are generated.",),
-    "code-ref.check": ("Read state, revision, observed file hash and any unique relocation. "
+    "code-ref.check": ("Pass a code reference ID as target. Read state, revision, observed file hash and any unique relocation. "
                        "Exit 0 can report stale or missing. Inspect result.state and result.reason in JSON. "
                        "Keep both directories in place. "
                        "After a conflict, repeat the check before using a digest.",),
-    "code-ref.refresh": ("Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
+    "code-ref.refresh": ("Use the stored code reference ID as target. Pass the revision from check. A unique move is followed automatically. To accept changed bytes, supply the observed --accept-file-sha256 and both bounds for a line selection.",),
     "artifact.create": ('Example goal.json: {"title":"Offline setup","statement":"Complete setup offline.",'
                         '"owner":"product","relations":[],"extensions":{}}. Supply this file with --input. '
                         'The authoring command allocates the identity. Field switches accept plain text for string '
@@ -198,6 +203,8 @@ EXAMPLES = {
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile solo --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile ai-assisted --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile regulated --format json",
+        "specroad release readiness SR-REL-00000000000000000000000000 --evaluation-inputs files.json "
+        "--preview-profile regulated --format json",
     ),
     "code-ref.capture": ("specroad code-ref capture src/reader.py --project model --code-root checkout "
                          "--actor-type human --actor-id editor --dry-run --format json",),

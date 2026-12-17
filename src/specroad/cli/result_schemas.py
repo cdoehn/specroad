@@ -120,13 +120,19 @@ def _fields(schema_id):
         from ..model._release_profiles import PROFILE_NAMES
         result = _object({'format_version': {'const': schema_id}, 'input_sha256': sha,
             'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
-        review = _object({'review_id': nonempty, 'kind': nonempty, 'reviewer': obj,
-            'target_sha256': sha, 'reason': nonempty, 'reviewed_at': nonempty, 'sha256': sha,
-            'decision': {'enum': ['confirmed', 'rejected']}, 'status': nonempty})
-        review['properties'].update({'profile': nonempty, 'rule': {'const': 'release_review'},
-                                     'expires_at': nonempty})
-        rule = _object({'version': nonempty, 'required': nonempty, 'exception_allowed': boolean})
-        decision = _object({'profile': _nullable({'enum': list(PROFILE_NAMES)}),
+        role = {'enum': ['self_review', 'ai_review', 'independent_review']}
+        profile_name = {'enum': list(PROFILE_NAMES)}
+        claim = {'review_id': nonempty, 'reviewer': obj, 'target_sha256': sha, 'reason': nonempty,
+            'reviewed_at': nonempty, 'sha256': sha, 'decision': {'enum': ['confirmed', 'rejected']},
+            'status': nonempty}
+        review = {'anyOf': [
+            _object({**claim, 'kind': role}),
+            _object({**claim, 'kind': {'const': 'activation'}, 'profile': profile_name}),
+            _object({**claim, 'kind': {'const': 'exception'}, 'profile': profile_name,
+                     'rule': {'const': 'release_review'}, 'expires_at': nonempty}),
+        ]}
+        rule = _object({'version': nonempty, 'required': role, 'exception_allowed': boolean})
+        decision = _object({'profile': _nullable(profile_name),
             'origin': {'enum': ['stored', 'preview']}, 'policy_sha256': sha,
             'release_id': nonempty, 'release_version': _nullable(nonempty), 'scope_descriptor': obj,
             'configuration_sha256': _nullable(sha), 'target_sha256': _nullable(sha),

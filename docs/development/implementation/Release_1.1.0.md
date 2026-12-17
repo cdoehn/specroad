@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 18
+bestaetigte_positionen: 19
 geplante_positionen: 21
-naechste_position: SR110-07.W
+naechste_position: SR110-07.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -653,9 +653,25 @@ ein natives Gate ersetzen. Pflichtfälle prüfen den unveränderten
 Bestandsbericht, den CLI-Vertrag, gebundene Reviewrollen, den fehlenden
 Host, die begrenzte Ausnahme und die gemeinsame Gateauswertung. Dazu
 kommen betroffene Readiness-, Profil-, Work-, Baseline-, Verifikations-
-und CLI-Regressionen. Die technische Abnahme von 07.W steht aus.
+und CLI-Regressionen.
 
-- [ ] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
+**Abnahme 07.W.** [Entwicklungslauf 28](https://github.com/cdoehn/specroad/actions/runs/49966760708)
+bestätigte `ee56de1405661e2a4c452a467cfcde120b9f9625` mit 13.469
+bestandenen Tests in 20 Paketen. Alle zehn neuen Fälle gehörten zu den
+6.964 Pflichtfällen.
+
+**Umsetzung 07.R.** Fehlende Nachweisaktualität sperrt auch die technische
+Teilaussage. Das native Approval-Gate behält seinen Befund. Die Prüfung
+bindet die Prüferregistrierung vor den nativen Gates und gleicht die Regeln
+nach der Authentifizierung erneut ab. Bei einer Ausnahme verlangt auch das
+Ergebnisschema Profil, Regel und Frist. Die Pflichtfälle vergleichen dieselben
+Belege unter allen drei Profilen. Sie prüfen außerdem Widerruf vor der
+Baselinezulassung, Regelwechsel bei Work und laufender Auswertung, fremde
+Builds, strengere Vorgaben und die Grenzen von Ausnahmen. Hinzu kommen
+Regressionen für CLI, Produktidentität, Installation und Auslieferung.
+Der Entwicklungslauf für 07.R steht aus.
+
+- [x] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
   menschliche Bestätigung, autorisierte Ausnahme und wirksame Entscheidung
   getrennt ausweisen. Effektives Profil, Regelstand, Herkunft, Geltungsbereich,
   Beleg-IDs und alle erlaubenden und sperrenden Gründe liefern. Bestehende
@@ -708,6 +724,18 @@ vollständigen Anwendung mit konkreten Arbeitsabläufen und Fehlerbehebung.
 sofort aktualisieren. In 07.R den gesamten Katalog einschließlich unveränderter
 Pfade durchgehen und verbleibende Lücken schließen. In 07.C die gemeinsame
 Inventur abschließen und den Abgleich festhalten.
+
+**Statische Inventur 07.R.** Die registrierten Namen und die Änderungen
+der Deklarationen seit dem letzten vollständigen Hilfekatalog ergeben
+105 Befehls-IDs einschließlich Hilfe, 30 reine Gruppen und vier Aliasse.
+`proposal review` ist zusätzlich selbst aufrufbarer Elternbefehl.
+Die README verlinkt alle 256 verschiedenen Optionen bei ihren Befehlen,
+einschließlich der typabhängigen Felder. Für die Codeverweise und
+`change batch` wurden Aufruf, Eingaben, Schreibwirkung und Ergebnisvertrag
+vervollständigt, für `plan context` und `proposal change add-batch` die Syntax.
+Der Versionsstand 1.1.0 und der Upgradeweg von 1.0.0 betreffen das
+Programm. Die Abnahme der Pakete und die Inventur am endgültigen
+Kandidaten bleiben offen.
 
 1. Alle öffentlichen Gruppen, Unterbefehle, Aliasse, Positionsargumente und
    Optionen gegen `capabilities`, `command describe`, `schema list/show` und

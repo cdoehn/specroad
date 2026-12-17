@@ -107,7 +107,8 @@
     "For 13.f.R: Keep stored native selection and Verification priority, including waived/running/not-evaluated outcomes and independently declared mandatory checks. Replay and stale evidence do not grant readiness.",
     "13.g.W: accept identical repeated stored selection; prepare and publish a sealed Release Baseline only after all current native gates. Recheck revocable human review at publication, reject absent providers, failed evidence, replayed flags or same-named success callbacks; retain original source and archive bytes and native transaction replay.",
     "13.g.R: use native descriptor normalization for identical repeated stored choices while preserving their complete original stored bytes/hash. Reject different or incomplete alternatives with Code 6, including legacy policies. Provisional external selection, each of eight failed native gates, unbound human completion, changed time/configuration, and forged archive selection metadata cannot publish a Release Baseline. Confirm actual sealed publication with current bound synthetic risk/issue completion and verify its archive.",
-    "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build."
+    "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build.",
+    "SR110-07.R Keep the bound build, technical currentness and independent authority distinct across previews, stored policies and renewed admission."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -172,6 +173,13 @@
     "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
     "tests/test_release_profile_preview.py::test_preview_preserves_the_original_decision_and_every_native_gate",
     "tests/test_release_profile_preview.py::test_profiled_cli_reads_the_host_inventory_once_and_never_waives_a_missing_build",
+    "tests/test_release_profile_preview_right.py::test_a_current_ai_review_cannot_restore_revoked_requirement_approval",
+    "tests/test_release_profile_preview_right.py::test_authority_is_rechecked_before_release_baseline_admission",
+    "tests/test_release_profile_preview_right.py::test_foreign_build_and_wrong_exception_authority_are_independently_rejected",
+    "tests/test_release_profile_preview_right.py::test_missing_native_evidence_is_never_repaired_by_the_review_policy",
+    "tests/test_release_profile_preview_right.py::test_one_inventory_is_compared_without_promoting_an_ai_actor_to_a_human",
+    "tests/test_release_profile_preview_right.py::test_rule_revision_invalidates_both_live_and_preserved_work_inputs",
+    "tests/test_release_profile_preview_right.py::test_stricter_stored_policy_requires_fresh_activation_and_forbids_an_exception",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-in_progress-failed]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-legacy_done-incomplete]",
     "tests/test_release_readiness.py::test_blockers_never_disappear_through_labels_or_terminal_words[issue-open-failed]",

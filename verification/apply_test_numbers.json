@@ -32774,6 +32774,22 @@
     "tests/test_release_profile_preview.py::test_active_human_review_requires_authority_for_its_assigned_role",
     "tests/test_release_profile_preview.py::test_review_profile_selection_is_a_closed_versioned_change_intention",
     "tests/test_release_profile_preview.py::test_a_nonhuman_activation_never_unlocks_an_otherwise_complete_self_review",
-    "tests/test_release_profile_preview.py::test_profiled_cli_reads_the_host_inventory_once_and_never_waives_a_missing_build"
+    "tests/test_release_profile_preview.py::test_profiled_cli_reads_the_host_inventory_once_and_never_waives_a_missing_build",
+    "tests/test_release_profile_preview_right.py::test_missing_native_evidence_is_never_repaired_by_the_review_policy",
+    "tests/test_release_profile_preview_right.py::test_a_current_ai_review_cannot_restore_revoked_requirement_approval",
+    "tests/test_release_profile_preview_right.py::test_one_inventory_is_compared_without_promoting_an_ai_actor_to_a_human",
+    "tests/test_release_profile_preview_right.py::test_an_exception_for_another_version_cannot_cover_a_new_target",
+    "tests/test_release_profile_preview_right.py::test_exception_stops_at_its_deadline_and_an_unbound_verifier_never_grants_activation",
+    "tests/test_release_profile_preview_right.py::test_new_rejection_keeps_the_review_open_despite_a_valid_exception",
+    "tests/test_release_profile_preview_right.py::test_foreign_build_and_wrong_exception_authority_are_independently_rejected",
+    "tests/test_release_profile_preview_right.py::test_stricter_stored_policy_requires_fresh_activation_and_forbids_an_exception",
+    "tests/test_release_profile_preview_right.py::test_rule_revision_invalidates_both_live_and_preserved_work_inputs",
+    "tests/test_release_profile_preview_right.py::test_authority_is_rechecked_before_release_baseline_admission",
+    "tests/test_release_profile_preview_right.py::test_invalid_exception_claims_cannot_redefine_scope_role_or_reason",
+    "tests/test_release_profile_preview_right.py::test_unavailable_or_ambiguous_inventory_cannot_be_replaced_by_an_empty_one",
+    "tests/test_release_profile_preview_right.py::test_failed_authentication_and_mismatched_review_never_enable_an_exception",
+    "tests/test_release_profile_preview_right.py::test_exception_result_requires_a_profile_rule_and_deadline",
+    "tests/test_release_profile_preview_right.py::test_rules_changing_during_authentication_cannot_issue_a_mixed_decision",
+    "tests/test_release_profile_preview_right.py::test_native_callbacks_cannot_swap_the_verifier_after_binding"
   ]
 }

@@ -115,13 +115,22 @@ def review_inputs(context, data):
     raw = canonical_json_bytes(target)
     reviews, verifier = (), None
     if provider is not None:
-        supplied = provider(parse_json_object(raw))
+        try:
+            supplied = provider(parse_json_object(raw))
+        except ModelError:
+            raise
+        except Exception as error:
+            # An unreadable inventory may contain a veto. Never use a partial set.
+            raise ModelError('release_profile_inputs_unavailable') from error
         if type(supplied) is not tuple or len(supplied) != 2:
             raise ModelError('release_profile_inputs_required')
         reviews, verifier = supplied
     if (type(reviews) not in (tuple, list) or any(type(r) is not ProfileReview for r in reviews)
             or verifier is not None and type(verifier) is not ReviewVerifier):
         raise ModelError('release_profile_inputs_required')
+    # Bind the same registration that will run after the native gates.
+    if verifier is not None:
+        verifier = ReviewVerifier(verifier.verifier_id, verifier.version, verifier.check)
     owned = sorted((ProfileReview(r.data) for r in reviews), key=lambda r: r.data['review_id'])
     if len({r.data['review_id'] for r in owned}) != len(owned):
         raise ModelError('release_profile_review_duplicate')
@@ -169,8 +178,6 @@ def observe_reviews(binding, reviews, verifier):
     now = waiver_time(bound['evaluated_at'])
     request = ProfileReviewInput(binding.sha256, inputs['target_sha256'],
         bound['evaluated_at'], canonical_json_bytes(inputs['target']))
-    if verifier is not None:
-        verifier = ReviewVerifier(verifier.verifier_id, verifier.version, verifier.check)
     observations = []
     for review in reviews:
         data = review.data
@@ -180,7 +187,10 @@ def observe_reviews(binding, reviews, verifier):
 
 
 def _supplement(profile, inputs, observations):
-    rule = rules()[profile]
+    catalog = rules()
+    if inputs is not None and canonical_json_sha256(catalog) != inputs['target']['rules_sha256']:
+        raise ModelError('release_profile_rules_changed')
+    rule = catalog[profile]
     required = rule['required']
     accepted, rejected = {}, set()
     for item in observations:
@@ -222,6 +232,21 @@ def _supplement(profile, inputs, observations):
         supplemental_blockers=blockers, supplemental_reasons=reasons)
 
 
+def _technical_passed(native, statuses, inputs):
+    if inputs is not None and inputs['target']['build_sha256'] is None:
+        return False
+    if any(statuses[key] not in ('passed', 'not_applicable')
+           for key in ('scope', 'implementation', 'verification', 'coverage')):
+        return False
+    # Native validation records Evidence freshness under approval. Keep the
+    # original gate attribution while also reporting a missing technical proof.
+    approval = next(g for g in native['gates'] if g['gate_id'] == 'approval')
+    freshness = next((row for row in approval['evidence_bindings']
+                      if row.get('stage') == 'evidence_currentness'), None)
+    return (freshness is not None and freshness['status'] in ('passed', 'not_applicable')
+            and not freshness['observation']['diagnostics'])
+
+
 def decision(native, profile, observations, *, origin):
     """Use only the original eight gates, including their complete negative results."""
     binding = native['binding']
@@ -249,8 +274,7 @@ def decision(native, profile, observations, *, origin):
         configuration_sha256=binding['configuration_sha256'], scope_descriptor=binding['scope_descriptor'],
         target_sha256=None if inputs is None else inputs['target_sha256'],
         build_sha256=None if inputs is None else inputs['target']['build_sha256'],
-        gate_statuses=statuses, technical_passed=all(statuses[k] in ('passed', 'not_applicable')
-            for k in ('scope', 'implementation', 'verification', 'coverage')),
+        gate_statuses=statuses, technical_passed=_technical_passed(native, statuses, inputs),
         evidence_ids=evidence, reviews=observations,
         independent_confirmation_open=('independent_review' not in extra['confirmed'] or any(
             row['kind'] == 'independent_review' and row['status'] == 'rejected' for row in observations)),

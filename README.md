@@ -43,7 +43,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade from 1.0.0](#upgrade-110) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -2378,6 +2378,8 @@ Read the material needed to work on one plan entry, or collect a planning
 snapshot for a requirement selection. Both modes are read-only. Choose exactly
 one of [`--step`](#opt-step) and [`--input`](#opt-input).
 
+**Usage** `specroad plan context (--step <entry> [--plan <plan-id>] [--code-root <dir>] | --input <file> [--work-dir <dir>]) [options]`
+
 **Work on one entry**
 
 ```sh
@@ -2780,8 +2782,9 @@ candidate on the same original inputs and clock. Compare
 `result.profile_preview.active` with `candidate` inside the same object.
 Look at the rule and policy hashes, release and build, gate statuses and
 `evidence_ids` first. `technical_passed` summarizes scope, implementation,
-verification and coverage. It can be true while approval or another gate
-blocks the release. Inspect `reviews` for the original IDs, actor roles,
+verification, coverage and the native evidence freshness check. A stored
+review profile also needs a bound build. Even when the technical checks
+pass, an approval or another gate can still block the release. Inspect `reviews` for the original IDs, actor roles,
 reasons and verification status. `confirmed` groups accepted IDs by role.
 `review_open` and `independent_confirmation_open` describe the extra review.
 `allowing_reasons` and `blocking_reasons` explain `eligible`. For the native
@@ -2831,6 +2834,15 @@ before returning `ProfileVerification` with the request and review hashes.
 The target digest covers the project, model, scope, configuration, policy,
 rule set, release version and evaluated build. Never sign a value just
 because the request supplies it.
+
+**Troubleshoot a blocked review.** Match `reviews[].review_id` to the host's
+originals. For `target_changed`, check the project, build, rules and version,
+then request a new review on the current target. For `role_not_authorized` or
+`review_not_current`, have the host check the assignment and revocation
+history. A missing, failed or mismatched verifier supplies no proof. An
+unavailable inventory or duplicate ID stops the assessment. Fix the source
+and rerun it. When a rule changes, start a new assessment instead of reusing
+a saved Work input. Baseline admission rechecks current authority.
 
 **Time-limited exception.** Only `solo` and `ai-assisted` accept a human
 `exception` for the extra `release_review` on the bound target. It needs a
@@ -2921,7 +2933,21 @@ specroad validate --project specroad --code-root . --strict --jobs 6 --format js
 <a id="cmd-code-ref-capture" name="cmd-code-ref-capture"></a>
 #### `specroad code-ref capture`
 
-`specroad code-ref capture PATH [--project DIR] [--code-root DIR] [--start-line N --end-line M] [--link ID ...] [--git-commit OID]` allocates the code-reference ID, calculates its checksums and creates all requested edges in one change. Omit the line options to bind the complete file, including binary files. For text, specify both bounds, counting from 1 through the last included line. The selector uses strict UTF-8 and normalizes CRLF and CR to LF. The file hash always covers the original bytes. Repeat `--link` once per requirement, test or verification. The relation points **from** the named artifact **to** the new reference.
+**Usage** `specroad code-ref capture <path> --actor-id <actor-id> --actor-type <actor-type> [options]`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `path` (required) | Regular source file relative to the selected checkout or, by default, the project root. |
+
+**Inputs and effects.** Requires a writable project and an authorized writer for publication. Review the plan with `--dry-run` first. See the [shared write options](#linked-write-options) for proposals, retries and compact results. Structured command ID `code-ref.capture`, result schema `native-authoring-command-v1`. Output formats are `pretty` (default) and `json`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--end-line`](#opt-end-line), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--git-commit`](#opt-git-commit), [`--link`](#opt-link), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--start-line`](#opt-start-line), [`--summary`](#opt-summary)
+- Output, project and runtime · [`--code-root`](#opt-code-root), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+Capture allocates the code-reference ID, calculates its checksums and creates all requested edges in one change. Omit the line options to bind the complete file, including binary files. For text, specify both bounds, counting from 1 through the last included line. The selector uses strict UTF-8 and normalizes CRLF and CR to LF. The file hash always covers the original bytes. Repeat `--link` once per requirement, test or verification. The relation points **from** the named artifact **to** the new reference.
 
 ```sh
 specroad code-ref capture src/reader.py --start-line 8 --end-line 14 \
@@ -2935,12 +2961,43 @@ The actor identifies the requester. AI authors supply a request ID and use the n
 <a id="cmd-code-ref-check" name="cmd-code-ref-check"></a>
 #### `specroad code-ref check`
 
-`specroad code-ref check ID [--project DIR] [--code-root DIR] [--git-commit OID] --format json` reports `revision`, `path`, observed `file_sha256`, `state`, `reason`, `diagnostics` and `new_position`. Use the reported revision for refresh. `current` means the file or stored selection still matches. `relocated` identifies one exact new position. `stale` can mean changed file, lost selection or multiple possible matches. `missing` means the target is absent. These observations can all return exit 0. Read, decoding or boundary errors give a failing exit. A blob-only historical reference requires the explicit full `--git-commit`. Symbol hints alone give no currency decision.
+**Usage** `specroad code-ref check <target> [options]`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Stable ID of a stored code reference. A check never updates it. |
+
+**Inputs and effects.** Reads the reference and the selected file or Git blob without writing to the project. Structured command ID `code-ref.check`, result schema `code-ref-check-v1`. Output formats are `pretty` (default) and `json`.
+
+**Options for this command**
+
+- Optional · [`--git-commit`](#opt-git-commit)
+- Output, project and runtime · [`--code-root`](#opt-code-root), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+```sh
+specroad code-ref check "$CODE_ID" --code-root checkout --project model --format json
+```
+
+The JSON result reports `revision`, `path`, observed `file_sha256`, `state`, `reason`, `diagnostics` and `new_position`. Use the reported revision for refresh. `current` means the file or stored selection still matches. `relocated` identifies one exact new position. `stale` can mean changed file, lost selection or multiple possible matches. `missing` means the target is absent. These observations can all return exit 0. Read, decoding or boundary errors give a failing exit. A blob-only historical reference requires the explicit full `--git-commit`. Symbol hints alone give no currency decision.
 
 <a id="cmd-code-ref-refresh" name="cmd-code-ref-refresh"></a>
 #### `specroad code-ref refresh`
 
-`specroad code-ref refresh ID --expected-revision N [--project DIR] [--code-root DIR] [--git-commit OID]` follows a unique relocation or records the new file hash when only surrounding text changed. It keeps the reference and edge IDs. For changed content, read the source, then pass the observed `--accept-file-sha256 HASH`. For a line reference also supply the reviewed inclusive `--start-line N --end-line M`. A changed full-file reference only needs the hash. An ambiguous automatic move, missing file, obsolete revision or mismatched confirmation stops the change. Use the same [code checkout](#code-root) as for `check`. If a commit is already pinned, `--git-commit` must agree with it. For a pinned range, review the blob contents even when the working file looks current.
+**Usage** `specroad code-ref refresh <target> --actor-id <actor-id> --actor-type <actor-type> --expected-revision <expected-revision> [options]`
+
+| Positional argument | Meaning |
+| --- | --- |
+| `target` (required) | Stable ID of the code reference to update. Check it first and use the observed revision. |
+
+**Inputs and effects.** Requires a writable project and an authorized writer for publication. Review the plan with `--dry-run` first. See the [shared write options](#linked-write-options) for proposals, retries and compact results. Structured command ID `code-ref.refresh`, result schema `native-authoring-command-v1`. Output formats are `pretty` (default) and `json`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--expected-revision`](#opt-expected-revision)
+- Optional · [`--accept-file-sha256`](#opt-accept-file-sha256), [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--end-line`](#opt-end-line), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--git-commit`](#opt-git-commit), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--start-line`](#opt-start-line), [`--summary`](#opt-summary)
+- Output, project and runtime · [`--code-root`](#opt-code-root), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
+
+Refresh follows a unique relocation or records the new file hash when only surrounding text changed. It keeps the reference and edge IDs. For changed content, read the source, then pass the observed `--accept-file-sha256 HASH`. For a line reference also supply the reviewed inclusive `--start-line N --end-line M`. A changed full-file reference only needs the hash. An ambiguous automatic move, missing file, obsolete revision or mismatched confirmation stops the change. Use the same [code checkout](#code-root) as for `check`. If a commit is already pinned, `--git-commit` must agree with it. For a pinned range, review the blob contents even when the working file looks current.
 
 ```sh
 specroad code-ref check "$CODE_ID" --format json
@@ -2950,6 +3007,16 @@ specroad code-ref refresh "$CODE_ID" --expected-revision 1 \
 
 <a id="cmd-change-batch" name="cmd-change-batch"></a>
 #### `specroad change batch`
+
+**Usage** `specroad change batch --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+
+**Inputs and effects.** Requires a writable project and an authorized writer for publication. Review the plan with `--dry-run` first. See the [shared write options](#linked-write-options) for proposals, retries and compact results. Structured command ID `change.batch`, result schema `native-authoring-command-v1`. Output formats are `pretty` (default) and `json`.
+
+**Options for this command**
+
+- Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--source-map`](#opt-source-map), [`--summary`](#opt-summary)
+- Output, project and runtime · [`--code-root`](#opt-code-root), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
 
 Use [`--code-root`](#opt-code-root) when the model or the proposed target references a separate code checkout.
 
@@ -2978,7 +3045,10 @@ specroad change batch --input batch.json --actor-type ai --actor-id editor \
 
 Use `@name` only in `source` and `target` after the corresponding create. Names start with an ASCII letter and contain up to 64 letters, digits, underscores or hyphens. Literal text and patch values are preserved. A bad row leaves the whole project unchanged. To amend an existing proposal using fully specified proposal operations and per-operation explanations, use [proposal change add-batch](#cmd-proposal-change-add-batch).
 
-**Shared write options.** Capture, refresh and batch accept `--actor-type`, `--actor-id`, `--request-id`, `--expected-model-root-sha256`, `--as-proposal`, `--proposal-input`, `--dry-run` and `--fail-on-change` with the [native write semantics](#cmd-artifact-update). With `--summary`, normal output includes the plan digest, publication state, proposal ID when present, allocated IDs and local alias map. Omit it for the complete operation audit. IDs in a dry run are previews. Keep the IDs returned by the published direct change or stored proposal. The existing [explicit force options](#opt-force) retain their separate audit output.
+<a id="linked-write-options" name="linked-write-options"></a>
+##### Shared write options
+
+Capture, refresh and batch accept `--actor-type`, `--actor-id`, `--request-id`, `--expected-model-root-sha256`, `--as-proposal`, `--proposal-input`, `--dry-run` and `--fail-on-change` with the [native write semantics](#cmd-artifact-update). For a retry after a lost response, repeat the original request ID with the same actor, inputs and guards. With `--summary`, normal output includes the plan digest, publication state, proposal ID when present, allocated IDs and local alias map. Omit it for the complete operation audit. IDs in a dry run are previews. Keep the IDs returned by the published direct change or stored proposal. The existing [explicit force options](#opt-force) retain their separate audit output.
 
 <a id="source-sections" name="source-sections"></a>
 ##### Reimport by section with `--source-map`
@@ -3174,7 +3244,9 @@ specroad proposal change add --actor-type human --actor-id author --expected-rev
 <a id="cmd-proposal-change-add-batch" name="cmd-proposal-change-add-batch"></a>
 #### `specroad proposal change add-batch`
 
-Append several operations to **one proposal** in one transaction. Supply the proposal ID or managed original, its current revision and a nonempty JSON array. Each array entry has the same shape as the single-operation input to `proposal change add`. SpecRoad preserves the array order, assigns each new row a stable change ID and advances the proposal revision and content revision once. Existing rows keep their identities. An edit to previously reviewed content returns the proposal to `draft`.
+**Usage** `specroad proposal change add-batch <proposal> --expected-revision <revision> --input <file> --actor-type <type> --actor-id <actor-id> [options]`
+
+The required `proposal` argument identifies the draft to edit. Append several operations to **one proposal** in one transaction. Supply the proposal ID or managed original, its current revision and a nonempty JSON array. Each array entry has the same shape as the single-operation input to `proposal change add`. SpecRoad preserves the array order, assigns each new row a stable change ID and advances the proposal revision and content revision once. Existing rows keep their identities. An edit to previously reviewed content returns the proposal to `draft`.
 
 ```sh
 # Combine two existing proposal-operation-v1 input files in order.
@@ -4996,15 +5068,15 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.0.0](https://github.com/cdoehn/specroad/releases/tag/v1.0.0)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.1.0](https://github.com/cdoehn/specroad/releases/tag/v1.1.0)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v1.0.0
-deb="specroad_1.0.0-1ubuntu${VERSION_ID}.1_amd64.deb"
+tag=v1.1.0
+deb="specroad_1.1.0-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
@@ -5055,6 +5127,29 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 ```
 
 **Remove the package.** `sudo apt remove specroad` uninstalls the tools. Your projects remain at the locations you created. To remove the update source as well, delete `/etc/apt/sources.list.d/specroad.sources` and `/etc/apt/keyrings/specroad.gpg`, then run `sudo apt update`. For installation under your own account, use the [uv instructions](#install).
+
+<a id="upgrade-110" name="upgrade-110"></a>
+### Upgrade from 1.0.0 to 1.1.0
+
+Check `specroad version --format json` and keep the previous distribution
+until you have verified the new one. Use the same installation method and
+account. An upgrade of the program does not rewrite a project.
+
+| Current installation | Upgrade when the 1.1.0 assets are available |
+| --- | --- |
+| Ubuntu package | With the [signed repository](#ubuntu-packages) configured, run `sudo apt update`, check `apt-cache policy specroad` for the candidate version, then run `sudo apt install --only-upgrade specroad`. For a direct install, verify and install the new DEB for the same Ubuntu series. |
+| Portable or chatbot distribution | Extract the new verified package into a separate directory. Keep the matching tools and instructions together. Run `python3 specroad.pyz version --format json` there before switching paths. |
+| uv or pipx | Prepare a [local wheelhouse](#install-management) with the new wheel and any language dependencies for your Python ABI. Run the installer’s `upgrade` action with the original manager and scope. |
+
+Confirm the version and build from the path your agent actually uses.
+Read `specroad capabilities --format json` again before reusing a saved command
+description. Start with `specroad project inspect --format json` and
+`specroad validate --format json` from the project directory. Keep the same
+product inputs and [checkout](#code-root) when comparing reports.
+The [validation cache](#opt-cache) is optional. Allow a new build to recompute
+observations. The program version, project schema and release review policy
+have separate versions. Keep your existing policy until you have compared
+the [review profiles](#release-review-profiles) and authorized a change.
 
 <a id="install-management" name="install-management"></a>
 ### Install from wheels, upgrade or remove SpecRoad
