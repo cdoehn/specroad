@@ -32742,6 +32742,23 @@
     "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
     "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
     "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes",
-    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects"
+    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects",
+    "tests/test_validation_live_progress_right.py::test_loaded_model_keeps_the_same_diagnostic_with_a_listener_under_io_guard",
+    "tests/test_validation_live_progress_right.py::test_workers_join_one_parent_across_active_phases_and_failed_results",
+    "tests/test_validation_live_progress_right.py::test_failed_pass_then_serial_retry_credits_only_confirmed_total",
+    "tests/test_validation_live_progress_right.py::test_no_denominator_or_empty_collection_never_invents_a_rate",
+    "tests/test_validation_live_progress_right.py::test_observer_is_invocation_local_on_interruption",
+    "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
+    "tests/test_validation_live_progress_right.py::test_status_never_adopts_another_inode_even_with_the_same_json",
+    "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
+    "tests/test_validation_live_progress_right.py::test_idle_time_cannot_create_or_revise_a_rate_without_another_sample",
+    "tests/test_validation_live_progress_right.py::test_rejected_evidence_partition_and_cache_hits_count_the_same_two_records",
+    "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes",
+    "tests/test_validation_progress_delivery.py::test_stderr_failure_invalidates_start_and_end_even_if_the_file_is_writable",
+    "tests/test_validation_progress_delivery.py::test_continuing_reader_and_reopening_reader_get_whole_snapshots",
+    "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record",
+    "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input",
+    "tests/test_validation_progress_delivery.py::test_idle_or_active_work_never_certifies_an_unfinished_phase",
+    "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success"
   ]
 }

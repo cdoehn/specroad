@@ -96,7 +96,8 @@
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
-    "SR110-06.W Check the external validation variant against real binding and the published request schema."
+    "SR110-06.W Check the external validation variant against real binding and the published request schema.",
+    "SR110-06.R Resolve destinations within the invocation and reject aliases and conflicts with protected roots."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0180",
@@ -110,6 +111,8 @@
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
     "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
     "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
-    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects"
+    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects",
+    "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
+    "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input"
   ]
 }

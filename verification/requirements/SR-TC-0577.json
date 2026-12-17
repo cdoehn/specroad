@@ -104,7 +104,8 @@
     "Drive real SRX/graph and bounded native payload work through pure interval signals; compare complete results and byte hashes with the unobserved execution.",
     "Check intermediate unknown/regression/source changes, actual native publication phase boundaries and unchanged authority/receipt contracts for the selected cases.",
     "20.f: compare whole native results and mandatory findings against large-window and independent direct kernels; each measured window confirms unique bound work, finalization and replay preserve exact bytes.",
-    "SR110-06.W Keep elapsed time, last confirmed progress and abandoned work separate."
+    "SR110-06.W Keep elapsed time, last confirmed progress and abandoned work separate.",
+    "SR110-06.R Separate timer ticks from sampled rates and from confirmed monotonic activity."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0577",
@@ -143,6 +144,12 @@
     "tests/test_runtime_consumption_right.py::test_real_runtime_driver_samples_controls_without_changing_srx_inputs_or_policy",
     "tests/test_runtime_consumption_right.py::test_unrepresentable_accumulated_cpu_remains_unknown_instead_of_breaking_json_report",
     "tests/test_validation_live_progress.py::test_abandoned_attempt_does_not_count_twice_on_retry",
-    "tests/test_validation_live_progress.py::test_nested_phases_keep_heartbeat_separate_from_confirmed_work"
+    "tests/test_validation_live_progress.py::test_nested_phases_keep_heartbeat_separate_from_confirmed_work",
+    "tests/test_validation_live_progress_right.py::test_failed_pass_then_serial_retry_credits_only_confirmed_total",
+    "tests/test_validation_live_progress_right.py::test_idle_time_cannot_create_or_revise_a_rate_without_another_sample",
+    "tests/test_validation_live_progress_right.py::test_no_denominator_or_empty_collection_never_invents_a_rate",
+    "tests/test_validation_progress_delivery.py::test_continuing_reader_and_reopening_reader_get_whole_snapshots",
+    "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
+    "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record"
   ]
 }

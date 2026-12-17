@@ -92,7 +92,8 @@
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Compare the structured canonical and alias help results in the native versioned envelope.",
-    "SR110-06.W Compare the entire delivered JSON report with progress disabled and enabled."
+    "SR110-06.W Compare the entire delivered JSON report with progress disabled and enabled.",
+    "SR110-06.R Compare native JSON including every finding under a negative and a forced decision."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0183",
@@ -396,6 +397,8 @@
     "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]",
-    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery"
+    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
+    "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
+    "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes"
   ]
 }

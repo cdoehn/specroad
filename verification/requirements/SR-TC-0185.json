@@ -91,7 +91,8 @@
   "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
-    "SR110-06.W Require exit 6 for an occupied status name and 7 for a destination in the project."
+    "SR110-06.W Require exit 6 for an occupied status name and 7 for a destination in the project.",
+    "SR110-06.R Distinguish negative, forced, partial, interrupted, undelivered and stale observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0185",
@@ -392,6 +393,15 @@
     "tests/test_raw_import_cli.py::test_real_codec_target_keeps_original_data_and_can_publish[reqifz]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[False]",
     "tests/test_raw_import_cli.py::test_reqifz_publishes_actual_referenced_attachment_or_reports_unused_member[True]",
-    "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes"
+    "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes",
+    "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt",
+    "tests/test_validation_live_progress_right.py::test_negative_and_forced_delivery_preserve_diagnostics_and_machine_bytes",
+    "tests/test_validation_live_progress_right.py::test_status_never_adopts_another_inode_even_with_the_same_json",
+    "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
+    "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input",
+    "tests/test_validation_progress_delivery.py::test_failed_periodic_publication_prevents_a_later_success",
+    "tests/test_validation_progress_delivery.py::test_hard_exit_during_output_leaves_only_a_nonresumable_running_record",
+    "tests/test_validation_progress_delivery.py::test_idle_or_active_work_never_certifies_an_unfinished_phase",
+    "tests/test_validation_progress_delivery.py::test_stderr_failure_invalidates_start_and_end_even_if_the_file_is_writable"
   ]
 }

@@ -90,7 +90,8 @@
   "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
-    "SR110-06.W Suppress live display under quiet and retain the independent explicit status output and final report."
+    "SR110-06.W Suppress live display under quiet and retain the independent explicit status output and final report.",
+    "SR110-06.R Require status updates during quiet machine delivery even if the final stream fails."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0222",
@@ -330,6 +331,7 @@
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments2-pretty]",
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments3-pretty]",
     "tests/test_plan_cli_output_right.py::test_unknown_commands_use_only_unambiguous_option_controls[arguments4-json]",
-    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery"
+    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
+    "tests/test_validation_live_progress_right.py::test_final_status_waits_for_machine_delivery_on_failure_and_interrupt"
   ]
 }

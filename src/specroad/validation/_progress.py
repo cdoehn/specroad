@@ -9,6 +9,7 @@ class Phase:
     confirmed: int = 0
     samples: int = 0
     started: int = 0
+    advanced: int | None = None
 
 
 class Progress:
@@ -17,7 +18,7 @@ class Progress:
     def __init__(self, clock):
         self.clock = clock
         self.started = clock()
-        self.last_progress = None
+        self.last_completed = None
         self.active = {}
         self.finished = {}
         self.jobs = set()
@@ -54,6 +55,9 @@ class Progress:
             if phase.total is not None and event['done'] != phase.total:
                 raise ValueError('unfinished phase')
             self._confirm(name, event['done'])
+            if phase.advanced is not None:
+                if self.last_completed is None or self.last_completed < phase.advanced:
+                    self.last_completed = phase.advanced
             self.finished[name] = phase.confirmed
             del self.active[name]
         else:
@@ -69,7 +73,7 @@ class Progress:
                 or phase.total is not None and count > phase.total):
             raise ValueError('invalid validation progress')
         if count > phase.confirmed:
-            self.last_progress = self.clock()
+            phase.advanced = self.clock()
             phase.confirmed = count
             phase.samples += 1
 
@@ -79,16 +83,21 @@ class Progress:
 
     def _snapshot(self, now):
         phases = []
+        last = self.last_completed
         for name, phase in self.active.items():
+            if phase.advanced is not None and (last is None or last < phase.advanced):
+                last = phase.advanced
             count, total = phase.confirmed, phase.total
             row = dict(phase=name, done=count, total=total)
             if total:
                 row['percent'] = count * 100 // total
-                elapsed = now - phase.started
-                if phase.samples >= 3 and elapsed >= 1_000_000_000 and 0 < count < total:
-                    row['estimated_remaining_ns'] = elapsed * (total - count) // count
+                # A heartbeat is not a sample. Idle time alone cannot
+                # establish a rate or change an existing estimate.
+                if phase.samples >= 3 and count < total:
+                    elapsed = phase.advanced - phase.started
+                    if elapsed >= 1_000_000_000:
+                        row['estimated_remaining_ns'] = elapsed * (total - count) // count
             phases.append(row)
-        last = self.last_progress
         return dict(elapsed_ns=now - self.started, active_jobs=len(self.jobs),
                     last_progress_ns=None if last is None else last - self.started,
                     active=phases, completed=dict(self.finished))

@@ -143,7 +143,8 @@ NOTES = {
                  "../private/run.json with a fresh name in an existing private directory outside model, "
                  "checkout and cache. Relative names start at the working directory. "
                  "This explicit output also works with --quiet and is unavailable on extracted partial bundles. "
-                 "Read the file again for each sample. A stale running state cannot confirm success.",
+                 "Reopen the file for each sample. Never move or edit it during the run. "
+                 "Check the final report and exit code. A stale running state cannot confirm success.",
                  "Use --cache read-write --cache-dir ../validation-cache to populate an external cache and "
                  "a private digest in the user state directory. Use --cache read with the same directory to reuse it "
                  "without writing. Keep both directories private and outside the project and source checkout. "

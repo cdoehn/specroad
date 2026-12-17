@@ -1456,14 +1456,14 @@ echo "$monitor/run.json"
 specroad validate --quiet --status-file "$monitor/run.json" --format json > "$monitor/report.json"
 ```
 
-Use the printed path in another terminal. Reopen it for each snapshot because the writer replaces the file atomically. The file first appears after preflight. An occupied name is a conflict (exit 6). An unsafe location is rejected (exit 7). Delivery errors can end the command with exit 5. Leave the file and its directory untouched until the process exits.
+Use the printed path in another terminal. Reopen it for each snapshot because the writer replaces the file atomically. The file first appears after preflight. An occupied name is a conflict (exit 6). An unsafe location is rejected (exit 7). Delivery errors can end the command with exit 5. Leave the file and its directory untouched until the process exits. SpecRoad stops updating a file it detects has been replaced, even if the new copy has identical contents. If the progress stream fails, the command reports a delivery failure and marks the status file as failed when it can still write safely.
 
 | Field in the UTF-8 JSON snapshot | How to interpret it |
 | --- | --- |
 | `kind`, `format_version`, `run_id` | Check for `validation-progress-v1` and `1.0.0`. Match the same run ID across observations. |
 | `heartbeat_unix_ns`, `elapsed_ns`, `last_progress_ns` | The heartbeat gives Unix time in nanoseconds. Both other fields count nanoseconds from the monotonic start. The last confirmed advance is `null` until work advances. Subtract it from elapsed time to measure inactivity. |
-| `active_jobs`, `active` | Count of running worker tasks and a list of active phases. Each entry has `phase`, confirmed `done` and `total` (possibly `null`). Only positive totals have an integer `percent`. A phase with work remaining may include `estimated_remaining_ns` after at least three advances and one second. |
-| `completed` | Finished phases mapped to confirmed counts. Verified cache hits and recomputed units count once. Phases can overlap and use different units, so never sum them into an overall percentage. |
+| `active_jobs`, `active` | Count of running worker tasks and a list of active phases. Each entry has `phase`, confirmed `done` and `total` (possibly `null`). Only positive totals have an integer `percent`. A phase with work remaining may include `estimated_remaining_ns` after at least three advances spanning at least one second from the start of the phase. An idle heartbeat cannot create or change the estimate. |
+| `completed` | Finished phases mapped to confirmed counts. Verified cache hits and recomputed units count once. When a worker result is discarded, only the accepted retry counts. Phases can overlap and use different units, so never sum them into an overall percentage. |
 | `state`, `exit_code` | A running snapshot has a `null` exit code. `succeeded` follows successful report delivery. `forced` and `partial` do not certify a pass even with exit 0. `failed` carries the error code. A caught interruption yields `interrupted` and 130. |
 
 The parent publishes an initial snapshot, at most one periodic update per second and a final snapshot. A heartbeat can advance while a single unit is still running. A killed process may leave `running` indefinitely. Use the actual command exit and final report for decisions. The status file cannot resume work or prove acceptance.

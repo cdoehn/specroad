@@ -42,17 +42,27 @@ class ValidationOutput:
         from .results import FailureKind, OperationFailure
 
         def publish(record):
+            running = record['state'] == 'running'
+            if running and status is not None:
+                status(record)
             if display:
-                line = _line(record)
-                if self.stream.write(line) != len(line):
-                    raise OSError('Incomplete progress output')
-                self.stream.flush()
-            if status is not None:
+                # The terminal document still has to be committed. Never
+                # announce success to one sink before the other can fail.
+                pending = status is not None and record['state'] == 'succeeded'
+                line = _line(dict(record, state='finishing') if pending else record)
+                try:
+                    written = self.stream.write(line)
+                    if type(written) is not int or written != len(line):
+                        raise OSError('Incomplete progress output')
+                    self.stream.flush()
+                except Exception as error:
+                    raise OSError('Cannot write validation progress') from error
+            if not running and status is not None:
                 status(record)
 
         try:
             status = StatusFile(invocation) if '--status-file' in flags else None
-            delivery = Delivery(publish)
+            delivery = Delivery(publish, on_failure=status.report_failure if status else None)
             listener = delivery.start()
         except FileExistsError as error:
             raise OperationFailure(FailureKind.CONFLICT, 'Status file already exists.') from error

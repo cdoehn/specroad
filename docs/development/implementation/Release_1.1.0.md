@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 15
+bestaetigte_positionen: 16
 geplante_positionen: 21
-naechste_position: SR110-06.W
+naechste_position: SR110-06.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -551,9 +551,20 @@ gleichem Eingang dieselben JSON- und SARIF-Ergebnisse liefern. Die
 externe Datei muss auch bei `--quiet` einen prüfbaren Endzustand liefern.
 Vorhandene Dateien bleiben unverändert. Unbekannte Mengen und ein
 unveränderter Zähler dürfen keinen geschätzten Fortschritt erzeugen.
-Die technische Abnahme steht aus.
 
-- [ ] **SR110-06.W** · Ein Empfänger im Hauptprozess sammelt die Ereignisse aus
+**Abnahme 06.W.** Nach der [Importkorrektur](../archive/history/2026-12-17-SR110-06.W.md)
+bestanden in [Entwicklungslauf 25](https://github.com/cdoehn/specroad/actions/runs/49947861014)
+alle 12.380 ausgewählten Tests für `c2a4ba2f7bbb6f8a2860800c6233867f2e1315c3`.
+
+**Umsetzung 06.R.** Nur bestätigte Zuwächse tragen zur Schätzung bei.
+Ein abgebrochener Versuch verliert auch seinen vorläufigen Zeitstempel.
+Zwei Nachweise reichen für die Gegenprobe von verworfener Parallelprüfung,
+serieller Wiederholung und späteren Cachetreffern. Ein geöffneter Deskriptor
+hält die zuletzt publizierte Datei bis zum nächsten Austausch eindeutig.
+Die Prüfungen umfassen laufende Leser, verlorene Ausgabekanäle, Abbruch,
+negative Befunde und Force. Die technische Abnahme von 06.R steht aus.
+
+- [x] **SR110-06.W** · Ein Empfänger im Hauptprozess sammelt die Ereignisse aus
   04 und meldet Phase, bestätigte Arbeit, bekannte Gesamtmenge oder unbekannt,
   tatsächlich aktive Jobs, verstrichene Zeit, Lebenszeichen und letzten echten
   Fortschritt. Prozent nur bei belastbarem Nenner, Restzeit als Schätzung

@@ -104,7 +104,8 @@
     "Exercise the R historical-quantity, complete-work and malformed-input cases listed below; preserve the W tests unchanged.",
     "Re-run the unchanged W/R behavioral cases after separating internal runtime options from semantic constraints; retain the same result values, errors, origins and side effects.",
     "20.f: compare whole native results and mandatory findings against large-window and independent direct kernels; each measured window confirms unique bound work, finalization and replay preserve exact bytes.",
-    "SR110-06.W Observe completed units independently of the selected job limit and unchanged domain report."
+    "SR110-06.W Observe completed units independently of the selected job limit and unchanged domain report.",
+    "SR110-06.R Observe active callbacks, nested phases, discarded speculation and a serial evidence retry."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0575",
@@ -156,6 +157,13 @@
     "tests/test_runtime_resource_policy_right.py::test_historical_soft_quantities_change_runtime_policy_but_not_current_semantic_configuration[srx_iterations]",
     "tests/test_runtime_resource_policy_right.py::test_historical_soft_quantities_change_runtime_policy_but_not_current_semantic_configuration[srx_operations]",
     "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
-    "tests/test_validation_live_progress.py::test_nested_phases_keep_heartbeat_separate_from_confirmed_work"
+    "tests/test_validation_live_progress.py::test_nested_phases_keep_heartbeat_separate_from_confirmed_work",
+    "tests/test_validation_live_progress_right.py::test_failed_pass_then_serial_retry_credits_only_confirmed_total",
+    "tests/test_validation_live_progress_right.py::test_loaded_model_keeps_the_same_diagnostic_with_a_listener_under_io_guard",
+    "tests/test_validation_live_progress_right.py::test_no_denominator_or_empty_collection_never_invents_a_rate",
+    "tests/test_validation_live_progress_right.py::test_observer_is_invocation_local_on_interruption",
+    "tests/test_validation_live_progress_right.py::test_rejected_evidence_partition_and_cache_hits_count_the_same_two_records",
+    "tests/test_validation_live_progress_right.py::test_workers_join_one_parent_across_active_phases_and_failed_results",
+    "tests/test_validation_progress_delivery.py::test_idle_or_active_work_never_certifies_an_unfinished_phase"
   ]
 }
