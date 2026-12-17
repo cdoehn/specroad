@@ -35,6 +35,7 @@ def validate_partial_project(root, *, selected_ids=None, configuration_id=None, 
 
 
 def validate_command(invocation):
+    from ..runtime._validation_activity import phase
     root = invocation.resolved.project_root
     selected = invocation.arguments.get('id')
     # Preserve the existing structured single-ID request while accepting the
@@ -42,35 +43,41 @@ def validate_command(invocation):
     selected = None if selected is None else [selected, *invocation.arguments.get('additional_ids', ())]
     policy = {key: invocation.resolved.values[key] for key in ('fail_on', 'strict')}
     if invocation.options.get('--partial') is True:
-        return validate_partial_project(root, selected_ids=selected, configuration_id=invocation.options.get('--configuration'), **policy)
+        with phase('partial'):
+            return validate_partial_project(root, selected_ids=selected, configuration_id=invocation.options.get('--configuration'), **policy)
     try:
         from ..authoring.project_sources import AuthoringSources
         from ..qualification.project import full_model_validation_options, project_validation_inputs
         from ..runtime.preflight import require_project_read_preflight
         from ..storage.preflight_metadata import MetadataPhases
-        sources = AuthoringSources(root)
-        source, model = sources.source, sources.model
-        require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
+        with phase('inventory'):
+            sources = AuthoringSources(root)
+            source, model = sources.source, sources.model
+            require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
         from ..cli.changed_selection import changed_selection
-        selected, changed, comparisons = changed_selection(invocation, model, selected)
+        with phase('selection'):
+            selected, changed, comparisons = changed_selection(invocation, model, selected)
         from ..validation._local_checks import local_checks
         jobs = int(invocation.options.get('--jobs', '1'))
         with local_checks(jobs, model if selected is None or selected else None):
             gates, approvals = (), ()
-            if selected is None or selected:
-                # Empty Git selections must not request whole-model services.
-                model, _, gates, approvals = project_validation_inputs(
-                    {**sources.snapshot.raw, **sources.receipts.payloads},
-                    services=invocation.restore_services, jobs=jobs)
-            report = validate_model(model.documents, selected_ids=selected,
-                                    allow_empty_selection=changed is not None,
-                                    configuration_id=invocation.options.get('--configuration'),
-                                    **full_model_validation_options(model, gates, approvals))
-        assessment = assess_validation(report, documents=model.validation_documents, **policy)
-        for comparison in comparisons:
-            comparison.verify_before_result()
-        sources.verify_current()
-        require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
+            with phase('providers'):
+                if selected is None or selected:
+                    # Empty Git selections must not request whole-model services.
+                    model, _, gates, approvals = project_validation_inputs(
+                        {**sources.snapshot.raw, **sources.receipts.payloads},
+                        services=invocation.restore_services, jobs=jobs)
+            with phase('model'):
+                report = validate_model(model.documents, selected_ids=selected,
+                                        allow_empty_selection=changed is not None,
+                                        configuration_id=invocation.options.get('--configuration'),
+                                        **full_model_validation_options(model, gates, approvals))
+        with phase('recheck'):
+            assessment = assess_validation(report, documents=model.validation_documents, **policy)
+            for comparison in comparisons:
+                comparison.verify_before_result()
+            sources.verify_current()
+            require_project_read_preflight(source.boundary, source.configuration_bytes, MetadataPhases())
         result = validation_command_result('validate', assessment)
         return replace(result, details={**result.details, 'changed_selection': changed},
             project={'project_root': str(source.boundary.root),

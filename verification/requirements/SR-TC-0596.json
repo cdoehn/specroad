@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Compare actual direct native validation/graph/SRX outcomes with durable windows of one, two and many units under constrained and standard resource profiles.",
     "Delete the original captured source files and use absent, empty or corrupt project caches; confirm saved inputs and previously completed units are reused.",
@@ -105,7 +105,8 @@
     "20.f.R: cache poisoning/loss and same-size same-mtime original changes must use independently current native results in fresh processes.",
     "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
     "SR110-04.R Compare complete validation reports and exits in identical contexts after dependency, trust and source changes.",
-    "SR110-04.C Compare native JSON and SARIF bytes and exit codes against the independent pre-cache reader, excluding only cache statistics."
+    "SR110-04.C Compare native JSON and SARIF bytes and exit codes against the independent pre-cache reader, excluding only cache statistics.",
+    "SR110-06.W Compare counts and native validation outcomes for cold and warm evidence with monitoring enabled."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0596",
@@ -211,6 +212,7 @@
     "tests/test_validation_cache_right.py::test_recheck_missing_and_reintroduced_target_with_a_new_identity",
     "tests/test_validation_cache_right.py::test_retarget_between_existing_endpoints_rechecks_both_neighborhoods",
     "tests/test_validation_cache_right.py::test_same_configuration_id_with_changed_selection_invalidates_all_units",
+    "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[100]",
     "tests/test_work_evaluation.py::test_complete_policy_failures_retain_all_native_findings_in_final_result[1]",
     "tests/test_work_evaluation.py::test_direct_native_results_equal_completed_durable_windows[constrained-100]",

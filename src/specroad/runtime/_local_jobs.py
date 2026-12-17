@@ -35,6 +35,8 @@ def weighted_groups(items, workers, weight):
 
 def partitions(workers, check):
     """Join every submitted child before returning results in submission order."""
+    from ._validation_activity import track_jobs
+    check = track_jobs(check)
     futures = []
     try:
         with ThreadPoolExecutor(max_workers=workers) as pool:

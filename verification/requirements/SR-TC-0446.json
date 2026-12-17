@@ -113,7 +113,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Retain W manifest/hash and isolated runtime checks. Check exact role/byte binding, reject Evidence/output/descriptor/selection inputs without filtering, preserve missing binding observations as incomplete/SRV176, verify ownership and isolated Core/PYZ.",
     "Derive required keys independently from every applicable subject in an owned whole-project model, native verified_by targets and all slots. Compare descriptor coverage without changing the scope; retain missing or unresolved obligations and reject foreign keys. Bind explicit selected configuration and preserve input files without executing tests or Evidence.",

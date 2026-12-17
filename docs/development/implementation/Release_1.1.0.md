@@ -1,6 +1,6 @@
 # SpecRoad 1.1.0 · Implementierungsplan
 
-**Stand 16. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
+**Stand 17. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
 erzeugen. Jede erneute Prüfung soll ihren Auslöser nennen. Eine beschleunigte
 Vollprüfung muss zum selben Ergebnis kommen wie die vollständige Neuberechnung.
 
@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 14
+bestaetigte_positionen: 15
 geplante_positionen: 21
-naechste_position: SR110-05.C
+naechste_position: SR110-06.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -503,7 +503,11 @@ aller IDs und Statuswerte mit den tatsächlichen Befehlen auf beiden
 Kopien bleibt für den [endgültigen Kandidaten](#vergleich) offen. Je Weg
 Aufrufe und Laufzeiten protokollieren sowie stdout und referenzierte
 Ergebnisbytes getrennt und in Summe zählen. Vor dem Vergleich Größe und
-SHA-256 jeder Referenz prüfen. Die technische Abnahme von 05.C steht aus.
+SHA-256 jeder Referenz prüfen.
+
+**Technische Abnahme 05.C.** Nach der [Korrektur der Zuordnungen](../archive/history/2026-12-17-SR110-05.C.md)
+bestätigte [Entwicklungslauf 23](https://github.com/cdoehn/specroad/actions/runs/49938211843)
+den Commit `76e48def8f3a74cc5fab6a8e68d767aa1fd8eff1` mit 9.928 Tests.
 
 - [x] **SR110-05.W** · Einen geprüften Stand einmal laden und die bestehenden
   Dienste direkt verwenden. Planeintrag, Voraussetzungen, Blocker, betroffene
@@ -517,7 +521,7 @@ SHA-256 jeder Referenz prüfen. Die technische Abnahme von 05.C steht aus.
   Verknüpfungen, unbekannte Aktualität und begrenzte Vorschau unterscheiden.
   Keine Erledigung aus Git, keine Freigabe aus einem Häkchen ableiten.
   Große Ergebnisse vollständig extern mit gebundener Referenz ausgeben.
-- [ ] **SR110-05.C** · Auswahl, Graphabfrage und Zusammenstellung trennen.
+- [x] **SR110-05.C** · Auswahl, Graphabfrage und Zusammenstellung trennen.
   Auf der Vergleichskopie alle IDs und Statuswerte mit den Einzelabfragen
   abgleichen. Direkte und indirekte Treffer sowie Lücken am benannten Schritt
   festhalten. Aufrufe, Dauer und Gesamtbytes einschließlich referenzierter
@@ -536,10 +540,18 @@ SHA-256 jeder Referenz prüfen. Die technische Abnahme von 05.C steht aus.
 vorhanden. Für eine laufende Vollprüfung fehlt ein kontinuierlich lesbarer
 Fortschrittsstand. `work status` beschreibt einen anderen Vorgang.
 
-**Entwurf.** `validate --progress auto|off|always` und optional
+**Bedienung.** `validate --progress auto|off|always` und optional
 `--status-file FILE`. Automatisch nur am interaktiven Fehlerkanal anzeigen.
 `--quiet` unterdrückt die laufende Anzeige. Die explizit gewählte Statusdatei
 funktioniert auch ohne Terminal. stdout bleibt dem bisherigen Bericht vorbehalten.
+
+**Umsetzung 06.W.** Die [Entscheidung zur Zählweise](decisions/2026-12-17-SR110-06-progress.md)
+und O.2.1 definieren die Abnahme. Eine kleine native Prüfung muss bei
+gleichem Eingang dieselben JSON- und SARIF-Ergebnisse liefern. Die
+externe Datei muss auch bei `--quiet` einen prüfbaren Endzustand liefern.
+Vorhandene Dateien bleiben unverändert. Unbekannte Mengen und ein
+unveränderter Zähler dürfen keinen geschätzten Fortschritt erzeugen.
+Die technische Abnahme steht aus.
 
 - [ ] **SR110-06.W** · Ein Empfänger im Hauptprozess sammelt die Ereignisse aus
   04 und meldet Phase, bestätigte Arbeit, bekannte Gesamtmenge oder unbekannt,

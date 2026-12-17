@@ -113,6 +113,8 @@ OPTIONS = {
     "comment": "Review comment belonging to this decision.",
     "changed-only": "Restrict validation to the explicitly resolved change set.",
     "cache": "Off by default. Read reuses trusted checks. Read-write also saves them after success in an explicit external directory.",
+    "progress": "Show validation activity on stderr. Auto detects a terminal, always allows redirection and off disables updates. Quiet takes precedence.",
+    "status-file": "Write validation-progress-v1 JSON to a new file in an existing private directory outside the project, checkout and cache. Also works with --quiet.",
     "cache-dir": "Private directory outside model and source roots, relative to the caller. Requires --cache. Never created in read mode.",
     "jobs": "Maximum local workers per phase for artifacts, manifests, languages, plans, SRX rules, formal requirements, relation reviews and evidence. Positive integer, default 1 (serial)."
             " Small batches run serially.",

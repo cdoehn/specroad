@@ -92,10 +92,11 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Build complete native inputs and actual bound requests.",
-    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence."
+    "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
+    "SR110-06.W Check the external validation variant against real binding and the published request schema."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0180",
@@ -108,6 +109,7 @@
     "tests/test_agent_contracts_right.py::test_description_mutation_never_creates_permission_or_registers_a_command",
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
     "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
-    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract"
+    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
+    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects"
   ]
 }

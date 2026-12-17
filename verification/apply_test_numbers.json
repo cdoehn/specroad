@@ -32736,6 +32736,12 @@
     "tests/test_plan_step_context_sources.py::test_missing_code_appearing_during_publication_invalidates_host_binding",
     "tests/test_plan_step_context_comparison.py::test_progress_impact_and_trace_agree_on_direct_and_indirect_work",
     "tests/test_plan_step_context_comparison.py::test_context_preserves_all_selected_artifacts_relations_and_review_statuses",
-    "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check"
+    "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check",
+    "tests/test_validation_live_progress.py::test_nested_phases_keep_heartbeat_separate_from_confirmed_work",
+    "tests/test_validation_live_progress.py::test_abandoned_attempt_does_not_count_twice_on_retry",
+    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
+    "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
+    "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes",
+    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects"
   ]
 }

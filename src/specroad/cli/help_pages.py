@@ -109,7 +109,7 @@ def _variant_label(command):
     if name == 'plan.context':
         return '--step'
     if name == 'validate':
-        return '--cache read-write with --cache-dir'
+        return '--status-file or --cache read-write with --cache-dir'
     if name == 'render':
         return '--plan with --output'
     if name == "format":

@@ -107,11 +107,24 @@ class Session:
         return 'input_changed_or_new' if self.status == 'loaded' else self.status
 
     def begin(self, name, total, jobs):
+        from ..runtime._validation_activity import cache_boundary
         self.events.append(dict(phase=name, event='start', total=total, done=0, jobs=jobs))
+        if name != 'evidence':
+            cache_boundary(self.events[-1])
 
     def end(self, name, total, hits, reason=None):
         self.events.append(dict(phase=name, event='end', total=total, done=total, jobs=0,
                                 hits=hits, recomputed=total-hits, fallback=reason))
+
+    def documents_ready(self, accepted):
+        # Document results are still speculative until declaration checks finish.
+        from ..runtime._validation_activity import cache_boundary
+        pending = {e['phase']: e for e in self.events if e['phase'] in ('contexts', 'artifacts')}
+        for event in reversed(tuple(pending.values())):
+            if accepted and event['event'] == 'end':
+                cache_boundary(event)
+            else:
+                cache_boundary(dict(event, event='end', done=0, fallback='discarded'))
 
     def finish(self, result):
         # A failed speculative pass admits no work. Preserve its real start

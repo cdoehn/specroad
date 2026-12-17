@@ -54,7 +54,7 @@ def variant_condition(variant):
     if name == 'plan.context':
         return {'required': ['--step']}
     if name == 'validate':
-        return {'--cache': 'read-write'}
+        return {'anyOf': [{'--cache': 'read-write'}, {'required': ['--status-file']}]}
     if name == 'render':
         return {'required': ['--plan', '--output']}
     if name.startswith("analyzer."):
@@ -113,7 +113,7 @@ def describe_command(registry, command_id):
             'effect_scope': v.effect_scope.value, 'requires_git': v.requires_git,
             'budget_policy_version': v.budget_policy_version, 'work': v.protocol.work.as_dict(),
             'operating_effects': ['external_result_reference'] if v.command_id == 'plan.context'
-                else ['external_validation_cache', 'private_user_cache_digest']
+                else ['external_validation_cache', 'private_user_cache_digest', 'external_validation_status']
                 if v.command_id == 'validate' else [] if v.command_id == 'format' else ['external_private_runtime', 'patchharbor_registry_and_repository_locks',
                                   'external_reference_and_diagnostics', 'external_create_only_handoff']
                 if v.command_id == 'bundle.create' and v.requires_git else ['explicit_external_private_workspace',

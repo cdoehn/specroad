@@ -58,10 +58,10 @@ class CommandRegistry:
         if 'plan.context' in by_id and any(o.flag == '--step' for o in by_id['plan.context'].options):
             from .plan_context import step_contract
             self._plan_step = step_contract(by_id['plan.context'])
-        self._cache_output = None
+        self._validation_output = None
         if 'validate' in by_id and any(o.flag == '--cache-dir' for o in by_id['validate'].options):
-            from .document_commands import cache_output_contract
-            self._cache_output = cache_output_contract(by_id['validate'])
+            from .document_commands import validation_output_contract
+            self._validation_output = validation_output_contract(by_id['validate'])
         self._plan_output = None
         if 'render' in by_id and any(o.flag == '--plan' for o in by_id['render'].options):
             from .document_commands import plan_output_contract
@@ -80,13 +80,14 @@ class CommandRegistry:
                 return self._plan_step
             if '--input' not in options:
                 raise CommandUsageError('Select a planning request with --input or an entry with --step')
-        if command.command_id == 'validate' and self._cache_output is not None:
+        if command.command_id == 'validate' and self._validation_output is not None:
             if '--cache-dir' in options and '--cache' not in options:
                 raise CommandUsageError('Select a cache mode with --cache-dir')
-            if options.get('--cache') == 'read-write':
-                if '--cache-dir' not in options:
-                    raise CommandUsageError('Writing the cache requires --cache-dir')
-                return self._cache_output
+            writing = options.get('--cache') == 'read-write'
+            if writing and '--cache-dir' not in options:
+                raise CommandUsageError('Writing the cache requires --cache-dir')
+            if writing or '--status-file' in options:
+                return self._validation_output
         if command.command_id == 'render' and self._plan_output is not None:
             if '--output-root' in options and '--output' not in options:
                 raise CommandUsageError('An output root requires an output file')
@@ -125,8 +126,8 @@ class CommandRegistry:
     def variants(self, command):
         if command.command_id == 'plan.context' and self._plan_step is not None:
             return (self._plan_step,)
-        if command.command_id == 'validate' and self._cache_output is not None:
-            return (self._cache_output,)
+        if command.command_id == 'validate' and self._validation_output is not None:
+            return (self._validation_output,)
         if command.command_id == 'render' and self._plan_output is not None:
             return (self._plan_output,)
         if command.command_id == 'format' and self._format_check is not None:

@@ -1189,6 +1189,7 @@ Choose a population, follow its dependencies and check its present state.
 - [**roadmap**](#group-roadmap) — Explain the relationship between goals, milestones and their supporting work.
   - [`explain`](#cmd-roadmap-explain)
 - [`validate`](#cmd-validate)
+  - [Monitor a running validation](#validation-progress)
   - [Reuse verified validation work](#validation-cache)
 - [`lint`](#cmd-lint)
 
@@ -1409,7 +1410,7 @@ specroad roadmap explain --format json SR-GOAL-00000000000000000000000000
 
 Run from the intended root for a project-wide result. Individual IDs, a change set or partial mode restrict the claim you can make. Read diagnostics, scope and completeness before deciding a gate has passed.
 
-**Usage** `specroad validate [<id>] [<additional_ids>...] [--code-root DIR] [--jobs N] [--cache off|read|read-write] [--cache-dir DIR] [options]`
+**Usage** `specroad validate [<id>] [<additional_ids>...] [--code-root DIR] [--jobs N] [--cache off|read|read-write] [--cache-dir DIR] [--progress auto|off|always] [--status-file FILE] [options]`
 
 **Examples**
 
@@ -1438,6 +1439,35 @@ SpecRoad balances larger batches using source sizes, review history lengths or e
 
 Use the default `--jobs 1` for small projects. Start with `--jobs 2` if memory is tight. Extra processes need memory and startup time. Even with one worker, SpecRoad can reuse parsed artifacts and hashes within a single run when the path and original bytes match. For formal checks, SpecRoad prepares the common graph and sorted source hashes once per matching input set. Each candidate keeps its own input hash and review requirements. By default it writes no cache files. Each new invocation reads the project again.
 
+<a id="validation-progress" name="validation-progress"></a>
+**Monitor a running validation**
+
+Keep a machine report on stdout and follow the current phases on stderr. The default `--progress auto` displays updates when stderr is a terminal. Choose `always` for redirected logs or `off` to suppress updates. `--quiet` suppresses the display even with `always`.
+
+```sh
+specroad validate --jobs 6 --progress always --format json > report.json
+```
+
+To let another process monitor a run, create a private directory outside the project, the bound code checkout and any active cache and trust directories. On POSIX, use a directory you own with mode `0700` and no symlinks. Pick a **new filename for each invocation**. Relative paths start at the caller's working directory. The status file works with `--quiet` and all report formats. The usual restrictions on external writes in partial projects still apply.
+
+```sh
+monitor=$(mktemp -d)
+echo "$monitor/run.json"
+specroad validate --quiet --status-file "$monitor/run.json" --format json > "$monitor/report.json"
+```
+
+Use the printed path in another terminal. Reopen it for each snapshot because the writer replaces the file atomically. The file first appears after preflight. An occupied name is a conflict (exit 6). An unsafe location is rejected (exit 7). Delivery errors can end the command with exit 5. Leave the file and its directory untouched until the process exits.
+
+| Field in the UTF-8 JSON snapshot | How to interpret it |
+| --- | --- |
+| `kind`, `format_version`, `run_id` | Check for `validation-progress-v1` and `1.0.0`. Match the same run ID across observations. |
+| `heartbeat_unix_ns`, `elapsed_ns`, `last_progress_ns` | The heartbeat gives Unix time in nanoseconds. Both other fields count nanoseconds from the monotonic start. The last confirmed advance is `null` until work advances. Subtract it from elapsed time to measure inactivity. |
+| `active_jobs`, `active` | Count of running worker tasks and a list of active phases. Each entry has `phase`, confirmed `done` and `total` (possibly `null`). Only positive totals have an integer `percent`. A phase with work remaining may include `estimated_remaining_ns` after at least three advances and one second. |
+| `completed` | Finished phases mapped to confirmed counts. Verified cache hits and recomputed units count once. Phases can overlap and use different units, so never sum them into an overall percentage. |
+| `state`, `exit_code` | A running snapshot has a `null` exit code. `succeeded` follows successful report delivery. `forced` and `partial` do not certify a pass even with exit 0. `failed` carries the error code. A caught interruption yields `interrupted` and 130. |
+
+The parent publishes an initial snapshot, at most one periodic update per second and a final snapshot. A heartbeat can advance while a single unit is still running. A killed process may leave `running` indefinitely. Use the actual command exit and final report for decisions. The status file cannot resume work or prove acceptance.
+
 <a id="validation-cache" name="validation-cache"></a>
 **Reuse verified validation work across runs**
 
@@ -1455,7 +1485,7 @@ For example, moving a reference from one requirement to another invalidates loca
 
 You can combine caching with `--jobs`, explicit IDs or a valid changed-only selection. Use the same selection when comparing reports. On an extracted partial bundle, use `validate --partial`. In this scope `--cache read` recomputes the checks without using persistent entries. The read-only boundary rejects `--cache read-write`.
 
-Only the explicit write mode produces external files. Treat `specroad-validation-v1.json` as private project data. On supported POSIX systems use a directory owned by your account with mode `0700` and no symlinks. The writer also records a digest keyed by the absolute cache path under `$XDG_STATE_HOME/specroad-validation-v1/` (default `$HOME/.local/state/specroad-validation-v1/`). Protect this independent directory and keep it outside the cache and both source trees. Never import trust files from another workspace. To discard cached work, remove the snapshot. Concurrent writers can cause a miss, so use a separate directory for each writer.
+Only the explicit cache write mode publishes cache files. Treat `specroad-validation-v1.json` as private project data. On supported POSIX systems use a directory owned by your account with mode `0700` and no symlinks. The writer also records a digest keyed by the absolute cache path under `$XDG_STATE_HOME/specroad-validation-v1/` (default `$HOME/.local/state/specroad-validation-v1/`). Protect this independent directory and keep it outside the cache and both source trees. Never import trust files from another workspace. To discard cached work, remove the snapshot. Concurrent writers can cause a miss, so use a separate directory for each writer.
 
 The snapshot and its 32-byte receipt share one size limit. The limit is the smallest of the profile's cache allowance (32 MiB for `constrained` or 128 MiB for `standard`), one eighth of the memory budget and the scratch budget. A snapshot above that limit is skipped. A write that would exceed it leaves the previous snapshot in place.
 
@@ -1472,10 +1502,10 @@ With an explicit mode, inspect `summary.validation_cache` in JSON. `status` desc
 
 **Options for this command**
 
-- Optional · [`--against`](#opt-against), [`--cache`](#opt-cache), [`--cache-dir`](#opt-cache-dir), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--strict`](#opt-strict)
+- Optional · [`--against`](#opt-against), [`--cache`](#opt-cache), [`--cache-dir`](#opt-cache-dir), [`--changed-only`](#opt-changed-only), [`--configuration`](#opt-configuration), [`--fail-on`](#opt-fail-on), [`--jobs`](#opt-jobs), [`--partial`](#opt-partial), [`--progress`](#opt-progress), [`--status-file`](#opt-status-file), [`--strict`](#opt-strict)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
-**Values in this command** · `--fail-on` (error / warning).
+**Values in this command** · `--fail-on` (error / warning) · `--cache` (off / read / read-write) · `--progress` (auto / off / always).
 
 **Mutually exclusive** · `--against` / `--partial` · `--changed-only` / `--partial`.
 
@@ -4469,6 +4499,8 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-format" name="opt-format"></a>`--format` (value) | Select the result on stdout. Pretty is the default. Use JSON for the complete envelope and SARIF only on the commands that advertise it. An exported file has its own format independent of this switch. |
 | <a id="opt-no-color" name="opt-no-color"></a>`--no-color` (switch) | Keep the same pretty layout without ANSI color sequences. Useful for a text log or accessible terminal. JSON output already has no terminal styling. |
 | <a id="opt-quiet" name="opt-quiet"></a>`--quiet` (switch) | Reduce incidental progress and decoration during unattended runs. Continue to check the process exit code and the structured result. |
+| <a id="opt-progress" name="opt-progress"></a>`--progress MODE` (value) | [Validate](#validation-progress) only. `auto` follows terminal stderr, `always` includes redirected stderr, `off` disables live display. `--quiet` takes precedence. |
+| <a id="opt-status-file" name="opt-status-file"></a>`--status-file FILE` (value) | [Validate](#validation-progress) only. Publish atomic JSON snapshots at a fresh path in an existing private directory outside the input and cache trees. Omit for no file. |
 | <a id="opt-cache" name="opt-cache"></a>`--cache MODE` (value) | [Validate](#validation-cache) only. `off` (default) skips persistent access. `read` uses only existing verified data and computes everything afresh if no directory is selected. `read-write` explicitly requests external output and requires `--cache-dir`. |
 | <a id="opt-cache-dir" name="opt-cache-dir"></a>`--cache-dir DIR` (value) | Specify the private external directory relative to the working directory or by absolute path. Requires an explicit `--cache` mode. Ignored with `off`. Use the same path and user state on subsequent reads. |
 | <a id="opt-code-root" name="opt-code-root"></a>`--code-root DIR` (value) | Select one existing local checkout for this invocation. Supply the directory once, relative to the caller or absolute. Code paths are relative to that directory. There is no fallback to another checkout. A conflicting host provider is rejected. See [separate code checkout](#code-root). |

@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Compare complete incoming, outgoing and combined relation views for every artifact against the independent fresh scan, including isolated sources.",
     "Exercise missing/deleted/stale/malformed entries, binding substitutions and rehashed invalid adjacency; compare exact results and unchanged project file bytes.",
@@ -99,7 +99,8 @@
     "SR110-04.W compares fresh and reused validation with the independent reference, including invalidation, untrusted inputs and explicit output policy.",
     "SR110-04.W checks the published validate request against actual option binding, including the separate external cache writer and rejected combinations.",
     "SR110-04.R Check the exact byte limit including the receipt, interrupted publication, protected trees, active locks and read-only state preservation.",
-    "SR110-04.C Enforce the read budget, partial boundary and last good publication after failure."
+    "SR110-04.C Enforce the read budget, partial boundary and last good publication after failure.",
+    "SR110-06.W Combine independent status and cache effects with relative targets and verify unchanged inputs."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -212,6 +213,9 @@
     "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[full]",
     "tests/test_validation_indexes.py::test_scope_and_detached_reads_include_outside_sources[incoming]",
     "tests/test_validation_indexes.py::test_subject_selection_reads_each_source_once_and_only_reopens_selected_requirements",
+    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects",
+    "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse",
+    "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes",
     "tests/test_validation_phases.py::test_approval_source_order_and_canonical_bytes_across_candidates",
     "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate",
     "tests/test_validation_phases.py::test_formal_projection_and_bound_input_match_individual_evaluation[interface]",

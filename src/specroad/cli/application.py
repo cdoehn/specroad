@@ -56,7 +56,31 @@ def _error_options(arguments):
 
 def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry: CommandRegistry | None = None,
             cwd=None, profile_layers=(), configuration_layer=None,
-            context_builder: InvocationContextBuilder | None = None, consumption=None) -> CommandResponse:
+            context_builder: InvocationContextBuilder | None = None, consumption=None,
+            _progress=None) -> CommandResponse:
+    from ._validation_progress import ValidationOutput
+    progress = ValidationOutput() if _progress is None else _progress
+    try:
+        response = _execute(arguments, registry, cwd, profile_layers, configuration_layer,
+                            context_builder, consumption, progress)
+    except BaseException as error:
+        progress.abort(error)
+        raise
+    # The console owns the last publication until stdout has been delivered.
+    if progress.delivery is not None:
+        progress.outcome = response.result.status.value
+    if _progress is None and progress.delivery is not None:
+        try:
+            progress.finish(response.result.exit_code)
+        except OSError:
+            from ._delivery_failure import delivery_failure
+            return CommandResponse(delivery_failure(response.result, FailureKind.ENVIRONMENT),
+                                   response.options)
+    return response
+
+
+def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
+             context_builder, consumption, progress):
     if isinstance(arguments, (list, tuple)):
         arguments = tuple(arguments)
     command = "unknown"
@@ -115,7 +139,9 @@ def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry
             operational_scope.enter_context(guard_code_inputs(verify))
         validation_session = None
         if command == 'validate':
+            from ..runtime._validation_activity import observe
             from ..validation._reuse import session
+            operational_scope.enter_context(observe(progress.start(invocation)))
             validation_session = operational_scope.enter_context(session(invocation))
         outcome = selected._run_handler(invocation)
         if '--code-root' in options and outcome.complete:

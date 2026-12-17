@@ -45,21 +45,27 @@ def _reports(inputs, *, jobs, publish=True):
     subjects = _read_subjects(documents, state)
     runs = RecordedRuns(state)
     ids = sorted(key for key, value in state.items() if value['artifact_type'] == 'evidence')
-    if not publish and runs.consistent and getattr(model, 'legacy_manifest', None) is None:
-        from ..validation._inventory import current_inventory
-        active = current_inventory()
-        if active is not None and active.reuse is not None:
-            from ._evidence_reuse import check_remaining
-            if check_remaining(active, inputs, subjects, runs, ids, jobs):
+    if publish:
+        yield from _local_reports(model, documents, state, subjects, runs, ids)
+        return
+    from ..runtime._validation_activity import phase, confirmed_items
+    with phase('evidence', len(ids)):
+        if runs.consistent and getattr(model, 'legacy_manifest', None) is None:
+            from ..validation._inventory import current_inventory
+            active = current_inventory()
+            if active is not None and active.reuse is not None:
+                from ._evidence_reuse import check_remaining
+                if check_remaining(active, inputs, subjects, runs, ids, jobs):
+                    return
+        if (jobs > 1 and len(ids) > 1 and runs.consistent
+                and getattr(model, 'legacy_manifest', None) is None):
+            from ._evidence_jobs import check_partitions
+            if check_partitions(documents, state, ids, jobs):
                 return
-    if (jobs > 1 and len(ids) > 1 and runs.consistent
-            and getattr(model, 'legacy_manifest', None) is None):
-        from ._evidence_jobs import check_partitions
-        if check_partitions(documents, state, ids, jobs):
-            return
-    # History, conflicting runs and any unsuccessful worker attempt use the
-    # original global order. A later partition cannot decide the first error.
-    yield from _local_reports(model, documents, state, subjects, runs, ids, publish=publish)
+        # History, conflicting runs and any unsuccessful worker attempt use the
+        # original global order. A later partition cannot decide the first error.
+        yield from _local_reports(model, documents, state, subjects, runs,
+                                  confirmed_items('evidence', ids), publish=False)
 
 
 def _matching_contracts(value, subjects, order, prepare):

@@ -320,7 +320,8 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
     names = sorted(set(HOOK_NAMES) | set(gate_index))
     applicable = _gate_subjects(sources, names, applies)
     dependency_errors = []
-    for gate in sorted(gates, key=lambda g:g.gate_id):
+    from ..runtime._validation_activity import units
+    for gate in units("dependencies", sorted(gates, key=lambda g:g.gate_id)):
         subjects = applicable[gate.gate_id]
         if not subjects:
             continue
@@ -344,7 +345,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
         stage("profiles", [{"reason":"validation_profile_unavailable", "severity":"error"}], status="unavailable", ids=checked)
     else:
         field_errors = []
-        for identity in checked:
+        for identity in units("profiles", checked):
             if identity in legacy_ids or (prepared is not None and identity in prepared.clean_fields):
                 continue
             record = index[identity]
@@ -371,7 +372,7 @@ def validate_model(documents, *, profile=None, selected_ids=None, gates=(), reso
             approval_contexts=approval_contexts, _resolved=resolved)
         stage("approval_formal", findings, ids=formal_ids,
               status=None if formal_ids else "not_applicable")
-    for name in names:
+    for name in units("gates", names):
         subjects = applicable[name]
         if len(visited) != len(index):
             subjects = tuple(identity for identity in subjects if identity in visited)

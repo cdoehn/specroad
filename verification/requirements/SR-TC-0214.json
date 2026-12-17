@@ -93,14 +93,17 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Execute each listed unittest once in the current full suite.",
-    "Observe the declared file effects, returned data and exit statuses without matching human text."
+    "Observe the declared file effects, returned data and exit statuses without matching human text.",
+    "SR110-06.W Inspect the validation-progress-v1 envelope version and a consistent invocation identity across snapshots."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0214",
   "test_ids": [
-    "test_results.ResultWorkTests.test_json_envelope_has_version_required_fields_and_real_result"
+    "test_results.ResultWorkTests.test_json_envelope_has_version_required_fields_and_real_result",
+    "tests/test_validation_live_progress.py::test_live_status_is_independent_of_json_and_sarif_and_follows_delivery",
+    "tests/test_validation_live_progress.py::test_relative_status_binding_counts_evidence_with_and_without_reuse"
   ]
 }

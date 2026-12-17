@@ -5332,7 +5332,7 @@ specroad section add|move|remove ...
 specroad block add|update|remove ...
 specroad view create|show|render ...
 specroad diagram trace|architecture|release ...
-specroad validate [artifact-id ...] [--jobs <positive-integer>] [--cache off|read|read-write] [--cache-dir DIR]
+specroad validate [artifact-id ...] [--jobs <positive-integer>] [--cache off|read|read-write] [--cache-dir DIR] [--progress auto|off|always] [--status-file FILE]
 specroad lint [artifact-id ...]
 specroad render --view specification|traceability|roadmap|verification
 specroad query [filters]
@@ -5406,6 +5406,8 @@ versteckter Seiteneffekt von `bundle verify` oder `proposal apply`.
 --scratch-budget-mib <positive-integer>
 --cache off|read|read-write
 --cache-dir DIR
+--progress auto|off|always
+--status-file FILE
 --metrics
 --work-dir <path>
 --step-cpu-ms <positive-integer>
@@ -5421,6 +5423,10 @@ Verzeichnis und prüft ohne Verzeichnis vollständig neu. `read-write` verlangt
 `--cache-dir DIR` und deklariert eine generierte externe Ausgabe einschließlich
 des privaten Prüfwerts nach O.3. Relative Pfade beginnen im Arbeitsverzeichnis.
 Die gleichen Bedingungen gelten für strukturierte Anfragen.
+
+Nur `validate` kennt `--progress` und `--status-file` nach O.2.1.
+Dieselben Optionen gelten für strukturierte Anfragen. Die explizite
+Statusdatei ist unabhängig von der Wahl des Cachemodus.
 
 ### 11.4 Konfigurations- und Optionspräzedenz
 
@@ -5552,8 +5558,8 @@ Jeder in Kapitel 11.2 aufgeführte Befehl gehört exakt einer der folgenden Klas
 |---|---|---|
 | `normative_write` | `change apply`, `change batch`, `code-ref capture`, `code-ref refresh`; `format` ohne `--check`; `artifact create`, `artifact update`; `relation add`, `relation remove`, `relation review`; `lifecycle transition`; `document create`; `section add`, `section move`, `section remove`; `block add`, `block update`, `block remove`; `view create`; `evidence record`, `evidence import`; `baseline create`; `proposal create`, `proposal change`, `proposal review start`, `proposal review`, `proposal apply`; `import apply`; `migrate apply`; `merge apply` | Change Plan, exklusiver Projektwriter-Lock, Schreibmarker und Request-Receipt; `--dry-run`; Request-ID für AI/CI Pflicht und für Human/Tool optional |
 | `plan_output` | `import plan`; `migrate plan`; `merge plan`; `merge resolve` | verändert keine normative Projektressource; schreibt ein ausdrücklich angegebenes Plan-Ziel atomar oder gibt den Plan auf stdout aus; kein Projektwriter-Lock und kein Request-Receipt |
-| `generated_output` | `analyzer request`, `analyzer run`, `analyzer import`; `document render`; `view render`; `diagram trace`, `diagram architecture`, `diagram release`; `render`; `export reqif`, `export reqifz`, `export csv`, `export ndjson`; `bundle create` außer der unten benannten Hinexportvariante | erzeugt ausschließlich atomare Ausgaben außerhalb des kanonischen Modells oder unter `generated/`; kein Change Plan, Projektwriter-Lock, Request-Receipt oder `.specroad/`-Seiteneffekt |
-| `read_only` | `language list`, `language show`, `analyzer list`, `analyzer describe`, `analyzer show`, `analyzer evaluate`; `config show`; `profile explain`; `format --check`; `artifact show`; `relation status`; `document show`; `view show`; `validate`; `lint`; `query`; `trace`; `why`; `impact`; `diff`; `coverage`; `roadmap explain`; `release readiness`; `baseline show`, `baseline verify`, `baseline compare`; `proposal show`, `proposal validate`, `proposal check`; `merge conflicts`; `migrate verify`; `configuration evaluate`; `bundle verify`; `lock status`; `capabilities`; `schema list`, `schema show`; `command describe`; `project inspect`; `environment check`; `version`; `work status`; `work prompt` | verändert weder Projektdateien noch `.specroad/`; funktioniert ohne Schreibberechtigung, sofern keine ausdrücklich externe Ausgabedatei angefordert wird |
+| `generated_output` | `validate` mit `--status-file` oder `--cache read-write`, `analyzer request`, `analyzer run`, `analyzer import`; `document render`; `view render`; `diagram trace`, `diagram architecture`, `diagram release`; `render`; `export reqif`, `export reqifz`, `export csv`, `export ndjson`; `bundle create` außer der unten benannten Hinexportvariante | erzeugt ausschließlich atomare Ausgaben außerhalb des kanonischen Modells oder unter `generated/`; kein Change Plan, Projektwriter-Lock, Request-Receipt oder `.specroad/`-Seiteneffekt |
+| `read_only` | `language list`, `language show`, `analyzer list`, `analyzer describe`, `analyzer show`, `analyzer evaluate`; `config show`; `profile explain`; `format --check`; `artifact show`; `relation status`; `document show`; `view show`; `validate` ohne externe Schreibauswahl; `lint`; `query`; `trace`; `why`; `impact`; `diff`; `coverage`; `roadmap explain`; `release readiness`; `baseline show`, `baseline verify`, `baseline compare`; `proposal show`, `proposal validate`, `proposal check`; `merge conflicts`; `migrate verify`; `configuration evaluate`; `bundle verify`; `lock status`; `capabilities`; `schema list`, `schema show`; `command describe`; `project inspect`; `environment check`; `version`; `work status`; `work prompt` | verändert weder Projektdateien noch `.specroad/`; funktioniert ohne Schreibberechtigung, sofern keine ausdrücklich externe Ausgabedatei angefordert wird |
 | `local_operational` | `lock recover`; explizite Cache- oder Receipt-Inspektions-/Bereinigungsbefehle | verändert ausschließlich `.specroad/`-Betriebsdaten oder lokale Diagnosedaten unter einem Betriebslock und niemals normative Projektressourcen |
 | `root_creation` | `init`; `bundle extract` | verwendet einen dauerhaften Bootstrapmarker; bestätigt nur vollständige Ziele und sperrt bei Abbruch den unvollständigen Root; ist kein Change Plan eines vorhandenen SpecRoad-Projekts |
 | `transport_operational` | `bundle create --profile ai-runtime --direction outbound` | ausschließlich die nachfolgend benannten PatchHarbor-Betriebswirkungen und externe Ausgabe; keine normative Projektmutation, kein SpecRoad-Receipt und keine Git-Historienänderung |
@@ -11199,6 +11205,49 @@ Verbrauch umfasst Bootstrap, Preflight, Laden, notwendige Validierung, Hashing, 
 CPU- und Wall-Clock werden getrennt gemessen. Wo Messwerte fehlen, ist der Wert `null` mit Messart `unknown`; verbuchte eigene Bytes werden nicht als gemessener Gesamt-RSS ausgegeben. Der Core braucht keine externen Monitoringprozesse. Kontrollpunkte liegen mindestens nach 128 Graphschritten, 512 SRX-Auswertungsschritten, 64 KiB gestreamten Payloadbytes sowie vor/nach großen Lade-, Sortier-, Hashing- und Veröffentlichungsphasen. Betriebssystemaufrufe können erst bei Rückgabe oder unterstützter Unterbrechung kontrolliert werden; keine universelle präemptive Millisekundengarantie.
 
 Ein Graphschritt ist Knotenentnahme, Kantenprüfung oder Erweiterung eines auszugebenden Pfads. Alle kürzesten Pfade von `why` bleiben Teil des Auftrags; eine kompakte Vorgängerdarstellung darf die interne Berechnung beschleunigen, ersetzt aber die versprochene vollständige Ausgabe nicht. `query --limit 1` berechnet weiterhin das exakte `total`. Diagnose-Spooling erhält sämtliche Pflichtdiagnosen und deren endgültige Reihenfolge. Eine Pause nach einem Präfix ist kein fachliches Endergebnis.
+
+### O.2.1 Betriebsstand von `validate`
+
+Gemäß SR110-06 und SR-REQ-0182 bis 0185, 0214 und 0222 schreibt die CLI
+laufende Hinweise ausschließlich auf stderr. `--progress auto` ist die
+Vorgabe und setzt ein interaktives stderr voraus. `always` erlaubt auch
+Umleitungen, `off` oder `--quiet` unterdrückt die Anzeige. Eine explizite
+Statusdatei bleibt aktiv. Fachbericht, Sortierung, Diagnoseauswahl und
+Hashbindungen bleiben von Betriebsdaten unabhängig.
+
+`--status-file FILE` verlangt einen neuen Dateinamen in einem bestehenden
+privaten Verzeichnis außerhalb von Modell, gebundenen Codequellen und
+benutzten Cachebereichen. Relative Namen beginnen beim Aufrufer. Es gelten
+das Leseprofil nach N.2 und die bisherigen Teilprojektgrenzen. Vor der
+ersten Ausgabe sind die Voraussetzungen des Aufrufs zu prüfen. Der
+Schreiber folgt keinen Links und übernimmt keine fremde Datei. Er muss
+das erste vollständige Dokument exklusiv anlegen und spätere Stände
+atomar am eigenen Ziel veröffentlichen. Die Datei enthält weder Projekt-
+noch Quelldaten. Keine laufbezogenen Werte werden im Modell abgelegt.
+
+Das UTF-8-JSON-Objekt hat `kind=validation-progress-v1`, `format_version=1.0.0`
+und eine konstante `run_id` je Aufruf. `elapsed_ns` und `last_progress_ns`
+sind monotone Abstände zum Start. Letzterer ist vor dem ersten bestätigten
+Zuwachs `null`. `heartbeat_unix_ns` meldet den Beobachtungszeitpunkt.
+Der Hauptprozess veröffentlicht Start, höchstens einen periodischen Stand
+je Sekunde und das Ende. `active_jobs` zählt laufende lokale Workeraufträge.
+`active` enthält je laufender Phase `phase`, die bestätigte Menge `done`
+und `total` oder `null`. Nur ein positiver Nenner erlaubt `percent`
+(abgerundet). `estimated_remaining_ns` ist eine phasenbezogene Schätzung
+aus dem Durchschnitt nach mindestens drei Zuwächsen und einer Sekunde bei
+offenem Rest. `completed` ordnet abgeschlossenen Phasen ihre Menge zu,
+bei unbestimmter Arbeit eine abgeschlossene Phase. Verifizierte Treffer
+und Neuberechnungen zählen je Einheit einmal. Verworfene Versuche und
+reine Lebenszeichen erzeugen keinen Zuwachs.
+
+`state=running` mit `exit_code=null` beweist keinen Abschluss. Am Ende
+gilt `succeeded` nur nach erfolgreicher Prüfung und Ergebnisübergabe mit
+Exitcode 0. Eine durch Force zurückgegebene negative Beobachtung bleibt
+`forced`, ein Teilergebnis `partial`. Beide sind kein Prüferfolg.
+`failed` trägt den Fehlercode, `interrupted` bei abgefangenem
+Abbruch den Code 130. Ein harter Abbruch kann den letzten laufenden Stand
+hinterlassen. Eine gescheiterte Veröffentlichung darf keinen Erfolg
+melden. Die Statusdatei ist weder Checkpoint noch Freigabenachweis.
 
 ## O.3 Adaptiver sparsamer Versuch
 

@@ -48,7 +48,9 @@ def check_remaining(active, inputs, subjects, runs, ids, jobs):
                 reason = 'worker_fallback'
             # Consume all subject/contract combinations in native order. Any
             # error escapes with the original diagnostic and nothing is saved.
-            for _ in _local_reports(inputs.model, *args, subjects, runs, missing, publish=False):
+            from ..runtime._validation_activity import confirmed_items
+            ordered = confirmed_items('evidence', missing, offset=len(ids) - len(missing))
+            for _ in _local_reports(inputs.model, *args, subjects, runs, ordered, publish=False):
                 pass
     session.completed.update(keys.values())
     session.end('evidence', len(ids), len(ids) - len(missing), reason)

@@ -27,7 +27,9 @@ def local_checks(jobs, model):
                 if jobs > 1 and len(model.plan_sources) > 1:
                     from ._plan_jobs import prepare_plans
                     prepare_plans(active, model)
-                _prepare(model, active, reuse)
+                from ..runtime._validation_activity import phase
+                with phase('preparation'):
+                    _prepare(model, active, reuse)
             yield
     finally:
         _ACTIVE.reset(token)
@@ -74,12 +76,15 @@ def _prepare(model, active, reuse):
     if rows is None or not _confirmed_declarations(model, rows):
         active.jobs = 1
         if reuse is not None:
+            reuse.documents_ready(False)
             reuse.status = 'serial_fallback'
         return
     if reuse is not None:
         active.reuse = reuse
         reuse.pending = {row.path: row for row in rows}
     active.accept(rows)
+    if reuse is not None:
+        reuse.documents_ready(True)
     registry = model.language_registry
     _ACTIVE.set(_Checked(
         _sources(model.documents), model.configuration_bytes, None if registry is None else registry.source_bytes,

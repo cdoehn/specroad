@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Persist original plan and authoring bindings in initial and successive work data; perform a fresh read-only normative resume diagnostic without executing a handler.",
     "Check retained original bytes and IDs, reject changed current identity or actual target basis, and require the separate final native-lock writer gate."

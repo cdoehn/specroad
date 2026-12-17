@@ -52,7 +52,14 @@ def request_schema(command):
     if plan_selection:
         # The registry also enforces every pair in the shared exclusions above.
         options['anyOf'] = [{'required': ['--input']}, {'required': ['--step']}]
-    if options["required"] or plan_selection:
+    external_validation = (command.command_id == 'validate'
+                           and command.effect_scope.value == 'external_output')
+    if external_validation:
+        options.setdefault('allOf', []).append({'anyOf': [
+            {'required': ['--status-file']},
+            {'required': ['--cache'], 'properties': {'--cache': {'const': 'read-write'}}},
+        ]})
+    if options["required"] or plan_selection or external_validation:
         required.append("options")
     if arguments["required"]:
         required.append("arguments")

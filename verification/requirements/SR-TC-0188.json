@@ -97,11 +97,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "bffffffe70e76f4c598b8bf620fd477e6b2ccf57be66b10bf112af4148d81bd2",
+  "specification_sha256": "b9677b9645b2f7f7dcbebe4245938d107db6b446de19c9ebc1b7bd4f3e3563c0",
   "steps": [
     "Invoke real normal adapters and compare exact target, original and receipt bytes.",
     "Refuse denied authority and interrupted or unknown roots without retry, repair or normal model work.",
-    "Verify confirmed request identity and read-only completion; unchanged W/R behavior remains the C gate."
+    "Verify confirmed request identity and read-only completion; unchanged W/R behavior remains the C gate.",
+    "SR110-06.W Reject overlapping outputs before publication and compare project inventories."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0188",
@@ -289,6 +290,7 @@
     "tests/test_transaction_preflight_right.py::test_recovery_authorization_cannot_replace_the_selected_context[configuration]",
     "tests/test_transaction_preflight_right.py::test_unproven_owner_record_cannot_enable_automatic_takeover[foreign]",
     "tests/test_transaction_preflight_right.py::test_unproven_owner_record_cannot_enable_automatic_takeover[pid_reused]",
-    "tests/test_transaction_preflight_right.py::test_unproven_owner_record_cannot_enable_automatic_takeover[unverifiable]"
+    "tests/test_transaction_preflight_right.py::test_unproven_owner_record_cannot_enable_automatic_takeover[unverifiable]",
+    "tests/test_validation_live_progress.py::test_status_target_requires_fresh_external_file_and_preserves_existing_bytes"
   ]
 }

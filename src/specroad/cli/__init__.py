@@ -24,15 +24,17 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
         arguments = tuple(arguments)
     out = sys.stdout if stdout is None else stdout
     err = sys.stderr if stderr is None else stderr
+    from ._validation_progress import ValidationOutput
+    progress = ValidationOutput(err)
     display_options = _error_options(arguments)
     output_format = display_options.get("--format", "pretty")
     try:
         presenter = PrettyRenderer(out, err, no_color=display_options.get("--no-color", False),
                                    quiet=display_options.get("--quiet", False)) if output_format == "pretty" else None
-        if presenter is not None:
+        # validate owns its own stderr policy, including --progress off.
+        if presenter is not None and not (isinstance(arguments, tuple) and arguments[:1] == ('validate',)):
             presenter.phase("Run command")
-        response = (execute(arguments) if context_builder is None else
-                    execute(arguments, context_builder=context_builder))
+        response = execute(arguments, context_builder=context_builder, _progress=progress)
         outcome = response.result
         output_format = response.options.get("--format", "pretty")
         if output_format == "pretty" and presenter is None:
@@ -57,5 +59,12 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
             from ._machine_delivery import write_machine_document
             write_machine_document(out, machine)
     except (OSError, UnicodeError, ValueError):
+        code = 5
+    except BaseException as error:
+        progress.abort(error)
+        raise
+    try:
+        progress.finish(code)
+    except OSError:
         return 5
     return code

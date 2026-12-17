@@ -17,12 +17,10 @@ def _validate(invocation):
     return validate_command(invocation)
 
 
-def cache_output_contract(command):
-    options = tuple(replace(o, required=True, choices=('read-write',)) if o.flag == '--cache'
-                    else replace(o, required=True) if o.flag == '--cache-dir' else o
-                    for o in command.options)
+def validation_output_contract(command):
+    # Both external outputs share one variant, including their combination.
     return replace(command, command_class=CommandClass.GENERATED_OUTPUT,
-                   effect_scope=EffectScope.EXTERNAL_OUTPUT, options=options,
+                   effect_scope=EffectScope.EXTERNAL_OUTPUT,
                    protocol=replace(command.protocol, example={'command_id': 'validate', 'options': {
                        '--cache': 'read-write', '--cache-dir': '../validation-cache'}}))
 
@@ -63,6 +61,8 @@ def read_commands():
          (OptionSpec('--configuration', takes_value=True), OptionSpec('--jobs', takes_value=True, positive_decimal=True),
           OptionSpec('--cache', takes_value=True, choices=('off', 'read', 'read-write')),
           OptionSpec('--cache-dir', takes_value=True),
+          OptionSpec('--progress', takes_value=True, choices=('auto', 'off', 'always')),
+          OptionSpec('--status-file', takes_value=True),
           OptionSpec('--partial'), OptionSpec('--changed-only', excludes=('--partial',)),
           OptionSpec('--against', takes_value=True, excludes=('--partial',)), *global_options('--fail-on', '--strict')),
          {'options': {'--partial': True}}),
