@@ -12,20 +12,25 @@ from ._model_checks import _declared_targets
 _UNRESOLVED = (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, MemoryError)
 
 
-def neighborhoods(documents, values):
-    """Fingerprint each incidence list, including missing and incoming links.
+def neighborhoods(documents, values, binding):
+    """Bind ordinary rows to plans and to their incoming and outgoing links.
 
     Traverse sources in native order. Hash a neighbor once and include its
     binding per edge. A high-degree vertex never expands into a clique.
     """
     sources, links, relations = {}, {}, {}
+    seed = sha256(binding.encode('ascii'))
     for doc in documents:
         data = values[doc.path]
         key = data['id']
         if key in sources:
             return None
         sources[key] = (doc.path, sha256(doc.content).hexdigest())
-        links[key] = sha256()
+        # Evidence file inspection consumes only the document and its endpoint
+        # flag. confirm_rows rechecks both. Keep this source in every other
+        # record's neighborhood and assess its subjects in _evidence_reuse.
+        if data['artifact_type'] != 'evidence':
+            links[key] = seed.copy()
         for edge in data['relations']:
             name = edge['relation_id']
             if name in relations:
@@ -38,7 +43,8 @@ def neighborhoods(documents, values):
         payload = json.dumps([left, sources[left], label, right, sources.get(right)],
                              ensure_ascii=False, separators=(',', ':')).encode()
         mark = sha256(payload).digest()
-        links[left].update(mark)
+        if left in links:
+            links[left].update(mark)
         if right in links:
             links[right].update(mark)
 
@@ -51,7 +57,8 @@ def neighborhoods(documents, values):
         if data['artifact_type'] == 'relation_review':
             for endpoint in relations[data['relation_id']]:
                 connect(key, ['review', data['relation_id']], endpoint)
-    return {path: links[key].hexdigest() for key, (path, _) in sources.items()}
+    return {path: links[key].hexdigest() if key in links else 'evidence-file'
+            for key, (path, _) in sources.items()}
 
 
 def _match(model, values, endpoints, rows, dependencies):
@@ -74,7 +81,7 @@ def _match(model, values, endpoints, rows, dependencies):
 def reuse_documents(model, values, jobs, session):
     """Admit only local facts. Rediscover current endpoints in both directions."""
     try:
-        dependencies = neighborhoods(model.documents, values)
+        dependencies = neighborhoods(model.documents, values, session.binding)
         if dependencies is None:
             return None
         endpoints = _document_jobs.relation_endpoints(values)

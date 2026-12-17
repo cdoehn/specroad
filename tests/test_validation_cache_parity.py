@@ -12,13 +12,18 @@ from specroad.cli.results import FailureKind, thaw
 from specroad.cli.serialization import serialize_result
 from specroad.model.canonical import canonical_json_bytes as jcs
 from specroad.model.paths import artifact_path
+from specroad.verification import prepare_evidence_record
 from support import validation_reference_command as original
 from support.acceptance_cli import project
 from support.domain import domain_value
 from support.git_objects import GitFixture
 from support.inspection import inspection_project
+from support.native_plan_authoring import setup as plan_project
+from support.plan_sources import PLAN, small_source
 from support.read_only import inventory
-from support.reference_project import records, write
+from support.reference_project import edge, records, write
+from test_evidence_construction import inputs as measurement_inputs
+from test_evidence_jobs import _sample
 from test_partial_bundle import scope
 from test_validation_cache import _phase
 
@@ -52,6 +57,82 @@ def _compare(root, cache, expected, *args, mode='read'):
     assert report == expected
     assert counters['mode'] == mode
     return counters
+
+
+def test_plan_edit_reuses_only_evidence_files_with_current_endpoints(tmp_path, cache):
+    requirement, contract, first, second = _sample()
+    contract['relations'] = [edge('produces', first['id'], 11), edge('produces', second['id'], 12)]
+    values = [*records(0)[:2], requirement, contract, first, second]
+    root = plan_project(tmp_path / 'project', bundled=False, artifacts=values)
+    original = _reference(root, '--strict')
+    assert original[0] == 0
+    assert _compare(root, cache, original, '--strict', mode='read-write')['published']
+
+    path = root / artifact_path('implementation_plan', PLAN, 'SR')
+    path.write_bytes(small_source(entry_body='Revised plan text.\n')[0])
+    revised = _reference(root, '--strict')
+    assert revised[0] == 0 and revised != original
+    planned = _compare(root, cache, revised, '--strict')
+    assert planned['status'] == 'loaded'
+    assert _phase(planned, 'artifacts')['hits'] == _phase(planned, 'contexts')['hits'] == 2
+    assert _phase(planned, 'evidence')['recomputed'] == 2
+
+    # Both files are unchanged, but only the first is still an endpoint.
+    contract['relations'].pop()
+    (root / artifact_path('verification', contract['id'], 'SR')).write_bytes(jcs(contract))
+    changed = _reference(root, '--strict')
+    assert changed[0] == 0 and changed != revised
+    mixed = _compare(root, cache, changed, '--strict', mode='read-write')
+    assert mixed['published'] and _phase(mixed, 'artifacts')['hits'] == 1
+    assert _phase(mixed, 'contexts')['hits'] == 1
+    assert _phase(mixed, 'evidence')['hits'] == 0
+    warm = _compare(root, cache, changed, '--strict')
+    assert _phase(warm, 'artifacts')['hits'] == len(values)
+    assert _phase(warm, 'evidence')['hits'] == 2
+
+
+def test_changed_test_rechecks_assessment_and_configuration_still_guards_files(tmp_path, cache):
+    root = tmp_path / 'project'
+    subjects, contract, args = measurement_inputs(with_test=True)
+    evidence = prepare_evidence_record(subjects, contract, **args).data
+    test = args['test'].data
+    values = [*records(0)[:2], subjects[0].data, contract.data, test, evidence]
+    write(root, values)
+    original = _reference(root, '--strict')
+    assert original[0] == 0
+    assert _compare(root, cache, original, '--strict', mode='read-write')['published']
+    test['oracle'] = 'Inspect the new output.'
+    (root / artifact_path('test', test['id'], 'SR')).write_bytes(jcs(test))
+    revised = _reference(root, '--strict')
+    assert revised[0] == 0 and revised != original
+    mixed = _compare(root, cache, revised, '--strict')
+    # Only the test and its adjacent contract need local inspection.
+    assert _phase(mixed, 'artifacts')['recomputed'] == 2
+    assert _phase(mixed, 'evidence')['recomputed'] == 1
+
+    config = root / 'specroad.json'
+    config.write_bytes(config.read_bytes() + b'\n')
+    invalidated = _compare(root, cache, _reference(root, '--strict'), '--strict')
+    assert invalidated['status'] == 'incompatible'
+    assert _phase(invalidated, 'artifacts')['hits'] == 0
+    assert _phase(invalidated, 'evidence')['hits'] == 0
+
+
+def test_cached_file_cannot_hide_a_lost_evidence_slot(tmp_path, cache):
+    root = tmp_path / 'project'
+    requirement, contract, first, second = _sample()
+    write(root, [*records(0)[:2], requirement, contract, first, second])
+    original = _reference(root, '--strict')
+    assert original[0] == 0
+    assert _compare(root, cache, original, '--strict', mode='read-write')['published']
+    saved = inventory(cache), inventory(tmp_path / 'state')
+    contract['evidence_slots'][0]['check_id'] = 'different'
+    (root / artifact_path('verification', contract['id'], 'SR')).write_bytes(jcs(contract))
+    failure = _reference(root, '--strict')
+    assert failure[0] == 3 and b'restore_evidence_contract_required' in failure[1]
+    failed = _compare(root, cache, failure, '--strict', mode='read-write')
+    assert _phase(failed, 'artifacts')['hits'] == 4
+    assert not failed['published'] and (inventory(cache), inventory(tmp_path / 'state')) == saved
 
 
 def test_native_scopes_and_full_transition_match_both_serializers(tmp_path, cache):

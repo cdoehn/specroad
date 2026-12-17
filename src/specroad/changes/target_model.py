@@ -245,13 +245,26 @@ class TargetModel:
         from ..migration.model_inputs import records
         return [r.data for r in records(self)]
 
+    def _resource_inputs(self):
+        return {
+            **({'force_provenance': list(self.force_provenance)} if self.force_provenance else {}),
+            'reservations': self.reservations,
+            'configuration_bytes': sha256(self.configuration_bytes).hexdigest(),
+            'files': [{'path': d.path, 'sha256': sha256(d.content).hexdigest()} for d in self.resource_files],
+            'language_packages': [p.binding() for p in self.language_packages],
+            'profile': self.profile.binding()}
+
+    @property
+    def document_resources_sha256(self):
+        """Resources for local JSON inspection, independent of Markdown plans."""
+        return canonical_json_sha256(self._resource_inputs())
+
     @property
     def resources_sha256(self):
-        return canonical_json_sha256({**({'force_provenance': list(self.force_provenance)} if self.force_provenance else {}), **({'plan_sources': [{'path': s.path, 'sha256': s.file_sha256}
-                for s in self.plan_sources]} if self.plan_sources else {}), 'reservations': self.reservations, 'configuration_bytes': sha256(self.configuration_bytes).hexdigest(),
-            'files': [{'path':d.path, 'sha256':sha256(d.content).hexdigest()} for d in self.resource_files],
-            'language_packages': [p.binding() for p in self.language_packages],
-            'profile': self.profile.binding()})
+        inputs = self._resource_inputs()
+        if self.plan_sources:
+            inputs['plan_sources'] = [{'path': s.path, 'sha256': s.file_sha256} for s in self.plan_sources]
+        return canonical_json_sha256(inputs)
 
     def manifest(self, artifacts, descriptor):
         return self._manifest(artifacts, descriptor, None)

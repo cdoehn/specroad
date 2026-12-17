@@ -5,7 +5,7 @@ import re
 
 from ._cache_store import CacheMiss
 
-_FORMAT = 'validation-units-v2'
+_FORMAT = 'validation-units-v3'
 _SHA = re.compile('[0-9a-f]{64}')
 
 
@@ -36,18 +36,22 @@ def _snapshot(data, limit):
     return buffer
 
 
-def snapshot_binding(model, inventory, policy, sources, tool):
+def snapshot_bindings(model, inventory, policy, sources, tool):
+    """Separate the authenticated file inputs from the plan-sensitive checks."""
     registry = model.language_registry
-    # Bind profile composition, schema, plans, language packs and
+    # Bind profile composition, schema, language packs and
     # every configuration layer, including inherited selections.
     configurations = [(path, sha256(record.source_bytes).hexdigest())
                       for path, record in inventory.by_path.items()
                       if record.identity.artifact_type == 'configuration']
-    return digest([
-        _FORMAT, tool, policy, sources, model.resources_sha256, configurations,
+    local = digest([
+        _FORMAT, tool, policy, sources, model.document_resources_sha256, configurations,
         sha256(model.profile.canonical_bytes).hexdigest(),
         None if registry is None else sha256(registry.source_bytes).hexdigest(),
     ])
+    # All ordinary rows and completed evidence assessments also bind the plans.
+    full = digest([local, model.resources_sha256]) if model.plan_sources else local
+    return local, full
 
 
 def decode_snapshot(raw, binding):

@@ -1511,7 +1511,9 @@ specroad validate --strict --cache read --cache-dir ../validation-cache --format
 specroad validate --strict --cache off --format json
 ```
 
-SpecRoad still determines the requested scope, reads the current files, checks reference targets and conflicting evidence runs, and makes a fresh validation decision. Unchanged artifacts can reuse local checks and review contexts. A local evidence check also depends on the exact subjects it used. A changed record or dependency can cause a miss even when the file size and timestamp match.
+SpecRoad determines the requested scope, reads the current files, checks reference targets and conflicting evidence runs, and makes a fresh validation decision on every run. A changed record or dependency can cause a miss even when the file size and timestamp match.
+
+Evidence has two levels of reuse. If you edit a plan or a verification contract, SpecRoad can still reuse the schema and field checks for an unchanged evidence file. Its path, identity, exact bytes and role as a relation endpoint must still match. The `artifacts` and `contexts` phases count this work. The separate `evidence` phase checks the assessment against the current plan and the exact records named as subjects. A plan edit triggers fresh assessments. Changing a requirement, test or contract triggers fresh assessments for evidence that names it. A file hit alone never confirms that evidence is current.
 
 For example, moving a reference from one requirement to another invalidates local checks for the edited source and both affected targets. This also applies when other references still point to both targets. Changing an inherited configuration, a profile, the selected code checkout, the tool build or the snapshot format can invalidate the whole snapshot. SpecRoad checks locks, external sources and authorization again, including on a warm run. If a custom host service has no supported binding, validation runs without persistent reuse.
 

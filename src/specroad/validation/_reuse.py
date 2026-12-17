@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import unicodedata
 
-from ._cache_snapshot import decode_snapshot, digest, encode_snapshot, snapshot_binding
+from ._cache_snapshot import decode_snapshot, digest, encode_snapshot, snapshot_bindings
 from ._cache_store import CacheMiss, Store
 
 _CURRENT = ContextVar('specroad_validation_reuse', default=None)
@@ -86,13 +86,14 @@ class Session:
             self.status = 'unsupported_scope'
             return False
         try:
-            self.binding = snapshot_binding(model, inventory, self.policy, self.store.sources, _tool())
+            self.file_binding, self.binding = snapshot_bindings(
+                model, inventory, self.policy, self.store.sources, _tool())
         except (CacheMiss, *_OPTIONAL):
             self.status = 'unknown_build'
             return False
         try:
             # Authenticate the complete bounded byte stream before decoding it.
-            self.rows, self.evidence = decode_snapshot(self.store.load(), self.binding)
+            self.rows, self.evidence = decode_snapshot(self.store.load(), self.file_binding)
             self.status = 'loaded'
         except FileNotFoundError:
             self.status = 'missing'
@@ -141,7 +142,7 @@ class Session:
         if (self.mode == 'read-write' and self.store is not None and self.pending
                 and result.complete and result.status.value == 'success'):
             try:
-                self.store.save(encode_snapshot(self.binding, self.dependencies, self.pending,
+                self.store.save(encode_snapshot(self.file_binding, self.dependencies, self.pending,
                                                 self.completed, self.store.limit))
                 self.published = True
             except CacheMiss as error:
