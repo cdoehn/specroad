@@ -12652,6 +12652,7 @@
         "tests/test_plan_step_context.py::test_context_uses_actual_checkout_and_keeps_test_evidence_and_reviews",
         "tests/test_plan_step_context.py::test_step_inherits_real_plan_blockers_without_changing_checkboxes",
         "tests/test_plan_step_context.py::test_step_request_binding_and_published_result_contracts",
+        "tests/test_plan_step_context_comparison.py::test_context_observes_the_same_checkout_as_code_ref_check",
         "tests/test_plan_step_context_comparison.py::test_context_preserves_all_selected_artifacts_relations_and_review_statuses",
         "tests/test_plan_step_context_comparison.py::test_progress_impact_and_trace_agree_on_direct_and_indirect_work",
         "tests/test_plan_step_context_right.py::test_cross_plan_claims_keep_declaring_carriers_without_sibling_work",
