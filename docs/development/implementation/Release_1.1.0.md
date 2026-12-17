@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 19
+bestaetigte_positionen: 20
 geplante_positionen: 21
-naechste_position: SR110-07.R
+naechste_position: SR110-07.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -669,7 +669,23 @@ Belege unter allen drei Profilen. Sie prüfen außerdem Widerruf vor der
 Baselinezulassung, Regelwechsel bei Work und laufender Auswertung, fremde
 Builds, strengere Vorgaben und die Grenzen von Ausnahmen. Hinzu kommen
 Regressionen für CLI, Produktidentität, Installation und Auslieferung.
-Der Entwicklungslauf für 07.R steht aus.
+
+**Abnahme 07.R.** [Entwicklungslauf 29](https://github.com/cdoehn/specroad/actions/runs/49972009630)
+bestätigte `ee151d39ecc42681880d6b1a46a44996be3a3c97` mit 14.474
+bestandenen Tests in 20 Paketen. Alle 16 neuen Fälle gehörten zu den
+8.303 Pflichtfällen.
+
+**Umsetzung 07.C.** Vorschau und wirksame Entscheidung leiteten bisher
+technische Befunde, Beleg-IDs und Gründe getrennt aus denselben Gates ab.
+Beide verwenden jetzt gemeinsam den nach der Authentifizierung geprüften
+Regelkatalog und die einmal aufbereiteten acht Gates. Nur die aktive
+Entscheidung ergänzt das Approval-Gate. Die drei neuen Pflichtfälle prüfen
+identische Profile, die vollständigen Gründe bei gleichem Bestand und eine
+erlaubende Vorschau bei gesperrtem aktivem Profil. Dazu kommen die
+Regressionen aus 07.R einschließlich der Bedienverträge.
+Der [historische Abgleich](../archive/history/2026-12-17-SR110-07.C.md)
+belegt 116 technische Abnahmen, 293 offene Bestätigungen und die einmalige
+Entscheidung getrennt. Der Entwicklungslauf für 07.C steht aus.
 
 - [x] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
   menschliche Bestätigung, autorisierte Ausnahme und wirksame Entscheidung
@@ -677,7 +693,7 @@ Der Entwicklungslauf für 07.R steht aus.
   Beleg-IDs und alle erlaubenden und sperrenden Gründe liefern. Bestehende
   Projekte behalten ihr Verhalten. Neue Freigabewirkung nur unter ausdrücklich
   gewählter und dafür spezifizierter Policy. Vorschau ohne Aktivierung.
-- [ ] **SR110-07.R** · Dieselben Nachweise unter allen drei Profilen prüfen.
+- [x] **SR110-07.R** · Dieselben Nachweise unter allen drei Profilen prüfen.
   Fehlende Berechtigung, Profilwechsel, nachträgliche Verschärfung, fremder
   Build, fehlende Techniknachweise, ungültige oder abgelaufene Ausnahme und
   andere Releaseversion abdecken. Jede Ausnahme braucht belegte Autorität,
@@ -736,6 +752,21 @@ vervollständigt, für `plan context` und `proposal change add-batch` die Syntax
 Der Versionsstand 1.1.0 und der Upgradeweg von 1.0.0 betreffen das
 Programm. Die Abnahme der Pakete und die Inventur am endgültigen
 Kandidaten bleiben offen.
+
+**Inventur 07.C.** Die englische README enthält für alle 105 Befehls-IDs
+Aufruf, Beispiel, Ergebnisvertrag und Optionsverweise. Einschließlich
+`path` der Hilfe ergeben sich 83 Positionsargumente und 1.855 Zuordnungen
+der 256 Optionen. Die 30 Gruppen, der aufrufbare Elternbefehl und die
+vier Aliasse haben eigene Sprungziele. Für elf Befehle gibt es zusammen
+zwölf zusätzliche Varianten, darunter die Eintragsauswahl und die
+Validierung mit Dateiausgabe. Ihre Ergebnisschemata stehen bei den
+Befehlen. Die redaktionelle Prüfung der Hilfe und der Referenz ergänzt
+die 299 bestandenen Fälle aus `test_help_paths`, `test_agent_contracts`,
+`test_agent_contracts_right`, `test_schema_catalog` und
+`test_schema_catalog_robustness` in Lauf 29. Darin enthalten sind für
+jede ID ein ausführbares Anfragebeispiel und eine Prüfung des realen
+Ergebnisvertrags. Dieser Abgleich gilt für den unveränderten CLI-Katalog.
+Die Prüfung der ausgelieferten Varianten am endgültigen Kandidaten bleibt offen.
 
 1. Alle öffentlichen Gruppen, Unterbefehle, Aliasse, Positionsargumente und
    Optionen gegen `capabilities`, `command describe`, `schema list/show` und

@@ -111,7 +111,8 @@
     "For 13.f.R: Evaluate exact current human Risk/Issue completion reviews, explicit guarded legacy migration, effective parent manifests, native Waivers and mandatory slot/error classification. Retain all blockers and never infer authority from a terminal status or warning threshold.",
     "Keep a missing native profile minimum blocking even with info/warning diagnostics; preserve the original provider severity.",
     "SR110-07.W Keep all eight gates, isolate the hypothetical review and verify activation, review roles, target identity, authorization and exception scope.",
-    "SR110-07.R Reject stale, disputed and unauthorized profile claims. Check build, rule, version and deadline changes, live admission and Work invalidation."
+    "SR110-07.R Reject stale, disputed and unauthorized profile claims. Check build, rule, version and deadline changes, live admission and Work invalidation.",
+    "SR110-07.C Compare all activation, review and exception reasons for one inventory. Preserve the active gate and exit status when only the preview is eligible."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
@@ -183,6 +184,9 @@
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-akzeptiert]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-done]",
+    "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
+    "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
+    "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",
     "tests/test_release_profile_preview.py::test_a_nonhuman_activation_never_unlocks_an_otherwise_complete_self_review",
     "tests/test_release_profile_preview.py::test_a_stored_policy_cannot_supply_its_own_authority",
     "tests/test_release_profile_preview.py::test_active_human_review_requires_authority_for_its_assigned_role",

@@ -263,6 +263,8 @@
         "SR-TC-0450"
       ],
       "workflow_nodes": [
+        "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
+        "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
         "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
         "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
         "tests/test_release_profile_preview_right.py::test_authority_is_rechecked_before_release_baseline_admission",

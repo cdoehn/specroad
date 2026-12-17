@@ -186,11 +186,7 @@ def observe_reviews(binding, reviews, verifier):
     return observations
 
 
-def _supplement(profile, inputs, observations):
-    catalog = rules()
-    if inputs is not None and canonical_json_sha256(catalog) != inputs['target']['rules_sha256']:
-        raise ModelError('release_profile_rules_changed')
-    rule = catalog[profile]
+def _supplement(profile, rule, inputs, observations):
     required = rule['required']
     accepted, rejected = {}, set()
     for item in observations:
@@ -247,10 +243,8 @@ def _technical_passed(native, statuses, inputs):
             and not freshness['observation']['diagnostics'])
 
 
-def decision(native, profile, observations, *, origin):
-    """Use only the original eight gates, including their complete negative results."""
-    binding = native['binding']
-    inputs = binding.get('profile_review_inputs')
+def _native_facts(native, inputs):
+    """Project the original gates before either policy contributes findings."""
     statuses = {gate['gate_id']: gate['status'] for gate in native['gates']}
     evidence = sorted({e['evidence_id'] for gate in native['gates'] if gate['gate_id'] == 'verification'
         for record in gate['evidence_bindings'] for check in record['observation']['checks']
@@ -260,23 +254,43 @@ def decision(native, profile, observations, *, origin):
     blocking = sorted({item['reason'] for gate in native['gates'] for item in gate['findings']})
     if not native['ready'] and not blocking:
         blocking.append('native_gates_not_ready')
-    extra = (_supplement(profile, inputs, observations) if profile is not None else
-             dict(rule=None, confirmed={}, exception_ids=[], review_open=False,
-                  supplemental_blockers=[], supplemental_reasons=[]))
-    blocking.extend(extra['supplemental_blockers'])
-    allowed.extend(extra['supplemental_reasons'])
-    policy_hash = binding['policy_sha256']
-    if origin == 'preview':
-        policy_hash = canonical_json_sha256(dict(base_policy_sha256=policy_hash,
-            profile=profile, rule=extra['rule']))
-    return dict(profile=profile, origin=origin, policy_sha256=policy_hash,
-        release_id=native['release_id'], release_version=None if inputs is None else inputs['target']['release_version'],
-        configuration_sha256=binding['configuration_sha256'], scope_descriptor=binding['scope_descriptor'],
-        target_sha256=None if inputs is None else inputs['target_sha256'],
-        build_sha256=None if inputs is None else inputs['target']['build_sha256'],
-        gate_statuses=statuses, technical_passed=_technical_passed(native, statuses, inputs),
-        evidence_ids=evidence, reviews=observations,
-        independent_confirmation_open=('independent_review' not in extra['confirmed'] or any(
-            row['kind'] == 'independent_review' and row['status'] == 'rejected' for row in observations)),
-        allowing_reasons=allowed, blocking_reasons=blocking, eligible=native['ready'] and not blocking,
-        **extra)
+    facts = dict(gate_statuses=statuses, evidence_ids=evidence,
+                 technical_passed=_technical_passed(native, statuses, inputs))
+    return facts, allowed, blocking
+
+
+def decisions(native, active, preview, observations):
+    """Compare both policies on one native result and one authenticated inventory."""
+    binding = native['binding']
+    inputs = binding.get('profile_review_inputs')
+    # Recheck the bound rules after all native and host callbacks have returned.
+    catalog = rules()
+    if inputs is not None and canonical_json_sha256(catalog) != inputs['target']['rules_sha256']:
+        raise ModelError('release_profile_rules_changed')
+    facts, allowed, blocking = _native_facts(native, inputs)
+    independent_rejected = any(row['kind'] == 'independent_review' and row['status'] == 'rejected'
+                               for row in observations)
+
+    def evaluate(profile, origin):
+        if profile is None:
+            extra = dict(rule=None, confirmed={}, exception_ids=[], review_open=False,
+                         supplemental_blockers=[], supplemental_reasons=[])
+        else:
+            extra = _supplement(profile, catalog[profile], inputs, observations)
+        policy_hash = binding['policy_sha256']
+        if origin == 'preview':
+            policy_hash = canonical_json_sha256(dict(base_policy_sha256=policy_hash,
+                profile=profile, rule=extra['rule']))
+        blockers = blocking + extra['supplemental_blockers']
+        return dict(profile=profile, origin=origin, policy_sha256=policy_hash,
+            release_id=native['release_id'], release_version=None if inputs is None else inputs['target']['release_version'],
+            configuration_sha256=binding['configuration_sha256'], scope_descriptor=binding['scope_descriptor'],
+            target_sha256=None if inputs is None else inputs['target_sha256'],
+            build_sha256=None if inputs is None else inputs['target']['build_sha256'], reviews=observations,
+            independent_confirmation_open=('independent_review' not in extra['confirmed'] or independent_rejected),
+            allowing_reasons=allowed + extra['supplemental_reasons'], blocking_reasons=blockers,
+            eligible=native['ready'] and not blockers, **facts, **extra)
+
+    current = evaluate(active, 'stored')
+    candidate = evaluate(preview, 'preview') if preview is not None else None
+    return current, candidate

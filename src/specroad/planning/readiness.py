@@ -190,18 +190,16 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
 
     report = readiness_report(binding, data['selection'], rows, complete=complete)
     if active is not None or preview_profile is not None:
-        native = report
         observations = release_profiles.observe_reviews(binding, claims, checker) if active else []
-        current = release_profiles.decision(native, active, observations, origin='stored')
+        current, candidate = release_profiles.decisions(report, active, preview_profile, observations)
         if active is not None:
             for reason in current['supplemental_blockers']:
                 status = 'failed' if reason.endswith(('_rejected', '_forbidden')) else 'incomplete'
                 rows['approval'].finding(release_id, reason, status=status)
             report = readiness_report(binding, data['selection'], rows, complete=complete)
             report['profile_decision'] = current
-        if preview_profile is not None:
-            candidate = release_profiles.decision(native, preview_profile, observations, origin='preview')
-            report['profile_preview'] = dict(input_sha256=native['input_sha256'], active=current,
+        if candidate is not None:
+            report['profile_preview'] = dict(input_sha256=report['input_sha256'], active=current,
                 candidate=candidate, activated=False)
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)

@@ -32790,6 +32790,9 @@
     "tests/test_release_profile_preview_right.py::test_failed_authentication_and_mismatched_review_never_enable_an_exception",
     "tests/test_release_profile_preview_right.py::test_exception_result_requires_a_profile_rule_and_deadline",
     "tests/test_release_profile_preview_right.py::test_rules_changing_during_authentication_cannot_issue_a_mixed_decision",
-    "tests/test_release_profile_preview_right.py::test_native_callbacks_cannot_swap_the_verifier_after_binding"
+    "tests/test_release_profile_preview_right.py::test_native_callbacks_cannot_swap_the_verifier_after_binding",
+    "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",
+    "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
+    "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker"
   ]
 }

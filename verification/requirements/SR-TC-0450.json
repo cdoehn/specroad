@@ -108,7 +108,8 @@
     "13.g.W: accept identical repeated stored selection; prepare and publish a sealed Release Baseline only after all current native gates. Recheck revocable human review at publication, reject absent providers, failed evidence, replayed flags or same-named success callbacks; retain original source and archive bytes and native transaction replay.",
     "13.g.R: use native descriptor normalization for identical repeated stored choices while preserving their complete original stored bytes/hash. Reject different or incomplete alternatives with Code 6, including legacy policies. Provisional external selection, each of eight failed native gates, unbound human completion, changed time/configuration, and forged archive selection metadata cannot publish a Release Baseline. Confirm actual sealed publication with current bound synthetic risk/issue completion and verify its archive.",
     "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build.",
-    "SR110-07.R Keep the bound build, technical currentness and independent authority distinct across previews, stored policies and renewed admission."
+    "SR110-07.R Keep the bound build, technical currentness and independent authority distinct across previews, stored policies and renewed admission.",
+    "SR110-07.C Keep the original technical result, evidence identities and verified inputs identical across the active and hypothetical decisions."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -168,6 +169,9 @@
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[unbound]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[untyped]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[wrong_subject]",
+    "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
+    "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
+    "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",
     "tests/test_release_profile_preview.py::test_a_stored_policy_cannot_supply_its_own_authority",
     "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
     "tests/test_release_profile_preview.py::test_an_authorized_exception_leaves_the_self_review_open",
