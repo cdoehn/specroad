@@ -32823,6 +32823,14 @@
     "tests/test_readiness_delivery.py::test_output_faults_never_report_readiness_or_append_another_result[stalled]",
     "tests/test_readiness_delivery.py::test_output_faults_never_report_readiness_or_append_another_result[full]",
     "tests/test_readiness_delivery.py::test_output_faults_never_report_readiness_or_append_another_result[flush]",
-    "tests/test_readiness_delivery.py::test_late_encoder_error_precedes_first_write"
+    "tests/test_readiness_delivery.py::test_late_encoder_error_precedes_first_write",
+    "tests/test_batch_qualification.py::test_batch_preview_preserves_full_wire_and_exit_on_workers_and_fallback",
+    "tests/test_batch_qualification.py::test_batch_jobs_rejects_bad_limits_before_any_write",
+    "tests/test_batch_qualification.py::test_batch_evidence_runs_in_real_local_workers",
+    "tests/test_batch_qualification.py::test_batch_checks_live_content_and_history_on_every_gate_and_restarts",
+    "tests/test_batch_qualification.py::test_live_authority_inputs_never_take_the_shared_path",
+    "tests/test_batch_qualification.py::test_impact_reuses_one_index_and_digest_per_side_including_changed_edges",
+    "tests/test_batch_qualification.py::test_review_fast_path_keeps_invalid_edges_and_actual_history",
+    "tests/test_batch_qualification.py::test_document_queries_share_graph_but_keep_their_own_sort_page_and_inputs"
   ]
 }

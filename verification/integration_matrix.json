@@ -320,6 +320,7 @@
       "contract": "Latest matching decision and exact timestamp/identity tie order retain all history.",
       "test_files": [],
       "test_ids": [
+        "tests/test_batch_qualification.py::test_review_fast_path_keeps_invalid_edges_and_actual_history",
         "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_artifact_sha256]",
         "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_revision]",
         "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[target_artifact_sha256]",
@@ -1724,6 +1725,7 @@
       "contract": "Changed live basis refuses publication as conflict without rebase, partial effects or implicit approval.",
       "test_files": [],
       "test_ids": [
+        "tests/test_batch_qualification.py::test_batch_checks_live_content_and_history_on_every_gate_and_restarts",
         "tests/test_change_execution_right.py::test_arbitrary_plan_whitespace_survives_dryrun_and_apply",
         "tests/test_change_execution_right.py::test_boolean_modes_are_strict[fail_on_change-0]",
         "tests/test_change_execution_right.py::test_boolean_modes_are_strict[fail_on_change-yes]",
@@ -22701,5 +22703,5 @@
     }
   ],
   "format_version": 1,
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a"
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23"
 }

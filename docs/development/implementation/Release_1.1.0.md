@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 23
+bestaetigte_positionen: 24
 geplante_positionen: 24
-naechste_position: SR110-08.C
+naechste_position: null
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -747,6 +747,12 @@ bestanden, darunter 4.305 Pflichtfälle und die sechs neuen Vergleiche
 zum kompakten Freigabebericht. Die Speichergrenze wird am endgültigen
 Build separat geprüft.
 
+**Abnahme 08.C.** [Entwicklungslauf 37](https://github.com/cdoehn/specroad/actions/runs/50307543756)
+für `4bac6b6171075d8f4b32815c87f9975bfe76c0ef` war erfolgreich.
+Der [vollständige dev-Lauf](https://github.com/cdoehn/specroad/actions/runs/50313888000)
+gehört ebenfalls nur zu diesem Stand. Die Freigabe des endgültigen Builds
+einschließlich des Nachtrags bleibt offen.
+
 - [x] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
   passende Produkte, Zustände und Slots im Auswahlindex halten. Erwartete
   und beobachtete Läufe, ungebundene Einträge, fehlerhafte Altdaten,
@@ -759,7 +765,7 @@ Build separat geprüft.
   Ersetzungen, veraltete Kontexte, Mutationsschutz und unvollständige
   Bewertungen bis zur Aggregation und Coverage abgleichen. Nur v2 ausgeben.
   Schema, Spezifikation, Hilfe, README und Beispiele für Leser umstellen.
-- [ ] **SR110-08.C** · Die kanonischen Bytes in begrenzten Blöcken
+- [x] **SR110-08.C** · Die kanonischen Bytes in begrenzten Blöcken
   verarbeiten und für Prüfsummen wiederverwenden. Zwischenberichte ohne
   unnötige Kopien oder erneutes Parsen bis zur CLI weiterreichen. Die API
   liefert weiter unabhängige Werte. Sortier-, Unicode-, Zahlen-, Schreib-
@@ -788,6 +794,31 @@ geprüften Sperrbericht mit Exitcode 3 liefern. Eingaben, Build, Dauer,
 RSS je Phase, temporären Plattenbedarf, Ausgabemenge und Hashwerte
 festhalten. Erzeugung und nachfolgendes Einlesen getrennt messen.
 Keine Produktfreigabe aus künstlichen Belegen ableiten.
+
+### Nachtrag außerhalb der Planpositionen · Große Änderungsvorschauen
+
+**Auftrag vom 18. Dezember 2026.** In einem Commit für 1.1.0 die
+Wiederholungen bei `change batch` einschließlich Abschnittsmigration abbauen.
+Die 24 bestätigten Planpositionen bleiben erhalten.
+
+- Den Index und den Hash für direkte Auswirkungen je Modellseite teilen.
+- Gleiche, unveränderliche Zielberechnungen innerhalb einer Prüfung teilen.
+  Jede Stufe prüft ihre Bindung, die Historie und die externen Originale.
+  Bei zusätzlichen dynamischen Freigaben die vollständige Prüfung wiederholen.
+- Ohne historische Entscheidung die Kante weiterhin prüfen und den Aufbau
+  ungenutzter Reviewkontexte vermeiden.
+- Den Graphen innerhalb einer Dokumentprüfung für identische vollständige
+  Quellen verwenden. Abfragen und Ergebnisbindungen bleiben eigenständig.
+- Mit `--jobs N` die vorhandenen lokalen Prüfphasen nutzen. Standard 1,
+  vollständiger serieller Rückfall und keine parallele Veröffentlichung.
+
+**Abnahme des Nachtrags.** Bei gleicher Uhrzeit, denselben IDs und
+Eingaben vollständige maschinenlesbare Vorschau und Exitcode mit der
+ungeteilten Prüfung vergleichen. Fehlende Ziele, historische Entscheidungen,
+Quellwechsel zwischen Stufen, geänderte Abfragequellen, Workerfehler und
+Wiederholung mit anderer Jobzahl einschließen. Die Abnahme des neuen Stands
+benötigt einen eigenen Entwicklungs- und Vollprüflauf. Für die Bedienung
+gelten CLI-Hilfe und [Batchreferenz](../../../README.md#cmd-change-batch).
 
 <a id="bedienung"></a>
 

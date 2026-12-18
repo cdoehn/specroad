@@ -138,7 +138,7 @@ from .native_attempt import audited
 
 @audited
 def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
-                   expected_model_root=None, authority=None, services=None,
+                   expected_model_root=None, authority=None, services=None, jobs=1,
                    as_proposal=False, proposal_fields=None, force=False, force_reason=None, _attempt=None, _fail_on_change=False):
     from ..force import ForceRequest
     from ..model.authoring_command_ids import LINKED_COMMANDS
@@ -157,6 +157,8 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             force_reason=force_reason, _attempt=_attempt, _fail_on_change=_fail_on_change)
     if type(intent) is not dict or intent.get('command_id') not in COMMANDS:
         raise AuthoringError('invalid_authoring_intent')
+    if type(jobs) is not int or jobs < 1:
+        raise AuthoringError('positive_worker_limit_required', exit_code=2)
     if type(dry_run) is not bool or type(as_proposal) is not bool:
         raise AuthoringError('explicit_boolean_options_required')
     intent = deepcopy(intent); command = intent['command_id']
@@ -185,8 +187,12 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
         if not {'target', 'expected_revision'} <= intent.keys():
             raise AuthoringError('guarded_code_reference_refresh_required')
         preimage = refresh_preimage(model, intent, services)
-    validate_project({**sources.snapshot.raw, **sources.receipts.payloads}, services=services,
-                     _refresh_preimage=preimage)
+    files = {**sources.snapshot.raw, **sources.receipts.payloads}
+    if command == 'change.batch':
+        from .native_qualification import validate_batch
+        validate_batch(files, model, services, jobs)
+    else:
+        validate_project(files, services=services, _refresh_preimage=preimage)
     time = datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z')
     txid, planid = 'author-' + str(uuid4()), 'author-' + str(uuid4())
     policy = _execution_policy(command)
@@ -216,6 +222,7 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             ops = [op]
         target = _fold(model, ops, actor, time)
         native = publication_gates(sources, target, services=services,
+            batch_jobs=jobs if command == 'change.batch' else None,
             transaction_id=None if dry_run else txid, request_id=None if dry_run else request_id)
         gates = native + tuple(g for g in approval_gates if g.gate_id not in {a.gate_id for a in native})
         from .plans import _execution_inputs

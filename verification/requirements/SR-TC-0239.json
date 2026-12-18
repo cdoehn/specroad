@@ -88,18 +88,22 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Evaluate create/update/relation-add/relation-remove operations in their array order on intermediate private states; inspect folded candidates and instrument that no later operation executes after failure.",
     "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev.",
     "SR110-01.W checks real section imports, per-entry proof bytes, request replay, target guards, empty plans, conflict atomicity and isolated proposal creation.",
     "SR110-01.R checks legacy whole-file proofs, repeated migration, scoped identity conflicts and source changes before and during publication.",
     "SR110-01.C checks unchanged Markdown carriers, repeated imports, stale bindings and the impact of actual requirement edits.",
-    "SR110-03.R: Check the source digest in the preview when a separate code checkout contains a different file under the same name."
+    "SR110-03.R: Check the source digest in the preview when a separate code checkout contains a different file under the same name.",
+    "SR110 batch qualification. Preserve ordered operations, receipt identity, authority boundaries and original-source checks."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0239",
   "test_ids": [
+    "tests/test_batch_qualification.py::test_batch_checks_live_content_and_history_on_every_gate_and_restarts",
+    "tests/test_batch_qualification.py::test_batch_preview_preserves_full_wire_and_exit_on_workers_and_fallback",
+    "tests/test_batch_qualification.py::test_live_authority_inputs_never_take_the_shared_path",
     "tests/test_code_root_right.py::test_mapped_original_and_code_reference_can_use_the_same_relative_name",
     "tests/test_linked_authoring.py::test_one_batch_creates_links_updates_and_replaces_a_guarded_relation",
     "tests/test_linked_authoring_right.py::test_ai_batch_summary_and_replay_bind_one_isolated_draft",

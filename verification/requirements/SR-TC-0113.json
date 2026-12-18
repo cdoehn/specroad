@@ -109,11 +109,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Compare canonical value bindings, field deltas and all immediate relation neighbours without I/O.",
     "Query all direct incoming/outgoing neighbours and Appendix J review observations; compare independent groups/reasons/identities and guard currentness and all read-only boundaries.",
-    "Compare literal domain facts and explicit absence, preserve affected/review sets across order and cache changes, and reject stale or invalid source data without writes or inferred verification."
+    "Compare literal domain facts and explicit absence, preserve affected/review sets across order and cache changes, and reject stale or invalid source data without writes or inferred verification.",
+    "SR110 batch qualification. Compare both sides against single-ID impact queries including incoming and outgoing links."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0113",
@@ -125,6 +126,7 @@
     "test_scope_comparison_right.ScopeComparisonRightTests.test_impact_binds_supplied_relation_data",
     "test_scope_comparison_right.ScopeComparisonRightTests.test_impact_cycles_stay_one_hop",
     "test_scope_comparison_right.ScopeComparisonRightTests.test_large_incoming_set_is_not_truncated",
+    "tests/test_batch_qualification.py::test_impact_reuses_one_index_and_digest_per_side_including_changed_edges",
     "tests/test_query_impact.py::test_active_writer_and_unresolved_journal_block_before_impact",
     "tests/test_query_impact.py::test_all_direct_incoming_outgoing_neighbours_are_grouped_by_stored_type",
     "tests/test_query_impact.py::test_changes_after_calculation_prevent_stale_success[configuration]",

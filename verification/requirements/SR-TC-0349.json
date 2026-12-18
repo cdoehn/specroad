@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Resolve the stored view through native Query/SRX and relation services, compare typed rows/groups and snapshot bindings, and reject unsupported declarations before producing data.",
     "11.k.R: reject unknown/duplicate formats and foreign executable declarations; verify empty-filter validation, static projection paths, graph/type/source boundaries, unchanged original bytes and actual absence of external I/O; compare isolated Core/PYZ data.",

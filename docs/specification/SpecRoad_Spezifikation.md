@@ -15289,9 +15289,9 @@ und Git-Änderungsauswahl. Der Hauptprozess prüft die lokalen Quellen.
 Eine leere zulässige Änderungsauswahl bleibt leer. `--partial` verwendet
 die bereits gebundene Teilmenge eines Bundles und schließt `--code-root` aus.
 
-#### Lokale Prüfphasen von validate
+#### Lokale Prüfphasen von validate und change batch
 
-Nur `validate` akzeptiert `--jobs N` als Obergrenze für die lokalen Prüfprozesse
+`validate` und `change batch` akzeptieren `--jobs N` als Obergrenze für die lokalen Prüfprozesse
 je Phase. N ist eine positive dezimale Ganzzahl, standardmäßig 1
 (seriell). Ungültige Werte sind Nutzungsfehler mit Code 2. Die Option ändert
 weder Auswahl noch Prüftiefe. Bei identischen Eingaben und Ausführungskontext
@@ -15390,6 +15390,32 @@ Ergebnisfreigabe. Die Prüfungen der aktuellen Originalquellen bleiben erhalten.
 #### Kompakter Artefakt- und Relationsbatch
 
 `change batch --input FILE|-` MUSS ein Objekt mit genau einem nichtleeren Array `operations` in deklarierter Reihenfolge zu einem einzigen nativen Change Plan kompilieren. Zulässige `command_id` sind `artifact.create` (Typ und Felder), `artifact.update` (Ziel, JSON Patch und native Erwartungsbindung), `relation.add`, `relation.remove` und `relation.replace`. Ersatz entfernt die durch ID und Hash gebundene bisherige Kante mit Begründung und legt die neue Kante mit eigener ID an. Die geordnete Gesamtänderung ist atomar. Spezialisierte Lebenszyklus-, Review- und Planoperationen sind keine Batch-Zeilen. Die Regeln der jeweiligen Grundoperation gelten weiterhin.
+
+`--jobs N` gilt für die lokale Prüfung von Ausgangsprojekt und Zielprojekt
+auch bei `--dry-run` und `--source-map`. Die obigen Regeln zur vollständigen
+Auswertung und zum seriellen Rückfall gelten für jede aufgeteilte Phase.
+Reihenfolge, Plan, Audit, Request-Identität, Wiederholung, Vorschlagsweg
+und Veröffentlichung bleiben unabhängig von N. Die Schreibschritte und der
+gesonderte Force-Pfad bleiben seriell. Der Batch darf keinen dauerhaften
+Validierungscache verwenden.
+
+Für die direkten Auswirkungen dürfen Index und Relationshash je Modellseite
+einmal berechnet werden. Jede betroffene ID ist mit allen direkten Kanten
+in beiden Richtungen auszuwerten. Innerhalb einer Zielprüfung dürfen
+erfolgreiche rein modellbezogene Berechnungen nur für dieselben Originalbytes,
+Planprojektionen, Ressourcen und Prüfregeln geteilt werden. Jede Prüfstufe
+MUSS ihre eigene Bindung, Subjekte und Diagnosen behalten. Historie, aktuelle
+Quellen, Codebezüge, Freigaben und Berechtigungen bleiben an jedem bisherigen
+Prüfpunkt frisch zu prüfen. Ein späterer Aufruf, eine neue Planprüfung oder
+die Veröffentlichung darf kein Prüfurteil aus einer Vorschau übernehmen.
+
+Fehlt zu einer Kante jede Reviewhistorie, entfällt lediglich der Hashvergleich
+samt Vorbereitung. Ziel, Struktur, Richtung, Herkunft und Diagnose bleiben
+verbindlich. Innerhalb einer Dokumentprüfung dürfen Abfrageblöcke den Graphen
+derselben vollständigen nativen Quellen teilen. Bei anderem Modellumfang,
+anderer Konfiguration oder Teilmodell ist der Graph neu zu binden.
+Jede Abfrage behält ihre eigene Filterung, Sortierung, Projektion, Seite
+und Ergebnisbindung.
 
 Ein Erzeugungsschritt darf mit `as` einen eindeutigen lokalen Namen nach `[A-Za-z][A-Za-z0-9_-]{0,63}` deklarieren. `@name` bezeichnet in späteren `source`- oder `target`-Feldern desselben Aufrufs die nativ erzeugte Artefakt-ID. Vorwärtsverweise und doppelte Namen werden abgewiesen. Freitext, JSON Pointer und Patchwerte werden niemals substituiert. Die CLI hält die historischen ID-Reservierungen ein. Sie prüft den vollständigen Zielzustand und veröffentlicht entweder alle Operationen oder keine. AI-Änderungen nutzen die reguläre Proposal-Umleitung; die Freigabe und das Apply eines Proposals bleiben getrennte Entscheidungen. Ein semantisch identischer Retry liefert die ursprünglich gebundenen IDs. Mit `--summary` können normale Schreibaufrufe den Planhash, Status sowie IDs und Aliaszuordnungen ohne Wiederholung aller Operationsdaten ausgeben.
 

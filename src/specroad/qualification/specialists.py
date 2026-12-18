@@ -112,13 +112,21 @@ def task_gate(project, services):
 
 
 def external_checks(project, services, subjects, *, refresh_preimage=None):
+    # Resolve each selector in turn so a later lookup cannot mask the
+    # first provider failure. Retain the native inputs, never a response.
+    originals = ((i, project.native[i], project.state[i]['artifact_type']) for i in subjects)
+    return check_external_records(project.model, services, originals, refresh_preimage=refresh_preimage)
+
+
+def check_external_records(model, services, observations, *, refresh_preimage=None):
+    """Always open the current provider, even for an already checked native record."""
     from ..storage.record_artifact import RecordArtifact
     from ..verification.code_reference_state import CodeReferenceState
-    model = project.model
     preimage = refresh_preimage.data if type(refresh_preimage) is CodeReferenceState else None
-    for identity in subjects:
-        document = project.native[identity]
-        kind = project.state[identity]['artifact_type']
+    originals = []
+    for row in observations:
+        identity, document, kind = row
+        originals.append(row)
         if kind == 'source':
             from hashlib import sha256
             record = RecordArtifact(document.content, expected_type='source', path=document.path)
@@ -155,3 +163,4 @@ def external_checks(project, services, subjects, *, refresh_preimage=None):
             # All other records and the separately validated target must be current.
             require(type(refresh_preimage) is CodeReferenceState and refresh_preimage.sha256 == observation.sha256,
                     'restore_code_reference_not_current', path=identity)
+    return tuple(originals)

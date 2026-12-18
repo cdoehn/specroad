@@ -77,6 +77,13 @@ def query_records(records, query, *, project, configuration=None, configuration_
     selected values are checked before pagination, including for limit zero.
     No implicit I/O, cache, source rewrite or hidden result-count cap is used.
     """
+    return _query_records(records, query, select=select_query, project=project,
+                          configuration=configuration, configuration_id=configuration_id,
+                          verification=verification, partial=partial)
+
+
+def _query_records(records, query, *, select, project, configuration=None, configuration_id=None,
+                   verification=None, partial=None):
     if type(query) is not NormalizedQuery:
         raise ModelError('normalized_query_required')
     records = tuple(_sequence(records))
@@ -90,8 +97,8 @@ def query_records(records, query, *, project, configuration=None, configuration_
         if verification is None and tokens and tokens[0] == 'verification_result':
             raise ModelError('query_verification_provider_required', pointer=pointer)
         ordering.append((tokens, item['direction'] == 'desc', pointer))
-    selection = select_query(records, query, project=project, configuration=configuration,
-                             configuration_id=configuration_id, verification=verification, partial=partial)
+    selection = select(records, query, project=project, configuration=configuration,
+                       configuration_id=configuration_id, verification=verification, partial=partial)
     from ..verification._read_evaluation import selected_artifacts
     artifacts = selected_artifacts(records, selection.artifact_ids, verification)
     rows = []

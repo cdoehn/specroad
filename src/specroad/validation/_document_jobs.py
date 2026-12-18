@@ -184,6 +184,16 @@ def relation_endpoints(values):
     return endpoints
 
 
+def reviewed_endpoints(values):
+    """Batch qualification needs endpoint hashes only for stored comparisons."""
+    reviewed = {v.get('relation_id') for v in values.values()
+                if v['artifact_type'] == 'relation_review' and type(v.get('relation_id')) is str}
+    if not reviewed:
+        return set()
+    return {identity for v in values.values() for edge in v['relations']
+            if edge['relation_id'] in reviewed for identity in (v['id'], edge['target'])}
+
+
 def inspect_documents(model, values, workers):
     return _inspect_groups(model, model.documents, values, workers, relation_endpoints(values))
 

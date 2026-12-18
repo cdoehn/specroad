@@ -7,7 +7,8 @@ from hashlib import sha256
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
-from ..query import NormalizedQuery, query_records
+from ..query import NormalizedQuery
+from ..query.paging import _query_records
 from ..storage.json_syntax import parse_json_object
 from ..storage.record_artifact import RecordArtifact
 from .blocks import ContentBlock
@@ -86,7 +87,8 @@ def _resolve_table(reads, block_id):
     if query is None:
         rows = projection._literal_rows(payload, columns, source)
     else:
-        page = query_records(records, query, project=model.configuration.data, configuration_id=configuration_id, partial=partial_observation(model))
+        page = _query_records(records, query, select=reads.queries, project=model.configuration.data,
+                              configuration_id=configuration_id, partial=partial_observation(model))
         query_page = page.data
         query_binding = {'query': query.data, 'query_sha256': page.query_sha256,
             'inputs_sha256': page.inputs_sha256, 'source_count': page.source_count,

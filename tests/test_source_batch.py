@@ -60,7 +60,7 @@ def test_import_replay_and_unrelated_edits_preserve_the_original_snapshot(tmp_pa
     assert preview['source_map']['entries'][0]['status'] == 'provenance_only'
     assert files(root) == before
     assert outcome(root, '--request-id', 'first')['write_state'] == 'committed'
-    assert outcome(root, '--request-id', 'first')['replayed']
+    assert outcome(root, '--jobs', '2', '--request-id', 'first')['replayed']
     captured = req.read_bytes()
     proof = json.loads(captured)['provenance'][-1]
     assert proof['content_sha256'] == sha256(b'[A] One\r\n').hexdigest()

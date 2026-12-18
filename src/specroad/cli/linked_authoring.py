@@ -94,6 +94,7 @@ def commands():
         ('code-ref.refresh', (PositionalSpec('target'),), (*lines, git, OptionSpec('--expected-revision', takes_value=True, required=True),
             OptionSpec('--accept-file-sha256', takes_value=True)), {'target':reference}, {'--expected-revision':'1'}),
         ('change.batch', (), (OptionSpec('--input', takes_value=True, required=True),
+                              OptionSpec('--jobs', takes_value=True, positive_decimal=True),
                               OptionSpec('--source-map', takes_value=True)), {}, {'--input':'batch.json'}))
     specs = []
     for name, args, options, example_args, example_options in definitions:

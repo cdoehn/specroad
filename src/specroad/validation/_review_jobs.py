@@ -83,6 +83,10 @@ def review_matches(ordered, index, histories):
             if relation.target not in owned:
                 continue
             identity = relation.identity.id
+            if active.authoring and identity not in histories:
+                # There is no stored claim to compare. _status still checks
+                # membership, endpoints, direction and canonical structure.
+                continue
             key = (source.path, identity)
             left, right = active.endpoint(source), active.endpoint(index[relation.target])
             history = [_hashes(row) for row in histories.get(identity, ())]

@@ -1,6 +1,6 @@
 """Invocation-local observations of exact, already loaded project sources.
 
-Only the live validate adapter opens this scope. Callers cannot supply a
+The live validate and batch adapters open this scope. Callers cannot supply a
 successful check to validate_model. Nested calls get no implicit permission to
 reuse results for changed documents, configuration, policy or registry bytes.
 """
@@ -16,12 +16,16 @@ _ACTIVE = ContextVar('specroad_validate_local_checks', default=None)
 
 
 @contextmanager
-def local_checks(jobs, model):
+def local_checks(jobs, model, *, authoring=False):
     token = _ACTIVE.set(None)
     try:
         with inventory(model, jobs) as active:
             from ._reuse import current
-            session = current()
+            # A proposed target is private to this qualification. Never read or
+            # populate the live validator's persistent cache from authoring.
+            session = None if authoring else current()
+            if active is not None:
+                active.authoring = authoring
             reuse = session if session is not None and session.load(model, active) else None
             if active is not None and (jobs > 1 or reuse is not None):
                 if jobs > 1 and len(model.plan_sources) > 1:
@@ -68,7 +72,10 @@ def _prepare(model, active, reuse):
 
     native = tuple(active.by_path[d.path] for d in model.documents)
     values = {r.path: r.data for r in native}
-    if reuse is None:
+    if active.authoring:
+        from ._document_jobs import inspect_remaining, reviewed_endpoints
+        rows = inspect_remaining(model, model.documents, values, workers, reviewed_endpoints(values))
+    elif reuse is None:
         rows = inspect_documents(model, values, workers)
     else:
         from ._cache_inputs import reuse_documents

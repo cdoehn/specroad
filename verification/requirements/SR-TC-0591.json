@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Compare complete incoming, outgoing and combined relation views for every artifact against the independent fresh scan, including isolated sources.",
     "Exercise missing/deleted/stale/malformed entries, binding substitutions and rehashed invalid adjacency; compare exact results and unchanged project file bytes.",
@@ -101,7 +101,8 @@
     "SR110-04.R Check the exact byte limit including the receipt, interrupted publication, protected trees, active locks and read-only state preservation.",
     "SR110-04.C Enforce the read budget, partial boundary and last good publication after failure.",
     "SR110-06.W Combine independent status and cache effects with relative targets and verify unchanged inputs.",
-    "SR110-06.R Keep external status separate from both reuse data and the private trust directory."
+    "SR110-06.R Keep external status separate from both reuse data and the private trust directory.",
+    "SR110 batch qualification. Isolate per-pass data and repeat live provider observations. Never persist preview authority."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0591",
@@ -154,6 +155,10 @@
     "tests/test_acceptance_work_processes.py::test_all_readers_have_complete_payload_diagnostics_and_cache_parity_in_fresh_processes[standard-read-trace-specroad.pyz]",
     "tests/test_acceptance_work_processes.py::test_all_readers_have_complete_payload_diagnostics_and_cache_parity_in_fresh_processes[standard-read-why-module]",
     "tests/test_acceptance_work_processes.py::test_all_readers_have_complete_payload_diagnostics_and_cache_parity_in_fresh_processes[standard-read-why-specroad.pyz]",
+    "tests/test_batch_qualification.py::test_batch_checks_live_content_and_history_on_every_gate_and_restarts",
+    "tests/test_batch_qualification.py::test_document_queries_share_graph_but_keep_their_own_sort_page_and_inputs",
+    "tests/test_batch_qualification.py::test_impact_reuses_one_index_and_digest_per_side_including_changed_edges",
+    "tests/test_batch_qualification.py::test_live_authority_inputs_never_take_the_shared_path",
     "tests/test_relation_cache_right.py::test_budget_smaller_than_cache_extent_does_not_consume_or_decode_it",
     "tests/test_relation_cache_right.py::test_excessive_optional_structure_is_skipped_before_json_decode[deep_array]",
     "tests/test_relation_cache_right.py::test_excessive_optional_structure_is_skipped_before_json_decode[deep_object]",

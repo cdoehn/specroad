@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Native isolated Requirement reapproval with exact context/review reference and current human/service/mandatory-relation gates; original reviews and receipts preserved. Synthetic test actors are not product acceptance.",
     "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair.",
@@ -103,7 +103,8 @@
     "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations.",
     "SR110-08.W Keep R-25 and R-27 equivalence for historical evidence, every slot and the release report.",
     "SR110-08.R Compare reconstructed evidence lists, replay and v2 hashes, including unsuccessful releases.",
-    "SR110-08.C Repeat readiness comparisons for all gate results, JCS and delivery faults."
+    "SR110-08.C Repeat readiness comparisons for all gate results, JCS and delivery faults.",
+    "SR110 batch qualification. Retain the complete review history and detect changes after a successful check."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0650",
@@ -716,6 +717,8 @@
     "tests/test_adaptive_spooling_work.py::test_unknown_measurements_allow_bounded_progress_without_invented_exhaustion[1000]",
     "tests/test_adaptive_spooling_work.py::test_unknown_measurements_allow_bounded_progress_without_invented_exhaustion[1]",
     "tests/test_adaptive_spooling_work.py::test_unknown_measurements_allow_bounded_progress_without_invented_exhaustion[7]",
+    "tests/test_batch_qualification.py::test_batch_checks_live_content_and_history_on_every_gate_and_restarts",
+    "tests/test_batch_qualification.py::test_review_fast_path_keeps_invalid_edges_and_actual_history",
     "tests/test_bundle_extraction.py::test_bad_inputs_fail_before_target_creation[bad_model]",
     "tests/test_bundle_extraction.py::test_bad_inputs_fail_before_target_creation[input_symlink]",
     "tests/test_bundle_extraction.py::test_bad_inputs_fail_before_target_creation[invalid_zip]",

@@ -27,6 +27,7 @@ class _Inventory:
         self.plans = {}
         self.relations = {}
         self.jobs = jobs
+        self.authoring = False
         self.reuse = None
 
     def owns(self, record):

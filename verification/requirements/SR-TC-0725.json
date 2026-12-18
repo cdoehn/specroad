@@ -94,7 +94,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Verify the real historical source closure and compare original Baseline hashes, Evidence bindings/results and byte hashes before and after an actual native migration.",
     "Check stored fixed baseline vectors, nested snapshots, unchanged negative results and exact noncanonical original bytes without current approval.",

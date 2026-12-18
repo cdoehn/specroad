@@ -95,6 +95,9 @@ def command(invocation):
         proposal = parse_json_object(_read_input(options['--proposal-input'], cwd, None)) if '--proposal-input' in options else None
         redirect = dict(force=options.get('--force', False), force_reason=options.get('--force-reason')) if name == 'change.apply' else dict(as_proposal=options.get('--as-proposal',False), proposal_fields=proposal,
             force=options.get('--force', False), force_reason=options.get('--force-reason'))
+        if name == 'change.batch':
+            # Execution policy only. Never change the operation or replay identity.
+            redirect['jobs'] = int(options.get('--jobs', '1'))
         result = author_generic(invocation.resolved.project_root, intent,
             actor={'actor_type': options['--actor-type'], 'actor_id': options['--actor-id']},
             request_id=options.get('--request-id'), dry_run=options.get('--dry-run',False),

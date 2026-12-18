@@ -73,6 +73,11 @@ def project_validation_inputs(files, *, services=None, _refresh_preimage=None, j
 
 
 def model_validation_inputs(model, files, *, services=None, _refresh_preimage=None, jobs=1):
+    gates, approvals, _ = _native_inputs(model, files, services, _refresh_preimage, jobs)
+    return gates, approvals
+
+
+def _native_inputs(model, files, services, _refresh_preimage, jobs):
     """Prepare native gates for this model, its effective profile and observed original bytes."""
     from .services import native_services
     services = native_services(services)
@@ -100,7 +105,8 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     # these are never cached alongside immutable original-byte checks.
     external_subjects = tuple(a['id'] for a in project.state.values()
         if a['artifact_type'] in ('source', 'code_ref') or a.get('attachments'))
-    external_checks(project, services, external_subjects, refresh_preimage=_refresh_preimage)
+    external_records = external_checks(project, services, external_subjects,
+                                       refresh_preimage=_refresh_preimage)
     # Keep only immutable selectors in the callbacks, not the decoded project.
     observed_external = frozenset(external_subjects)
     documents_and_views = tuple((a['artifact_type'], a['id']) for a in project.state.values()
@@ -177,7 +183,7 @@ def model_validation_inputs(model, files, *, services=None, _refresh_preimage=No
     gates += task_gate(project, services)
     from .force_provenance import provenance_gate
     gates += provenance_gate(model, independently_approved=approvals.keys())
-    return gates, tuple(pair[0] for pair in approvals.values())
+    return gates, tuple(pair[0] for pair in approvals.values()), external_records
 
 
 def full_model_validation_options(model, gates, approvals):
@@ -187,16 +193,27 @@ def full_model_validation_options(model, gates, approvals):
                 plan_sources=model.plan_sources)
 
 
-def project_validation_report(files, *, services=None, _refresh_preimage=None):
-    model, root, gates, approvals = project_validation_inputs(files, services=services, _refresh_preimage=_refresh_preimage)
+def _project_report(files, services, preimage, jobs):
+    model, root = project_bytes(files)
+    gates, approvals, originals = _native_inputs(model, files, services, preimage, jobs)
     report = validate_model(model.documents, document_role_scope='full_project',
                             **full_model_validation_options(model, gates, approvals))
+    return model, root, report, originals
+
+
+def project_validation_report(files, *, services=None, _refresh_preimage=None):
+    model, root, report, _ = _project_report(files, services, _refresh_preimage, 1)
     return model, root, report
 
 
 def validate_project(files, *, services=None, _refresh_preimage=None):
-    """Require the existing complete native gates; retain the original API."""
-    model, root, report = project_validation_report(files, services=services, _refresh_preimage=_refresh_preimage)
+    model, root, _ = _validated_project(files, services, _refresh_preimage, 1)
+    return model, root
+
+
+def _validated_project(files, services, preimage, jobs):
+    """Return original external inputs only after the entire project has passed."""
+    model, root, report, originals = _project_report(files, services, preimage, jobs)
     for stage in report.data['stages']:
         if stage['status'] == 'unavailable':
             require(False, 'restore_' + stage['stage'] + '_provider_required')
@@ -205,7 +222,7 @@ def validate_project(files, *, services=None, _refresh_preimage=None):
             require(False, diagnostic['reason'], path=diagnostic.get('path'))
     require(report.data['checks_complete'] and report.data['model_valid'] is True,
             'restore_full_project_validation_required')
-    return model, root
+    return model, root, originals
 
 
 def _archive(archives, path):

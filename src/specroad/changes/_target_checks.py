@@ -10,7 +10,7 @@ from ..graph.relations import SourceRelations
 from ..graph.references import RelationReferences
 from ..graph.comparison_values import ComparisonInputs
 from ..graph.artifact_comparison import compare_artifacts
-from ..graph.direct_impact import direct_impact
+from ..graph.direct_impact import _DirectImpacts
 from .target_model import _sequence
 from .target_values import TargetError
 
@@ -105,9 +105,10 @@ def _describe(model, artifacts, *, target_model=None):
     sides = {}
     for name, records in (('before',before), ('after',after)):
         try:
-            refs = RelationReferences(records)
+            impacts = _DirectImpacts(RelationReferences(records))
             ids = {r.identity.id for r in records}
-            sides[name] = {'complete': True, 'items': [direct_impact(i,refs).data for i in changed if i in ids]}
+            sides[name] = {'complete': True, 'items': [
+                impacts.for_artifact(i).data for i in changed if i in ids]}
         except ModelError as error:
             sides[name] = {'complete':False, 'reason':error.reason, 'items':[]}
     from ..graph.plan_impact import plan_impacts

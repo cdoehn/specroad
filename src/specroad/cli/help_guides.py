@@ -38,6 +38,9 @@ NOTES = {
     "change.batch": (
         "Supply a nonempty operations array in an object via --input FILE or --input -. Name creates with as and "
         "use @name in later source or target fields. Use --as-proposal for AI authoring.",
+        "For large batches try --jobs 4. Independent checks of the original and proposed projects can run "
+        "in parallel, including --dry-run and --source-map. Small phases and force stay serial. "
+        "Unconfirmed worker output triggers serial checks. Operation order and retry identity are unchanged.",
         "For section imports use --input batch.json --source-map sections.json --dry-run --format json. "
         "Use one named artifact.create or guarded artifact.update per entry. Use an empty patch to bind only provenance. "
         "Supply at most one file on stdin. The original is UTF-8 under the project root.",

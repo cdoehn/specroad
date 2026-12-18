@@ -3065,17 +3065,21 @@ specroad code-ref refresh "$CODE_ID" --expected-revision 1 \
 <a id="cmd-change-batch" name="cmd-change-batch"></a>
 #### `specroad change batch`
 
-**Usage** `specroad change batch --actor-id <actor-id> --actor-type <actor-type> --input <input> [options]`
+**Usage** `specroad change batch --actor-id <actor-id> --actor-type <actor-type> --input <input> [--jobs N] [options]`
 
 **Inputs and effects.** Requires a writable project and an authorized writer for publication. Review the plan with `--dry-run` first. See the [shared write options](#linked-write-options) for proposals, retries and compact results. Structured command ID `change.batch`, result schema `native-authoring-command-v1`. Output formats are `pretty` (default) and `json`.
 
 **Options for this command**
 
 - Required · [`--actor-id`](#opt-actor-id), [`--actor-type`](#opt-actor-type), [`--input`](#opt-input)
-- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--source-map`](#opt-source-map), [`--summary`](#opt-summary)
+- Optional · [`--as-proposal`](#opt-as-proposal), [`--dry-run`](#opt-dry-run), [`--expected-model-root-sha256`](#opt-expected-model-root-sha256), [`--fail-on-change`](#opt-fail-on-change), [`--jobs`](#opt-jobs), [`--proposal-input`](#opt-proposal-input), [`--request-id`](#opt-request-id), [`--source-map`](#opt-source-map), [`--summary`](#opt-summary)
 - Output, project and runtime · [`--code-root`](#opt-code-root), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
 
 Use [`--code-root`](#opt-code-root) when the model or the proposed target references a separate code checkout.
+
+**Speed up a large preview.** Add [`--jobs 4`](#opt-jobs) to let up to four local workers check independent parts of the original project and the proposed target. This also works with `--source-map`. The default is one worker. Small inputs stay serial. If a worker fails or returns incomplete results, SpecRoad repeats that phase serially. See [validation](#cmd-validate) for the thresholds.
+
+Operations still run in input order. SpecRoad checks the whole target, reopens external sources and verifies history before publication. Workers never write the project. Changing the worker limit leaves the plan, request identity and retry rules intact. Batch checks use no persistent validation cache. The separate force path remains serial.
 
 Use one call for a group of authored records and edges. The input file or standard input (`--input -`) is an object containing an ordered, nonempty `operations` array. Use the usual [artifact type fields](#cmd-artifact-create). Here two goals and the link between them are prepared together.
 
@@ -3163,7 +3167,7 @@ Copy the allocated source ID from `outcome.created_artifacts` in the result. Kee
 
 ```sh
 specroad change batch --input changes.json --source-map sections.json \
-  --actor-type human --actor-id editor --dry-run --format json
+  --actor-type human --actor-id editor --dry-run --jobs 4 --format json
 ```
 
 Inspect `outcome.source_map.entries`. The compact `--summary` also includes the report. Remove `--dry-run` to publish the complete batch. Use the real actor. An AI writer uses the proposal options shown above. A proposal stores the planned operations for separate review. An explicit request ID identifies a particular submission, including the input documents and original bytes. Use a fresh ID for a new comparison. A confirmed retry returns the saved transaction.
@@ -4769,7 +4773,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-strict" name="opt-strict"></a>`--strict` (switch) | Use the stricter diagnostic policy for this check. Read the resulting diagnostics and exit code. Use only combinations permitted on the selected command. |
 | <a id="opt-fail-on" name="opt-fail-on"></a>`--fail-on` (value) | Choose which severity should fail a completed check. A warning threshold can fail a run that returns valid data and findings. Keep those findings when collecting the result. |
 | <a id="opt-fail-on-change" name="opt-fail-on-change"></a>`--fail-on-change` (switch) | Use in an automated supported check or preview when detected changes should signal policy failure. It does not publish the proposed edits. |
-| <a id="opt-jobs" name="opt-jobs"></a>`--jobs N` (value) | [Validate](#cmd-validate) only. Supply a positive decimal integer, for example `--jobs 4` or `"--jobs": "4"` in structured options. The default `1` runs in the calling process. Each phase uses at most N workers, limited by available CPUs and its workload. See the [workload thresholds](#cmd-validate) for artifacts, plans, SRX rules, formal requirement checks, relation reviews and evidence. Fewer than two workers means serial execution. Zero, negative and nonnumeric values are usage errors (exit 2). |
+| <a id="opt-jobs" name="opt-jobs"></a>`--jobs N` (value) | [Validate](#cmd-validate) and [change batch](#cmd-change-batch). Supply a positive decimal integer, for example `--jobs 4` or `"--jobs": "4"` in structured options. The default `1` runs in the calling process. Each phase uses at most N workers, limited by available CPUs and its workload. See the [workload thresholds](#cmd-validate) for artifacts, plans, SRX rules, formal requirement checks, relation reviews and evidence. Fewer than two workers means serial execution. Zero, negative and nonnumeric values are usage errors (exit 2). |
 | <a id="opt-partial" name="opt-partial"></a>`--partial` (switch) | Request deliberately bounded validation. Keep the boundaries and the completeness indicator with any report produced from it. |
 | <a id="opt-changed-only" name="opt-changed-only"></a>`--changed-only` (switch) | Resolve and check the explicit change set against the comparison source. A finding outside that scope may remain undiscovered. |
 | <a id="opt-check" name="opt-check"></a>`--check` (switch) | On format, inspect canonical representation without rewriting. Combine with the applicable change policy if a pipeline must flag representation drift. |

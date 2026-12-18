@@ -92,13 +92,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
     "SR110-06.W Check the external validation variant against real binding and the published request schema.",
     "SR110-06.R Resolve destinations within the invocation and reject aliases and conflicts with protected roots.",
-    "SR110-07.W Check option scope and reject unknown profile names in structured requests."
+    "SR110-07.W Check option scope and reject unknown profile names in structured requests.",
+    "SR110 batch qualification. Check positive worker bounds and reject invalid limits before writing."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0180",
@@ -111,6 +112,8 @@
     "tests/test_agent_contracts_right.py::test_description_mutation_never_creates_permission_or_registers_a_command",
     "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
     "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
+    "tests/test_batch_qualification.py::test_batch_jobs_rejects_bad_limits_before_any_write",
+    "tests/test_batch_qualification.py::test_batch_preview_preserves_full_wire_and_exit_on_workers_and_fallback",
     "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
     "tests/test_release_profile_preview.py::test_preview_is_an_optional_read_only_argument_of_readiness_alone",
     "tests/test_release_profile_preview.py::test_unknown_profile_cannot_silently_select_a_different_policy",

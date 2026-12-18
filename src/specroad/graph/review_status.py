@@ -97,7 +97,13 @@ class RelationReviewStatuses:
                         relation.target, 'unreviewed', None, None, (), ())
                 status = _status(source, relation, {**index, relation.target: endpoints[relation.target]}, history)
             else:
-                status = _status(source, relation, index, history, matches=matches.get(relation.identity.id))
+                # Empty history has exactly zero matches, including for derived
+                # plan edges. Keep the structural check and every diagnostic.
+                comparison = matches.get(relation.identity.id)
+                if (not history and partial is None and source.storage_class == 'current'
+                        and relation.target in index and index[relation.target].storage_class == 'current'):
+                    comparison = ()
+                status = _status(source, relation, index, history, matches=comparison)
             if status.status == 'current' and status.selected_review_id in affected:
                 from dataclasses import replace
                 status = replace(status, status='suspect', reason='force_review_requires_independent_evidence')

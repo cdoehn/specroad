@@ -119,6 +119,34 @@ def select_query(records, query, *, project, configuration=None, configuration_i
     Sort/offset/limit remain bound for later stages and do not truncate selection.
     Unsupported semantic providers fail even for an empty candidate inventory.
     """
+    return _select_query(records, query, project=project, configuration=configuration,
+                         configuration_id=configuration_id, verification=verification, partial=partial)
+
+
+class _DocumentQueries:
+    """Share only a fully constructed graph within one native document read."""
+
+    def __init__(self):
+        self._sources = self._graph = None
+
+    def graph(self, records):
+        from ..graph.relations import SourceRelations
+        if any(type(r) is not SourceRelations or r.storage_class != 'current'
+               or type(r.source_bytes) is not bytes for r in records):
+            return LoadedGraph(records, rule_id='query')
+        # LoadedGraph reconstructs even the derived plan edges from these bytes.
+        sources = tuple((r.path, r.source_bytes) for r in records)
+        if sources != self._sources:
+            self._graph = LoadedGraph(records, rule_id='query')
+            self._sources = sources
+        return self._graph
+
+    def __call__(self, records, query, **options):
+        return _select_query(records, query, documents=self, **options)
+
+
+def _select_query(records, query, *, project, configuration, configuration_id, verification, partial,
+                  documents=None):
     if type(query) is not NormalizedQuery:
         raise ModelError('normalized_query_required')
     data = query.data
@@ -152,7 +180,11 @@ def select_query(records, query, *, project, configuration=None, configuration_i
             selected_configuration = effective.binding
         except ModelError as error:
             raise ConfigurationEvaluationError(error) from error
-    whole_graph = LoadedGraph(records, rule_id='query', partial=partial)
+    if (documents is not None and partial is None and configuration_id is None
+            and configuration is None and verification is None):
+        whole_graph = documents.graph(records)
+    else:
+        whole_graph = LoadedGraph(records, rule_id='query', partial=partial)
     graph = whole_graph if eligible is None else LoadedGraph(records, rule_id='query', artifact_ids=eligible,
                                                             partial=partial)
     search_sources = {record.identity.id: record for record in records} if 'full_text' in data['filters'] else {}

@@ -112,15 +112,17 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
+  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
   "steps": [
     "11.f.W: resolve embedded normalized queries and basic project views through the existing query engine; assert ordered typed rows, independent column projection, exact query totals/pagination, configuration filtering, unchanged source/revision/hash bindings, no 100-row view cap, explicit empty policy, literal width/types/copy rejection and Core/PYZ parity.",
     "11.f.R: reject executable and alternate-source payloads, missing/wrong view references, incomplete view columns, unsupported scopes/providers, forged native queries and invalid pointers. Verify original byte/revision/model bindings, duplicate identity rejection, native sorting, exact cell errors and no file reads, writes, process or network effects.",
-    "11.f.C: rerun all unchanged W/R behavior tests after moving closed column/cell/literal/view declaration adaptation into a private helper. Snapshot binding and native query execution keep their original contracts; no separate block query language or new behavior is added."
+    "11.f.C: rerun all unchanged W/R behavior tests after moving closed column/cell/literal/view declaration adaptation into a private helper. Snapshot binding and native query execution keep their original contracts; no separate block query language or new behavior is added.",
+    "SR110 batch qualification. Share an identical graph across embedded queries while preserving their result bindings."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0305",
   "test_ids": [
+    "tests/test_batch_qualification.py::test_document_queries_share_graph_but_keep_their_own_sort_page_and_inputs",
     "tests/test_document_tables.py::test_basic_view_has_no_hidden_one_hundred_row_truncation",
     "tests/test_document_tables.py::test_data_is_detached_and_never_claims_rendering_whole_project_or_write_approval",
     "tests/test_document_tables.py::test_embedded_query_retains_exact_filter_sort_offset_limit_and_full_total",

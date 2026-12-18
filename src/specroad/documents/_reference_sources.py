@@ -41,6 +41,11 @@ class ReferenceReads:
         return self.references
 
     @cached_property
+    def queries(self):
+        from ..query.selection import _DocumentQueries
+        return _DocumentQueries()
+
+    @cached_property
     def plan_progress_inputs(self):
         return tuple(record.data for record in self.records)
 
