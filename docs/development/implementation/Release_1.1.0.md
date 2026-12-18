@@ -1,6 +1,6 @@
 # SpecRoad 1.1.0 · Implementierungsplan
 
-**Stand 17. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
+**Stand 18. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
 erzeugen. Jede erneute Prüfung soll ihren Auslöser nennen. Eine beschleunigte
 Vollprüfung muss zum selben Ergebnis kommen wie die vollständige Neuberechnung.
 
@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 20
-geplante_positionen: 21
-naechste_position: SR110-07.C
+bestaetigte_positionen: 21
+geplante_positionen: 24
+naechste_position: SR110-08.W
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -32,7 +32,7 @@ früheren Plans bleiben abgeschlossen.
 
 ## Priorität und Zuschnitt
 
-Die sieben Schritte sind für 1.1.0 vorgesehen. Die Priorität gibt an, was
+Die acht Schritte sind für 1.1.0 vorgesehen. Die Priorität gibt an, was
 zuerst geliefert wird. Jede Zeile bildet eine nutzbare Funktion mit drei
 getrennten Commits. Die vier Pakete ordnen die private Vorbereitung.
 Jeden Commit einzeln auf `dev` pushen. Die automatische Entwicklungsauswahl
@@ -47,8 +47,9 @@ prüft den exakten Commit. Sobald sie läuft, endet der Turn.
 | 3 | C | [05 · Arbeitskontext](#sr110-05) | Ein Aufruf je Planeintrag. Nutzt 02 und 03, auch ohne Cache. |
 | 3 | C | [06 · Fortschritt](#sr110-06) | Lange Prüfungen beobachtbar machen. Verwendet die Messpunkte aus 04. |
 | 4 | D | [07 · Freigabeprofile](#sr110-07) | Technik, Reviews, Bestätigungen und Ausnahmen getrennt entscheiden. Nutzt 02 und 04. |
+| 1 | D | [08 · Speicher bei der Freigabe](#sr110-08) | Nachtrag vom 18. Dezember. Vollständigen Bericht auch mit langer Nachweishistorie liefern. Voraussetzung für 1.1.0. |
 
-**Commitstrategie.** A, B und C umfassen je sechs Commits, D drei. Jede W-Position
+**Commitstrategie.** A bis D umfassen je sechs Commits. Jede W-Position
 liefert den vollständigen nutzbaren Weg vom Eingabevertrag über den Dienst bis
 zu CLI, Hilfe, README und Verhaltenstests. R bündelt die Randfälle, Fehlerpfade
 und Integrationsgrenzen desselben Schritts. C vereinfacht die Struktur unter
@@ -685,7 +686,8 @@ erlaubende Vorschau bei gesperrtem aktivem Profil. Dazu kommen die
 Regressionen aus 07.R einschließlich der Bedienverträge.
 Der [historische Abgleich](../archive/history/2026-12-17-SR110-07.C.md)
 belegt 116 technische Abnahmen, 293 offene Bestätigungen und die einmalige
-Entscheidung getrennt. Der Entwicklungslauf für 07.C steht aus.
+Entscheidung getrennt. [Entwicklungslauf 30](https://github.com/cdoehn/specroad/actions/runs/49976680674)
+bestätigt 07.C für `763bc456d499795398f03a2cf5ccc8c3b01e98b1`.
 
 - [x] **SR110-07.W** · Technisches Ergebnis, KI-Review, authentifizierte
   menschliche Bestätigung, autorisierte Ausnahme und wirksame Entscheidung
@@ -701,7 +703,7 @@ Entscheidung getrennt. Der Entwicklungslauf für 07.C steht aus.
   historischen Bestätigungen. Unzulässige Ausnahmen bleiben wirkungslos.
   Keine KI-Bewertung zählt als menschliche Unterschrift. Änderung der Regeln
   invalidiert betroffene Entscheidungen und Cacheeinträge.
-- [ ] **SR110-07.C** · Gemeinsame Regelauswertung in Vorschau und wirksamer
+- [x] **SR110-07.C** · Gemeinsame Regelauswertung in Vorschau und wirksamer
   Entscheidung verwenden. Für den Referenzfall je Profil die vollständigen
   Gründe mit einem identischen Bestand ausweisen. Technische Abnahmen,
   offen gebliebene Bestätigungen und tatsächliche Ausnahmeentscheidung
@@ -713,6 +715,50 @@ Entscheidung getrennt. Der Entwicklungslauf für 07.C steht aus.
 `planning/release_blockers.py`, `cli/verification_reads.py`.
 Regressionen aus `test_profile_composition.py`, `test_release_readiness.py`,
 `test_verification_waivers.py` und `test_release_baseline.py`.
+
+<a id="sr110-08"></a>
+
+### 08 · Vollständige Freigabeberichte bei langer Nachweishistorie
+
+**Nachtrag vom 18. Dezember.** Die Vorauswahl in `58a50554` begrenzt bereits
+die beiden Endpunkte. Danach vervielfachen sich historische Ausschlüsse in
+jeder Pflichtprüfung und beim Aufbau verschachtelter Berichte. §10.5.2 gilt
+auch für gesperrte Freigaben. Der Referenzpfad gehört ausschließlich in die
+Tests. Gleiche Modellbytes, Evaluation, Zeit, Dienste und IDs verwenden.
+
+- [ ] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
+  passende Produkte, Zustände und Slots im Auswahlindex halten. Erwartete
+  und beobachtete Läufe, ungebundene Einträge, fehlerhafte Altdaten,
+  Nullwerte, Dubletten und Konflikte prüfen. Die bisherige Auswahl mit
+  vollständigen Ergebnisbytes und Exitcodes vergleichen.
+- [ ] **SR110-08.R** · Historische und ungebundene Ausschlüsse einmal
+  unveränderlich vorbereiten. Aktuelle Einträge in Inventarreihenfolge
+  einfügen. Mehrfachgründe, fehlende Bindungen, Konfigurationswechsel,
+  Ersetzungen, veraltete Kontexte, Mutationsschutz und unvollständige
+  Bewertungen bis zur Aggregation und Coverage abgleichen.
+- [ ] **SR110-08.C** · Gemeinsame kanonische Blöcke für Prüfsummen und
+  Ausgabe bis zur CLI verwenden. Große Teilberichte ohne erneuten Aufbau
+  weiterreichen. Die API liefert weiter unabhängige Werte. Sortier-,
+  Unicode-, Zahlen-, Schreib- und Platzfehler sowie Aufräumen und die
+  bisherigen Zusagen zur atomaren Ausgabe absichern.
+
+**Anschlüsse.** `verification/run_selection.py`, `_run_candidates.py`,
+`_run_dispositions.py`, `run_assessment.py`, `run_replacements.py`,
+`aggregation.py`, `read_input.py`, `coverage.py`,
+`planning/_readiness_gates.py`, `planning/readiness.py`,
+`model/_jcs_encoder.py` und `cli/verification_reads.py`.
+`test_run_inventory.py` ergänzt die bestehenden Auswahl-, Ablösungs-,
+Aggregations-, Coverage-, Profil- und Readiness-Regressionen.
+
+**Freigabegrenze.** Für kleine vollständige Fälle alle Zwischenhashes,
+kanonischen Bytes, Diagnosen, Reihenfolgen und Rückgabecodes abgleichen.
+Am endgültigen Build getrennt von der CI mit mindestens 29.914 historischen
+und 148 aktuellen Nachweisen bis zu 652 Zuordnungen messen. Die negative
+Kontrolle muss über den echten CLI-Aufrufer mit den gebundenen Codewurzeln
+unter 21 GiB RAM und 256 MiB Swap einen vollständigen unabhängig geprüften
+Sperrbericht liefern. Eingaben, Build, Dauer, RSS, temporären Plattenbedarf,
+Ausgabemenge und Hashwerte festhalten. Keine Produktfreigabe aus künstlichen
+Belegen ableiten.
 
 <a id="bedienung"></a>
 
@@ -838,4 +884,5 @@ Die Prüfung der ausgelieferten Varianten am endgültigen Kandidaten bleibt offe
 | Kontext | Einzelabfragen | offen | gleiche Fakten, Aufrufe, Dauer und Bytes berichtet |
 | Fortschritt | Anzeige aus | offen | gleiches Ergebnis und begrenzte Schreibrate |
 | Profile | identischer Nachweisbestand | offen | jede Entscheidung belegt, offene Pflichten erhalten |
+| Freigabe mit langer Historie | vollständige kleine Referenzen und große Negativkontrolle | offen | [08](#sr110-08) einschließlich Speichergrenze, Berichten und Exitcodes bestanden |
 | Bedienung | kompletter registrierter Katalog | offen | alle Pfade, Argumente und Optionen in beiden Referenzen |

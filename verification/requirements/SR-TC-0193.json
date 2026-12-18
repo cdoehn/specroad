@@ -89,7 +89,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
+  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
   "steps": [
     "Compare real Git/current artifact and configuration inputs to obtain changed seeds, then execute native validation closure and Core lint.",
     "Change a relation target, a declared dependency or actual SRX profile rule; retain failures outside the directly changed artifact and exact expanded IDs.",

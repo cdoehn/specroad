@@ -1,11 +1,10 @@
-"""Pure per-check candidate selection over a privately frozen JSON snapshot.
+"""Pure per-check candidate selection over a privately owned inventory.
 
 The public adapter owns native validation, scope and contract resolution. This
 function neither resolves a model nor reads files, clocks or external results.
 """
 from collections import defaultdict
 
-from ..storage.json_syntax import parse_json_object
 from ._required_keys import required_subjects
 from ._subject_binding import subject_context_sha256, subject_issue
 
@@ -13,33 +12,39 @@ from ._subject_binding import subject_context_sha256, subject_issue
 class EvidenceBySubject:
     """Index validated rows in inventory order. Never infer a slot or a result."""
 
-    def __init__(self, rows):
+    def __init__(self, rows, *, evaluated_subject=None):
+        # Relation explanations also need other builds and other slots. Only
+        # an evaluated run selection can rule them out before checking a pair.
+        self._by_slot = evaluated_subject is not None
         self._by_subject = defaultdict(list)
         for record, binding in rows:
+            run = record['run_context']
+            if self._by_slot and run_state_issue(run, evaluated_subject) is not None:
+                continue
             ids = frozenset(subject['artifact_id'] for subject in record['subjects'])
             item = ids, record, binding
             for identity in ids:
-                self._by_subject[identity].append(item)
+                self._by_subject[self._bucket(identity, run)].append(item)
+
+    def _bucket(self, identity, slot):
+        if self._by_slot:
+            return identity, slot['test_id'], slot['check_id']
+        return identity
 
     def for_pair(self, key):
-        # Both endpoints are mandatory for any candidate. Keep old runs,
-        # missing test subjects and every failure for the actual decision.
-        for ids, record, binding in self._by_subject.get(key['subject_artifact_id'], ()):
+        # Both endpoints are mandatory. Leave additional subject bindings,
+        # configuration, contract and freshness to the actual decision.
+        bucket = self._bucket(key['subject_artifact_id'], key)
+        for ids, record, binding in self._by_subject.get(bucket, ()):
             if key['contract_id'] in ids:
                 yield record, binding
 
 
-def candidate_check(snapshot):
+def candidate_check(key, expected, contract, selected, evidence):
     """Return the complete observed/expected union without changing its inputs."""
-    inputs = parse_json_object(snapshot)
-    key = inputs['key']
-    expected = inputs['expected_run_ids']
-    contract = inputs['contract']
-    selected = inputs['evaluation_binding']
     runs = {run_id: [] for run_id in expected}
     used = set()
-    for item in inputs['evidence']:
-        value, binding = item['record'], item['binding']
+    for value, binding in evidence:
         run = value['run_context']
         if exclusion_reason(value, key, contract, selected) is not None:
             continue

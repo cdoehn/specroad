@@ -56,25 +56,15 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     required = coverage.data
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     selected = None if evaluation is None else evaluation.data
-    evidence = _evidence_records(model)
-    inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
-                  'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
     checks, used = [], set()
     eligible = required['coverage_status'] == 'ready'
+    inventory, index = _bound_inventory(model, selected['evaluated_subject'] if eligible else None)
     if eligible:
         expected = {_key(row): row['run_ids'] for row in selected['required_runs']}
-        index = EvidenceBySubject((value, binding) for (_, value), binding in zip(evidence, inventory))
-        # The descriptor has already verified the full manifest against its
-        # state hash. The candidate comparison only consumes that hash and ID.
-        state = {k: selected['evaluated_subject'][k] for k in ('subject_id', 'state_sha256')}
-        evaluation_binding = dict(evaluated_subject=state, configuration_hash=selected['configuration_hash'])
         for key in required['required_set']['required_checks']:
             pair = key['subject_artifact_id'], key['contract_id']
-            snapshot = canonical_json_bytes({'key': key, 'expected_run_ids': expected[_key(key)],
-                'contract': contracts[pair], 'evaluation_binding': evaluation_binding,
-                'evidence': [{'record': value, 'binding': binding}
-                             for value, binding in index.for_pair(key)]})
-            check, selected_ids = candidate_check(snapshot)
+            check, selected_ids = candidate_check(key, expected[_key(key)], contracts[pair],
+                                                   selected, index.for_pair(key))
             checks.append(check)
             used.update(selected_ids)
     report = {'format_version': 'verification-run-selection-v1',
@@ -96,6 +86,17 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     result = object.__new__(VerificationRunSelection)
     object.__setattr__(result, '_encoded', canonical_json_bytes(report))
     return result
+
+
+def _bound_inventory(model, subject):
+    """Validate all records before limiting the lifetime of non-candidates."""
+    evidence = _evidence_records(model)
+    inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
+                  'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
+    if subject is None:
+        return inventory, None
+    rows = ((value, binding) for (_, value), binding in zip(evidence, inventory, strict=True))
+    return inventory, EvidenceBySubject(rows, evaluated_subject=subject)
 
 
 def _evidence_records(model):

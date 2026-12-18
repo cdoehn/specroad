@@ -2727,6 +2727,14 @@ specroad baseline compare SR-BASE-00000000000000000000000000 SR-BASE-00000000000
 
 Evaluate a particular release record with its bound verification context. Review failures, unknowns, waivers and stale evidence individually. The report informs the release decision and creates no Git tag.
 
+SpecRoad checks the entire evidence inventory before matching runs to a
+product state and check. Historical and unbound evidence remains visible
+in the exclusion list for each check. A missing test ID matches only
+another null test ID. A later pass cannot hide an observed failure.
+For long histories, redirect JSON to a file with enough free space. A
+blocked release can produce a full report with exit code 3. Check the
+exit code and the complete report before using the result.
+
 **Usage** `specroad release readiness <id> [options]`
 
 **Example**

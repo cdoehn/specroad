@@ -113,7 +113,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
+  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
   "steps": [
     "Retain W manifest/hash and isolated runtime checks. Check exact role/byte binding, reject Evidence/output/descriptor/selection inputs without filtering, preserve missing binding observations as incomplete/SRV176, verify ownership and isolated Core/PYZ.",
     "Derive required keys independently from every applicable subject in an owned whole-project model, native verified_by targets and all slots. Compare descriptor coverage without changing the scope; retain missing or unresolved obligations and reject foreign keys. Bind explicit selected configuration and preserve input files without executing tests or Evidence.",
@@ -123,7 +123,8 @@
     "12.n.W: Validate and normalize every replacement field, per-key uniqueness and acyclic run graph; bind every old-run Evidence artifact by ID/full hash; replace only with current complete reachable terminal runs, substitute expected IDs, preserve unrelated candidates and the full native assessment. Reject invalid authority/structure and report changed or missing bindings as incomplete/SRV176. Preserve legacy empty descriptors and exercise isolated Core/PYZ parity.",
     "12.n.R: Require an admissible old-run observation even when its full Evidence-set hash matches; propagate broken intermediate/terminal bindings to ancestors. Report every reachable terminal with presence, completeness, all reasons and unmodified result/hash bindings. Exercise nonhuman authority, long cycles/chains, immutable old-set changes, excluded/foreign observations, mixed terminals, diamond graphs, independent decisions and actual byte preservation in isolated Core/PYZ.",
     "12.o.W: Aggregate subject results with section 10.5 priorities over native input binding, required keys, all active run observations and effective replacements. Check failure over running and other missing runs, invalid replacement over failure, exclusion and exact valid waiver precedence, expired/changed/unconfirmed/legacy waivers, stale and incomplete evidence, foreign observations, per-subject isolation, immutable source/report bytes and isolated Core/PYZ parity.",
-    "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ."
+    "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ.",
+    "SR110-08.W Constrain candidates by state, both endpoints and slot only after validating all records. Preserve observed failures and missing runs through aggregation."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0446",
@@ -135,6 +136,14 @@
     "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[conflict]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[duplicate]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[unqualified]",
     "tests/test_verification_aggregation.py::test_all_observations_of_one_run_participate_without_a_newest_success_rule",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[not_planned]",
     "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[planned]",

@@ -2891,6 +2891,11 @@
       "regression_id": "R-25",
       "requirement_id": "SR-REQ-0650",
       "test_ids": [
+        "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
+        "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
+        "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[conflict]",
+        "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[duplicate]",
+        "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[unqualified]",
         "tests/test_verification_aggregation.py::test_all_observations_of_one_run_participate_without_a_newest_success_rule",
         "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[not_planned]",
         "tests/test_verification_aggregation.py::test_configuration_exclusion_has_priority_without_a_descriptor_or_product_bytes[planned]",
@@ -3245,6 +3250,11 @@
       "regression_id": "R-27",
       "requirement_id": "SR-REQ-0650",
       "test_ids": [
+        "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
+        "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
+        "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",
+        "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
+        "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
         "tests/test_verification_aggregation_right.py::test_aggregation_uses_explicit_exact_waiver_deadline[2026-10-21T23:59:59.999999999Z-waived]",
         "tests/test_verification_aggregation_right.py::test_aggregation_uses_explicit_exact_waiver_deadline[2026-10-22T00:00:00.000000001Z-failed]",
         "tests/test_verification_aggregation_right.py::test_aggregation_uses_explicit_exact_waiver_deadline[2026-10-22T00:00:00Z-failed]",
@@ -6962,5 +6972,5 @@
       "verification_id": "SR-VER-0041"
     }
   ],
-  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01"
+  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272"
 }

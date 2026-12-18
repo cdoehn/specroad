@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
+  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
   "steps": [
     "Native isolated Requirement reapproval with exact context/review reference and current human/service/mandatory-relation gates; original reviews and receipts preserved. Synthetic test actors are not product acceptance.",
     "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair.",
@@ -100,7 +100,8 @@
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations.",
     "Compare two independently identified mixed Plan/requirement snapshots around the complete Appendix U.3 numeric corpus. Bind semantic hashes, exact numeric results, structured errors and the original Plan carrier.",
     "Follow analysis and Work identifiers through the original early checkpoint and actual resume. Reject malformed explicit input before allocating Work.",
-    "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations."
+    "Separate real corpus evidence by ABI from deterministic decisions and from stale, missing or failed current observations.",
+    "SR110-08.W Keep R-25 and R-27 equivalence for historical evidence, every slot and the release report."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0650",
@@ -2823,6 +2824,14 @@
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[throw]",
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[unbound]",
     "tests/test_requirement_reapproval_right.py::test_unavailable_or_malformed_provider_fails_closed_without_effects[wrong_type]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[conflict]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[duplicate]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[unqualified]",
     "tests/test_runtime_resource_policy.py::test_actual_srx_graph_evaluation_keeps_semantic_depth[1-False-constrained]",
     "tests/test_runtime_resource_policy.py::test_actual_srx_graph_evaluation_keeps_semantic_depth[1-False-standard]",
     "tests/test_runtime_resource_policy.py::test_actual_srx_graph_evaluation_keeps_semantic_depth[2-True-constrained]",

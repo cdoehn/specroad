@@ -3152,6 +3152,26 @@ Evidence eines anderen Produktstands ist `historical_other_state`, Evidence ohne
 
 Innerhalb eines maßgeblichen Laufs werden sämtliche Evidence-Ergebnisse derselben Pflichtprüfung aggregiert: mindestens ein aktuelles `failed` ergibt einen fehlgeschlagenen Lauf; aktuelle bestandene Ergebnisse ergeben nur dann einen bestandenen Lauf, wenn keine nicht abgelöste stale, unvollständige oder widersprüchliche Pflichtbeobachtung dieses Laufs übrig ist. Ein ausdrücklich als solcher neu ausgeführter Retest erhält eine neue Lauf-ID. Doppelte Importe desselben Ursprungs bleiben nach dem bestehenden Idempotenzvertrag derselbe Nachweis. Nicht als `passed` oder `failed` aufgelöste Pflichtergebnisse sind unvollständig und niemals erfolgreicher Default.
 
+**Speicherbegrenzte Nachweisauswahl und Freigabeberichte (SR-REQ-0125,
+SR-REQ-0136, SR-REQ-0446).** Vor jeder Eingrenzung der Kandidaten muss das
+gesamte Inventar einschließlich historischer und ungebundener Nachweise auf
+gültige Datensätze, eindeutige Artefaktidentität und konsistente Laufbindung
+geprüft werden. Nur notwendige Gleichheiten dürfen die Vorauswahl begrenzen.
+`test_id=null` stimmt ausschließlich mit `null` überein. Sämtliche erwarteten
+und beobachteten Läufe, die weiteren Bindungsprüfungen und der historische
+Vergleich nach 10.5.2.1 bleiben erhalten.
+
+Für `release readiness` darf der Arbeitsspeicher für gemeinsame Ausschlüsse
+nicht mit dem Produkt aus Inventargröße und Zahl der Pflichtprüfungen wachsen.
+Jede Prüfung behält ihre vollständige Liste in UTF-8-Reihenfolge der
+Nachweis-IDs einschließlich aller Gründe in ursprünglicher Reihenfolge.
+Nur die tatsächlich verwendeten IDs der jeweiligen Prüfung entfallen darin.
+Die kanonischen Bytes und SHA-256 jeder Berichtsstufe, alle Gateentscheidungen,
+Diagnosen und Exitcodes bleiben gleich. Das gilt auch bei gesperrter Freigabe.
+Intern geteilte Daten dürfen weder im Ausgabeformat sichtbar sein noch
+Änderungen zwischen zurückgegebenen Werten übertragen. Eine abgebrochene
+Ausgabe ist kein vollständiger Nachweis.
+
 #### 10.5.2.1 Gebundener Einzelvergleich für Relationsstatus (SR-REQ-0281, SR-REQ-0137)
 
 `relation status [<ID>] --explain` erweitert die Beobachtung um

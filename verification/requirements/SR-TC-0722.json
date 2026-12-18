@@ -104,7 +104,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "6358ec7dbf9726f64317727ead44a79515902b45dac6a85e3f76d8eef777ff01",
+  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
   "steps": [
     "Assess materialized language actions without altering original observations or coverage; separate execution, language confirmation, findings and exit code.",
     "Bind measured numeric inventory and every model/runtime fact; compare deterministic reports only for equal input and engine bindings.",

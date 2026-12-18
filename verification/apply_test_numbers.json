@@ -32800,6 +32800,14 @@
     "tests/test_validation_cache_parity.py::test_plan_edit_reuses_only_evidence_files_with_current_endpoints",
     "tests/test_input_snapshot.py::test_progress_queries_and_named_reads_do_not_walk_the_input_list",
     "tests/test_input_snapshot.py::test_quiet_units_match_every_report_and_only_sealing_confirms_completion",
-    "tests/test_plan_step_context.py::test_step_context_matches_reporting_capture_without_per_unit_projections"
+    "tests/test_plan_step_context.py::test_step_context_matches_reporting_capture_without_per_unit_projections",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
+    "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[unqualified]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[conflict]",
+    "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[duplicate]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
+    "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]"
   ]
 }
