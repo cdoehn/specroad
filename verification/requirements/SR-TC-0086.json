@@ -107,7 +107,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Run the shared pipeline and compare structure, dependency coverage, unavailability and actual gate outcomes.",
     "Supply actual configuration, bound offline registry and shipped software profiles; execute production language/SRX/formal-approval checks through model, project and target adapters without successful substitute gates.",

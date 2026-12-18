@@ -34,6 +34,7 @@ def test_registered_readers_observe_native_results_without_writes(tmp_path, name
     validate_result_document(command.protocol.result_schema, document['result'])
     value = document['result']
     if name == 'release.readiness':
+        assert value['format_version'] == command.protocol.result_schema == 'release-readiness-v2'
         assert len(value['gates']) == 8 and value['ready'] is False
         assert not value['approval_granted']
     elif name.startswith('baseline.'):

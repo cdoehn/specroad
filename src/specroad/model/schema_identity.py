@@ -24,6 +24,8 @@ def identity_metadata(schema_id):
     Knowing a family never registers a schema. Exact availability is exclusively
     determined by the trusted distribution provider index.
     """
+    if schema_id == 'release-readiness-v2':
+        return ('2.0.0', 'result', 'result_fields_only')
     if schema_id == 'artifact-impact-v1':
         return ('1.1.0', 'result', 'result_fields_only')
     if schema_id in RESULT_IDS:
@@ -54,5 +56,5 @@ RESULT_IDS += ('native-authoring-command-v1', 'plan-authoring-command-v1',)
 RESULT_IDS += ('plan-context-v1', 'plan-step-context-v1', 'plan-observation-command-v1',)
 
 RESULT_IDS += ('code-ref-check-v1', 'acceptance-read-v1', 'format-check-v1', 'native-lint-v1',
-    'verification-coverage-v1', 'release-readiness-v1', 'proposal-authoring-v1',
+    'verification-coverage-v1', 'release-readiness-v2', 'proposal-authoring-v1',
     'proposal-show-v1', 'raw-import-command-v1', 'raw-import-execution-v1')

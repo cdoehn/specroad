@@ -97,7 +97,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Evaluate the five specified historical/local/source cases under explicit strategies and observe classification, target candidate, retained identity and diagnostics.",
     "Reject malformed input and unsafe adoption while preserving legacy values, independent historical hashes and detached observations.",

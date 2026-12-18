@@ -102,7 +102,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Execute public argv and structured outbound bundle.create through source, module and PYZ paths.",
     "Independently compare complete inner project/receipt bytes, native reference binding and exact embedded 2.0.1 PYZ member with outer manifest/member sizes and hashes.",

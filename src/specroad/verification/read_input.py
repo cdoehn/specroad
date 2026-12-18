@@ -48,7 +48,11 @@ class VerificationReadInput:
     def work_input(self):
         """Inert bytes for the native Work input store, never stored results."""
         data = self.data
-        return canonical_json_bytes({'format_version': 'verification-read-work-input-v1',
+        # A saved compact observation must reproduce the same hash domain.
+        assessment = data['aggregation']['replacement_assessment']['assessment']
+        version = ('verification-read-work-input-v2' if 'exclusion_groups' in assessment
+                   else 'verification-read-work-input-v1')
+        return canonical_json_bytes({'format_version': version,
             'evaluation': data['evaluation'], 'evaluation_sha256': data['evaluation_sha256'],
             'evaluated_at': data['evaluated_at'],
             'configuration_id': data['scope_descriptor']['configuration_id'],
@@ -61,7 +65,7 @@ class VerificationReadInput:
 
 def prepare_verification_read_input(model, evaluation, *, configuration_id, inputs,
         input_roles, evaluated_at, waiver_reviews=None, waiver_verifier=None,
-        scope_descriptor=None, scope_bindings=None):
+        scope_descriptor=None, scope_bindings=None, _for_readiness=False):
     """Compute once over an owned snapshot, independent scope and explicit inputs.
 
     The canonical descriptor, all observations, model sources and evaluation time
@@ -77,7 +81,7 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
     result = aggregate_verification_results(model, evaluation,
         configuration_id=configuration_id, inputs=inputs, input_roles=input_roles,
         evaluated_at=evaluated_at, waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier,
-        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     aggregation = result.data
     required = aggregation['replacement_assessment']['assessment']['selection']['coverage']['required_set']
     from ..migration.model_inputs import records as model_records
@@ -156,7 +160,7 @@ def resume_verification_read_input(model, raw, *, expected_sha256, inputs, input
     data = parse_json_object(raw)
     if (set(data) != {'format_version', 'evaluation', 'evaluation_sha256', 'evaluated_at',
             'configuration_id', 'scope_descriptor', 'verification_input_sha256'} or
-            data['format_version'] != 'verification-read-work-input-v1' or
+            data['format_version'] not in ('verification-read-work-input-v1', 'verification-read-work-input-v2') or
             canonical_json_bytes(data) != raw):
         raise ModelError('verification_work_input_invalid')
     evaluation = (None if data['evaluation'] is None else
@@ -168,7 +172,8 @@ def resume_verification_read_input(model, raw, *, expected_sha256, inputs, input
     result = prepare_verification_read_input(model, evaluation,
         configuration_id=data['configuration_id'], inputs=inputs, input_roles=input_roles,
         evaluated_at=data['evaluated_at'], scope_descriptor=scope, scope_bindings=scope_bindings,
-        waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier)
+        waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier,
+        _for_readiness=data['format_version'] == 'verification-read-work-input-v2')
     if result.work_input != raw:
         raise VerificationReadBindingConflict('verification_work_observation_changed')
     return result

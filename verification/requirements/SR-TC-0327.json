@@ -96,7 +96,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Decode multiple mixed native envelopes, re-encode their exact semantic values, compare canonical LF records and retain original source bytes/hash separately.",
     "Reject missing/extra/wrong transport fields, wrong payload kinds, incomplete native records, invalid local consistency, operations, result hashes and plan self-hashes without repair.",

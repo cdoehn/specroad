@@ -256,12 +256,12 @@ def test_exception_result_requires_a_profile_rule_and_deadline():
     ctx = profiled_case('solo', profile_source('solo', expires_at='2026-10-25T00:00:00Z'))
     result = assess_release_readiness(ctx, gates=services(ctx), preview_profile='regulated')
     assert result.exit_code == 0
-    validate_result_document('release-readiness-v1', result.data)
+    validate_result_document('release-readiness-v2', result.data)
     for field in ('profile', 'rule', 'expires_at'):
         malformed = result.data
         del malformed['profile_decision']['reviews'][1][field]
         with pytest.raises(ModelError):
-            validate_result_document('release-readiness-v1', malformed)
+            validate_result_document('release-readiness-v2', malformed)
 
 
 def test_rules_changing_during_authentication_cannot_issue_a_mixed_decision(monkeypatch):

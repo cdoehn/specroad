@@ -272,6 +272,7 @@
         "tests/test_release_profile_preview_right.py::test_stricter_stored_policy_requires_fresh_activation_and_forbids_an_exception",
         "tests/test_release_readiness.py::test_complete_release_with_native_capability_task_done_and_evidence_is_ready",
         "tests/test_release_readiness.py::test_native_evidence_failures_block_verification_and_coverage",
+        "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate",
         "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates"
       ]
     },
@@ -1589,5 +1590,5 @@
       ]
     }
   ],
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272"
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a"
 }

@@ -2728,8 +2728,8 @@ specroad baseline compare SR-BASE-00000000000000000000000000 SR-BASE-00000000000
 Evaluate a particular release record with its bound verification context. Review failures, unknowns, waivers and stale evidence individually. The report informs the release decision and creates no Git tag.
 
 SpecRoad checks the entire evidence inventory before matching runs to a
-product state and check. Historical and unbound evidence remains visible
-in the exclusion list for each check. A missing test ID matches only
+product state and check. Each check identifies the historical and
+unbound evidence it excludes by group. A missing test ID matches only
 another null test ID. A later pass cannot hide an observed failure.
 For long histories, redirect JSON to a file with enough free space. A
 blocked release can produce a full report with exit code 3. Check the
@@ -2747,7 +2747,7 @@ specroad release readiness SR-REL-00000000000000000000000000
 | --- | --- |
 | `id` (required) | Identity of the item to inspect in the selected scope. |
 
-**Inputs and effects.** Requires readable project data. Inputs: independent scope, original product bytes, explicit role bindings. Reads the selected inputs. Structured command ID `release.readiness`, result schema `release-readiness-v1`.
+**Inputs and effects.** Requires readable project data. Inputs: independent scope, original product bytes, explicit role bindings. Reads the selected inputs. Structured command ID `release.readiness`, result schema `release-readiness-v2`.
 
 **Output formats** · `pretty`, `json`. Default `pretty`.
 
@@ -2755,6 +2755,47 @@ specroad release readiness SR-REL-00000000000000000000000000
 
 - Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--preview-profile`](#opt-preview-profile)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
+
+**Read the compact report in SpecRoad 1.1.0**
+
+Check `result.format_version` for `release-readiness-v2`. This is the
+only readiness result format. The outer CLI envelope has its own version.
+Use `specroad schema show release-readiness-v2 --format json` to inspect
+the fields. Update readers that previously required v1 and keep the original
+bytes of older reports. Hashes now bind the compact representation, including
+the group references. A file checksum still covers the actual file bytes.
+
+In `result.gates` find `gate_id == "coverage"`. Look in `evidence_bindings`
+for the `observation` with `format_version == "verification-coverage-v1"`.
+If scope resolution failed, the observation may be absent. Read the gate
+findings before interpreting the result. A missing observation cannot prove
+coverage. The standalone coverage command retains its own output contract.
+
+The observation's `aggregation.replacement_assessment.assessment` uses
+`verification-run-assessment-v2`. Its `exclusion_groups` holds two sorted
+lists, `historical_other_state` for another product or state and `unbound`
+for evidence without run context. Each check refers to the nonempty groups
+in that order. Its `excluded_evidence` contains only the remaining, check-specific
+rows. Each row keeps the evidence ID, both hashes, disposition, all reasons
+and any missing subject IDs. Do not count a shared row as a new run.
+
+For a single check, merge the referenced lists with its individual rows.
+This example consumes a validated observation and returns an iterator in
+the original evidence order. It never expands the lists for other checks.
+
+```python
+from heapq import merge
+
+def exclusions(observation, check_index):
+    assessment = observation["aggregation"]["replacement_assessment"]["assessment"]
+    check = assessment["checks"][check_index]
+    groups = assessment["exclusion_groups"]
+    return merge(
+        check["excluded_evidence"],
+        *(groups[name] for name in check["exclusion_group_ids"]),
+        key=lambda row: row["evidence_id"].encode("utf-8"),
+    )
+```
 
 <a id="release-review-profiles" name="release-review-profiles"></a>
 ##### Compare release review profiles
@@ -5144,6 +5185,11 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 Check `specroad version --format json` and keep the previous distribution
 until you have verified the new one. Use the same installation method and
 account. An upgrade of the program does not rewrite a project.
+
+**Update readiness readers before switching.** SpecRoad 1.1.0 emits only
+the [compact v2 release report](#cmd-release-readiness). Resolve the shared
+exclusions for each check and verify hashes against the compact data.
+Keep earlier reports with their original hashes.
 
 | Current installation | Upgrade when the 1.1.0 assets are available |
 | --- | --- |

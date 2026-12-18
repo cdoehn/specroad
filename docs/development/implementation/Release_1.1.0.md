@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 21
+bestaetigte_positionen: 22
 geplante_positionen: 24
-naechste_position: SR110-08.W
+naechste_position: SR110-08.R
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -733,7 +733,14 @@ Die Prüftiefe, der vollständige Verlauf und die eigenständigen übrigen
 Befehle bleiben erhalten. Die Speichergrenzen gelten auf dem gesamten Weg
 von der Auswahl über Zwischenberichte bis zur Ausgabe.
 
-- [ ] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
+**Abnahme 08.W.** [Entwicklungslauf 35](https://github.com/cdoehn/specroad/actions/runs/50300462030)
+bestätigte am 18. Dezember 2026 den korrigierten Stand
+`1c1f7a961bc55f1a4dd6c6a59e08d1f8c17f74bd`. In 20 Paketen bestanden
+11.212 Tests, darunter 4.066 Pflichtfälle und alle acht Fälle zur
+Inventarprüfung und Vorauswahl. Der Speichervergleich für den vollständigen
+Freigabepfad bleibt offen.
+
+- [x] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
   passende Produkte, Zustände und Slots im Auswahlindex halten. Erwartete
   und beobachtete Läufe, ungebundene Einträge, fehlerhafte Altdaten,
   Nullwerte, Dubletten und Konflikte prüfen. Die bisherige Auswahl mit

@@ -2894,6 +2894,9 @@
       "contract": "Evidence for product state A stays historical when evaluating B; only B current complete runs can pass.",
       "test_files": [],
       "test_ids": [
+        "tests/test_run_exclusion_groups.py::test_grouped_input_replays_replacements_and_binds_the_compact_observation",
+        "tests/test_run_exclusion_groups.py::test_interleaved_groups_preserve_missing_slots_freshness_and_multiple_reasons",
+        "tests/test_run_exclusion_groups.py::test_one_history_inventory_serves_all_slots_without_per_slot_copies",
         "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[False]",
         "tests/test_run_inventory.py::test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs[True]",
         "tests/test_run_inventory.py::test_unselectable_inventory_still_rejects_bad_history_before_lookup[conflict]",
@@ -3251,6 +3254,12 @@
       "contract": "Every mandatory slot and all contradictory run observations participate; failure is independent of import order.",
       "test_files": [],
       "test_ids": [
+        "tests/test_run_exclusion_groups.py::test_grouped_input_replays_replacements_and_binds_the_compact_observation",
+        "tests/test_run_exclusion_groups.py::test_interleaved_groups_preserve_missing_slots_freshness_and_multiple_reasons",
+        "tests/test_run_exclusion_groups.py::test_one_history_inventory_serves_all_slots_without_per_slot_copies",
+        "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[blocked]",
+        "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[missing]",
+        "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[ready]",
         "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
         "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
         "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",
@@ -22679,5 +22688,5 @@
     }
   ],
   "format_version": 1,
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272"
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a"
 }

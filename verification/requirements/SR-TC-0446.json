@@ -113,7 +113,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Retain W manifest/hash and isolated runtime checks. Check exact role/byte binding, reject Evidence/output/descriptor/selection inputs without filtering, preserve missing binding observations as incomplete/SRV176, verify ownership and isolated Core/PYZ.",
     "Derive required keys independently from every applicable subject in an owned whole-project model, native verified_by targets and all slots. Compare descriptor coverage without changing the scope; retain missing or unresolved obligations and reject foreign keys. Bind explicit selected configuration and preserve input files without executing tests or Evidence.",
@@ -124,7 +124,8 @@
     "12.n.R: Require an admissible old-run observation even when its full Evidence-set hash matches; propagate broken intermediate/terminal bindings to ancestors. Report every reachable terminal with presence, completeness, all reasons and unmodified result/hash bindings. Exercise nonhuman authority, long cycles/chains, immutable old-set changes, excluded/foreign observations, mixed terminals, diamond graphs, independent decisions and actual byte preservation in isolated Core/PYZ.",
     "12.o.W: Aggregate subject results with section 10.5 priorities over native input binding, required keys, all active run observations and effective replacements. Check failure over running and other missing runs, invalid replacement over failure, exclusion and exact valid waiver precedence, expired/changed/unconfirmed/legacy waivers, stale and incomplete evidence, foreign observations, per-subject isolation, immutable source/report bytes and isolated Core/PYZ parity.",
     "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ.",
-    "SR110-08.W Constrain candidates by state, both endpoints and slot only after validating all records. Preserve observed failures and missing runs through aggregation."
+    "SR110-08.W Constrain candidates by state, both endpoints and slot only after validating all records. Preserve observed failures and missing runs through aggregation.",
+    "SR110-08.R Keep complete dispositions and every missing run. Bind shared groups once per release assessment through aggregation and coverage."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0446",
@@ -136,6 +137,12 @@
     "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
+    "tests/test_run_exclusion_groups.py::test_grouped_input_replays_replacements_and_binds_the_compact_observation",
+    "tests/test_run_exclusion_groups.py::test_interleaved_groups_preserve_missing_slots_freshness_and_multiple_reasons",
+    "tests/test_run_exclusion_groups.py::test_one_history_inventory_serves_all_slots_without_per_slot_copies",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[blocked]",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[missing]",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[ready]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]",

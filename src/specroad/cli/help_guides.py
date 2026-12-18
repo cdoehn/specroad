@@ -4,8 +4,9 @@ NOTES = {
     "release.readiness": (
         "Run against a release ID. Use a stored verification evaluation and --evaluation-inputs FILE "
         "for original bytes. A conflicting --evaluation is rejected (6). Missing proof blocks readiness (3).",
-        "The full evidence history is checked. Each check lists its exclusions, so JSON can be large "
-        "even for a blocked release. Redirect it to a file with enough free space.",
+        "The full evidence history is checked. In release-readiness-v2 the coverage assessment stores "
+        "historical_other_state and unbound rows once in exclusion_groups. Look up exclusion_group_ids "
+        "and merge those rows with excluded_evidence by UTF-8 evidence_id. Exit 3 can include a full report.",
         "Preview one profile per call. solo requires a human self-review, ai-assisted an assigned AI "
         "review and regulated an independent human. All eight native gates still apply.",
         "Read profile_preview.active and candidate in JSON. Only an authorized change to readiness_policy "

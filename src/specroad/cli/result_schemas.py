@@ -98,6 +98,43 @@ def _source_map_report():
     return report
 
 
+def _readiness_gates(sha, text):
+    """The coverage observation owns both groups. Other gates use distinct observations."""
+    shared = {'historical_other_state': 'evaluated_subject_mismatch', 'unbound': 'run_context_missing'}
+
+    def rows(disposition):
+        reasons = {'const': [shared[disposition]]} if disposition in shared else _array(text)
+        return _array(_object({'evidence_id': text, 'source_sha256': sha, 'artifact_sha256': sha,
+            'disposition': {'const': disposition}, 'reasons': reasons,
+            'missing_subject_ids': _array(text) if disposition == 'unselected' else {'const': []}}))
+
+    def references(active):
+        # Match emptiness and the exact ordered references without revalidating row bodies.
+        groups = {name: {'not': {'const': []}} if name in active else {'const': []} for name in shared}
+        check = _object({'exclusion_group_ids': {'const': active}}, extra=True)
+        return _object({'exclusion_groups': _object(groups), 'checks': _array(check)}, extra=True)
+
+    names = list(shared)
+    check = _object({'exclusion_group_ids': _array(text),
+                     'excluded_evidence': rows('unselected')}, extra=True)
+    assessment = _object({'format_version': {'const': 'verification-run-assessment-v2'},
+        'exclusion_groups': _object({key: rows(key) for key in shared}), 'checks': _array(check)}, extra=True)
+    assessment['anyOf'] = [references(active) for active in ([], names[:1], names[1:], names)]
+    replacements = _object({'assessment': assessment, 'assessment_sha256': sha}, extra=True)
+    aggregation = _object({'replacement_assessment': replacements,
+                           'replacement_assessment_sha256': sha}, extra=True)
+    observation = _object({'format_version': {'const': 'verification-coverage-v1'},
+                           'aggregation': aggregation}, extra=True)
+    # Scope errors can leave coverage without an observation. Required-check
+    # and planning bindings have different shapes in the same gate.
+    binding = _object({'observation': observation, 'sha256': sha}, required=(), extra=True)
+    binding['dependentRequired'] = {'observation': ['sha256']}
+    coverage = _object({'gate_id': {'const': 'coverage'}, 'evidence_bindings': _array(binding)}, extra=True)
+    other = _object({'gate_id': {'not': {'const': 'coverage'}},
+                     'evidence_bindings': _array({'type': 'object'})}, extra=True)
+    return _array({'anyOf': [coverage, other]})
+
+
 def _fields(schema_id):
     text = {"type": "string"}; nonempty = {"type": "string", "minLength": 1}
     obj = {"type": "object"}; boolean = {"type": "boolean"}
@@ -116,9 +153,11 @@ def _fields(schema_id):
     if schema_id in ('proposal-authoring-v1', 'proposal-show-v1'):
         return _object({'format_version': {'const': schema_id}, 'proposal': obj,
             'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
-    if schema_id == 'release-readiness-v1':
+    if schema_id == 'release-readiness-v2':
         from ..model._release_profiles import PROFILE_NAMES
         result = _object({'format_version': {'const': schema_id}, 'input_sha256': sha,
+            'ready': boolean, 'status': {'enum': ['ready', 'blocked', 'incomplete']},
+            'gates': _readiness_gates(sha, nonempty),
             'approval_granted': {'const': False}, 'write_authorized': {'const': False}}, extra=True)
         role = {'enum': ['self_review', 'ai_review', 'independent_review']}
         profile_name = {'enum': list(PROFILE_NAMES)}

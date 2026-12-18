@@ -125,7 +125,7 @@ def test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_
     with no_write_attempts():
         result = assess_release_readiness(ctx, gates=native, preview_profile='regulated')
     data = result.data
-    validate_result_document('release-readiness-v1', data)
+    validate_result_document('release-readiness-v2', data)
     assert result.exit_code == 0 and data['ready'] and not data['approval_granted']
     assert checked == [(data['input_sha256'], role) for role in ('activation', 'ai_review')]
     assert canonical_json_sha256(data['binding']) == data['input_sha256']
@@ -159,7 +159,7 @@ def test_an_authorized_exception_leaves_the_self_review_open():
     ctx = profiled_case('solo', profile_source('solo', expires_at='2026-10-23T00:00:00Z'))
     result = assess_release_readiness(ctx, gates=services(ctx))
     data = result.data
-    validate_result_document('release-readiness-v1', data)
+    validate_result_document('release-readiness-v2', data)
     decision = data['profile_decision']
     assert result.exit_code == 0 and decision['eligible']
     assert decision['exception_ids'] == ['exception:2.3.0']

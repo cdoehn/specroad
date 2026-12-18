@@ -104,7 +104,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ad992ad7254dc7362ad228be14f70e5348fdca005be272dc359b82b6162e3272",
+  "specification_sha256": "6c332d331e9e9a4f35669abae769883248f8828c95ac2c71c3f864a9a667df3a",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -113,7 +113,8 @@
     "SR110-07.W Keep all eight gates, isolate the hypothetical review and verify activation, review roles, target identity, authorization and exception scope.",
     "SR110-07.R Reject stale, disputed and unauthorized profile claims. Check build, rule, version and deadline changes, live admission and Work invalidation.",
     "SR110-07.C Compare all activation, review and exception reasons for one inventory. Preserve the active gate and exit status when only the preview is eligible.",
-    "SR110-08.W Compare all gates, intermediate and final report hashes, complete JSON and exit codes against the snapshot reference for ready and blocked releases."
+    "SR110-08.W Compare all gates, intermediate and final report hashes, complete JSON and exit codes against the snapshot reference for ready and blocked releases.",
+    "SR110-08.R Verify all gates, report schema, binding hashes and exit codes with and without shared exclusions."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
@@ -345,6 +346,9 @@
     "tests/test_release_readiness_right.py::test_verification_plan_status_does_not_disappear_behind_passing_evidence[running]",
     "tests/test_release_readiness_right.py::test_warning_level_minimum_relation_still_blocks_release[info]",
     "tests/test_release_readiness_right.py::test_warning_level_minimum_relation_still_blocks_release[warning]",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[blocked]",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[missing]",
+    "tests/test_run_exclusion_groups.py::test_release_v2_binds_compact_coverage_and_preserves_every_gate[ready]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[failed]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[missing]",
     "tests/test_run_inventory.py::test_readiness_matches_snapshot_selection_through_all_eight_gates[ready]"

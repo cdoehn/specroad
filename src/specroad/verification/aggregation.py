@@ -45,7 +45,7 @@ class VerificationResultAggregation:
 
 def aggregate_verification_results(model, evaluation, *, configuration_id, inputs,
         input_roles, evaluated_at, scope_descriptor=None, scope_bindings=None,
-        waiver_reviews=None, waiver_verifier=None):
+        waiver_reviews=None, waiver_verifier=None, _for_readiness=False):
     """Apply section 10.5 priorities after the native input and selection gates.
 
     Inputs and their logical roles are explicit, independent caller declarations.
@@ -68,7 +68,7 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
         raise ModelError('typed_waiver_verifier_required')
     binding = assess_evaluation_binding(evaluation, inputs=inputs, input_roles=input_roles)
     replacements = assess_run_replacements(model, evaluation, configuration_id=configuration_id,
-        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     bound, replaced = binding.data, replacements.data
     assessed = replaced['assessment']
     coverage = assessed['selection']['coverage']

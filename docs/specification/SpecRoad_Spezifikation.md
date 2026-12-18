@@ -3161,16 +3161,44 @@ geprüft werden. Nur notwendige Gleichheiten dürfen die Vorauswahl begrenzen.
 und beobachteten Läufe, die weiteren Bindungsprüfungen und der historische
 Vergleich nach 10.5.2.1 bleiben erhalten.
 
-Für `release readiness` darf der Arbeitsspeicher für gemeinsame Ausschlüsse
-nicht mit dem Produkt aus Inventargröße und Zahl der Pflichtprüfungen wachsen.
-Jede Prüfung behält ihre vollständige Liste in UTF-8-Reihenfolge der
-Nachweis-IDs einschließlich aller Gründe in ursprünglicher Reihenfolge.
-Nur die tatsächlich verwendeten IDs der jeweiligen Prüfung entfallen darin.
-Die kanonischen Bytes und SHA-256 jeder Berichtsstufe, alle Gateentscheidungen,
-Diagnosen und Exitcodes bleiben gleich. Das gilt auch bei gesperrter Freigabe.
-Intern geteilte Daten dürfen weder im Ausgabeformat sichtbar sein noch
-Änderungen zwischen zurückgegebenen Werten übertragen. Eine abgebrochene
-Ausgabe ist kein vollständiger Nachweis.
+Für `release readiness` gilt ab 1.1.0 ausschließlich `release-readiness-v2`.
+Das Ausgabeformat ändert sich, weil die Wiederholung der vollständigen
+Historie je Pflichtprüfung auch beim Leser die Speichergrenze überschreiten
+kann. Das betrifft weder den eigenständigen Coverage-Befehl noch die
+Policy-Version, das Projektformat oder die äußere CLI-Hülle.
+
+Bei aufgelöstem Scope enthält das Coverage-Gate unter `evidence_bindings`
+die `observation` vom Typ `verification-coverage-v1`. Darin hat
+`aggregation.replacement_assessment.assessment` die Kennung
+`verification-run-assessment-v2`. Fehlt bei einem Scopefehler diese
+Beobachtung, bleibt die Freigabe gesperrt. Die Bewertung enthält stets
+beide Felder von `exclusion_groups` als Listen, auch wenn sie leer sind.
+
+- `historical_other_state` enthält alle Einträge mit abweichendem Produkt
+  oder Produktstand. `unbound` enthält alle Einträge ohne Laufkontext.
+  Nur prüfungsunabhängige Ausschlüsse dürfen gruppiert werden. Jede ID
+  steht höchstens einmal in diesen beiden Gruppen zusammen. Gleiche
+  Hashwerte allein begründen keine Zusammenlegung.
+- `checks[].exclusion_group_ids` nennt genau die nichtleeren Gruppen in
+  obiger Reihenfolge, jede einmal. `excluded_evidence` enthält nur die
+  übrigen, individuell ausgeschlossenen Nachweise mit `unselected`.
+  Verwendete IDs dürfen für dieselbe Prüfung in keiner dieser Listen stehen.
+  Die vollständigen Zeilen behalten `evidence_id`, `source_sha256`,
+  `artifact_sha256`, `disposition`, `reasons` in ursprünglicher Reihenfolge
+  und `missing_subject_ids`.
+- Die Listen sind einzeln nach UTF-8-Bytes der Nachweis-ID sortiert.
+  Ihre sortierte Vereinigung ergibt pro Prüfung exakt das Inventar
+  abzüglich ihrer tatsächlich verwendeten IDs. Eine ungültige, fehlende
+  oder doppelte Zuordnung darf keine positive Bewertung begründen.
+
+Gemeinsame Ausschlüsse dürfen weder während der Bewertung noch bei der
+Ausgabe mit der Zahl der Prüfungen vervielfacht werden. Die SHA-256 jeder
+Berichtsstufe bindet die jeweiligen kanonischen Bytes einschließlich
+Gruppen und Verweisen. Folgehashes sind daraus neu zu bilden. Historische
+Originale bleiben unverändert. Die separaten API-Ergebnisse dürfen keine
+veränderlichen Daten teilen. Gateentscheidungen, Reihenfolgen, Diagnosen
+und Exitcodes bleiben erhalten. Auch bei einer Sperre sind alle anwendbaren
+Prüfungen abzuschließen. Eine abgebrochene Ausgabe ist kein Nachweis.
 
 #### 10.5.2.1 Gebundener Einzelvergleich für Relationsstatus (SR-REQ-0281, SR-REQ-0137)
 
@@ -3385,7 +3413,7 @@ Ein vorbereiteter Workflowupdate enthält nur Status und gegebenenfalls Waiver,
 bindet erwartete Revision/Vollhash und geht durch den vorhandenen gemeinsamen
 Writer. Vorbereitung ist weder Schreibautorisierung noch vollständige Validation.
 
-#### 10.5.6 Release-Readiness-Vertrag v1
+#### 10.5.6 Release-Readiness-Vertrag und Ergebnisformat v2
 
 Dieser Vertrag konkretisiert SR-REQ-0125/0126/0127/0141/0450/0516. Eine
 Readinessentscheidung MUSS alle folgenden Pflichtgates auf derselben gebundenen
@@ -3508,7 +3536,7 @@ externen Pflichtabhängigkeiten, effektive Konfiguration, `policy_sha256`,
 `evaluation_sha256` beziehungsweise `null` und `evaluated_at`. Native
 Provider-/Reviewbeobachtungen müssen zu genau dieser Eingabe passen; ein
 ungebundenes `passed` oder ein boolesches Freigabeflag ist kein Nachweis.
-Die Schemakennung der Ergebnisprojektion ist `release-readiness-v1`. Sie nennt
+Die Schemakennung der Ergebnisprojektion ist `release-readiness-v2`. Sie nennt
 `ready` als Boolean, `status` als `ready|blocked|incomplete`, `provisional` als
 Boolean, die Eingabebindung und alle acht Gates in obiger Reihenfolge. Jeder
 Gateeintrag enthält `gate_id`, `status` aus
@@ -3604,7 +3632,7 @@ zuweisbar. Ein fehlender oder ungültiger Beleg wirkt niemals erlaubend.
 `release readiness ID --preview-profile PROFIL` vergleicht diese Regeln
 schreibfrei mit identischem Scope, Prüfzeitpunkt und Nachweisbestand. Der
 optionale Schalter ist einmal zulässig. Unbekannte Namen sind Bedienfehler.
-`profile_preview` im Ergebnis `release-readiness-v1` enthält `active`,
+`profile_preview` im Ergebnis `release-readiness-v2` enthält `active`,
 `candidate`, die Eingabebindung und `activated=false`. Eine Vorschau
 bestätigt keine hypothetischen künftigen Bytes. Für die Policy 1.2.0
 ist die aktive Auswertung auch ohne Vorschau als `profile_decision`

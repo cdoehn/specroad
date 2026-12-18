@@ -15,7 +15,8 @@ from ._required_keys import KEY_FIELDS, required_subjects
 from ._run_candidates import check_exclusions, run_state_issue
 
 
-def selected_run_dispositions(selection_bytes, document_inputs, configuration_id):
+def selected_run_dispositions(selection_bytes, document_inputs, configuration_id, *,
+                              group_exclusions=False):
     """Derive detached classifications without mutating the caller's snapshot."""
     selected = parse_json_object(selection_bytes)
     eligible = selected['run_selection_evaluated']
@@ -32,6 +33,9 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
         configuration = resolve_configuration(
             [SourceRelations(content, path=path) for path, content in document_inputs], configuration_id)
     dispositions, bindings = {}, {}
+    # Only these two dispositions are independent of every check key.
+    # Retain separate rows even if two artifacts have matching hashes.
+    groups = {'historical_other_state': [], 'unbound': []}
     for evidence_id, binding in inventory.items():
         value = records[evidence_id]
         run = value['run_context']
@@ -46,10 +50,17 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
         else:
             category = 'unselected' if eligible else 'not_evaluated'
             bindings[evidence_id] = {s['artifact_id']: s for s in value['subjects']}
+        if group_exclusions and category in groups:
+            groups[category].append({**binding, 'disposition': category,
+                'reasons': reasons, 'missing_subject_ids': []})
         dispositions[evidence_id] = {**binding, 'disposition': category, 'reasons': reasons,
             'run_context': run, 'unbound_reason': value.get('unbound_reason'),
             'result': value['result'], 'candidate_checks': []}
 
+    # Both maps preserve the inventory's UTF-8 order. A grouped report
+    # visits only the records for this product state inside the check loop.
+    individual = bindings if group_exclusions else inventory
+    group_ids = [name for name, rows in groups.items() if rows]
     checks, missing_runs, unresolved = [], [], False
     context_cache = {}
     for check in selected['checks']:
@@ -98,9 +109,10 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
                 'stale_evidence_ids': [o['evidence_id'] for o in observations if o['freshness'] == 'stale'],
                 'unresolved_evidence_ids': [o['evidence_id'] for o in observations if o['unsupported_subject_ids']]})
         excluded = []
-        for evidence_id, binding in inventory.items():
+        for evidence_id in individual:
             if evidence_id in used:
                 continue
+            binding = inventory[evidence_id]
             disposition = dispositions[evidence_id]
             value = records[evidence_id]
             reasons = list(disposition['reasons'])
@@ -114,6 +126,9 @@ def selected_run_dispositions(selection_bytes, document_inputs, configuration_id
             excluded.append({**binding, 'disposition': (disposition['disposition']
                 if disposition['disposition'] in ('historical_other_state', 'unbound') else 'unselected'),
                 'reasons': reasons, 'missing_subject_ids': missing_subjects})
-        checks.append({**check, 'runs': runs, 'excluded_evidence': excluded})
+        row = {**check, 'runs': runs, 'excluded_evidence': excluded}
+        if group_exclusions:
+            row['exclusion_group_ids'] = list(group_ids)
+        checks.append(row)
 
-    return checks, list(dispositions.values()), missing_runs, unresolved
+    return checks, list(dispositions.values()), missing_runs, unresolved, groups

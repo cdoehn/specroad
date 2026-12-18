@@ -62,7 +62,7 @@ class ReleaseReadinessContext:
             verification = prepare_verification_read_input(model, evaluation,
                 configuration_id=configuration_id, inputs=inputs, input_roles=input_roles,
                 evaluated_at=evaluated_at, scope_descriptor=descriptor, scope_bindings=scope_bindings,
-                waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier)
+                waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier, _for_readiness=True)
         binding = {'release_id': release_id, 'model_sources_sha256': model._sources_sha256,
             'model_resources_sha256': model.resources_sha256,
             'scope_descriptor': descriptor.data, 'release_scope': scope,

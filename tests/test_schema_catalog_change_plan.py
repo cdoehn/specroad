@@ -55,7 +55,7 @@ class SchemaCatalogChangePlanTests(unittest.TestCase):
         schemas += [request_schema(command) for command in builtin_registry().commands]
         schemas += [result_json_schema(name) for name in (
             'acceptance-read-v1', 'code-ref-check-v1', 'format-check-v1', 'native-lint-v1',
-            'verification-coverage-v1', 'release-readiness-v1', 'proposal-authoring-v1',
+            'verification-coverage-v1', 'release-readiness-v2', 'proposal-authoring-v1',
             'proposal-show-v1', 'raw-import-command-v1', 'raw-import-execution-v1',
             'native-authoring-command-v1', 'plan-authoring-command-v1', 'plan-context-v1', 'plan-step-context-v1', 'plan-observation-command-v1',
             'json-envelope-v2', 'help-v1', 'version-info-v1', 'command-description-v1',

@@ -150,7 +150,7 @@ def commands():
                   if release else (OptionSpec('--release', takes_value=True), *global_options('--fail-on', '--strict'))),
                 OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
                 OptionSpec('--quiet'), OptionSpec('--no-color')),
-            protocol=CommandProtocol('release-readiness-v1' if release else 'verification-coverage-v1',
+            protocol=CommandProtocol('release-readiness-v2' if release else 'verification-coverage-v1',
                 {'command_id': name, **({'arguments': {'id': 'SR-REL-' + '0' * 26}} if release else {})},
                 handler_exit_codes=tuple(range(8)), diagnostic_codes=('CORE_USAGE', 'CORE_POLICY',
                     'CORE_MODEL', 'CORE_ENVIRONMENT', 'CORE_CONFLICT', 'CORE_SECURITY', 'SRV175', 'SRV176'),

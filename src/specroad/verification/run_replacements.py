@@ -36,7 +36,7 @@ class VerificationReplacementAssessment:
 
 
 def assess_run_replacements(model, evaluation, *, configuration_id,
-                            scope_descriptor=None, scope_bindings=None):
+                            scope_descriptor=None, scope_bindings=None, _for_readiness=False):
     """Apply only fully bound decisions to independently selected run candidates.
 
 Human identity is an explicit caller declaration, not authentication. Input
@@ -48,7 +48,7 @@ No files, clocks, product code or external commands are accessed.
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
     assessment = assess_verification_runs(model, evaluation, configuration_id=configuration_id,
-        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     assessed = assessment.data
     eligible = assessed['run_selection_evaluated']
