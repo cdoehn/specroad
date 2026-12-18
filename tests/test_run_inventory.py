@@ -21,16 +21,16 @@ def test_slot_index_preserves_all_dispositions_and_only_visits_possible_runs(dir
     records, evaluation, cfg, key = case(direct=direct)
     current = observation(records, evaluation, key, run='ci:expected')
     later = observation(records, evaluation, key, token='2', run='ci:other', result='passed')
-    unknown = observation(records, evaluation, key, token='3')
+    unknown = observation(records, evaluation, key, token='0')
     unknown.update(run_context=None, unbound_reason='No run supplied')
     items = [current, later, unknown]
     for token, (field, value) in enumerate((
             ('subject_id', 'other-product'), ('subject_state_sha256', 'e' * 64),
-            ('check_id', 'other'), ('test_id', None if direct else ref('TEST'))), 4):
+            ('check_id', 'other'), ('test_id', None if direct else ref('TEST'))), 3):
         item = observation(records, evaluation, key, token=str(token), run=f'ci:run{token}')
         item['run_context'][field] = value
         items.append(item)
-    wrong = observation(records, evaluation, key, token='8', run='ci:configuration')
+    wrong = observation(records, evaluation, key, token='7', run='ci:configuration')
     wrong['configuration_hash'] = 'f' * 64
     supplied = model(records + [wrong, *reversed(items)])
     before = supplied.source_files

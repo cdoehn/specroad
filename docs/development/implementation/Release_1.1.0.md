@@ -726,21 +726,30 @@ jeder Pflichtprüfung und beim Aufbau verschachtelter Berichte. §10.5.2 gilt
 auch für gesperrte Freigaben. Der Referenzpfad gehört ausschließlich in die
 Tests. Gleiche Modellbytes, Evaluation, Zeit, Dienste und IDs verwenden.
 
+**Formatentscheidung vom 18. Dezember.** Für 1.1.0 wird ausschließlich der
+Freigabebericht auf `release-readiness-v2` umgestellt. Die Erlaubnis zur
+Formatänderung betrifft die gemeinsame Darstellung und ihre Folgehashes.
+Die Prüftiefe, der vollständige Verlauf und die eigenständigen übrigen
+Befehle bleiben erhalten. Die Speichergrenzen gelten auf dem gesamten Weg
+von der Auswahl über Zwischenberichte bis zur Ausgabe.
+
 - [ ] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
   passende Produkte, Zustände und Slots im Auswahlindex halten. Erwartete
   und beobachtete Läufe, ungebundene Einträge, fehlerhafte Altdaten,
   Nullwerte, Dubletten und Konflikte prüfen. Die bisherige Auswahl mit
   vollständigen Ergebnisbytes und Exitcodes vergleichen.
 - [ ] **SR110-08.R** · Historische und ungebundene Ausschlüsse einmal
-  unveränderlich vorbereiten. Aktuelle Einträge in Inventarreihenfolge
-  einfügen. Mehrfachgründe, fehlende Bindungen, Konfigurationswechsel,
+  in `exclusion_groups` ablegen. Jede Prüfung bindet ihre Gruppen über
+  `exclusion_group_ids` und behält individuelle Ausschlüsse. Gemischte
+  Inventarreihenfolge, Mehrfachgründe, fehlende Bindungen, Konfigurationswechsel,
   Ersetzungen, veraltete Kontexte, Mutationsschutz und unvollständige
-  Bewertungen bis zur Aggregation und Coverage abgleichen.
-- [ ] **SR110-08.C** · Gemeinsame kanonische Blöcke für Prüfsummen und
-  Ausgabe bis zur CLI verwenden. Große Teilberichte ohne erneuten Aufbau
-  weiterreichen. Die API liefert weiter unabhängige Werte. Sortier-,
-  Unicode-, Zahlen-, Schreib- und Platzfehler sowie Aufräumen und die
-  bisherigen Zusagen zur atomaren Ausgabe absichern.
+  Bewertungen bis zur Aggregation und Coverage abgleichen. Nur v2 ausgeben.
+  Schema, Spezifikation, Hilfe, README und Beispiele für Leser umstellen.
+- [ ] **SR110-08.C** · Die kanonischen Bytes in begrenzten Blöcken
+  verarbeiten und für Prüfsummen wiederverwenden. Zwischenberichte ohne
+  unnötige Kopien oder erneutes Parsen bis zur CLI weiterreichen. Die API
+  liefert weiter unabhängige Werte. Sortier-, Unicode-, Zahlen-, Schreib-
+  und Platzfehler sowie Aufräumen und atomare Ausgabe absichern.
 
 **Anschlüsse.** `verification/run_selection.py`, `_run_candidates.py`,
 `_run_dispositions.py`, `run_assessment.py`, `run_replacements.py`,
@@ -750,21 +759,27 @@ Tests. Gleiche Modellbytes, Evaluation, Zeit, Dienste und IDs verwenden.
 `test_run_inventory.py` ergänzt die bestehenden Auswahl-, Ablösungs-,
 Aggregations-, Coverage-, Profil- und Readiness-Regressionen.
 
-**Freigabegrenze.** Für kleine vollständige Fälle alle Zwischenhashes,
-kanonischen Bytes, Diagnosen, Reihenfolgen und Rückgabecodes abgleichen.
+**Freigabegrenze.** Kleine vollständige Fälle bei gleichen Eingaben
+auswerten. Aus den Gruppen je Prüfung exakt die früheren Ausschlusszeilen
+rekonstruieren und kanonisch vergleichen. Jede Stufe mit den tatsächlichen
+kompakten Bytes und SHA-256 unabhängig prüfen. Alle acht Entscheidungen,
+Reihenfolgen, Diagnosen und Exitcodes müssen übereinstimmen. Bei 08.C
+bleiben die vollständigen v2-Bytes und ihre Bindungen unverändert.
+
 Am endgültigen Build getrennt von der CI mit mindestens 29.914 historischen
-und 148 aktuellen Nachweisen bis zu 652 Zuordnungen messen. Die negative
-Kontrolle muss über den echten CLI-Aufrufer mit den gebundenen Codewurzeln
-unter 21 GiB RAM und 256 MiB Swap einen vollständigen unabhängig geprüften
-Sperrbericht liefern. Eingaben, Build, Dauer, RSS, temporären Plattenbedarf,
-Ausgabemenge und Hashwerte festhalten. Keine Produktfreigabe aus künstlichen
-Belegen ableiten.
+und 148 aktuellen Nachweisen die Zahl der Zuordnungen bis 652 steigern.
+Die negative Kontrolle muss über den echten CLI-Aufrufer mit den gebundenen
+Codewurzeln unter 21 GiB RAM und 256 MiB Swap einen vollständigen unabhängig
+geprüften Sperrbericht mit Exitcode 3 liefern. Eingaben, Build, Dauer,
+RSS je Phase, temporären Plattenbedarf, Ausgabemenge und Hashwerte
+festhalten. Erzeugung und nachfolgendes Einlesen getrennt messen.
+Keine Produktfreigabe aus künstlichen Belegen ableiten.
 
 <a id="bedienung"></a>
 
 ## Durchgängige Abnahme für Bedienung und Dokumentation
 
-**Entscheidung in 01.W für alle sieben Schritte.** §11.1.1 verlangt eine
+**Entscheidung in 01.W, einschließlich des Nachtrags 08.** §11.1.1 verlangt eine
 eigenständig nutzbare Hilfe und die vollständige englische
 [README](../../../README.md). So können Anwender ohne Installation
 die Arbeitsabläufe und im Terminal die konkrete Syntax nachschlagen.
@@ -781,6 +796,7 @@ vollständigen Anwendung mit konkreten Arbeitsabläufen und Fehlerbehebung.
 | 05 | Eintrag über ID und Nummer, Qualifizierung, fehlender Kontext und vollständiger Abruf großer Antworten |
 | 06 | Terminal und Skript, stdout/stderr, Statusfelder, Abbruch, veraltete Anzeige und Restzeit |
 | 07 | Drei vollständige Beispiele, Vorschau, Berechtigung, Aktivierung, Rückkehr und versionsgebundene Ausnahme |
+| 08 | Freigabebericht v2, Gruppenauflösung in Inventarreihenfolge, Hashbindungen, Sperren und Ausgabefehler |
 
 **Vollständigkeit vor dem Release.** In jedem Schritt die betroffenen Teile
 sofort aktualisieren. In 07.R den gesamten Katalog einschließlich unveränderter
