@@ -49,8 +49,8 @@ def _plan_context_steps(root,request,*,offset=0,limit=100,input_binding=None,
         names=current_model_paths(source)
         entries=[{'root_id':'project','path':p} for p in sorted(set(names)|{'specroad.json'})]
         with InputSnapshotTask({'project':source.boundary},entries) as capture:
-            while not capture.state['complete']:
-                capture.advance(1)
+            while not capture.complete:
+                capture.advance_units(1)
                 yield 'loaded'
             originals={e['path']:capture.read_input('project',e['path']) for e in entries}
         _current(source,names,originals)

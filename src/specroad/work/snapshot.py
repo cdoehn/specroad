@@ -117,6 +117,7 @@ class InputSnapshotTask:
         self._plan = _plan(roots, entries)
         self._roots = dict(roots)
         self._entries = []
+        self._completed = {}
         self._objects = {}
         self._units = 0
         self._bytes = 0
@@ -192,6 +193,7 @@ class InputSnapshotTask:
             # The guarded context verified size, identity, timestamps and paths.
             entry['sha256'] = digest.hexdigest()
             entry['complete'] = True
+            self._completed[(root_id, path)] = entry
             yield None  # This one captured input is usable before the full set.
 
     def _validate_files(self):
@@ -221,19 +223,24 @@ class InputSnapshotTask:
             yield None
 
     def advance(self, max_units):
+        """Advance and return the full detached progress report."""
+        self.advance_units(max_units)
+        return self.state
+
+    def advance_units(self, max_units):
         """Run at most this many confirmed units; a failed unit is not counted."""
         _positive(max_units)
         if self._pid != os.getpid():
             raise SnapshotCaptureError('capture_not_owned')
         if self._closed or self._failed:
             raise SnapshotCaptureError('capture_not_active')
-        if self._manifest is not None:
-            return self.state
+        if self.complete:
+            return
         try:
             for _ in range(max_units):
                 next(self._steps)
                 self._units += 1
-                if self._manifest is not None:
+                if self.complete:
                     break
         except StopIteration:
             pass
@@ -253,15 +260,28 @@ class InputSnapshotTask:
             if isinstance(error, (OSError, SafetyViolation)):
                 raise reported from error
             raise
-        return self.state
+
+    @property
+    def complete(self):
+        """Only sealing confirms the set, even when every input is readable."""
+        return self._manifest is not None
+
+    @property
+    def completed_inputs(self):
+        return len(self._completed)
+
+    @property
+    def expected_inputs(self):
+        return len(self._plan)
 
     @property
     def state(self):
-        return capture_progress(phase=self._phase, expected_inputs=len(self._plan),
+        return capture_progress(phase=self._phase, expected_inputs=self.expected_inputs,
+            completed_inputs=self.completed_inputs,
             entries=self._entries, confirmed_units=self._units, captured_bytes=self._bytes,
             validated_inputs=self._validated, revalidated_inputs=self._revalidated,
             validation_bytes=self._validation_bytes, error=self._error, closed=self._closed,
-            complete=self._manifest is not None, input_manifest_sha256=self._manifest_hash)
+            complete=self.complete, input_manifest_sha256=self._manifest_hash)
 
     @property
     def objects(self):
@@ -284,8 +304,7 @@ class InputSnapshotTask:
     def read_input(self, root_id, path):
         if type(root_id) is not str or type(path) is not str:
             raise ValueError('A logical input identity is required')
-        entry = next((entry for entry in self._entries
-                      if entry['root_id'] == root_id and entry['path'] == path), None)
+        entry = self._completed.get((root_id, path))
         if entry is None or not entry['complete']:
             raise SnapshotCaptureError('input_bytes_incomplete', root_id=root_id, path=path)
         return b''.join(self.read_block(row['sha256']) for row in entry['chunks'])

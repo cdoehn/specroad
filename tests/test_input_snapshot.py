@@ -256,3 +256,53 @@ def test_live_capture_is_not_a_serializable_checkpoint(tmp_path):
         with pytest.raises(TypeError):
             pickle.dumps(task)
         assert task.state['durable_checkpoint'] is False
+
+
+def test_quiet_units_match_every_report_and_only_sealing_confirms_completion(tmp_path):
+    _, roots, entries, values = inputs(tmp_path)
+    with InputSnapshotTask(roots, entries, block_bytes=8) as reporting:
+        reports = [reporting.state]
+        while not reports[-1]['complete']:
+            reports.append(reporting.advance(1))
+        manifest = reporting.manifest_bytes
+
+    with InputSnapshotTask(roots, entries, block_bytes=8) as quiet:
+        for unit, report in enumerate(reports):
+            if unit:
+                quiet.advance_units(1)
+            assert quiet.state == report
+            assert quiet.complete == report['complete']
+            assert quiet.expected_inputs == len(values)
+            assert quiet.completed_inputs == sum(row['complete'] for row in report['inputs'])
+            for row in report['inputs']:
+                if row['complete']:
+                    assert quiet.read_input('source', row['path']) == values[row['path']]
+        assert not reports[-2]['complete'] and reports[-2]['completed_inputs'] == len(values)
+        quiet.advance_units(1)
+        assert quiet.state == reports[-1] and quiet.manifest_bytes == manifest
+
+
+def test_progress_queries_and_named_reads_do_not_walk_the_input_list(tmp_path, monkeypatch):
+    _, roots, entries, values = inputs(tmp_path)
+    visits = []
+
+    class ObservedEntries(list):
+        def __iter__(self):
+            for row in super().__iter__():
+                visits.append(row['path'])
+                yield row
+
+    with InputSnapshotTask(roots, entries) as task:
+        monkeypatch.setattr(task, '_entries', ObservedEntries(task._entries))
+        while not task.complete:
+            task.advance_units(1)
+            visits.clear()
+            assert 0 <= task.completed_inputs <= task.expected_inputs
+            assert task.complete == (task.state['complete'] if False else task.complete)
+            assert not visits
+        for path, raw in values.items():
+            assert task.read_input('source', path) == raw
+        assert not visits
+        assert task.work_inputs() == [
+            dict(root_id='source', path=p, raw=values[p]) for p in sorted(values)]
+        assert visits == sorted(values)

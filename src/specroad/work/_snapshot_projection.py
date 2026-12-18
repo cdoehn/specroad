@@ -12,14 +12,14 @@ def captured_input_manifest(entries):
     return canonical_json_bytes(value)
 
 
-def capture_progress(*, phase, expected_inputs, entries, confirmed_units,
+def capture_progress(*, phase, expected_inputs, completed_inputs, entries, confirmed_units,
                      captured_bytes, validated_inputs, revalidated_inputs,
                      validation_bytes, error, closed, complete,
                      input_manifest_sha256):
     # The caller supplies only data, never source boundaries or live handles.
     value = {'format_version': 'input-capture-progress-v1', 'phase': phase,
         'expected_inputs': expected_inputs, 'enumerated_inputs': len(entries),
-        'completed_inputs': sum(entry['complete'] for entry in entries),
+        'completed_inputs': completed_inputs,
         'confirmed_units': confirmed_units, 'captured_bytes': captured_bytes,
         'validated_inputs': validated_inputs, 'revalidated_inputs': revalidated_inputs,
         'validation_bytes': validation_bytes,

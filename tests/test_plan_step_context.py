@@ -29,6 +29,52 @@ def _read(root, *args):
     return result(outcome)
 
 
+def test_step_context_matches_reporting_capture_without_per_unit_projections(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from specroad.cli.results import serialize_result
+    from specroad.query import plan_context
+    from specroad.work import snapshot
+
+    req = requirement(1)
+    plan, entry = pair(1, [req], [binding(req, 1)])
+    root = project(tmp_path / 'project', [(plan, entry)], [req])
+
+    def run():
+        outcome = execute(['plan', 'context', '--step', entry['id'], '--format', 'json'], cwd=root).result
+        assert outcome.complete and outcome.exit_code == 0 and outcome.result_ref is None
+        assert result(outcome)['context']['entry_id'] == entry['id']
+        return outcome.exit_code, serialize_result(outcome).encode()
+
+    @contextmanager
+    def reporting_capture(roots, entries):
+        # Reference the original full reports and linear lookup on the same bytes.
+        with snapshot.InputSnapshotTask(roots, entries) as task:
+            class Reference:
+                @property
+                def complete(self):
+                    return task.state['complete']
+
+                def advance_units(self, units):
+                    task.advance(units)
+
+                def read_input(self, root_id, path):
+                    row = next(r for r in task.state['inputs']
+                               if r['root_id'] == root_id and r['path'] == path)
+                    assert row['complete']
+                    return b''.join(task.read_block(c['sha256']) for c in row['chunks'])
+            yield Reference()
+
+    with monkeypatch.context() as reference:
+        reference.setattr(plan_context, 'InputSnapshotTask', reporting_capture)
+        expected = run()
+
+    def unexpected_report(**kwargs):
+        raise AssertionError('plan context requested a detailed capture report')
+
+    monkeypatch.setattr(snapshot, 'capture_progress', unexpected_report)
+    assert run() == expected
+
+
 def test_context_by_stable_id_and_qualified_number_preserves_multiple_task_routes(tmp_path):
     root, values, _ = native(tmp_path / 'project', stale=False)
     req, first, second, _, _, plan, entry = values

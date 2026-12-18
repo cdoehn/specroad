@@ -83,13 +83,13 @@ def test_every_inventory_change_after_evaluation_prevents_delivery(tmp_path,muta
 def test_snapshot_capture_change_is_detected_before_graph_evaluation(tmp_path,monkeypatch):
     from specroad.work.snapshot import InputSnapshotTask
     root,data,_=native(tmp_path/'project',stale=False);req=data[0]
-    path=artifact_path('requirement',req['id'],'SR');original=InputSnapshotTask.advance;changed=[]
+    path=artifact_path('requirement',req['id'],'SR');original=InputSnapshotTask.advance_units;changed=[]
     def advance(self,units):
-        state=original(self,units)
-        if not changed and any(e['path']==path and e['complete'] for e in state['inputs']):
+        original(self,units)
+        if not changed and any(e['path']==path and e['complete'] for e in self.state['inputs']):
+            assert not self.complete
             req['statement']='Changed after capture';put_value(root,req);changed.append(True)
-        return state
-    monkeypatch.setattr(InputSnapshotTask,'advance',advance)
+    monkeypatch.setattr(InputSnapshotTask,'advance_units',advance)
     outcome=read_plan_context(root,select(req['id']))
     assert changed and outcome.exit_code==6 and outcome.result is None
 

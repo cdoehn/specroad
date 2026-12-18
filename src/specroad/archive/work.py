@@ -40,8 +40,8 @@ class BaselineSnapshotTask:
     def advance(self, max_units):
         if self._failure is not None:
             raise BaselineSnapshotConflict(**self._failure)
-        state = self._capture.advance(max_units)
-        if state['complete'] and not self._verified:
+        self._capture.advance_units(max_units)
+        if self._capture.complete and not self._verified:
             for path, expected in sorted(self._model.source_files.items()):
                 if self._capture.read_input('project', path) != expected:
                     self._failure = {'reason': 'baseline_snapshot_source_changed', 'path': path}
