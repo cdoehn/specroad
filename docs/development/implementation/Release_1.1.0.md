@@ -12,9 +12,9 @@ basis_commit: d71ccd3af57af877ac57d696c7f905307a4e2487
 basis_baum: 2962daef64576fa6bd31fabc9e6d3a8a87912e10
 status: in_arbeit
 umsetzung_ab: a7a97e783ef8fdc6fbd99d542e0057c0992ae502
-bestaetigte_positionen: 22
+bestaetigte_positionen: 23
 geplante_positionen: 24
-naechste_position: SR110-08.R
+naechste_position: SR110-08.C
 ```
 
 Die technische Bestandsaufnahme bezieht sich ausschließlich auf diesen Commit
@@ -740,12 +740,19 @@ bestätigte am 18. Dezember 2026 den korrigierten Stand
 Inventarprüfung und Vorauswahl. Der Speichervergleich für den vollständigen
 Freigabepfad bleibt offen.
 
+**Abnahme 08.R.** [Entwicklungslauf 36](https://github.com/cdoehn/specroad/actions/runs/50303412559)
+bestätigte am 18. Dezember 2026 den Stand
+`24de8b2c89ad36a3cdccc8ba069ce8d90a3e58da`. Alle 11.517 Tests in 20 Paketen
+bestanden, darunter 4.305 Pflichtfälle und die sechs neuen Vergleiche
+zum kompakten Freigabebericht. Die Speichergrenze wird am endgültigen
+Build separat geprüft.
+
 - [x] **SR110-08.W** · Nach vollständiger Inventar- und Laufprüfung nur
   passende Produkte, Zustände und Slots im Auswahlindex halten. Erwartete
   und beobachtete Läufe, ungebundene Einträge, fehlerhafte Altdaten,
   Nullwerte, Dubletten und Konflikte prüfen. Die bisherige Auswahl mit
   vollständigen Ergebnisbytes und Exitcodes vergleichen.
-- [ ] **SR110-08.R** · Historische und ungebundene Ausschlüsse einmal
+- [x] **SR110-08.R** · Historische und ungebundene Ausschlüsse einmal
   in `exclusion_groups` ablegen. Jede Prüfung bindet ihre Gruppen über
   `exclusion_group_ids` und behält individuelle Ausschlüsse. Gemischte
   Inventarreihenfolge, Mehrfachgründe, fehlende Bindungen, Konfigurationswechsel,

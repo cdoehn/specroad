@@ -8,7 +8,7 @@ from ..graph.relations import SourceRelations
 from ..graph.review_status import RelationReviewStatuses
 from ..model.canonical import canonical_json_sha256
 from ..validation import ModelGate, validate_model
-from ..verification import assess_verification_coverage
+from ..verification.coverage import _coverage_document
 from ..verification._required_keys import _key, checks_by_subject
 from ._readiness_decisions import GATES, BlockerDecision, GateDecision, ReadinessBinding
 from .release_blockers import assess_blocker
@@ -74,11 +74,12 @@ def assess_validation(model, bound: ReadinessBinding, gates, ids, rows: GateDeci
     validation = validate_model(model.documents, plan_sources=model.plan_sources, profile=model.profile, selected_ids=ids,
         resources=validation_resources(model), configuration_id=binding['scope_descriptor']['configuration_id'],
         gates=bound_gates)
-    for stage in validation.data['stages']:
+    validation_report = validation.data
+    for stage in validation_report['stages']:
         name = stage['stage']
         target = ('implementation' if name == 'task_done' else
                   'relations' if name == 'minimum_relations' else 'approval')
-        rows[target].evidence_bindings.append({'validation_input_sha256': validation.data['input_sha256'],
+        rows[target].evidence_bindings.append({'validation_input_sha256': validation_report['input_sha256'],
             'stage': name, 'status': stage['status'], 'checked_ids': stage['checked_ids'],
             'observation': stage})
         if stage['status'] not in ('passed', 'not_applicable'):
@@ -113,12 +114,12 @@ def assess_validation(model, bound: ReadinessBinding, gates, ids, rows: GateDeci
 
 def assess_verification(model, verification, expected, ids, rows: GateDecisions):
     if verification is not None:
-        observed = verification.data
+        observed = _coverage_document(model, verification)
         subjects = {v['subject_artifact_id']: v for v in observed['aggregation']['subjects']}
         required = observed['aggregation']['replacement_assessment']['assessment']['selection']['coverage']['required_set']
-        coverage = assess_verification_coverage(model, verification)
-        rows['coverage'].evidence_bindings.append({'sha256': coverage.sha256,
-            'observation': coverage.data})
+        rows['coverage'].evidence_bindings.append({'sha256': canonical_json_sha256(observed),
+            'observation': observed})
+        verification_hash = observed['summary']['verification_input_sha256']
         rows['coverage'].evidence_bindings.append({'required_checks_sha256': required['required_checks_sha256'],
             'required_checks': required['required_checks']})
         by_subject = checks_by_subject(required['required_checks'])
@@ -128,7 +129,7 @@ def assess_verification(model, verification, expected, ids, rows: GateDecisions)
                 rows['verification'].finding(identifier, 'verification_subject_missing')
                 rows['coverage'].finding(identifier, 'verification_subject_missing')
                 continue
-            rows['verification'].evidence_bindings.append({'sha256': verification.sha256,
+            rows['verification'].evidence_bindings.append({'sha256': verification_hash,
                 'subject_id': identifier, 'observation': subject})
             result = subject['verification_result']
             if result != 'passed':

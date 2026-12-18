@@ -10,7 +10,7 @@ from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
-from .aggregation import aggregate_verification_results
+from .aggregation import _aggregation_document
 from .evaluation import VerificationEvaluation
 from ._read_evaluation import computed_results, record_bindings, resolve_read_evaluation
 
@@ -24,6 +24,7 @@ class VerificationReadBindingConflict(ModelError):
 class VerificationReadInput:
     """A computed observation, never a callback, live capability or approval."""
     _encoded: bytes
+    _summary: bytes
 
     def __init__(self, *args, **kwargs):
         raise TypeError('Use prepare_verification_read_input')
@@ -38,11 +39,13 @@ class VerificationReadInput:
 
     @property
     def summary(self):
-        data = self.data
-        return {'verification_input_sha256': self.sha256,
+        return parse_json_object(self._summary)
+
+    def _summary_bytes(self, data):
+        return canonical_json_bytes({'verification_input_sha256': self.sha256,
             **{key: data[key] for key in ('evaluation_sha256', 'aggregation_sha256',
                 'evaluated_at', 'scope_descriptor', 'scope_sha256', 'configuration_hash')},
-            **({} if data['release_selection'] is None else {'release_selection': data['release_selection']})}
+            **({} if data['release_selection'] is None else {'release_selection': data['release_selection']})})
 
     @property
     def work_input(self):
@@ -78,11 +81,10 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
     model = model.snapshot()
     evaluation, release = resolve_read_evaluation(model, evaluation, scope_descriptor,
         conflict_type=VerificationReadBindingConflict)
-    result = aggregate_verification_results(model, evaluation,
+    aggregation = _aggregation_document(model, evaluation,
         configuration_id=configuration_id, inputs=inputs, input_roles=input_roles,
         evaluated_at=evaluated_at, waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
-    aggregation = result.data
     required = aggregation['replacement_assessment']['assessment']['selection']['coverage']['required_set']
     from ..migration.model_inputs import records as model_records
     records = model_records(model)
@@ -97,7 +99,7 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
         'evaluation_sha256': aggregation['evaluation_sha256'], 'evaluated_at': evaluated_at,
         'scope_descriptor': required['scope_descriptor'], 'scope_sha256': required['scope_sha256'],
         'configuration_hash': required['configuration_hash'],
-        'aggregation': aggregation, 'aggregation_sha256': result.sha256,
+        'aggregation': aggregation, 'aggregation_sha256': canonical_json_sha256(aggregation),
         'project_files_verified': False, 'evaluation_identity_history_checked': False,
         'external_run_verified': False, 'release_readiness_evaluated': False,
         'write_authorized': False, 'approval_granted': False}
@@ -105,6 +107,7 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
         report['force_provenance'] = list(model.force_provenance)
     value = object.__new__(VerificationReadInput)
     object.__setattr__(value, '_encoded', canonical_json_bytes(report))
+    object.__setattr__(value, '_summary', value._summary_bytes(report))
     return value
 
 

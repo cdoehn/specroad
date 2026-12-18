@@ -46,6 +46,15 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     all supplied Evidence can witness those keys. The descriptor's product
     hash is an explicit declaration, not proof of available product inputs.
     """
+    report = _selection_document(model, evaluation, configuration_id=configuration_id,
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+    result = object.__new__(VerificationRunSelection)
+    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
+    return result
+
+
+def _selection_document(model, evaluation, *, configuration_id, scope_descriptor=None, scope_bindings=None):
+    """Keep the validated inventory in its original order for the next stage."""
     from ..changes.target_model import TargetModel
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
@@ -83,9 +92,7 @@ def select_verification_runs(model, evaluation, *, configuration_id,
         'full_verification_evaluated': False, 'external_run_verified': False,
         'release_readiness_evaluated': False, 'test_code_executed': False,
         'write_authorized': False, 'approval_granted': False}
-    result = object.__new__(VerificationRunSelection)
-    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
-    return result
+    return report
 
 
 def _bound_inventory(model, subject):

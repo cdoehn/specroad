@@ -7,6 +7,8 @@ NOTES = {
         "The full evidence history is checked. In release-readiness-v2 the coverage assessment stores "
         "historical_other_state and unbound rows once in exclusion_groups. Look up exclusion_group_ids "
         "and merge those rows with excluded_evidence by UTF-8 evidence_id. Exit 3 can include a full report.",
+        "Wait for the exit code before using redirected JSON. Discard the output on a write or flush "
+        "error (5), even if it looks complete.",
         "Preview one profile per call. solo requires a human self-review, ai-assisted an assigned AI "
         "review and regulated an independent human. All eight native gates still apply.",
         "Read profile_preview.active and candidate in JSON. Only an authorized change to readiness_policy "

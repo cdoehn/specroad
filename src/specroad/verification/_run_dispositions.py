@@ -15,10 +15,9 @@ from ._required_keys import KEY_FIELDS, required_subjects
 from ._run_candidates import check_exclusions, run_state_issue
 
 
-def selected_run_dispositions(selection_bytes, document_inputs, configuration_id, *,
+def selected_run_dispositions(selected, document_inputs, configuration_id, *,
                               group_exclusions=False):
     """Derive detached classifications without mutating the caller's snapshot."""
-    selected = parse_json_object(selection_bytes)
     eligible = selected['run_selection_evaluated']
     documents, records = {}, {}
     for path, content in document_inputs:

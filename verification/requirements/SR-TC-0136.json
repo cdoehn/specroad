@@ -114,11 +114,16 @@
     "12.o.W: Aggregate subject results with section 10.5 priorities over native input binding, required keys, all active run observations and effective replacements. Check failure over running and other missing runs, invalid replacement over failure, exclusion and exact valid waiver precedence, expired/changed/unconfirmed/legacy waivers, stale and incomplete evidence, foreign observations, per-subject isolation, immutable source/report bytes and isolated Core/PYZ parity.",
     "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ.",
     "SR110-08.W Keep all evidence inventory bindings. Check nullable slots and reject invalid history even outside the selected state.",
-    "SR110-08.R Reconstruct mixed exclusions in inventory order and verify current, historical, unbound and replaced evidence."
+    "SR110-08.R Reconstruct mixed exclusions in inventory order and verify current, historical, unbound and replaced evidence.",
+    "SR110-08.C Compare reconstructed intermediate observations with the public immutable snapshots."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0136",
   "test_ids": [
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[failed]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[missing]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[ready]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[shared]",
     "tests/test_relation_explanation_right.py::test_a_named_contract_slot_cannot_supply_a_direct_test_overall_run",
     "tests/test_relation_explanation_right.py::test_equivalent_inputs_do_not_select_a_historical_run",
     "tests/test_relation_explanation_right.py::test_pair_filter_preserves_inventory_and_all_simultaneous_exclusions",

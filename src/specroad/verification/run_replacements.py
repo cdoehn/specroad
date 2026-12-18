@@ -10,7 +10,7 @@ from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from .evaluation import VerificationEvaluation
-from .run_assessment import assess_verification_runs
+from .run_assessment import _assessment_document
 from ._required_keys import KEY_FIELDS, _key, required_subjects, same_slot
 from ._run_replacement_graph import resolve_replacement_graph
 
@@ -43,14 +43,23 @@ Human identity is an explicit caller declaration, not authentication. Input
 bytes/roles, live inventory and project evaluation-ID history are separate gates.
 No files, clocks, product code or external commands are accessed.
     """
+    report = _replacement_document(model, evaluation, configuration_id=configuration_id,
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
+    result = object.__new__(VerificationReplacementAssessment)
+    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
+    return result
+
+
+def _replacement_document(model, evaluation, *, configuration_id,
+                            scope_descriptor=None, scope_bindings=None, _for_readiness=False):
+    """Pass an owned document to the next stage before sealing the public result."""
     from ..changes.target_model import TargetModel
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
-    assessment = assess_verification_runs(model, evaluation, configuration_id=configuration_id,
+    assessed = _assessment_document(model, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
-    assessed = assessment.data
     eligible = assessed['run_selection_evaluated']
     selected = assessed['selection']
     decisions = [] if evaluation is None else evaluation.data['replacements']
@@ -125,7 +134,7 @@ No files, clocks, product code or external commands are accessed.
     incomplete = not eligible or bool(diagnostics)
     report = {'format_version': 'verification-run-replacements-v1',
         'validation_scope': 'supplied_model_run_replacements',
-        'assessment': assessed, 'assessment_sha256': assessment.sha256,
+        'assessment': assessed, 'assessment_sha256': canonical_json_sha256(assessed),
         'project_id': assessed['project_id'], 'input_sha256': assessed['input_sha256'],
         'evaluation_sha256': assessed['evaluation_sha256'],
         'checks': checks, 'missing_runs': missing, 'diagnostics': diagnostics,
@@ -137,6 +146,4 @@ No files, clocks, product code or external commands are accessed.
         'full_verification_evaluated': False, 'external_run_verified': False,
         'release_readiness_evaluated': False, 'test_code_executed': False,
         'write_authorized': False, 'approval_granted': False}
-    result = object.__new__(VerificationReplacementAssessment)
-    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
-    return result
+    return report

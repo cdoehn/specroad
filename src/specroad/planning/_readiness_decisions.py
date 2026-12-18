@@ -4,9 +4,10 @@ These values organize observations, not permissions. Only the final projection
 turns the contributions into the existing public report shape.
 """
 from dataclasses import dataclass, field
+from hashlib import sha256
 from typing import Literal
 
-from ..model.canonical import canonical_json_bytes, canonical_json_sha256
+from ..model.canonical import canonical_json_bytes
 from ..storage.json_syntax import parse_json_object
 
 GATES = ('scope', 'approval', 'implementation', 'verification', 'coverage',
@@ -28,7 +29,7 @@ class ReadinessBinding:
 
     @property
     def sha256(self):
-        return canonical_json_sha256(self.data)
+        return sha256(self._encoded).hexdigest()
 
 
 @dataclass(frozen=True)

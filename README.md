@@ -2765,6 +2765,12 @@ the fields. Update readers that previously required v1 and keep the original
 bytes of older reports. Hashes now bind the compact representation, including
 the group references. A file checksum still covers the actual file bytes.
 
+When redirecting JSON, write to a temporary file in the destination directory
+and wait for the command to finish. Exit 3 can carry a complete report that
+explains why the release is blocked. Check the envelope, command, report
+version and gate results before renaming the file. On a write or flush
+failure (exit 5), discard the output even if the JSON parses successfully.
+
 In `result.gates` find `gate_id == "coverage"`. Look in `evidence_bindings`
 for the `observation` with `format_version == "verification-coverage-v1"`.
 If scope resolution failed, the observation may be absent. Read the gate

@@ -120,6 +120,9 @@ def command(invocation):
                 blocker_reviews=reviews, blocker_verifier=verifier,
                 preview_profile=invocation.options.get('--preview-profile'))
             payload, code = readiness.data, readiness.exit_code
+            # Keep the detached result through the final currentness checks.
+            # Release the encoded report and input before freezing the CLI result.
+            del readiness, context
             diagnostics = (() if code == 0 else (Diagnostic('CORE_MODEL', 'error', 'readiness',
                 'The native Release gates do not establish readiness.'),))
         files.verify_current()

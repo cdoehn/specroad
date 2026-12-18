@@ -109,6 +109,11 @@ def assess_verification_coverage(model, verification=None, *, currentness=None):
         _, observed = checked_currentness_model(model, currentness, verification=verification)
         report = {**observed['observation']['coverage'], 'currentness': observed}
         return _result(report)
+    return _result(_coverage_document(model, verification))
+
+
+def _coverage_document(model, verification):
+    """Build the bound observation once for standalone or nested delivery."""
     model, bound = checked_model_input(model, verification)
     from ..migration.model_inputs import records
     documents = {r.identity.id: r.data for r in records(model)}
@@ -166,4 +171,4 @@ def assess_verification_coverage(model, verification=None, *, currentness=None):
         'full_verification_evaluated': False, 'external_run_verified': False,
         'release_readiness_evaluated': False, 'test_code_executed': False,
         'write_authorized': False, 'approval_granted': False}
-    return _result(report)
+    return report

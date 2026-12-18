@@ -7,8 +7,9 @@ def readiness_report(binding: ReadinessBinding, selection, decisions: dict[str, 
     rows = [decisions[key].result(complete=complete) for key in GATES]
     statuses = {row['status'] for row in rows}
     status = 'blocked' if 'failed' in statuses else 'incomplete' if 'incomplete' in statuses else 'ready'
-    return {'format_version': 'release-readiness-v2', 'release_id': binding.data['release_id'],
-        'input_sha256': binding.sha256, 'binding': binding.data, 'status': status,
+    bound = binding.data
+    return {'format_version': 'release-readiness-v2', 'release_id': bound['release_id'],
+        'input_sha256': binding.sha256, 'binding': bound, 'status': status,
         'ready': status == 'ready', 'provisional': selection['provisional'],
         'gates': rows, 'selection': selection,
         'validation_scope': 'supplied_model_native_scope_and_explicit_trusted_services',

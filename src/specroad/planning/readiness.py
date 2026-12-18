@@ -7,6 +7,7 @@ Blocker completion requires an exact, currently authenticated human review;
 a terminal label is not proof. This does not open the Release baseline gate.
 """
 from dataclasses import dataclass, field
+from hashlib import sha256
 
 from ..changes import TargetModel
 from ..graph.scope_descriptors import ScopeDescriptor
@@ -63,15 +64,16 @@ class ReleaseReadinessContext:
                 configuration_id=configuration_id, inputs=inputs, input_roles=input_roles,
                 evaluated_at=evaluated_at, scope_descriptor=descriptor, scope_bindings=scope_bindings,
                 waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier, _for_readiness=True)
+        summary = verification.summary if verification is not None else None
         binding = {'release_id': release_id, 'model_sources_sha256': model._sources_sha256,
             'model_resources_sha256': model.resources_sha256,
             'scope_descriptor': descriptor.data, 'release_scope': scope,
             # Blocker decisions bind the effective parent manifest, as native
             # Verification does; the Scope hash also includes project config.
-            'configuration_sha256': None if verification is None else verification.data['configuration_hash'],
+            'configuration_sha256': None if summary is None else summary['configuration_hash'],
             'policy_sha256': canonical_json_sha256(policy),
             'evaluation_sha256': None if evaluation is None else evaluation.sha256,
-            'verification_input_sha256': None if verification is None else verification.sha256,
+            'verification_input_sha256': None if summary is None else summary['verification_input_sha256'],
             'evaluated_at': evaluated_at}
         if policy.get('format_version') == '1.2.0':
             from .release_profiles import rules
@@ -117,6 +119,7 @@ class ReleaseReadinessContext:
 @dataclass(frozen=True, init=False)
 class ReleaseReadiness:
     _encoded: bytes
+    _ready: bool
 
     def __init__(self, *args, **kwargs):
         raise TypeError('Use assess_release_readiness')
@@ -127,11 +130,11 @@ class ReleaseReadiness:
 
     @property
     def sha256(self):
-        return canonical_json_sha256(self.data)
+        return sha256(self._encoded).hexdigest()
 
     @property
     def exit_code(self):
-        return 0 if self.data['ready'] else 3
+        return 0 if self._ready else 3
 
     def __bool__(self):
         raise TypeError('Readiness is not a lifecycle or publication permit')
@@ -205,4 +208,5 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
         report['force_provenance'] = list(model.force_provenance)
     value = object.__new__(ReleaseReadiness)
     object.__setattr__(value, '_encoded', canonical_json_bytes(report))
+    object.__setattr__(value, '_ready', report['ready'])
     return value

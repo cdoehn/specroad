@@ -1,7 +1,13 @@
 """Iterative canonical-value traversal; no hashing, I/O or presentation."""
 
+from io import BytesIO
+
 from .errors import ModelError
 from ._jcs_scalars import _number, _string, _key
+
+# One escaped control character takes up to six bytes. Leave room for quotes
+# and separators within 64 KiB, even for one large key or string value.
+_STRING_STEP = 8192
 
 
 def _child(pointer, name):
@@ -20,7 +26,11 @@ def _children(item, pointer):
         for index, key in enumerate(keys):
             if index:
                 yield ("bytes", b",", None)
-            yield ("bytes", _string(key, pointer) + b":", None)
+            if len(key) <= _STRING_STEP:
+                yield ("bytes", _string(key, pointer) + b":", None)
+            else:
+                yield ("value", key, pointer)
+                yield ("bytes", b":", None)
             yield ("value", item[key], _child(pointer, key))
 
 
@@ -57,8 +67,15 @@ The caller owns the input and must not concurrently mutate it.
             yield b"true" if item else b"false"
         elif kind in (int, float):
             yield _number(item, pointer).encode("ascii")
-        elif kind is str:
+        elif kind is str and len(item) <= _STRING_STEP:
             yield _string(item, pointer)
+        elif kind is str:
+            # JCS escapes scalars independently. Split on code points before
+            # escaping and keep just one pair of quotes for the whole string.
+            yield b'"'
+            for start in range(0, len(item), _STRING_STEP):
+                yield _string(item[start:start + _STRING_STEP], pointer)[1:-1]
+            yield b'"'
         elif kind in (list, dict):
             identity = id(item)
             if identity in active:
@@ -78,6 +95,10 @@ Only exact built-in JSON types are accepted. For external JSON object bytes,
 use canonical_object_bytes to preserve and check original numeric tokens.
 This in-memory API does not authorize or perform a file write.
     """
-    return b"".join(_chunks(value))
+    # join(generator) retains every small token until the last one arrives.
+    # A private buffer discards consumed tokens. On error nothing escapes.
+    with BytesIO() as output:
+        output.writelines(_chunks(value))
+        return output.getvalue()
 
 

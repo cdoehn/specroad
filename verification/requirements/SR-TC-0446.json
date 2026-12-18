@@ -125,7 +125,8 @@
     "12.o.W: Aggregate subject results with section 10.5 priorities over native input binding, required keys, all active run observations and effective replacements. Check failure over running and other missing runs, invalid replacement over failure, exclusion and exact valid waiver precedence, expired/changed/unconfirmed/legacy waivers, stale and incomplete evidence, foreign observations, per-subject isolation, immutable source/report bytes and isolated Core/PYZ parity.",
     "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ.",
     "SR110-08.W Constrain candidates by state, both endpoints and slot only after validating all records. Preserve observed failures and missing runs through aggregation.",
-    "SR110-08.R Keep complete dispositions and every missing run. Bind shared groups once per release assessment through aggregation and coverage."
+    "SR110-08.R Keep complete dispositions and every missing run. Bind shared groups once per release assessment through aggregation and coverage.",
+    "SR110-08.C Bind every nested stage while avoiding additional decoded inventories."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0446",
@@ -137,6 +138,10 @@
     "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[missing-field]",
     "tests/test_qualification_evidence.py::test_invalid_run_retains_native_diagnostic_and_record_order[unhashable-run-id]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[failed]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[missing]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[ready]",
+    "tests/test_readiness_delivery.py::test_readiness_matches_public_roundtrips_and_machine_bytes[shared]",
     "tests/test_run_exclusion_groups.py::test_grouped_input_replays_replacements_and_binds_the_compact_observation",
     "tests/test_run_exclusion_groups.py::test_interleaved_groups_preserve_missing_slots_freshness_and_multiple_reasons",
     "tests/test_run_exclusion_groups.py::test_one_history_inventory_serves_all_slots_without_per_slot_copies",

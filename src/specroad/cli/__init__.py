@@ -43,6 +43,9 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
 
         def prepare_delivery(result):
             code = result.exit_code
+            if output_format == "json" and result.command == "release.readiness":
+                from .serialization import readiness_json_parts
+                return code, readiness_json_parts(result)
             if output_format in ("json", "sarif"):
                 return code, serialize_result(result, output_format)
             presenter.finish(result)

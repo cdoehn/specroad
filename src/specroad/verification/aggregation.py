@@ -16,7 +16,7 @@ from ..model.waiver_fields import waiver_time
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
 from .evaluation import assess_evaluation_binding
-from .run_replacements import assess_run_replacements
+from .run_replacements import _replacement_document
 from ._required_keys import checks_by_subject
 from ._aggregation_results import aggregate_checks, subject_result
 from .waivers import (HumanWaiverReview, WaiverContext, WaiverReviewVerifier,
@@ -52,6 +52,19 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
     Waiver reviews are keyed by Subject ID; only an explicit trusted host verifier
     can confirm their human origin. A time is mandatory, never read from a clock.
     """
+    report = _aggregation_document(model, evaluation, configuration_id=configuration_id,
+        inputs=inputs, input_roles=input_roles, evaluated_at=evaluated_at,
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings,
+        waiver_reviews=waiver_reviews, waiver_verifier=waiver_verifier, _for_readiness=_for_readiness)
+    result = object.__new__(VerificationResultAggregation)
+    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
+    return result
+
+
+def _aggregation_document(model, evaluation, *, configuration_id, inputs,
+        input_roles, evaluated_at, scope_descriptor=None, scope_bindings=None,
+        waiver_reviews=None, waiver_verifier=None, _for_readiness=False):
+    """Pass an owned document to the next stage before sealing the public result."""
     from ..changes.target_model import TargetModel
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
@@ -67,9 +80,9 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
     if waiver_verifier is not None and type(waiver_verifier) is not WaiverReviewVerifier:
         raise ModelError('typed_waiver_verifier_required')
     binding = assess_evaluation_binding(evaluation, inputs=inputs, input_roles=input_roles)
-    replacements = assess_run_replacements(model, evaluation, configuration_id=configuration_id,
+    replaced = _replacement_document(model, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
-    bound, replaced = binding.data, replacements.data
+    bound = binding.data
     assessed = replaced['assessment']
     coverage = assessed['selection']['coverage']
     required = coverage['required_set']
@@ -121,7 +134,7 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
         'project_id': replaced['project_id'], 'input_sha256': replaced['input_sha256'],
         'evaluation_sha256': replaced['evaluation_sha256'], 'evaluated_at': evaluated_at,
         'input_binding': bound, 'input_binding_sha256': binding.sha256,
-        'replacement_assessment': replaced, 'replacement_assessment_sha256': replacements.sha256,
+        'replacement_assessment': replaced, 'replacement_assessment_sha256': canonical_json_sha256(replaced),
         'subjects': results, 'diagnostics': diagnostics,
         'input_bytes_verified': bound['input_bytes_verified'],
         'input_roles_checked': bound['input_roles_checked'], 'input_roles_authenticated': False,
@@ -132,6 +145,4 @@ def aggregate_verification_results(model, evaluation, *, configuration_id, input
         'test_code_executed': False, 'write_authorized': False, 'approval_granted': False}
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
-    result = object.__new__(VerificationResultAggregation)
-    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
-    return result
+    return report

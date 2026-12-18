@@ -64,7 +64,7 @@ def sarif_document(outcome):
                       "properties": {"specroad": envelope_document(outcome)}}]}
 
 
-def serialize_result(outcome, output_format="json"):
+def _machine_document(outcome, output_format):
     if output_format == "json":
         document = envelope_document(outcome)
     elif output_format == "sarif":
@@ -74,4 +74,23 @@ def serialize_result(outcome, output_format="json"):
     from .result_schemas import ENVELOPE_ID, validate_result_document
     schema_id = "sarif-specroad-v1" if "runs" in document and output_format == "sarif" else ENVELOPE_ID
     validate_result_document(schema_id, document)
-    return json.dumps(document, ensure_ascii=True, sort_keys=True, allow_nan=False)
+    return document
+
+
+def serialize_result(outcome, output_format="json"):
+    return json.dumps(_machine_document(outcome, output_format),
+                      ensure_ascii=True, sort_keys=True, allow_nan=False)
+
+
+def readiness_json_parts(outcome):
+    """Check all JSON tokens before the first write, then replay into bounded buffers.
+
+    The detached envelope has no callbacks or external input. The first pass
+    catches late encoding errors without retaining serialized data or opening
+    a temporary file in a read-only command.
+    """
+    document = _machine_document(outcome, "json")
+    encoder = json.JSONEncoder(ensure_ascii=True, sort_keys=True, allow_nan=False)
+    for _ in encoder.iterencode(document):
+        pass
+    return encoder.iterencode(document)

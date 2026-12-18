@@ -6,10 +6,10 @@ matches belong to a run; an absent expected observation is missing, not stale.
 from dataclasses import dataclass
 from hashlib import sha256
 
-from ..model.canonical import canonical_json_bytes
+from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
-from .run_selection import select_verification_runs
+from .run_selection import _selection_document
 from ._run_dispositions import selected_run_dispositions
 
 
@@ -42,20 +42,30 @@ def assess_verification_runs(model, evaluation, *, configuration_id,
     their context hash is not guessed from an audit hash or a new projection.
     Input bytes/roles, replacement decisions and final results are separate gates.
     """
+    report = _assessment_document(model, evaluation, configuration_id=configuration_id,
+        scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
+    result = object.__new__(VerificationRunAssessment)
+    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
+    return result
+
+
+def _assessment_document(model, evaluation, *, configuration_id,
+                             scope_descriptor=None, scope_bindings=None, _for_readiness=False):
+    """Pass an owned document to the next stage before sealing the public result."""
     from ..changes.target_model import TargetModel
     if type(model) is not TargetModel:
         raise ModelError('verification_target_model_required')
     model = model.snapshot()
-    selection = select_verification_runs(model, evaluation, configuration_id=configuration_id,
+    selected = _selection_document(model, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
-    selected = selection.data
+    selection_sha256 = canonical_json_sha256(selected)
     eligible = selected['run_selection_evaluated']
     checks, dispositions, missing_runs, unresolved, groups = selected_run_dispositions(
-        selection._encoded, tuple((d.path, d.content) for d in model.documents), configuration_id,
+        selected, tuple((d.path, d.content) for d in model.documents), configuration_id,
         group_exclusions=_for_readiness)
     report = {'format_version': 'verification-run-assessment-v1',
         'validation_scope': 'supplied_model_run_dispositions',
-        'selection_sha256': selection.sha256, 'selection': selected,
+        'selection_sha256': selection_sha256, 'selection': selected,
         'project_id': selected['project_id'], 'input_sha256': selected['input_sha256'],
         'evaluation_sha256': selected['evaluation_sha256'],
         'checks': checks, 'evidence_dispositions': dispositions,
@@ -72,6 +82,4 @@ def assess_verification_runs(model, evaluation, *, configuration_id,
     if _for_readiness:
         report['format_version'] = 'verification-run-assessment-v2'
         report['exclusion_groups'] = groups
-    result = object.__new__(VerificationRunAssessment)
-    object.__setattr__(result, '_encoded', canonical_json_bytes(report))
-    return result
+    return report
