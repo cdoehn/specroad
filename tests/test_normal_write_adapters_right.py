@@ -134,9 +134,20 @@ def test_unknown_owner_blocks_normal_calls_without_repair_or_model_loading(tmp_p
             with pytest.raises(ModelError) as error: require_normal_access(tmp_path)
             assert error.value.exit_code == 5
             result = dispatch_result(['query', '--project', str(tmp_path)])
-            assert result.exit_code == 5 and result.details['preflight']['reason'] == 'project_unknown'
             diagnosis = dispatch_result(['environment', 'check', '--project', str(tmp_path)])
-            assert diagnosis.exit_code == 5 and diagnosis.result['compatible'] is False
+            if kind == 'mutex_without_record':
+                # A busy root blocks both CLI handlers even without a writer record.
+                for blocked in (result, diagnosis):
+                    assert blocked.exit_code == 6 and not blocked.complete
+                    assert blocked.diagnostics[0].code == 'CORE_CONFLICT'
+                    assert blocked.details['project_use']['state'] == 'busy'
+                    precheck = blocked.details['preflight']
+                    assert precheck['reason'] == 'project_in_use'
+                    assert not precheck['normal_operation_started'] and not precheck['model_loaded']
+                    assert not precheck['write_authorized'] and not precheck['recovery_performed']
+            else:
+                assert result.exit_code == 5 and result.details['preflight']['reason'] == 'project_unknown'
+                assert diagnosis.exit_code == 5 and diagnosis.result['compatible'] is False
         assert inventory(tmp_path) == before
 
 
