@@ -23,6 +23,8 @@ def select_project(command, options, cwd, *, preflight=None):
         if not root.is_absolute():
             root = (Path.cwd() if cwd is None else Path(cwd)) / root
         boundary = ProjectBoundary(root)
+        from ._project_access import reserve_project
+        reserve_project(boundary)
         if preflight is not None:
             preflight.update({'force_raw_selection': True, 'model_validated': False})
         return boundary.root, 'explicit' if '--project' in options else 'cwd', {}

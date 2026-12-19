@@ -175,6 +175,8 @@ class CommandSpec:
             *(option for option in force_options if option.flag not in declared)))
         object.__setattr__(self, "requires_write_paths", _sequence(self.requires_write_paths, "requires_write_paths"))
         for words in (self.words, *self.aliases):
+            if self.command_id == "version" and self.words == ("version",) and words == ("--version",):
+                continue
             if not words or not all(isinstance(word, str) and re.fullmatch(r"(?:[a-z][a-z0-9-]*|--help|-h)", word) for word in words):
                 raise CommandUsageError("Invalid command spelling")
         if any(type(value) is not bool for value in (self.requires_project, self.requires_git,

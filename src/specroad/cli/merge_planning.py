@@ -49,6 +49,8 @@ def _planning_command(invocation):
             raise OperationFailure(FailureKind.USAGE, 'Absolute merge source roots required')
         history_file = _read_file(options['--history'])
         resolution_file = _read_file(options['--resolutions']) if '--resolutions' in options else None
+        from ._project_access import reserve_sources
+        reserve_sources(requests)
         sources = load_merge_sources(*requests)
         inputs = {'plan_id': options['--plan-id'], 'history': parsed(history_file[2]),
             'plan_raw': None if resolution_file is None else resolution_file[2],

@@ -45,7 +45,7 @@ def test_readonly_root_reports_only_proven_prerequisites_without_effects(tmp_pat
     elif state == 'unknown_lock':
         put(tmp_path, '.specroad/locks/project.json', b'Owner not inspected or adopted')
     calls = []
-    writer = replace(builtin_registry().resolve('version'), command_id='fixture.writer',
+    writer = replace(builtin_registry().resolve('version'), command_id='fixture.writer', aliases=(),
         words=('fixture', 'writer'), preflight_profile=PreflightProfile.INPUT_READ,
         effect_scope=EffectScope.EXTERNAL_OUTPUT, requires_write_paths=('output',),
         handler=lambda invocation: calls.append(invocation) or 0,

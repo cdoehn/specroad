@@ -80,8 +80,8 @@ def merge_commands():
                 '--conflict':'MC-'+'0'*64, '--take':'ours', '--inputs':'/plans/inputs.json',
                 '--expected-plan-sha256':'0'*64, '--actor-type':'human',
                 '--actor-id':'example-operator', '--resolved-at':'2026-01-01T00:00:00Z'}},
-            handler_exit_codes=(0,2,3,4,5,7),
-            diagnostic_codes=('CORE_USAGE','CORE_MODEL','CORE_ENVIRONMENT','CORE_SECURITY'))))
+            handler_exit_codes=(0,2,3,4,5,6,7),
+            diagnostic_codes=('CORE_USAGE','CORE_MODEL','CORE_ENVIRONMENT','CORE_CONFLICT','CORE_SECURITY'))))
 
 
 def merge_planning_command(invocation):

@@ -44,6 +44,8 @@ def resolve_command(invocation):
             if not Path(item['root']).is_absolute():
                 raise ModelError('merge_source_absolute_root_required')
             requests.append(SourceRequest(**item))
+        from ._project_access import reserve_sources
+        reserve_sources(requests)
         sources = load_merge_sources(*requests)
         plan = resolve_merge_conflict(plan_file[2], sources, history=inputs['history'], **selection)
         for boundary, name, raw in (plan_file, inputs_file):

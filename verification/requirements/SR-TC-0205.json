@@ -88,10 +88,11 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
+  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
-    "SR110 model exchange. Preserve the writer mutex and recheck all authorizations before swapping."
+    "SR110 model exchange. Preserve the writer mutex and recheck all authorizations before swapping.",
+    "SR110 project exclusion. Observe one physical mutex and require additional authority for the native writer and bootstrap."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0205",
@@ -321,6 +322,8 @@
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-change]",
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-merge]",
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-migration]",
+    "tests/test_invocation_lock.py::test_bootstrap_retains_created_root_until_the_last_output",
+    "tests/test_invocation_lock.py::test_native_writer_borrows_exclusion_without_releasing_or_downgrading_it",
     "tests/test_project_locks.py::test_abrupt_child_exit_leaves_record_for_explicit_recovery",
     "tests/test_project_locks.py::test_active_record_blocks_normal_read_only_model_but_not_diagnosis",
     "tests/test_project_locks.py::test_all_lock_kinds_share_one_real_mutex[operational-operational]",

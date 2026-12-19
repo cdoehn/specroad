@@ -52,6 +52,10 @@ def source_for(control):
         boundary=ProjectBoundary(root)
         require(identity_binding(boundary._root_identity)==control['root_identity'],
                 'plan_work_root_changed',exit_code=6)
+        # A resumed capture still uses the original root. A sealed plan
+        # never enters this path and can be evaluated after relocation.
+        from ..cli._project_access import reserve_project
+        reserve_project(boundary)
         require(sha256(boundary.read_bytes('specroad.json')).hexdigest()==control['configuration_sha256'],
                 'plan_work_configuration_changed',exit_code=6)
         source = ProjectSource(root, expected_project_id=control['project_id'])

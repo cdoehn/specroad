@@ -42,5 +42,6 @@ def work_commands():
             protocol=CommandProtocol('work-command-v1', {'command_id': 'work.' + operation,
                 'arguments': {position: '/external/work'}, 'options': example},
                 handler_exit_codes=(0, 2, 3, 4, 5, 6, 7, 8) if operation == 'resume' else (0, 2, 3, 4, 5, 6, 7),
+                diagnostic_codes=('CORE_CONFLICT',) if operation == 'resume' else (),
                 work=continuation_work_contract() if operation == 'resume' else WorkContract('work_' + operation))))
     return tuple(result)

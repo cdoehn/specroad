@@ -11,6 +11,7 @@ import os
 import stat
 import sys
 from ..security import ProjectBoundary, SafetyViolation
+from .._invocation_lock import reservation
 from ..model.errors import ModelError
 from ..model.operational_paths import OPERATIONAL_DIRECTORIES, EMPTY_OPERATIONAL_DIRECTORIES, passive_journal_directory
 from ..security import paths as guards
@@ -32,6 +33,7 @@ class LockFiles:
         self.root_fd = None
         self.held = False
         self._observing = False
+        self._borrowed = None
         self.creator_pid = os.getpid()
         self._fcntl = None
 
@@ -56,6 +58,16 @@ class LockFiles:
             raise ProjectLockError('read_observation_cannot_acquire_writer', exit_code=7)
         if self.creator_pid != os.getpid():
             raise ProjectLockError('inherited_lock_handle', exit_code=7)
+        outer = reservation(self.boundary)
+        if outer is not None:
+            self.check_root()
+            outer.borrow(self)
+            self._borrowed = outer
+            self.held = True
+            return
+        self._acquire_kernel()
+
+    def _acquire_kernel(self):
         import fcntl
         self._fcntl = fcntl
         try:
@@ -78,6 +90,16 @@ class LockFiles:
         if self.creator_pid != os.getpid() or self.held or self._observing:
             raise ProjectLockError('mutex_observation_requires_unheld_handle', exit_code=7)
         self.check_root()
+        outer = reservation(self.boundary)
+        if outer is not None:
+            self._observing = True
+            try:
+                with outer.observe() as busy:
+                    yield busy
+                    self.check_root()
+            finally:
+                self._observing = False
+            return
         import fcntl
         busy = False
         try:
@@ -102,7 +124,10 @@ class LockFiles:
         if self.root_fd is not None:
             try:
                 # Forked children must never issue LOCK_UN on the parent's OFD.
-                if self.held and self.creator_pid == os.getpid():
+                if self._borrowed is not None:
+                    self._borrowed.writer = None
+                    self._borrowed = None
+                elif self.held and self.creator_pid == os.getpid():
                     self._fcntl.flock(self.root_fd, self._fcntl.LOCK_UN)
             finally:
                 os.close(self.root_fd); self.root_fd = None; self.held = False
@@ -110,6 +135,10 @@ class LockFiles:
     def require_held(self):
         if not self.held or self.creator_pid != os.getpid():
             raise ProjectLockError('lock_not_held_by_this_process', exit_code=7)
+        if self._borrowed is not None:
+            if reservation(self.boundary) is not self._borrowed or self._borrowed.writer is not self:
+                raise ProjectLockError('lock_not_held_by_this_process', exit_code=7)
+            self._borrowed.owner.require_held()
         self.check_root()
 
     @contextmanager

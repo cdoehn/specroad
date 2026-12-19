@@ -17,6 +17,13 @@ Messungen und Tests getrennte Arbeitskopien verwenden. Konkurrierende
 Änderungen können verloren gehen. Bestehende Schutzprüfungen und
 Fehlerinjektionen bleiben erhalten.
 
+Jeden neuen CLI-Pfad vor dem ersten Lesen eines aktiven Projekts an die
+Aufrufsperre anbinden, auch bei zusätzlichen Quellen und bei der Wiederaufnahme
+mit Projektzugriff. Pro physischem Root genügt eine Reservierung. Interne
+Phasen dürfen sie weder herabstufen noch lösen. Nur `lock status` beobachtet
+die Belegung ohne eigene Reservierung. Hilfen und projektfreie Befehle
+brauchen keine. Writer-, Bootstrap- und Work-Schutz bleiben eigenständig.
+
 ## Übergabe auf dev
 
 Seit dem 16. Dezember 2026 gilt der [direkte GitHub-Ablauf](Testing.md).

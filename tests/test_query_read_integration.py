@@ -2,6 +2,7 @@
 from pathlib import Path
 from unittest.mock import patch
 import json
+import os
 
 import pytest
 
@@ -132,10 +133,12 @@ def test_new_tiny_windows_retain_all_three_phases_and_full_scope(tmp_path, comma
 def test_every_public_reader_works_in_a_read_only_project_without_attempted_writes(tmp_path, command):
     import fcntl
     native_flock = fcntl.flock
-    operations = []
+    operations, exclusive = [], []
     def observe_flock(descriptor, operation):
         operations.append(operation)
-        assert not operation & fcntl.LOCK_EX, 'Read-only preflight requested an exclusive lock'
+        if operation & fcntl.LOCK_EX:
+            assert operation == fcntl.LOCK_EX | fcntl.LOCK_NB
+            exclusive.append(os.fstat(descriptor).st_ino)
         return native_flock(descriptor, operation)
     root, before, _ = project_pair(tmp_path)
     protected_paths = [*root.rglob('*'), root, *before.rglob('*'), before]
@@ -149,10 +152,13 @@ def test_every_public_reader_works_in_a_read_only_project_without_attempted_writ
                 patch('specroad.changes.locking.LockFiles.acquire', side_effect=AssertionError('lock')), \
                 patch('fcntl.flock', observe_flock):
             expected = direct(command, root, before)
+            assert not exclusive  # library reads still use shared observation only
             actual = execute_request(request(command, root, before), cwd=tmp_path).result
         assert expected.exit_code == actual.exit_code == 0 and actual.complete
         assert actual.as_dict()['result'] == expected.as_dict()['result']
         assert (fcntl.LOCK_SH | fcntl.LOCK_NB) in operations
+        roots = [root, before] if command == 'diff' else [root]
+        assert exclusive == [p.stat().st_ino for p in roots]
         assert inventory(tmp_path) == protected
     finally:
         for path in sorted(modes, key=lambda p: len(p.parts)):

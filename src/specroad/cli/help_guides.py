@@ -1,6 +1,12 @@
 """Operating examples that supplement the registry's bound request examples."""
 
 NOTES = {
+    "lock.status": (
+        "Run this while another command is active. summary.project_use.state is busy, idle or unknown. "
+        "Process ID, command, requested jobs, UTC start and elapsed seconds are optional Linux hints.",
+        "The result describes the separate native writer record. A busy reader has no writer record. "
+        "An idle observation reserves nothing. Never delete writer or interruption records to release a lock.",),
+    "version": ("Use specroad version or specroad --version without selecting a project.",),
     "release.readiness": (
         "Run against a release ID. Use a stored verification evaluation and --evaluation-inputs FILE "
         "for original bytes. A conflicting --evaluation is rejected (6). Missing proof blocks readiness (3).",

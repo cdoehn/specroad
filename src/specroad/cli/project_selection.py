@@ -8,6 +8,7 @@ from ..security import ProjectBoundary, SafetyViolation, check_project_declarati
 from ..storage.json_syntax import parse_json_object
 from ..storage.preflight_metadata import MetadataPhases
 from .contracts import PreflightProfile
+from ._project_access import reserve_project
 from .option_values import OptionResolutionError, _text
 
 
@@ -31,6 +32,7 @@ def _read_configuration(path: Path, *, project_read=False, schema_required=False
         if not stat.S_ISREG(before.st_mode):
             raise OptionResolutionError("Project configuration must be a regular file", details=details())
         boundary = ProjectBoundary(path.parent)
+        reserve_project(boundary)
         raw = metadata.read_bytes(boundary, path.name)
         data = parse_json_object(raw, path="specroad.json")
     except SafetyViolation as error:
@@ -110,6 +112,7 @@ def select_project(command, options, cwd, *, preflight=None):
                 raise QualificationError('migration_explicit_project_required', exit_code=2)
             _bootstrap_preflight(explicit)
             selected = boundary(explicit)
+            reserve_project(selected)
             raw = selected.read_bytes('specroad.json')
             from ..storage.json_syntax import parse_json_object
             data = parse_json_object(raw)

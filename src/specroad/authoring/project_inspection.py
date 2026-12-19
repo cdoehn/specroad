@@ -68,6 +68,18 @@ def _blocked_result(payload):
         'Project inspection is blocked by operational state.', rationale=state),))
 
 
+def busy_inspection(boundary):
+    """Preserve native writer details without loading a model on contention."""
+    try:
+        runtime = _runtime(boundary)
+        if runtime['consistency_state'] == 'writer_active':
+            return _blocked_result({'format_version': '1.0.0',
+                'semantic': dict.fromkeys(SEMANTIC_FIELDS), 'runtime': runtime})
+    except (InspectionChanged, ModelError, SafetyViolation, OSError):
+        pass
+    return None
+
+
 def _inspection_report(snapshot, model, partial, gates, services):
     if partial is not None:
         return validate_model(model.documents, profile=model.profile, partial=partial,

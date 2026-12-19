@@ -9,7 +9,9 @@ SpecRoad is a local, Git-native workbench for specifying a product and tracking 
 
 A SpecRoad project contains typed records, structured documents, relationships, implementation plans and verification evidence. Stable IDs let you follow the same requirement through a rename, a revision or a Git comparison. The CLI can show which requirements a plan covers, which prerequisites block an entry and which evidence became stale after a change. It can also render documents and plans, exchange projects or proposals, and report release readiness. The operator decides what to accept and publish.
 
-**Run one command at a time per project copy.** Wait for each command to finish, including reads and previews. Coordinate people, agents and CI. Pause editor saves, Git operations and sync tools on that copy. **Concurrent changes can be lost without warning.** Internal workers such as `--jobs 6` belong to one command. For independent work in parallel, use separate checkouts or worktrees.
+**Run one command at a time per project copy.** SpecRoad 1.1.0 reserves the project even for reads, previews and dry runs. A second command fails immediately. Use [`specroad lock status`](#cmd-lock-status) to check which command is running. Internal workers such as `--jobs 6` belong to one command. Use separate checkouts or worktrees for independent work in parallel.
+
+Pause editor saves, Git operations and sync tools on that copy. The lock only coordinates cooperating SpecRoad calls. **Concurrent external changes can be lost without warning.**
 
 **New to SpecRoad?** [Install it and inspect a new project](#quickstart). **Integrating an agent?** [Discover the command contract and read JSON results](#automation). **Looking up syntax?** [Browse commands by task](#command-reference).
 
@@ -348,7 +350,7 @@ For commands that advertise SARIF, `--format sarif` selects the diagnostics repr
 | 3 | Invalid model or input. | Inspect the diagnostic code, artifact or pointer and correct the relevant input. |
 | 4 | Internal failure. | Preserve build, request and diagnostics for investigation. |
 | 5 | Environment, I/O or result delivery failed. | Check paths, dependencies and output delivery. Inspect receipts before retrying a write. |
-| 6 | A state, revision or transaction conflict occurred. | Reread the current state and reconcile the requested change. |
+| 6 | The project is in use or a state, revision or transaction conflict occurred. | For `project_in_use`, check [lock status](#cmd-lock-status) and wait for the other command to finish. Recheck the relevant state before retrying. |
 | 7 | A security or authorization boundary refused the operation. | Use the proper authority and location for the action. |
 | 8 | Work needs continuation. | Retain the checkpoint and inspect the next action. |
 
@@ -379,7 +381,7 @@ Choose a task below. Each family starts with a linked index of its commands. The
 Start with the installed interface, local environment and project inventory.
 
 - [`--help`](#cmd-help)
-- [`version`](#cmd-version)
+- [`version`](#cmd-version) or [`--version`](#alias-version)
 - [`capabilities`](#cmd-capabilities)
 - [**command**](#group-command) — Inspect the executable interface of this distribution.
   - [`describe`](#cmd-command-describe)
@@ -392,7 +394,7 @@ Start with the installed interface, local environment and project inventory.
   - [`check`](#cmd-environment-check)
 - [**config**](#group-config) — Inspect the effective project configuration.
   - [`show`](#cmd-config-show)
-- [**lock**](#group-lock) — Inspect the local operating state of a project's writer lock.
+- [**lock**](#group-lock) — Check project use and inspect the writer lock.
   - [`status`](#cmd-lock-status)
 
 <a id="group-command" name="group-command"></a>
@@ -433,7 +435,7 @@ Inspect the effective project configuration. Use `specroad config --help` to bro
 <a id="group-lock" name="group-lock"></a>
 #### Command group `lock`
 
-Inspect the local operating state of a project's writer lock. Use `specroad lock --help` to browse this level.
+Check project use and inspect the writer lock. Use `specroad lock --help` to browse this level.
 
 **Topics** · [`lock status`](#cmd-lock-status)
 
@@ -474,6 +476,8 @@ specroad version --format json
 Record the version and build identity alongside an exported result or a support report. Two checkouts can report the same package version while describing different source builds.
 
 **Usage** `specroad version [options]`
+
+**Equivalent spelling** · <a id="alias-version" name="alias-version"></a>`specroad --version`
 
 **Example**
 
@@ -697,7 +701,7 @@ specroad config show
 <a id="cmd-lock-status" name="cmd-lock-status"></a>
 #### `specroad lock status`
 
-Inspect lock ownership before considering recovery. Preserve the observed owner binding and establish whether the recorded operation is still active. A status read leaves ownership intact.
+Use this while another command is running. It observes the selected project without taking it over. Help, `version` and other project-free commands also remain available.
 
 **Usage** `specroad lock status [options]`
 
@@ -705,7 +709,22 @@ Inspect lock ownership before considering recovery. Preserve the observed owner 
 
 ```sh
 specroad lock status
+specroad lock status --project ./my-project --format json
 ```
+
+**Reading the result**
+
+- `summary.project_use.state` is `busy` when the directory lock is occupied, `idle` when the probe succeeds, or `unknown` when the probe cannot determine the state. An observation never reserves the next turn.
+- Linux may also expose `process_id`, `command`, requested `jobs` (null if omitted), `started_at` in UTC and `elapsed_seconds`. These are optional hints. A restricted `/proc` can hide them. The lock still works.
+- `result` describes the existing writer record. A reader can keep the project busy with no writer record. Conversely, an interrupted write can leave a marker in an idle project. Keep the marker and follow the reported recovery instructions.
+
+**How exclusivity works**
+
+SpecRoad takes a nonblocking Linux lock on each live project directory, from selection through final output. No lock file is needed for a read-only project. Different paths to the same directory share a lock. A local diff reserves both copies and a merge reserves its live inputs. An existing bundle or sealed checkpoint alone needs no lock on its original project. An operation that returns to a live project must reserve it again.
+
+A competing project command normally returns exit 6 with `CORE_CONFLICT` and `summary.preflight.reason` set to `project_in_use`. Neither `--force` nor `--force-owner` can bypass it. Existing writer and bootstrap diagnostics can give a more specific reason. An unavailable locking facility or a blocked bootstrap can return exit 5. Wait for the first command to finish and check its result before retrying. After an interrupted write, check the project and any request receipt before submitting a change again.
+
+The operating system releases the lock when the last descriptor closes, including on process exit. Never remove an owner record or interrupt a process based on its displayed PID alone.
 
 **Inputs and effects.** Requires access to the selected project's metadata. Inputs: runtime metadata. Reads the selected inputs. Structured command ID `lock.status`, result schema `project-lock-v1`.
 
@@ -4783,9 +4802,9 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-partial" name="opt-partial"></a>`--partial` (switch) | Request deliberately bounded validation. Keep the boundaries and the completeness indicator with any report produced from it. |
 | <a id="opt-changed-only" name="opt-changed-only"></a>`--changed-only` (switch) | Resolve and check the explicit change set against the comparison source. A finding outside that scope may remain undiscovered. |
 | <a id="opt-check" name="opt-check"></a>`--check` (switch) | On format, inspect canonical representation without rewriting. Combine with the applicable change policy if a pipeline must flag representation drift. |
-| <a id="opt-force" name="opt-force"></a>`--force` (switch) | Request explicit Force handling for an operation that supports an override. Review what was overridden and why. Integrity, authority and required human decisions continue to be checked. |
+| <a id="opt-force" name="opt-force"></a>`--force` (switch) | Request explicit Force handling for an operation that supports an override. Review what was overridden and why. Integrity, authority and required human decisions continue to be checked. A live project lock cannot be overridden. |
 | <a id="opt-force-reason" name="opt-force-reason"></a>`--force-reason` (value) | Record a meaningful explanation for the requested override. Keep the diagnostic, owner bindings and reason together for later inspection. |
-| <a id="opt-force-owner" name="opt-force-owner"></a>`--force-owner` (value) | Bind an affected owner when Force targets existing operational state. Repeat for distinct owners using the recorded path and original digest as `PATH=SHA256` using paths permitted by the command contract. |
+| <a id="opt-force-owner" name="opt-force-owner"></a>`--force-owner` (value) | Bind an affected owner when Force targets existing operational state. Repeat for distinct owners using the recorded path and original digest as `PATH=SHA256` using paths permitted by the command contract. This never evicts another command. |
 
 <a id="options-finding-projecting-and-comparing-records" name="options-finding-projecting-and-comparing-records"></a>
 #### Finding, projecting and comparing records

@@ -98,7 +98,7 @@ class CapabilitiesWorkTests(unittest.TestCase):
 
     def test_adding_a_real_handler_changes_capabilities_without_executing_it(self):
         calls = []; original = builtin_registry()
-        extra = replace(original.resolve('version'), command_id='fixture.ready', words=('fixture', 'ready'),
+        extra = replace(original.resolve('version'), command_id='fixture.ready', aliases=(), words=('fixture', 'ready'),
             handler=lambda i: calls.append(i) or CommandResult(i.command.command_id),
             protocol=CommandProtocol('fixture-ready-v1', {'command_id': 'fixture.ready'}))
         registry = CommandRegistry((*original.commands, extra))
@@ -275,7 +275,7 @@ class CapabilitiesRobustnessTests(unittest.TestCase):
 
     def test_no_claim_is_made_for_a_handler_without_a_machine_contract(self):
         base = builtin_registry()
-        extra = replace(base.resolve('version'), command_id='fixture.undeclared', words=('undeclared',), protocol=None)
+        extra = replace(base.resolve('version'), command_id='fixture.undeclared', aliases=(), words=('undeclared',), protocol=None)
         registry = CommandRegistry((*base.commands, extra))
         result = dispatch_result(['capabilities'], registry=registry)
         self.assertEqual(result.exit_code, 2)

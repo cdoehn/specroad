@@ -140,6 +140,9 @@ def resume(store):
             current = store._publish_held(held,
                 complete_work_manifest(current, document, exit_code=0), pointer)
             return current, document
+        # Completed and sealed outcomes above need no access to the old root.
+        from ..cli._project_access import reserve_project
+        reserve_project(options['--project'])
         export = _export(options, recover=len(evidence) >= 3)
         export.prepare(expected=bound)
 

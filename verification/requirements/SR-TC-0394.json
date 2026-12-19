@@ -79,7 +79,7 @@
   ],
   "oracle": {
     "kind": "behavior",
-    "requirement_contract": "SpecRoad MUSS lokal mit einem unabhängigen Aufruf je Arbeitskopie zur selben Zeit gemäß 1.2 und genau einem Repository je Projekt funktionieren.",
+    "requirement_contract": "SpecRoad MUSS lokal genau ein Repository je Projekt unterstützen und gemäß 1.2 jeden aktiven Projektroot je unabhängigem Aufruf exklusiv reservieren, konkurrierende Aufrufe sofort abweisen und die Belegungsabfrage zulassen.",
     "scope": "Partial model-input/hash binding, not resolved scope completeness, full policy composition or transaction authorization."
   },
   "preconditions": [
@@ -98,20 +98,30 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
+  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
   "steps": [
     "Exercise the single-root read boundary and reject prohibited execution before any handler.",
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance.",
-    "SR110 model exchange. Run one command at a time per project copy, including the independent retry."
+    "SR110 model exchange. Run one command at a time per project copy, including the independent retry.",
+    "SR110 project exclusion. Hold the root through output. Reject overlapping commands including readers, force and additional sources, allow status and independent copies, release on all exit paths."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0394",
   "test_ids": [
-    "test_security.SafetyWorkTests.test_project_metadata_path_runs_without_git_network_or_processes",
-    "test_model_root.ModelRootWorkTests.test_same_snapshot_under_another_root_has_same_hash",
     "test_model_root.ModelRootWorkTests.test_foreign_root_resources_cannot_be_merged",
-    "test_model_root_right.ModelRootRightTests.test_project_relocation_requires_fresh_read_binding",
+    "test_model_root.ModelRootWorkTests.test_same_snapshot_under_another_root_has_same_hash",
     "test_model_root_right.ModelRootRightTests.test_nested_project_is_not_merged",
+    "test_model_root_right.ModelRootRightTests.test_project_relocation_requires_fresh_read_binding",
+    "test_security.SafetyWorkTests.test_project_metadata_path_runs_without_git_network_or_processes",
+    "tests/test_invocation_lock.py::test_bootstrap_retains_created_root_until_the_last_output",
+    "tests/test_invocation_lock.py::test_configuration_errors_interrupts_and_failed_output_release_the_root",
+    "tests/test_invocation_lock.py::test_multi_root_conflict_releases_first_root_and_deduplicates_aliases",
+    "tests/test_invocation_lock.py::test_native_writer_borrows_exclusion_without_releasing_or_downgrading_it",
+    "tests/test_invocation_lock.py::test_owner_hint_is_limited_to_command_and_job_count",
+    "tests/test_invocation_lock.py::test_process_death_frees_reader_without_recovery_or_project_files",
+    "tests/test_invocation_lock.py::test_real_cli_holds_until_delivery_and_exempts_observers_and_other_copies",
+    "tests/test_invocation_lock.py::test_same_process_independent_dispatch_cannot_borrow_the_outer_reservation",
+    "tests/test_invocation_lock.py::test_unsupported_kernel_refuses_access_and_missing_owner_information_never_unblocks",
     "tests/test_spec_exchange.py::test_source_batch_keeps_exact_cli_bytes_exit_and_request_replay"
   ]
 }

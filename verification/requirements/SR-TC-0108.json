@@ -101,7 +101,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
+  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
   "steps": [
     "Invoke artifact show and its show alias through CLI, structured request and Python on actual project files.",
     "Compare complete artifact data, incoming/outgoing projections, stored relation identities, current project coverage and absence of writes.",

@@ -16,6 +16,12 @@ def PrettyRenderer(*args, **kwargs):
 
 def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_builder=None) -> int:
     """Keep machine documents separate from a replaceable human presenter."""
+    from contextlib import ExitStack
+    with ExitStack() as lifetime:
+        return _main(argv, stdout, stderr, context_builder, lifetime)
+
+
+def _main(argv, stdout, stderr, context_builder, lifetime):
     from .application import _error_options
     from .results import FailureKind, OperationFailure, ResultContractError, serialize_result
 
@@ -34,7 +40,7 @@ def main(argv: list[str] | None = None, *, stdout=None, stderr=None, context_bui
         # validate owns its own stderr policy, including --progress off.
         if presenter is not None and not (isinstance(arguments, tuple) and arguments[:1] == ('validate',)):
             presenter.phase("Run command")
-        response = execute(arguments, context_builder=context_builder, _progress=progress)
+        response = execute(arguments, context_builder=context_builder, _progress=progress, _lifetime=lifetime)
         outcome = response.result
         output_format = response.options.get("--format", "pretty")
         if output_format == "pretty" and presenter is None:

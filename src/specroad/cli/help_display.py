@@ -37,7 +37,9 @@ def _operation(operation):
 
 
 def _command_lines(children):
-    for letter, group in groupby(children, key=lambda child: child["words"][-1][0].upper()):
+    def name_key(child):
+        return child["words"][-1].lstrip("-")
+    for letter, group in groupby(sorted(children, key=name_key), key=lambda child: name_key(child)[0].upper()):
         entries = list(group)
         yield HelpLine(letter, "letter")
         for index, child in enumerate(entries):

@@ -44,6 +44,8 @@ def live_sources(options):
                               options.get('--'+role+'-ref')) for role in ('base', 'ours', 'theirs')]
     if any(not Path(request.root).is_absolute() for request in requests):
         raise OperationFailure(FailureKind.USAGE, 'merge_absolute_sources_required')
+    from ._project_access import reserve_sources
+    reserve_sources(requests)
     return load_merge_sources(*requests)
 
 

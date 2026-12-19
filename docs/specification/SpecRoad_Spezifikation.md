@@ -68,7 +68,7 @@ Der in Anhang T zugelassene Analyseworker bleibt die einzige automatisch startba
 
 `Single-User` bedeutet, dass SpecRoad keine Authentifizierung, Rechteverwaltung oder konkurrierende Online-Sitzungen bereitstellt. Für alle Befehle gilt ab 1.1.0 der folgende Betriebsvertrag.
 
-**Ein Aufruf pro Arbeitskopie.** Je physischem Projektroot darf höchstens
+**Ein Aufruf pro Arbeitskopie.** Je physischem Projektroot darf abgesehen von der Belegungsabfrage höchstens
 ein unabhängiger SpecRoad-Aufruf zur selben Zeit laufen. Auch Lesezugriffe, Prüfungen, Vorschauen, Agenten,
 Automatisierung und Force-Aufträge müssen den vorherigen Aufruf abwarten.
 Andere Programme dürfen die Eingaben und den Projektbestand währenddessen
@@ -83,6 +83,48 @@ Parallele Arbeit erfordert separate Arbeitskopien mit getrennten Roots,
 etwa Git-Worktrees oder eine isolierte Chatbot-Sandbox. Ein Branchwechsel
 im selben Checkout genügt nicht. Getrennte Stände können später über
 stabile Identitäten semantisch zusammengeführt werden.
+
+**Exklusive Aufrufsperre ab 1.1.0.** CLI und strukturierter Befehlseingang
+MÜSSEN jeden ausgewählten aktiven Projektroot vor dem Lesen seiner Konfiguration
+oder Modelldaten exklusiv reservieren. Dies gilt auch für Metadaten, Dry-run,
+Force und den erneuten Projektzugriff aus Work. Die reine Suche nach einem
+Root und die Prüfung auf Bootstrapblockaden dürfen vorangehen. Der Aufruf
+reserviert zusätzliche aktive Quellen vor ihrem ersten Gebrauch, etwa bei
+lokalem Diff und Merge. Bei einem neuen Ziel schützt der Bootstrapvertrag
+die Erzeugung bis zur Übernahme des Zielroots. Versiegelte Eingaben und
+passive Bundledateien allein beanspruchen keinen ursprünglichen Root.
+
+Maßgeblich sind Gerät und Inode des geprüften Rootverzeichnisses auf dem
+lokalen Linux-Dateisystem. Der Aufruf belegt den vorhandenen Verzeichnismutex
+mit `flock(LOCK_EX | LOCK_NB)` je Identität genau einmal, auch bei mehreren
+Pfaden zum selben Root. Die Reservierung erfordert keine Schreibberechtigung
+und erzeugt keine Projektdatei. Sie gilt bis zur Rückgabe, bei Konsolenausgabe
+einschließlich der letzten Ausgabe und des Fortschrittsabschlusses. Bei
+Fehler, Abbruch oder Konflikt an einer weiteren Quelle sind alle eigenen
+Reservierungen freizugeben. Beim Prozessende schließt das Betriebssystem
+die Deskriptoren. Unabhängige Aufrufe im selben Prozess bleiben getrennt.
+
+Bei Belegung MUSS der zweite Aufruf sofort ohne Fachoperation scheitern.
+Für den normalen Belegungskonflikt gelten Exit 6, `CORE_CONFLICT`,
+`summary.preflight.reason=project_in_use` und `summary.project_use.state=busy`.
+Spezifische Writer- und Bootstrapdiagnosen bleiben erhalten. Ohne verfügbare
+native Sperre bleibt der Zugang versagt. Auch `--force` und `--force-owner`
+dürfen die Reservierung weder übergehen noch entziehen. Interne Leser
+dürfen den Mutex nicht herabstufen. Interne Writer verwenden die bestehende
+Exklusivität und benötigen zusätzlich ihre unveränderten eigenen Nachweise.
+
+**Belegungsabfrage.** Nur `lock status` darf die Belegung ohne eigene
+Reservierung am ausgewählten Projekt beobachten. Projektfreie Befehle
+einschließlich Hilfe und Version sind frei. Die unverbindliche Momentaufnahme
+`summary.project_use.state` lautet `busy`, `idle` oder bei nicht möglicher
+Feststellung `unknown`. Bei Belegung sind `process_id`, `command`,
+`jobs` (angeforderte Zahl oder null), `started_at` (UTC) und
+`elapsed_seconds` optionale lokale Hinweise. Die Bekanntgabe darf nur die
+Befehlskennung, Jobzahl, Rootidentität und Zeitdaten verwenden und keine
+Rohargumente oder temporären Projektdateien hinterlassen. Fehlende Hinweise
+ändern die Sperrentscheidung nie. Das Ergebnis `project-lock-v1` beschreibt
+weiterhin den separaten Writer-Eigentümer. Eine freie Aufrufsperre kann mit
+einer Abbruchsperre zusammenfallen.
 
 Sperren, Eigentümerprüfungen, Wechselerkennung, Fehlerdiagnosen und die
 Abbruchsperre bleiben verbindlich. Die Regeln in 10.6, Anhang C, N und X.12
@@ -5080,7 +5122,7 @@ vollständigen kanonischen Kandidaten. Umgerechnete Hashes manipulierten
 Inhalts sind kein Nachweis. Veraltete Quellen, unbekannte Felder, abweichende
 Policy, Datei-/Audit-/Wurzelprojektionen oder Freigabebehauptungen werden
 abgelehnt. Beide Vorbereitungen prüfen die Quellen nochmals vor Rückgabe.
-Sie erwerben keine Locks und schreiben keine Projekte, Receipts oder Journale.
+Sie erwerben keine Writer-Locks und schreiben keine Projekte, Receipts oder Journale.
 Die echte Transaktionsveröffentlichung und Abschlussintegration bleiben in
 17.k–17.l; `target_validation` und `publication` bleiben ausstehende Gates.
 
@@ -5150,7 +5192,7 @@ der Zielprüfung erneut beobachtet, einschließlich negativer Ergebnisse.
 `target_validation` und in jedem Fall `publication`. Ein gültiger Befund
 ist ausschließlich ein Kandidat für den noch erforderlichen Writer-Vertrag
 aus 17.k, keine Schreibfähigkeit, Transaktion, menschliche Freigabe oder
-aktuelle externe Nachweiszusage. 17.j erwirbt keine Locks und schreibt keine
+aktuelle externe Nachweiszusage. 17.j erwirbt keine Writer-Locks und schreibt keine
 Projektdateien, Backups, Receipts, Journale oder Git-Commits. Die tatsächliche
 CLI-/Work-/Transaktionsintegration aus 17.k–17.l bleibt erforderlich.
 
@@ -5492,6 +5534,8 @@ specroad work status|resume|export|restore|prompt|cancel ...
 specroad version
 ```
 
+`specroad --version` ist ein projektfreier Alias von `specroad version`.
+
 Kompatible Kurzaliase wie `specroad create`, `specroad show` und `specroad retire` dürfen Version-0.1-Aufrufe erhalten, verweisen jedoch auf die 0.2-Befehlsgruppe und besitzen keine abweichende Semantik.
 
 Das explizite Profil `ai-runtime` folgt Anhang W. Ohne dieses Profil bleiben die
@@ -5675,6 +5719,10 @@ Ein in einem Scope Descriptor gebundenes Query-Objekt enthält die normalisierte
 
 ### 11.7 Verbindliche Befehlsklassen
 
+Für alle Klassen gilt zuerst die Aufrufsperre nach 1.2. Diese begründet
+keine Schreibbefugnis. Angaben zum Verzicht auf Locks bei Lese-, Vorbereitungs-
+und Dry-run-Phasen betreffen die zusätzlichen fachlichen Writer-Locks.
+
 Die Planbefehle werden nach X.11 in dieselben bestehenden Klassen eingeteilt. --format pretty/json und --force sind klassenübergreifend verfügbar; Force wandelt einen lesenden Auftrag nicht in einen unbezeichneten Write um.
 
 Jeder in Kapitel 11.2 aufgeführte Befehl gehört exakt einer der folgenden Klassen. Kurzaliase erben ohne Ausnahme die Klasse ihres Zielbefehls.
@@ -5731,7 +5779,7 @@ Rückpaket darf darüber nicht als Projekt entpackt oder angewendet werden.
 | 3 | Ungültiges Eingabemodell | JSON-, Schema- oder grundlegender Modellfehler |
 | 4 | Interner Fehler | unerwarteter SpecRoad-Fehler |
 | 5 | I/O/Umgebung/Projektsperre | Tatsächlicher Dateisystem-, Git-, Hostressourcen- oder Schutzblocker; bloße weiche Budgetüberschreitung ist kein Fehler |
-| 6 | Konflikt | stale Basis, Merge-, Import-, Request-ID-, External-Identity- oder Scope-Konflikt |
+| 6 | Konflikt | bereits belegter Projektroot nach 1.2, stale Basis, Merge-, Import-, Request-ID-, External-Identity- oder Scope-Konflikt |
 | 7 | Sicherheitsverweigerung | Pfad-, Fremdcode-, Netzwerk-, Actor-, Partial-Bundle-Write- oder harte Sicherheits-/Formatpolicy-Verletzung |
 | 8 | Fortsetzung erforderlich | Gültiger Checkpoint vorhanden; Gesamtauftrag noch nicht vollständig; nächster Aufruf nach Anhang P |
 
@@ -7180,7 +7228,7 @@ Agenten können die CLI zuverlässig erkunden, Requests sicher wiederholen und p
 | SR-REQ-0391 | Jede Veröffentlichung MUSS Core und ausdrücklich unterstützte Analyzer-Paketkombinationen getrennt unter sämtlichen deklarierten CPython-Versionen testen; für das erste Zielrelease umfasst die Matrix CPython 3.10 bis 3.14. | SR-NEED-0007, SR-NEED-0012, SR-NEED-0014 | SR-VER-0027 | SR-TC-0391 |
 | SR-REQ-0392 | `specroad version --format json` MUSS die minimale, maximal getestete und vollständig unterstützte CPython-Minor-Matrix, Distributionsart, Buildhash und Ergebnisformatversionen ausgeben. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0392 |
 | SR-REQ-0393 | Ein SpecRoad-Projekt MUSS genau eine `project_id` und genau einen Projektroot besitzen. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0393 |
-| SR-REQ-0394 | SpecRoad MUSS lokal mit einem unabhängigen Aufruf je Arbeitskopie zur selben Zeit gemäß 1.2 und genau einem Repository je Projekt funktionieren. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0394 |
+| SR-REQ-0394 | SpecRoad MUSS lokal genau ein Repository je Projekt unterstützen und gemäß 1.2 jeden aktiven Projektroot je unabhängigem Aufruf exklusiv reservieren, konkurrierende Aufrufe sofort abweisen und die Belegungsabfrage zulassen. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0394 |
 
 ### 12.29 Konfigurationen, Varianten und Wiederverwendung
 
@@ -11274,6 +11322,12 @@ Ein erfolgreicher Preflight ist eine Momentaufnahme, keine Garantie für später
 
 ## N.3 Abbruchsperre ohne Read-only-Verletzung
 
+Die Tabelle betrifft den betrieblichen Schutz nach 1.2. Bei laufendem
+CLI-Aufruf beobachten weitere Aufrufe ausschließlich mit `lock status` die
+Belegung. `environment check` und `project inspect` benötigen wie alle
+anderen Projektbefehle zuerst eine freie Aufrufsperre. Bereits festgestellte
+native Writer-Blockaden dürfen spezifisch diagnostiziert werden.
+
 | Aufruf und vorgefundener Zustand | Verbindliches Verhalten |
 |---|---|
 | Kein Marker, kein Konflikt, reguläre Eingangsgates bestanden | Fachoperation ausführen. |
@@ -14919,7 +14973,7 @@ gemäß 9.6.3 zurück. `--plan` qualifiziert den Ausgangsselektor. Ein Move
 bindet zusätzlich `--target-plan`, `--parent` und `--position` ausdrücklich.
 Die Basisoption heißt `--expected-model-root-sha256`. Alle neuen Ergebnisse
 berichten Operation, Hashbindungen, tatsächlichen Schreibzustand und Belege;
-Dry-run erzeugt keine Dateien, Sperren, Belege oder reservierten IDs.
+Dry-run erzeugt keine Dateien, Writer-Locks, Belege oder reservierten IDs.
 
 Bei `--as-proposal` enthält `--proposal-input` die expliziten Felder `title`,
 `rationale` und genau eine `changes`-Erklärung mit `rationale`,
@@ -15211,8 +15265,11 @@ CLI `--force-owner PATH=SHA256` ist wiederholbar; die strukturierte
 Aufrufform verwendet `operational_binding`. Sie ist ausschließlich bei
 explizitem Force zulässig und wird niemals aus einem Profil übernommen.
 
-Ein konkurrierender aktiver oder nicht nachweisbar exklusiver Zugriff braucht
-die passende ausdrückliche Eigentümerauswahl. Fehlende oder inzwischen andere
+Die folgenden Regeln gelten für bereits vorhandene Betriebsbindungen nach
+erfolgreicher Reservierung gemäß 1.2. Die Auswahl eines Eigentümers kann
+eine belegte Aufrufsperre niemals überstimmen. Ein vorgefundener aktiver
+oder nicht nachweisbar exklusiver Betriebszustand braucht die passende
+ausdrückliche Eigentümerauswahl. Fehlende oder inzwischen andere
 Eigentümerbytes sind keine Auswahl dieses Eigentümers. Der neue Versuch prüft
 die beobachteten vollständigen alten Betriebsdateien und ihre Identitäten
 weiter; Geschwistermarker werden im Vorherinventar mit den festen Aliaspräfixen

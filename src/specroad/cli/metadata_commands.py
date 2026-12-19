@@ -22,7 +22,9 @@ def metadata_command(invocation):
         boundary._check_root()
         from .result_schemas import validate_result_document
         validate_result_document(invocation.command.protocol.result_schema, result)
-        return CommandResult(command, result=result, details=read_details(),
+        from ..changes._invocation_owner import observe_use
+        details = dict(read_details(), project_use=observe_use(boundary))
+        return CommandResult(command, result=result, details=details,
             project={'project_root': str(boundary.root), 'project_id': project_id})
     except (OperationFailure, ModelError, SafetyViolation, OSError) as error:
         return read_failure(command, error, None, read_details())

@@ -132,7 +132,10 @@ def work_command(invocation, store, operation):
         worker = WorkWorker()
         try:
             current = store.read()
-            control, _, _ = checked(current)
+            control, request, _ = checked(current)
+            if control['project'] is not None and (request is None or control['output'] is not None):
+                from ._project_access import reserve_project
+                reserve_project(control['project'])
             require('--fail-on' not in options or options['--fail-on'] == control.get('fail_on', options['--fail-on']),
                     'analyzer_work_threshold_changed', exit_code=6)
             while current.as_dict()['state'] != 'completed':

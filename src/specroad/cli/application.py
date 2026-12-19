@@ -1,9 +1,12 @@
 """Renderer-free application boundary shared by all entry points."""
 
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Mapping
 
+from .._invocation_lock import command_lifetime
+from ._project_access import ProjectBusy, reserve_project
 from .commands import builtin_registry
 from .options import OptionResolutionError
 from .invocation_context import InvocationContextBuilder
@@ -57,12 +60,19 @@ def _error_options(arguments):
 def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry: CommandRegistry | None = None,
             cwd=None, profile_layers=(), configuration_layer=None,
             context_builder: InvocationContextBuilder | None = None, consumption=None,
-            _progress=None) -> CommandResponse:
+            _progress=None, _lifetime=None) -> CommandResponse:
+    with ExitStack() as local:
+        return _run(arguments, registry, cwd, profile_layers, configuration_layer,
+                    context_builder, consumption, _progress, _lifetime or local)
+
+
+def _run(arguments, registry, cwd, profile_layers, configuration_layer, context_builder,
+         consumption, _progress, lifetime):
     from ._validation_progress import ValidationOutput
     progress = ValidationOutput() if _progress is None else _progress
     try:
         response = _execute(arguments, registry, cwd, profile_layers, configuration_layer,
-                            context_builder, consumption, progress)
+                            context_builder, consumption, progress, lifetime)
     except BaseException as error:
         progress.abort(error)
         raise
@@ -80,7 +90,7 @@ def execute(arguments: list[str] | tuple[str, ...] | CommandRequest, *, registry
 
 
 def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
-             context_builder, consumption, progress):
+             context_builder, consumption, progress, lifetime):
     if isinstance(arguments, (list, tuple)):
         arguments = tuple(arguments)
     command = "unknown"
@@ -90,7 +100,6 @@ def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
     from ..force import ForceRequest, ForceDecisions, ForceContractError
     force = ForceDecisions()
     consumption_call = None
-    from contextlib import ExitStack
     operational_scope = ExitStack()
     try:
         selected = builtin_registry() if registry is None else registry
@@ -98,6 +107,7 @@ def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
                       else selected.parse(arguments))
         command = invocation.command.command_id
         options = invocation.options
+        lifetime.enter_context(command_lifetime(command, options.get('--jobs')))
         try:
             force = ForceDecisions(ForceRequest(options.get('--force', False), options.get('--force-reason')))
             from ..force_operations import scope, option_binding
@@ -127,6 +137,8 @@ def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
         invocation = replace(invocation, consumption_call=consumption_call)
         preflight = invocation.resolved.preflight
         if invocation.resolved.project_root is not None:
+            # A trusted embedding can provide its own option resolver.
+            reserve_project(invocation.resolved.project_root)
             # Identity and hashes remain unknown until a future model loader binds them.
             project = {"project_root": str(invocation.resolved.project_root),
                        "project_id": None, "model_root_sha256": None}
@@ -157,6 +169,8 @@ def _execute(arguments, registry, cwd, profile_layers, configuration_layer,
         outcome = completed_policy(invocation, outcome, force)
         if validation_session is not None:
             outcome = validation_session.finish(outcome)
+    except ProjectBusy as error:
+        outcome = error.result(command)
     except OperationFailure as error:
         outcome = failed_result(command, error.kind, str(error), complete=error.complete, details=error.details)
     except OptionResolutionError as error:

@@ -409,7 +409,7 @@ def builtin_registry() -> CommandRegistry:
         options=(OptionSpec("--format", takes_value=True, choices=("pretty", "json")),
                  OptionSpec("--no-color"), OptionSpec("--quiet")),
     ), CommandSpec(
-        command_id="version", words=("version",),
+        command_id="version", words=("version",), aliases=(("--version",),),
         command_class=CommandClass.READ_ONLY,
         preflight_profile=PreflightProfile.BOOTSTRAP,
         effect_scope=EffectScope.NONE, handler=_version,

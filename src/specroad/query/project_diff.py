@@ -89,5 +89,8 @@ def diff_command(invocation):
     kind = invocation.options.get('--against-kind', 'git')
     if kind in ('local', 'bundle') and not Path(against).is_absolute():
         against = str(invocation.resolved.working_directory / against)
+    if kind == 'local':
+        from ..cli._project_access import reserve_project
+        reserve_project(against)
     return complete_read_command(invocation, _diff_steps, against, against_kind=kind,
                                  configuration_id=invocation.options.get('--configuration'))

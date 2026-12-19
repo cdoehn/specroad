@@ -32839,6 +32839,15 @@
     "tests/test_spec_exchange.py::test_staging_tampering_and_uncertain_exchange_never_publish_or_retry",
     "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree",
     "tests/test_spec_exchange.py::test_private_write_and_both_exchange_sync_failures_keep_the_marker",
-    "tests/test_spec_exchange.py::test_last_input_and_authority_checks_still_block_the_swap"
+    "tests/test_spec_exchange.py::test_last_input_and_authority_checks_still_block_the_swap",
+    "tests/test_invocation_lock.py::test_real_cli_holds_until_delivery_and_exempts_observers_and_other_copies",
+    "tests/test_invocation_lock.py::test_process_death_frees_reader_without_recovery_or_project_files",
+    "tests/test_invocation_lock.py::test_same_process_independent_dispatch_cannot_borrow_the_outer_reservation",
+    "tests/test_invocation_lock.py::test_native_writer_borrows_exclusion_without_releasing_or_downgrading_it",
+    "tests/test_invocation_lock.py::test_multi_root_conflict_releases_first_root_and_deduplicates_aliases",
+    "tests/test_invocation_lock.py::test_configuration_errors_interrupts_and_failed_output_release_the_root",
+    "tests/test_invocation_lock.py::test_unsupported_kernel_refuses_access_and_missing_owner_information_never_unblocks",
+    "tests/test_invocation_lock.py::test_bootstrap_retains_created_root_until_the_last_output",
+    "tests/test_invocation_lock.py::test_owner_hint_is_limited_to_command_and_job_count"
   ]
 }

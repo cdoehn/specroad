@@ -919,6 +919,22 @@ Die Prüfung der ausgelieferten Varianten am endgültigen Kandidaten bleibt offe
 
 ## Ausführung und Releasegrenze
 
+**Ergänzung für 1.1.0 vom 19. Dezember 2026 · exklusive Projektnutzung.**
+Der Einzelprozessvertrag aus 1.2 wird in einem zusätzlichen OFF-PLAN-Commit
+durchgesetzt. Den bisherigen Writer-Mutex für die gesamte Laufzeit je
+physischer Projektkopie verwenden. Alle Projektzugriffe einschließlich
+Lesen, Dry-run, mehreren Roots und Fortsetzungen mit Livezugriff einbeziehen.
+Writer-Berechtigungen und Abbruchsperren separat prüfen.
+
+Zur Abnahme gehören konkurrierende Prozesse und unabhängige Aufrufe im
+selben Prozess, die letzte Ausgabe, Abbruch, fehlende Systeminformationen,
+schreibgeschützte Projekte, interne Worker, andere Kopien und die Ausnahmen
+für Status und projektfreie Befehle. `test_invocation_lock.py` und
+`test_query_read_integration.py` zusammen mit den betroffenen CLI-, Bootstrap-,
+Work-, Merge-, Force- und Writer-Regressionen auf GitHub prüfen. Bei der
+abschließenden Inventur gegenüber 07.C auch den fünften Alias `--version`,
+den Konfliktfall und `summary.project_use` in Referenz und Hilfe abgleichen.
+
 - **Entwicklung** auf dem jeweils bestätigten GitHub-Stand von `dev`.
   Vor jedem Schritt die Differenz zur Planbasis abgleichen. Bestehende
   Funktionalität mit Beleg übernehmen und Änderungen auf verbleibende

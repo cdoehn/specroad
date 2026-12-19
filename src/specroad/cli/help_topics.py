@@ -42,7 +42,9 @@ def parse_help(registry, command, argv):
                               option_order=tuple(ordered), raw_arguments=argv)
         if token == "--":
             break
-        if token.startswith("-"):
+        if token == "--version" and not path:
+            path.append(token)
+        elif token.startswith("-"):
             flag, equals, _ = token.partition("=")
             option = options.get(flag)
             if option is None:

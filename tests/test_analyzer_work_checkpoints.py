@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from specroad.changes._lock_files import LockFiles
 from specroad.cli.application import dispatch_result
 from specroad.cli.results import thaw
 from specroad.analyzers.packages import ReportPackage
@@ -34,14 +35,23 @@ def test_completed_subject_units_are_reused_by_fresh_openers(tmp_path,monkeypatc
     def counted(self, request, pair):
         calls.append((pair['descriptor_sha256'],pair['subject_key']));return original(self,request,pair)
     monkeypatch.setattr(WorkWorker,'subject',counted)
-    store=store_at(path);snapshot=resume_analyzer_work(store)
+    store=store_at(path)
+    initial = store.read().raw
+    with LockFiles(root) as held:
+        held.acquire()
+        busy = dispatch_result(['work', 'resume', str(path)], cwd=tmp_path)
+        assert busy.exit_code == 6 and busy.details['preflight']['reason'] == 'project_in_use'
+        assert store.read().raw == initial
+    snapshot=resume_analyzer_work(store)
     assert len(snapshot.entries('remaining'))==8
     first=resume_analyzer_work(store)
     saved=first.entries('completed')
     assert len(calls)==1 and len(saved)==2
     # Live project changes after sealing cannot replace the owned request.
     (root/'private.txt').write_text('changed unselected live file')
-    complete=finish(path,tmp_path)
+    with LockFiles(root) as held:
+        held.acquire()
+        complete=finish(path,tmp_path)
     assert complete.exit_code==5 and len(calls)==len(set(calls))==7
     final=store_at(path).read();assert final.entries('completed')[:2]==saved
     package=ReportPackage(json.dumps(thaw(complete.result)['data']).encode())

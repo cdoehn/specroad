@@ -69,7 +69,13 @@ class BootstrapRoot:
         os.fsync(self.parent_held.root_fd)
 
     def acquire(self, stack):
+        from .._invocation_lock import current
+        call = current()
         held = stack.enter_context(LockFiles(self.target))
+        if call is not None:
+            # Until this point a missing destination has no root inode. Its
+            # parent mutex and bootstrap marker protect the creation interval.
+            call.reserve(held.boundary)
         held.acquire()
         expected = self.created_identity if self.created else identity(self.current)
         if identity(os.fstat(held.root_fd)) != expected:

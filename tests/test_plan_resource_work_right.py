@@ -6,6 +6,7 @@ import shutil
 
 import pytest
 
+from specroad.changes._lock_files import LockFiles
 from specroad.cli.application import dispatch_result
 from specroad.cli.commands import builtin_registry
 from specroad.cli.results import thaw
@@ -103,6 +104,11 @@ def test_unsealed_work_cannot_be_exported_as_a_self_contained_package(tmp_path):
     root=tmp_path/'project';_,pairs=data(root,count=1,plans=1)
     result=start(root,tmp_path/'work','progress',[pairs[0][0]['id']]);assert result.exit_code==8
     store=open_existing_work(tmp_path/'work',registry=builtin_registry());before=inventory(tmp_path)
+    with LockFiles(root) as held:
+        held.acquire()
+        busy = dispatch_result(['work', 'resume', str(tmp_path/'work')], cwd=tmp_path)
+        assert busy.exit_code == 6 and busy.details['preflight']['reason'] == 'project_in_use'
+        assert inventory(tmp_path) == before
     with pytest.raises(ArchiveError,match='plan_work_snapshot_incomplete'):
         export_work_package(store)
     assert inventory(tmp_path)==before
@@ -117,7 +123,9 @@ def test_after_seal_live_edits_do_not_relabel_the_owned_snapshot(tmp_path):
     carrier.write_bytes(carrier.read_bytes()+b'new independent project prose\n')
     request.write_bytes(b'changed later request')
     before=inventory(root)
-    result=finish(tmp_path/'work',tmp_path)
+    with LockFiles(root) as held:
+        held.acquire()
+        result=finish(tmp_path/'work',tmp_path)
     assert payload(result)['data']==expected and inventory(root)==before
     evidence=thaw(result.details['input_snapshot'])
     bound=next(row for row in evidence['files'] if row['path']==carrier.relative_to(root).as_posix())

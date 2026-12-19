@@ -15,7 +15,7 @@ EXIT = {
     3: "Model or input data failed validation.",
     4: "Internal failure.",
     5: "Environment, I/O or result delivery failed.",
-    6: "State, revision or transaction conflict.",
+    6: "Project in use, or a state, revision or transaction conflict.",
     7: "Security boundary or authorization failure.",
     8: "Continuation required. Keep the checkpoint and follow its next action.",
 }
@@ -156,10 +156,14 @@ def help_page(registry, path=()):
         examples.append(join(["specroad", *children[0]["words"], "--help"]))
     binding_notes = list(NOTES.get(path[0], ())) if len(path) > 1 else []
     binding_notes.extend(NOTES.get(key, ()))
-    if key == "help" or (subject and subject.requires_project):
-        binding_notes.append("Run one command at a time per project copy, including reads and previews. "
-                             "Concurrent edits can be lost without warning. Use separate worktrees for parallel work. "
-                             "Internal workers belong to the same command.")
+    if (key in ("help", "init", "bundle.extract", "merge.resolve", "merge.plan", "work.resume")
+            or (subject and key != "lock.status" and (subject.requires_project
+                or any(opt.flag == "--project" for opt in subject.options)))):
+        binding_notes.append(
+            "One command per project copy, including reads and previews. A busy project refuses another "
+            "command immediately, even with --force. Check specroad lock status and retry after the first exits. "
+            "Internal workers share the command. Use separate worktrees for parallel work. "
+            "External edits can be lost without warning.")
     if key in READERS:
         binding_notes.append(READ_GUIDANCE)
     if subject:
