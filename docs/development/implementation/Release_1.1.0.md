@@ -1,6 +1,6 @@
 # SpecRoad 1.1.0 · Implementierungsplan
 
-**Stand 18. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
+**Stand 19. Dezember 2026.** Kleine fachliche Änderungen sollen kleine Diffs
 erzeugen. Jede erneute Prüfung soll ihren Auslöser nennen. Eine beschleunigte
 Vollprüfung muss zum selben Ergebnis kommen wie die vollständige Neuberechnung.
 
@@ -819,6 +819,25 @@ Quellwechsel zwischen Stufen, geänderte Abfragequellen, Workerfehler und
 Wiederholung mit anderer Jobzahl einschließen. Die Abnahme des neuen Stands
 benötigt einen eigenen Entwicklungs- und Vollprüflauf. Für die Bedienung
 gelten CLI-Hilfe und [Batchreferenz](../../../README.md#cmd-change-batch).
+
+### Nachtrag außerhalb der Planpositionen · Atomarer Modelltausch
+
+**Auftrag vom 19. Dezember 2026.** Ein gemeinsamer Commit für 1.1.0 nach
+den 24 bestätigten Positionen. Betrieb und weitere Entwicklung folgen
+[Spezifikation 1.2 und C.2.3](../../specification/SpecRoad_Spezifikation.md).
+Bei großen Änderungen im Modellbaum entfällt die wiederholte Vollkontrolle
+je Datei. Der vollständige Zielbestand wird in einer privaten Kopie geprüft
+und unter der ursprünglichen Sperre in einem Schritt ausgetauscht.
+Ungeeignete Projekte behalten den bisherigen Schreibweg.
+
+**Abnahme.** Kleine echte Projekte auf beiden Wegen mit identischen Eingaben,
+Uhrzeiten und IDs vergleichen. Vollständiges CLI-Ergebnis, Exitcode, Originale,
+Prüfbericht, Receipts, Wiederholung, Dateimodi und unveränderte Inhalte prüfen.
+Zusatzdateien, fehlende Unterstützung, Eingriffsversuche, Schreibfehler und
+Prozessabbrüche an den neuen Grenzen einschließen. Anzahl der Vollkontrollen
+unabhängig von der Änderungszahl nachweisen. Auf frischer Kopie des großen
+Vergleichsfalls Zeit, RSS, Abschluss und unveränderten Reimport neu belegen.
+Entwicklungs- und vollständige CI an den neuen Kandidaten binden.
 
 <a id="bedienung"></a>
 

@@ -9,6 +9,8 @@ SpecRoad is a local, Git-native workbench for specifying a product and tracking 
 
 A SpecRoad project contains typed records, structured documents, relationships, implementation plans and verification evidence. Stable IDs let you follow the same requirement through a rename, a revision or a Git comparison. The CLI can show which requirements a plan covers, which prerequisites block an entry and which evidence became stale after a change. It can also render documents and plans, exchange projects or proposals, and report release readiness. The operator decides what to accept and publish.
 
+**Run one command at a time per project copy.** Wait for each command to finish, including reads and previews. Coordinate people, agents and CI. Pause editor saves, Git operations and sync tools on that copy. **Concurrent changes can be lost without warning.** Internal workers such as `--jobs 6` belong to one command. For independent work in parallel, use separate checkouts or worktrees.
+
 **New to SpecRoad?** [Install it and inspect a new project](#quickstart). **Integrating an agent?** [Discover the command contract and read JSON results](#automation). **Looking up syntax?** [Browse commands by task](#command-reference).
 
 <a id="chatbot-start"></a>
@@ -155,7 +157,7 @@ specroad show "$REQ_ID" --format json
 specroad artifact update "$REQ_ID" --expected-revision 1 --set '/title="Read a saved list offline"' --actor-type human --actor-id editor --dry-run --format json
 ```
 
-`--set` takes a JSON Pointer and a JSON value in one shell argument. The single quotes keep the JSON string quotes intact. If another writer has changed the record, read it again and decide whether the proposed edit still applies.
+`--set` takes a JSON Pointer and a JSON value in one shell argument. The single quotes keep the JSON string quotes intact. If the record changed between commands, read it again and decide whether the proposed edit still applies.
 
 <a id="tutorial-trace" name="tutorial-trace"></a>
 ### Trace dependencies and check the claim
@@ -3079,7 +3081,11 @@ Use [`--code-root`](#opt-code-root) when the model or the proposed target refere
 
 **Speed up a large preview.** Add [`--jobs 4`](#opt-jobs) to let up to four local workers check independent parts of the original project and the proposed target. This also works with `--source-map`. The default is one worker. Small inputs stay serial. If a worker fails or returns incomplete results, SpecRoad repeats that phase serially. See [validation](#cmd-validate) for the thresholds.
 
-Operations still run in input order. SpecRoad checks the whole target, reopens external sources and verifies history before publication. Workers never write the project. Changing the worker limit leaves the plan, request identity and retry rules intact. Batch checks use no persistent validation cache. The separate force path remains serial.
+Operations still run in input order. SpecRoad checks the whole target, reopens external sources and verifies history before publication. Only the parent publishes the result. Changing the worker limit leaves the plan, request identity and retry rules intact. Batch checks use no persistent validation cache. The separate force path remains serial.
+
+**Large writes.** Save a backup first and keep the working copy private until the command exits. For eight or more changed files confined to an existing `spec/` tree, the normal writer can build a complete private copy under `.specroad/write-state/staging/`. Allow space for a second copy of `spec/` on the same filesystem. The writer checks the original and the prepared tree, swaps both directory names atomically on Linux, then verifies the published files and receipts. Reopen files afterwards. Even unchanged files can have new inodes. Concurrent edits anywhere in the tree can be lost.
+
+Small changes, mixed destinations, extra unmanaged files and unsupported directory exchange use the individual file writer. Both paths use the same validation, authorization, write marker and retry rules. A failed write can leave the project blocked. Preserve the affected copy for diagnosis. A dry run performs no swap.
 
 Use one call for a group of authored records and edges. The input file or standard input (`--input -`) is an object containing an ordered, nonempty `operations` array. Use the usual [artifact type fields](#cmd-artifact-create). Here two goals and the link between them are prepared together.
 
@@ -4773,7 +4779,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-strict" name="opt-strict"></a>`--strict` (switch) | Use the stricter diagnostic policy for this check. Read the resulting diagnostics and exit code. Use only combinations permitted on the selected command. |
 | <a id="opt-fail-on" name="opt-fail-on"></a>`--fail-on` (value) | Choose which severity should fail a completed check. A warning threshold can fail a run that returns valid data and findings. Keep those findings when collecting the result. |
 | <a id="opt-fail-on-change" name="opt-fail-on-change"></a>`--fail-on-change` (switch) | Use in an automated supported check or preview when detected changes should signal policy failure. It does not publish the proposed edits. |
-| <a id="opt-jobs" name="opt-jobs"></a>`--jobs N` (value) | [Validate](#cmd-validate) and [change batch](#cmd-change-batch). Supply a positive decimal integer, for example `--jobs 4` or `"--jobs": "4"` in structured options. The default `1` runs in the calling process. Each phase uses at most N workers, limited by available CPUs and its workload. See the [workload thresholds](#cmd-validate) for artifacts, plans, SRX rules, formal requirement checks, relation reviews and evidence. Fewer than two workers means serial execution. Zero, negative and nonnumeric values are usage errors (exit 2). |
+| <a id="opt-jobs" name="opt-jobs"></a>`--jobs N` (value) | [Validate](#cmd-validate) and [change batch](#cmd-change-batch). Supply a positive decimal integer, for example `--jobs 4` or `"--jobs": "4"` in structured options. The default `1` runs in the calling process. Each phase uses at most N workers, limited by available CPUs and its workload. For large batch writes this also limits threads preparing separate files in the private copy. See the [workload thresholds](#cmd-validate) for artifacts, plans, SRX rules, formal requirement checks, relation reviews and evidence. Fewer than two workers means serial execution. Zero, negative and nonnumeric values are usage errors (exit 2). |
 | <a id="opt-partial" name="opt-partial"></a>`--partial` (switch) | Request deliberately bounded validation. Keep the boundaries and the completeness indicator with any report produced from it. |
 | <a id="opt-changed-only" name="opt-changed-only"></a>`--changed-only` (switch) | Resolve and check the explicit change set against the comparison source. A finding outside that scope may remain undiscovered. |
 | <a id="opt-check" name="opt-check"></a>`--check` (switch) | On format, inspect canonical representation without rewriting. Combine with the applicable change policy if a pipeline must flag representation drift. |

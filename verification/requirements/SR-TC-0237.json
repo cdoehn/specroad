@@ -103,11 +103,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
+  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
   "steps": [
     "Compare dry-run/direct/saved results, fail-on-change, fresh transaction inputs, exact receipt/readback binding and actual file effects in owned test storage.",
     "Execute the complete raw/structured native authoring, publication, replay and failure oracles in this stage’s own Apply gate; compare full bytes, bound plans, revisions, original evidence, receipts and unchanged foreign files. No behavior execution in Dev.",
-    "SR110 batch qualification. Compare complete serial, parallel and fallback preview bytes and exits at fixed audit inputs."
+    "SR110 batch qualification. Compare complete serial, parallel and fallback preview bytes and exits at fixed audit inputs.",
+    "SR110 model exchange. Compare native batch output, replay, unchanged files and exit at fixed identities."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0237",
@@ -238,6 +239,7 @@
     "tests/test_native_specialist_authoring.py::test_raw_specialist_publishes_declared_semantics_and_exact_retry[section.remove]",
     "tests/test_native_specialist_authoring.py::test_raw_specialist_publishes_declared_semantics_and_exact_retry[view.create]",
     "tests/test_native_standard_approval.py::test_incomplete_gate_and_untrusted_actor_label_do_not_approve",
-    "tests/test_native_standard_approval.py::test_native_standard_approval_requires_target_fields_and_replays"
+    "tests/test_native_standard_approval.py::test_native_standard_approval_requires_target_fields_and_replays",
+    "tests/test_spec_exchange.py::test_source_batch_keeps_exact_cli_bytes_exit_and_request_replay"
   ]
 }

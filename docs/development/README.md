@@ -8,6 +8,15 @@ Explizite Nutzerentscheidungen und die für den Arbeitsort geltenden AGENTS.md
 bleiben maßgeblich. Lokale Konfigurationen, Zugangsdaten und Sitzungskennungen
 gehören nicht in das Repository oder in Produkt-Payloads.
 
+## Ein unabhängiger Aufruf je Projektkopie
+
+Für bestehende und künftige Befehle gilt [Spezifikation 1.2](../specification/SpecRoad_Spezifikation.md).
+Aufrufe auf derselben Arbeitskopie auch beim Lesen nacheinander ausführen.
+Interne Worker sind Teil des einen Aufrufs. Für parallele Entwicklung,
+Messungen und Tests getrennte Arbeitskopien verwenden. Konkurrierende
+Änderungen können verloren gehen. Bestehende Schutzprüfungen und
+Fehlerinjektionen bleiben erhalten.
+
 ## Übergabe auf dev
 
 Seit dem 16. Dezember 2026 gilt der [direkte GitHub-Ablauf](Testing.md).

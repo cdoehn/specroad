@@ -40,7 +40,7 @@ def _image(parent, name, size, digest, *, identity=None):
         os.close(fd)
 
 
-def _write_new(parent, name, raw):
+def _write_new(parent, name, raw, *, mode=None, times=None):
     """Exclusive private file, complete bounded writes, fsync, stable readback."""
     fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
                  | getattr(os, 'O_CLOEXEC', 0), 0o600, dir_fd=parent)
@@ -54,6 +54,10 @@ def _write_new(parent, name, raw):
             if type(count) is not int or not 0 < count <= len(chunk):
                 raise StagingError('staging_short_write', path=name, exit_code=5)
             offset += count
+        if mode is not None:
+            os.fchmod(fd, mode)
+        if times is not None:
+            os.utime(fd, ns=times)
         os.fsync(fd)
         if os.fstat(fd).st_size != len(raw):
             raise StagingError('staging_incomplete_write', path=name, exit_code=5)

@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
+  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
   "steps": [
     "Native isolated Requirement reapproval with exact context/review reference and current human/service/mandatory-relation gates; original reviews and receipts preserved. Synthetic test actors are not product acceptance.",
     "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair.",
@@ -104,7 +104,8 @@
     "SR110-08.W Keep R-25 and R-27 equivalence for historical evidence, every slot and the release report.",
     "SR110-08.R Compare reconstructed evidence lists, replay and v2 hashes, including unsuccessful releases.",
     "SR110-08.C Repeat readiness comparisons for all gate results, JCS and delivery faults.",
-    "SR110 batch qualification. Retain the complete review history and detect changes after a successful check."
+    "SR110 batch qualification. Retain the complete review history and detect changes after a successful check.",
+    "SR110 model exchange. Preserve the current basis and replay boundaries for directory publication."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0650",
@@ -4454,6 +4455,11 @@
     "tests/test_write_guard_right.py::test_receipt_rejects_incomplete_or_contradictory_native_validation[stage_ids]",
     "tests/test_write_guard_right.py::test_receipt_rejects_incomplete_or_contradictory_native_validation[unavailable_stage]",
     "tests/test_write_guard_right.py::test_receipt_rejects_incomplete_or_contradictory_native_validation[unknown_field]",
-    "tests/test_write_guard_right.py::test_zero_write_preserves_blocker_without_normative_changes"
+    "tests/test_write_guard_right.py::test_zero_write_preserves_blocker_without_normative_changes",
+    "tests/test_spec_exchange.py::test_exchange_matches_file_writer_results_receipts_and_unmodified_bytes",
+    "tests/test_spec_exchange.py::test_last_input_and_authority_checks_still_block_the_swap",
+    "tests/test_spec_exchange.py::test_private_write_and_both_exchange_sync_failures_keep_the_marker",
+    "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree",
+    "tests/test_spec_exchange.py::test_source_batch_keeps_exact_cli_bytes_exit_and_request_replay"
   ]
 }

@@ -1,6 +1,6 @@
 """Own the uninterrupted guard lifetime and normal durable completion.
 
-File effects are delegated without changing any guard or synchronization order.
+File and directory effects share the same marker, qualification and receipts.
 The fault boundary is a compiled adapter argument, never project-supplied code.
 """
 from dataclasses import dataclass
@@ -30,6 +30,7 @@ class _Inputs:
     qualify: object
     effect_path: object = None
     force_record: object = None
+    tree_jobs: int = 0
 
 
 class _Session:
@@ -60,6 +61,7 @@ class _Session:
             inputs.force_record is not None and inputs.plan.data['format_version'] in ('1.4.0', '1.5.0'),
                 'empty_write_program',exit_code=2)
         self.parents={};self.identities={};self.modes={};self.owners={};self.images={};self.records={}
+        self.private_tree = None
         self.marker=None;self.marker_id=None;self.active=False;self.stage_created=False
         owner=held.record.data;plan=inputs.plan.data
         require(owner['kind']=='writer' and owner['project_id']==inputs.project_id
@@ -140,7 +142,12 @@ class _Session:
                 _image(fd,'pending.json',len(self.marker),sha256(self.marker).hexdigest(),identity=self.marker_id)
         if self.stage_created:
             with self.files.directory((*self.storage, 'staging')) as fd:
-                require(fd is not None and set(os.listdir(fd))==set(self.images),'write_staging_changed')
+                require(fd is not None, 'write_staging_changed')
+                if self.private_tree is not None:
+                    require(not self.images, 'write_staging_changed')
+                    self.private_tree.verify(fd)
+                else:
+                    require(set(os.listdir(fd))==set(self.images),'write_staging_changed')
                 for name,(raw,ident) in self.images.items():_image(fd,name,len(raw),sha256(raw).hexdigest(),identity=ident)
         for name, (raw, ident) in self.fixed.items():
             with self.files.directory(self.storage) as fd:
@@ -193,6 +200,8 @@ class _Session:
             os.mkdir('staging',mode=0o700,dir_fd=fd);os.fsync(fd)
         self.stage_created=True
         self._parents(('/'.join((*self.storage, 'staging', 'image')),),capture=True)
+
+    def stage_files(self):
         for index,path in enumerate(self.paths):
             if path not in self.target:continue
             self.guard();raw=self.target[path];name=str(index)+'.bin'
@@ -256,7 +265,10 @@ def _run(inputs,held,*,checkpoint):
     with held._files.directory(tuple(paths[0].split('/')[:-1])) as fd:
         require(fd is None,'write_receipt_directory_collision',exit_code=6)
     session.start()
-    for i,path in enumerate(session.paths):publish_effect(session,i,path)
+    from ._spec_exchange import publish_tree
+    if not publish_tree(session):
+        session.stage_files()
+        for i,path in enumerate(session.paths):publish_effect(session,i,path)
     done = session.finish()
     from .write_guard_values import WriteCompletion
     return WriteCompletion(done._raw, jcs(impact))

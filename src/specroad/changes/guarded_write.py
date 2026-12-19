@@ -26,14 +26,17 @@ def _run(inputs, held):
     return _publish(inputs, held, checkpoint=_checkpoint)
 
 
-def publish_guarded_change(preflight, *, held_lock, authority, gates=()):
+def publish_guarded_change(preflight, *, held_lock, authority, gates=(), jobs=1):
     """Publish a complete native checked change in the caller's actual lock."""
     require(type(preflight) is PublicationPreflight and type(authority) is PublicationAuthority,
             'native_write_inputs_required',exit_code=2)
+    require(type(jobs) is int and jobs > 0, 'positive_worker_limit_required', exit_code=2)
     gates=tuple(gates);request=preflight.request;plan=request.plan;model=preflight._model
     _, originals = _recheck_with_inputs(preflight,request,held_lock=held_lock,
         transaction_id=held_lock.record.data['transaction_id'],authority=authority,gates=gates)
-    before={**model.source_files,**{d.path:d.content for d in preflight._package_files}}
+    sources = model.source_files
+    document_paths = sources.keys() | {d.path for d in request.documents}
+    before={**sources,**{d.path:d.content for d in preflight._package_files}}
     target={**before,**{d.path:d.content for d in request.documents}}
     for path in request.data.get('deleted_paths', []):
         target.pop(path)
@@ -51,7 +54,7 @@ def publish_guarded_change(preflight, *, held_lock, authority, gates=()):
         require(current_model_paths(source)==tuple(sorted(p for p in expected if source.classify(p) in (*CURRENT_JSON_CLASSES, PathClass.PLAN))),
                 'write_inventory_changed',exit_code=6)
     def qualify(actual):
-        documents=tuple(ModelDocument(p,actual[p]) for p in sorted(actual) if p in model.source_files or p in {d.path for d in request.documents})
+        documents=tuple(ModelDocument(p,actual[p]) for p in sorted(actual) if p in document_paths)
         result=materialize_target(model,documents,replace_plan_sources=True)
         require(result.manifest(result.artifacts,plan.data['base']['scope_descriptor']).sha256==request.data['target_root_sha256'],
                 'write_target_root_changed',exit_code=6)
@@ -66,7 +69,7 @@ def publish_guarded_change(preflight, *, held_lock, authority, gates=()):
         detached=request.detached();allowed=authority.check(detached);_same_request(detached,request)
         require(type(allowed) is bool and allowed,'write_authority_denied',exit_code=7)
         return report.data
-    inputs=_Inputs(plan,model.binding.project_id,request.data['authoring_binding']['command_id'],before,target,inventory_check,qualify)
+    inputs=_Inputs(plan,model.binding.project_id,request.data['authoring_binding']['command_id'],before,target,inventory_check,qualify,tree_jobs=jobs)
     try:
         return _run(inputs,held_lock)
     except OSError as error:

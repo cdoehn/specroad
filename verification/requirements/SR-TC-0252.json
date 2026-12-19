@@ -101,12 +101,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
+  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
   "steps": [
     "Exercise successful writes and real interruption boundaries through native APIs.",
     "Retain damaged roots; qualify independent complete Git checkouts and reject missing original data.",
     "Check exact original bytes and new request identity without repair or invented approvals.",
-    "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair."
+    "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair.",
+    "SR110 model exchange. Verify the persistent marker before and after the exchange."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0252",
@@ -523,6 +524,8 @@
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[extra-migration]",
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-change]",
     "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-merge]",
-    "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-migration]"
+    "tests/test_acceptance_write_matrix_right.py::test_receipt_damage_never_becomes_a_second_write_or_false_completion[missing-migration]",
+    "tests/test_spec_exchange.py::test_private_write_and_both_exchange_sync_failures_keep_the_marker",
+    "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree"
   ]
 }

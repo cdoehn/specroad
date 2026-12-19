@@ -58,7 +58,7 @@ Zum System SpecRoad 0.2 gehören:
 - maschinenlesbare Selbstbeschreibung für CI- und KI-Agenten;
 - aufrufbezogener, begrenzter Runtime-/Projekt-Preflight mit `environment check`;
 - ressourcensparsame Ausführung mit weichen CPU-, Zeit-, Speicher- und Scratchzielen;
-- vollständige, checkpointbasierte Arbeitsaufträge und dateibasierte Fortsetzung über mehrere Prozesse und Chat-Prompts ohne eingebauten Chatbot.
+- vollständige, checkpointbasierte Arbeitsaufträge und dateibasierte Fortsetzung über aufeinanderfolgende Prozesse und Chat-Prompts ohne eingebauten Chatbot.
 
 Nicht zum Systemkern 0.2 gehören ein eingebautes Sprachmodell, ein MCP-Server, eine Web- oder Desktop-Oberfläche, Benutzerkonten, Serverbetrieb, Echtzeit-Kollaboration, ein Multi-Repository-Graph, automatische Git-Commits, beliebige Shell- oder Projektcode-Ausführung, beliebige ausführbare Projekt-/Fremdplugins, tiefe semantische Textanalyse, sprachspezifische Codeparser, externe ALM-Adapter und ein eingebauter PDF-/DOCX-Renderer.
 
@@ -66,7 +66,29 @@ Der in Anhang T zugelassene Analyseworker bleibt die einzige automatisch startba
 
 ### 1.2 Produktgrenze Single-User / Single-Repository
 
-`Single-User` bedeutet, dass SpecRoad keine Authentifizierung, Rechteverwaltung oder konkurrierende Online-Sitzungen bereitstellt. Ein einzelner Benutzer darf dennoch mit Git-Branches, Worktrees, getrennten Kopien und einer Chatbot-Sandbox parallel arbeiten. Deshalb sind kollisionsresistente Identitäten und semantischer Merge Bestandteil des Systems.
+`Single-User` bedeutet, dass SpecRoad keine Authentifizierung, Rechteverwaltung oder konkurrierende Online-Sitzungen bereitstellt. Für alle Befehle gilt ab 1.1.0 der folgende Betriebsvertrag.
+
+**Ein Aufruf pro Arbeitskopie.** Je physischem Projektroot darf höchstens
+ein unabhängiger SpecRoad-Aufruf zur selben Zeit laufen. Auch Lesezugriffe, Prüfungen, Vorschauen, Agenten,
+Automatisierung und Force-Aufträge müssen den vorherigen Aufruf abwarten.
+Andere Programme dürfen die Eingaben und den Projektbestand währenddessen
+nicht ändern. Gleichzeitige Bearbeitung ist nicht unterstützt. **Konkurrierende
+Änderungen können ohne Warnung verloren gehen**, auch an unverändert
+übernommenen Dateien. SpecRoad garantiert weder Erkennung noch Zusammenführung
+oder Erhaltung solcher Änderungen.
+
+Interne Worker eines Aufrufs einschließlich `--jobs` gehören zu diesem
+Aufruf. Eine externe Statusdatei darf unabhängig beobachtet werden.
+Parallele Arbeit erfordert separate Arbeitskopien mit getrennten Roots,
+etwa Git-Worktrees oder eine isolierte Chatbot-Sandbox. Ein Branchwechsel
+im selben Checkout genügt nicht. Getrennte Stände können später über
+stabile Identitäten semantisch zusammengeführt werden.
+
+Sperren, Eigentümerprüfungen, Wechselerkennung, Fehlerdiagnosen und die
+Abbruchsperre bleiben verbindlich. Die Regeln in 10.6, Anhang C, N und X.12
+beschreiben auch das Verhalten bei erkannten Vertragsverletzungen.
+Sie erteilen keine Freigabe für parallele Aufrufe. Dies gilt ebenso für
+entsprechende Negativtests und die ausdrückliche Auswahl eines Force-Owners.
 
 `Single-Repository` bedeutet, dass ein SpecRoad-Projekt genau einen Projektroot und eine `project_id` besitzt. Ein Repository darf genau ein aktives SpecRoad-Projekt enthalten. Mehrere unabhängige Projekte dürfen nicht innerhalb eines einzelnen Befehls zu einem gemeinsamen kanonischen Modell verbunden werden.
 
@@ -6442,7 +6464,9 @@ Identitäten dürfen bei paralleler Arbeit in Branches, Worktrees und Chatbot-Sa
 
 ### 12.19 Schreibschutz und Abbruchsperre
 
-Mehrdateiänderungen sind nach erfolgreicher Rückkehr vollständig und nach abnormalem Abbruch deterministisch wiederherstellbar.
+Unter der Betriebsvoraussetzung aus 1.2 sind Mehrdateiänderungen nach
+erfolgreicher Rückkehr vollständig. Für Unterbrechungen gelten die
+Abbruchsperre und der manuelle Git-Wiederanlauf nach 10.7 und Anhang C.
 
 | ID | Normative Anforderung | Quelle | Verifikation | Testfall |
 |---|---|---|---|---|
@@ -7156,7 +7180,7 @@ Agenten können die CLI zuverlässig erkunden, Requests sicher wiederholen und p
 | SR-REQ-0391 | Jede Veröffentlichung MUSS Core und ausdrücklich unterstützte Analyzer-Paketkombinationen getrennt unter sämtlichen deklarierten CPython-Versionen testen; für das erste Zielrelease umfasst die Matrix CPython 3.10 bis 3.14. | SR-NEED-0007, SR-NEED-0012, SR-NEED-0014 | SR-VER-0027 | SR-TC-0391 |
 | SR-REQ-0392 | `specroad version --format json` MUSS die minimale, maximal getestete und vollständig unterstützte CPython-Minor-Matrix, Distributionsart, Buildhash und Ergebnisformatversionen ausgeben. | SR-NEED-0007, SR-NEED-0008, SR-NEED-0012 | SR-VER-0027 | SR-TC-0392 |
 | SR-REQ-0393 | Ein SpecRoad-Projekt MUSS genau eine `project_id` und genau einen Projektroot besitzen. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0393 |
-| SR-REQ-0394 | SpecRoad Version 0.2 MUSS als lokales Single-User-Werkzeug für genau ein Repository pro Projekt funktionieren. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0394 |
+| SR-REQ-0394 | SpecRoad MUSS lokal mit einem unabhängigen Aufruf je Arbeitskopie zur selben Zeit gemäß 1.2 und genau einem Repository je Projekt funktionieren. | SR-NEED-0001, SR-NEED-0011, SR-NEED-0012 | SR-VER-0027 | SR-TC-0394 |
 
 ### 12.29 Konfigurationen, Varianten und Wiederverwendung
 
@@ -7909,7 +7933,8 @@ Der Test muss den Roundtrip Initialisierung beziehungsweise Bundle-Extraktion, S
 ### 14.3 Referenzdateisystem für Transaktionen
 
 `SR-VER-0019` verwendet ein lokales Linux-Dateisystem mit atomarer
-Einzelfile-Umbenennung und Datei-/Verzeichnis-`fsync`. Echte Prozessabbrüche
+Einzelfile-Umbenennung und Datei-/Verzeichnis-`fsync`. Für C.2.3 werden
+auch Linux-Verzeichnistausch und fehlende Unterstützung geprüft. Echte Prozessabbrüche
 werden an jeder dauerhaften Schutz- und Abschlussgrenze injiziert. Fehlende,
 manipulierte oder teilgeschriebene Marker, fehlgeschlagene Synchronisation,
 aktive und unklare Eigentümer werden zusätzlich geprüft. Abnahme ist die
@@ -8360,7 +8385,7 @@ Das Zielrelease `SpecRoad Single-Repository Workbench 0.2.0` gilt als abnahmefä
 | SR-ASM-0002 | Git und Sicherung | Nicht Git-spezifische Core-Aufrufe brauchen keinen Git-Prozess; der Nutzer hält für den Wiederanlauf einen vollständigen gültigen Git-Stand vor. Ohne diesen gibt es keine Wiederherstellungsgarantie. |
 | SR-ASM-0003 | Zeit | Normative Zeitstempel werden in UTC bereitgestellt; lokale Zeitzone beeinflusst keine Semantik. |
 | SR-ASM-0004 | Projektgröße | 10.000 Artefakte, 50.000 Beziehungen und 100 MiB normative Daten bilden den verbindlichen Benchmarkbereich, keine automatische Ablehnungsgrenze; größere zulässige Aufträge werden sparsam und fortsetzbar versucht. |
-| SR-ASM-0005 | Single-User | Es gibt keinen koordinierten Mehrbenutzerschreibzugriff auf denselben Projektroot; parallele Branches und Kopien werden später semantisch gemerged. |
+| SR-ASM-0005 | Single-User | Ein unabhängiger Aufruf je physischer Arbeitskopie zur selben Zeit gemäß 1.2. Parallele Arbeit erfolgt in getrennten Kopien. |
 | SR-ASM-0006 | Bedrohungsmodell | Eingabedateien, Archive und XML können bösartig sein; ein lokaler Administrator mit Schreibzugriff auf Prozess und Projekt liegt außerhalb der Schutzgrenze. |
 | SR-ASM-0007 | Zufallsquelle | Das Betriebssystem stellt der Python-Standardbibliothek eine kryptografisch geeignete Entropiequelle bereit. |
 | SR-ASM-0008 | Akteursdeklaration | Single-User-SpecRoad authentifiziert Akteurtypen nicht kryptografisch; `actor_type` ist Audit- und Policyinformation des aufrufenden Workflows. |
@@ -9041,7 +9066,8 @@ Zielhash berechtigt zur Entfernung.
 
 1. Nur der ursprüngliche aktive Writer veröffentlicht die gebundenen Ziele
    mit den vorhandenen sicheren descriptorrelativen Pfad-/Dateitypprüfungen,
-   atomaren Einzelfile-Ersetzungen beziehungsweise No-Replace-Regeln.
+   atomaren Einzelfile-Ersetzungen beziehungsweise No-Replace-Regeln
+   oder dem gebundenen Verzeichnistausch nach C.2.3.
    Geplante Löschungen bleiben an Basis, Pfad und Autorität gebunden.
 2. Jede tatsächliche Datei-/Verzeichnisänderung synchronisieren. Unter dem
    Lock den vollständigen tatsächlichen Zielbestand zurücklesen und prüfen.
@@ -9055,7 +9081,7 @@ Zielhash berechtigt zur Entfernung.
    Elternverzeichnis synchronisieren. Writer-Lock geordnet lösen. Erst jetzt
    fachlichen Erfolg melden. Bei Fehlern bleibt der reale Zustand erhalten.
 
-Mehrdatei-Atomarität bedeutet hier, dass kooperative SpecRoad-Leser keinen
+Mehrdatei-Atomarität bedeutet hier, dass nachfolgende SpecRoad-Aufrufe keinen
 Mischstand als gültiges Projekt benutzen. Sie bedeutet keine automatische
 Rückkehr zur Basis oder Fertigstellung des Ziels nach Abbruch. Fehler nach
 Markeranlage hinterlassen eine gesperrte Arbeitskopie, auch wenn noch kein
@@ -9192,6 +9218,41 @@ Fremde Dateien, bestehende Verzeichnisidentitäten und passive Abschlussbelege
 werden weder zurückgespielt noch gelöscht. Alle normalen Fach-/Pfad-/Backup-
 und Originalnachweisgates bleiben erhalten; vollständige Ziele allein erlauben
 keine spätere Entsperrung. Die neue Ausgabe ist keine Benutzungsfreigabe.
+
+### C.2.3 Private Zielkopie und atomarer Austausch ab 1.1.0
+
+Bei mindestens acht geänderten Dateien ausschließlich im bestehenden
+`spec/` darf der normale Modellwriter den vollständigen geprüften
+Zielbaum privat unter `.specroad/write-state/staging/spec/` materialisieren.
+Alle bisherigen Dateien darin müssen zum gebundenen Bestand gehören.
+Unverwaltete Dateien, ungeeignete Metadaten oder fehlende Unterstützung
+führen vor dem Austausch zum bisherigen Einzeldateiweg. Dasselbe gilt
+für kleine oder verteilte Änderungen. Force und Snapshot-Übergänge
+behalten ihre eigenen Verfahren. Vorschau und wirkungslose Aufträge
+erzeugen keine Kopie.
+
+Der Writer hält die Wurzelsperre durchgehend. Projektroot, Konfiguration,
+Schreibmarker, Git und Receipts bleiben außerhalb des Tauschs. Er bindet
+Quell- und Zielverzeichnisse über Deskriptoren und Dateiidentitäten auf
+demselben lokalen Dateisystem. Die Kopie enthält eigenständige Dateien
+einschließlich unveränderter Originalbytes und Markdown-Pläne. Verlinkungen
+sind unzulässig. Vorhandene Zugriffsmodi bleiben erhalten. Nur die private
+Bereitstellung disjunkter Zielbytes darf parallel erfolgen.
+
+Vor dem Tausch müssen Inventar, Originale, Berechtigungen, Plan, fachliche
+Gates und synchronisierte Zielbytes vollständig geprüft sein. Ein einziger
+Linux-Aufruf `renameat2(RENAME_EXCHANGE)` tauscht die beiden Verzeichnisse.
+Beide Elternverzeichnisse synchronisieren und den Zielbestand unter der
+Wurzelsperre vollständig zurückprüfen. Nur nachgewiesen eigene, gebundene
+temporäre Einträge entfernen. Bei ungewissem Ausgang, fehlender Synchronisation
+oder Abweichungen hinter dem Tausch bleibt die Sperre nach 10.7 erhalten.
+Kein automatischer Rücktausch oder erneuter Einzeldateiversuch nach Wirkung.
+
+Der atomare Namenswechsel ist keine Momentaufnahme des gesamten Projekts.
+1.2 gilt auch für geöffnete Dateideskriptoren. Dateisystemidentitäten dürfen
+wechseln. Inhalt, fachliche Identitäten, Reihenfolge, Prüfungen, Diagnosen,
+Exitcodes, effektive Änderungsliste, Ergebnis- und Receiptformat bleiben
+bei gleichen Eingaben und gleichem Ausführungskontext erhalten.
 
 ## C.3 Unterbrechung, Diagnose und Root-Erzeugung
 
@@ -15156,7 +15217,7 @@ Eigentümerbytes sind keine Auswahl dieses Eigentümers. Der neue Versuch prüft
 die beobachteten vollständigen alten Betriebsdateien und ihre Identitäten
 weiter; Geschwistermarker werden im Vorherinventar mit den festen Aliaspräfixen
 `@bootstrap-root/` und `@bootstrap-container/` einschließlich Pending-/Ownerbytes
-gebunden, ohne fremde Verzeichnisse zu scannen. Konkurrierende Änderungen verhindern einen eigenen Abschluss.
+gebunden, ohne fremde Verzeichnisse zu scannen. Erkannte Änderungen dieser Eigentümer- und Betriebsbindungen verhindern einen eigenen Abschluss. Die Betriebsgrenze aus 1.2 gilt auch bei Force.
 Eigenes Force bedeutet keinen Stop, Unlock oder Abschluss fremder Prozesse.
 Der Verlust normaler Exklusivität wird negativ als `lock`-Befund gespeichert.
 
@@ -15395,8 +15456,9 @@ Ergebnisfreigabe. Die Prüfungen der aktuellen Originalquellen bleiben erhalten.
 auch bei `--dry-run` und `--source-map`. Die obigen Regeln zur vollständigen
 Auswertung und zum seriellen Rückfall gelten für jede aufgeteilte Phase.
 Reihenfolge, Plan, Audit, Request-Identität, Wiederholung, Vorschlagsweg
-und Veröffentlichung bleiben unabhängig von N. Die Schreibschritte und der
-gesonderte Force-Pfad bleiben seriell. Der Batch darf keinen dauerhaften
+und Veröffentlichung bleiben unabhängig von N. Die Veröffentlichung und der gesonderte Force-Pfad bleiben seriell.
+Bei einer privaten Zielkopie nach C.2.3 begrenzt N außerdem die Threads
+für disjunkte temporäre Dateien. Ein Schreibfehler bleibt ein Fehler. Der Batch darf keinen dauerhaften
 Validierungscache verwenden.
 
 Für die direkten Auswirkungen dürfen Index und Relationshash je Modellseite

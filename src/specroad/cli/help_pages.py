@@ -156,11 +156,17 @@ def help_page(registry, path=()):
         examples.append(join(["specroad", *children[0]["words"], "--help"]))
     binding_notes = list(NOTES.get(path[0], ())) if len(path) > 1 else []
     binding_notes.extend(NOTES.get(key, ()))
+    if key == "help" or (subject and subject.requires_project):
+        binding_notes.append("Run one command at a time per project copy, including reads and previews. "
+                             "Concurrent edits can be lost without warning. Use separate worktrees for parallel work. "
+                             "Internal workers belong to the same command.")
     if key in READERS:
         binding_notes.append(READ_GUIDANCE)
     if subject:
         binding_notes.append("Use paths, identities, revisions and hashes from your actual inputs in the examples.")
         if subject.effect_scope.value == "normative_transaction":
+            binding_notes.append("Large writes confined to spec/ may stage and atomically exchange that entire directory. "
+                                 "Allow room for a second copy and reopen files afterwards.")
             binding_notes.append("Before publishing, keep a complete backup and the original request. After a lost "
                                  "response, check the receipt before retrying. An actor label alone grants no authority.")
     descendants = {entry.command_id for route, entry in entries.items() if entry and route[:len(path)] == path}

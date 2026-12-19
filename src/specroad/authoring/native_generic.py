@@ -274,7 +274,8 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             else:
                 from ..changes.guarded_write import publish_guarded_change
                 _attempt['publication_started'] = True
-                completion = publish_guarded_change(preflight, held_lock=held, authority=authority, gates=gates)
+                completion = publish_guarded_change(preflight, held_lock=held, authority=authority,
+                                                    gates=gates, jobs=jobs)
             from ..changes.plan_impact import observed_noop
             impact = observed_noop(checked) if mapped and completion is None else None
             result = _result(_audit(checked.plan, command, dry_run=False,

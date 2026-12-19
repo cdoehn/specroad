@@ -1793,6 +1793,7 @@
         "tests/test_proposal_apply_right.py::test_publication_race_is_detected_without_overwriting_foreign_bytes[target]",
         "tests/test_proposal_apply_right.py::test_real_process_loss_requires_native_recovery_then_exactly_one_apply[prepared]",
         "tests/test_proposal_apply_right.py::test_real_process_loss_requires_native_recovery_then_exactly_one_apply[published]",
+        "tests/test_spec_exchange.py::test_last_input_and_authority_checks_still_block_the_swap",
         "tests/test_work_publication_right.py::test_actual_process_loss_uses_native_recovery_before_new_publication[all_targets]",
         "tests/test_work_publication_right.py::test_actual_process_loss_uses_native_recovery_before_new_publication[building]",
         "tests/test_work_publication_right.py::test_actual_process_loss_uses_native_recovery_before_new_publication[cleanup]",
@@ -1952,6 +1953,8 @@
       "contract": "Confirmed original receipt after output loss repeats only the historical result and creates no second effect.",
       "test_files": [],
       "test_ids": [
+        "tests/test_spec_exchange.py::test_exchange_matches_file_writer_results_receipts_and_unmodified_bytes",
+        "tests/test_spec_exchange.py::test_source_batch_keeps_exact_cli_bytes_exit_and_request_replay",
         "tests/test_work_receipt_files.py::test_complete_original_receipt_is_delivered_without_another_apply[False]",
         "tests/test_work_receipt_files.py::test_complete_original_receipt_is_delivered_without_another_apply[True]",
         "tests/test_work_receipt_files.py::test_different_valid_completion_observations_cannot_confirm_delivery[False]",
@@ -2176,6 +2179,7 @@
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[plan]",
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[project]",
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[target]",
+        "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree",
         "tests/test_write_guard.py::test_complete_write_and_read_only_retry_preserve_exact_effect",
         "tests/test_write_guard.py::test_existing_marker_and_old_transaction_never_authorize_new_write",
         "tests/test_write_guard.py::test_full_create_and_replace_share_the_native_writer",
@@ -6855,6 +6859,8 @@
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[plan]",
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[project]",
         "tests/test_snapshot_guard_right.py::test_rehashed_receipt_does_not_replace_full_native_plan_binding[target]",
+        "tests/test_spec_exchange.py::test_private_write_and_both_exchange_sync_failures_keep_the_marker",
+        "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree",
         "tests/test_write_guard.py::test_complete_write_and_read_only_retry_preserve_exact_effect",
         "tests/test_write_guard.py::test_existing_marker_and_old_transaction_never_authorize_new_write",
         "tests/test_write_guard.py::test_full_create_and_replace_share_the_native_writer",
@@ -22703,5 +22709,5 @@
     }
   ],
   "format_version": 1,
-  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23"
+  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738"
 }

@@ -41,6 +41,8 @@ NOTES = {
         "For large batches try --jobs 4. Independent checks of the original and proposed projects can run "
         "in parallel, including --dry-run and --source-map. Small phases and force stay serial. "
         "Unconfirmed worker output triggers serial checks. Operation order and retry identity are unchanged.",
+        "For eight or more changed spec/ files, --jobs also limits threads preparing a private copy. "
+        "Only the parent publishes it. Small or mixed writes and unsupported filesystems use individual file operations.",
         "For section imports use --input batch.json --source-map sections.json --dry-run --format json. "
         "Use one named artifact.create or guarded artifact.update per entry. Use an empty patch to bind only provenance. "
         "Supply at most one file on stdin. The original is UTF-8 under the project root.",

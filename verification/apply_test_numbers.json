@@ -32831,6 +32831,14 @@
     "tests/test_batch_qualification.py::test_live_authority_inputs_never_take_the_shared_path",
     "tests/test_batch_qualification.py::test_impact_reuses_one_index_and_digest_per_side_including_changed_edges",
     "tests/test_batch_qualification.py::test_review_fast_path_keeps_invalid_edges_and_actual_history",
-    "tests/test_batch_qualification.py::test_document_queries_share_graph_but_keep_their_own_sort_page_and_inputs"
+    "tests/test_batch_qualification.py::test_document_queries_share_graph_but_keep_their_own_sort_page_and_inputs",
+    "tests/test_spec_exchange.py::test_exchange_matches_file_writer_results_receipts_and_unmodified_bytes",
+    "tests/test_spec_exchange.py::test_source_batch_keeps_exact_cli_bytes_exit_and_request_replay",
+    "tests/test_spec_exchange.py::test_full_checks_do_not_multiply_with_effects",
+    "tests/test_spec_exchange.py::test_ineligible_contents_and_unsupported_exchange_keep_the_file_path",
+    "tests/test_spec_exchange.py::test_staging_tampering_and_uncertain_exchange_never_publish_or_retry",
+    "tests/test_spec_exchange.py::test_real_process_loss_observes_only_a_complete_old_or_new_tree",
+    "tests/test_spec_exchange.py::test_private_write_and_both_exchange_sync_failures_keep_the_marker",
+    "tests/test_spec_exchange.py::test_last_input_and_authority_checks_still_block_the_swap"
   ]
 }

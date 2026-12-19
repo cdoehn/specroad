@@ -109,7 +109,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "d0bc891b080a66c642efcbc45287708bc79a7a4118a30d9a6f67ce9cbd2eed23",
+  "specification_sha256": "eb92e71e80dfcd3a600c2397456b4e47a916156aff21d4f105fce17480f5b738",
   "steps": [
     "Reconstruct native configuration, effective profile, resource bindings, artifacts and closed scope from the exact payload bytes; compare independent native model roots to manifest assertions.",
     "Reject malformed fields, missing references, missing bound resources and forged metadata even when the transport inventory is internally consistent.",
