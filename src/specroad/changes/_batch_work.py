@@ -14,6 +14,7 @@ from ..storage.json_syntax import parse_json_object
 _CURRENT = ContextVar('specroad_batch_work', default=None)
 _MAX_FILES = 65536
 _MAX_BYTES = 128 * 1024 * 1024
+_MAX_COMPARISON_BYTES = 16 * 1024 * 1024
 
 
 class _Work:
@@ -22,6 +23,12 @@ class _Work:
         self.target_files = None
         self.project = None
         self.comparison = None
+
+    def close(self):
+        # A callback may have copied the context. Revoke its work even
+        # when it attempts another binding after the writer has exited.
+        self.closed = True
+        self.target_files = self.project = self.comparison = None
 
 
 @contextmanager
@@ -34,10 +41,7 @@ def batch_work(enabled):
     finally:
         _CURRENT.reset(token)
         if work is not None:
-            # A callback may have copied the context. Revoke its work even
-            # when it attempts another binding after the writer has exited.
-            work.closed = True
-            work.target_files = work.project = work.comparison = None
+            work.close()
 
 
 def bind_target(files):
@@ -105,6 +109,6 @@ def describe_target(before, after, plan, policy, strict, describe):
     diff, impact = describe()
     if all(impact[side]['complete'] for side in ('before', 'after')):
         raw = canonical_json_bytes({'diff': diff, 'impact': impact})
-        if len(raw) <= 16 * 1024 * 1024:
+        if len(raw) <= _MAX_COMPARISON_BYTES:
             work.comparison = key, raw
     return diff, impact
