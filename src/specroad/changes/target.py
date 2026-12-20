@@ -90,8 +90,13 @@ def assess_change_target(plan, model, *, policy, gates=(), strict=False):
     negative_review = (len(value['operations']) == 1
         and value['operations'][0]['op'] == 'relation_review_record'
         and value['operations'][0]['record']['decision'] == 'rejected')
-    diff, impact = _describe(model, artifacts, target_model=target_model)
     valid = assessment.passed and report.complete and not missing
+    if valid and policy.command_id == 'change.batch':
+        from ._batch_work import describe_target
+        diff, impact = describe_target(model, target_model, plan, policy, strict,
+            lambda: _describe(model, artifacts, target_model=target_model))
+    else:
+        diff, impact = _describe(model, artifacts, target_model=target_model)
     binding = {'version':TARGET_VERSION, 'plan_sha256':plan.sha256, 'base_model_root':base.sha256,
         'target_model_root':target.sha256, 'resources_sha256':model.resources_sha256,
         'validation_input_sha256':report.data['input_sha256'], 'command':policy.data(),

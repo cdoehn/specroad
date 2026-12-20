@@ -250,8 +250,10 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             outcome = {**outcome, 'would_change': True, 'proposal': proposal.data, 'publication_kind': 'proposal_draft'}
         sources.verify_current()
         return _created_paths({**outcome, **observations, 'audit': _audit(checked.plan, command, dry_run=True, write_state='not_committed')}, model.configuration.id_prefix)
-    with project_lock(root, kind='writer', command='change apply', project_id=model.binding.project_id,
-                      request_id=request_id, transaction_id=txid) as held:
+    from ..changes._batch_work import batch_work
+    with (project_lock(root, kind='writer', command='change apply', project_id=model.binding.project_id,
+                       request_id=request_id, transaction_id=txid) as held,
+          batch_work(command == 'change.batch' and not as_proposal)):
         replay = _replay(root, intent, actor, request_id, as_proposal=as_proposal, proposal_fields=proposal_fields, expected_model_root=expected_model_root)
         if replay is not None:
             return replay

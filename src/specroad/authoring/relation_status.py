@@ -8,10 +8,7 @@ from dataclasses import replace
 from ..changes.target_model import TargetModel
 from ..changes.target_values import TargetError
 from ..diagnostics import assess_diagnostics
-from ..graph.relations import SourceRelations
-from ..graph._relation_status_projection import (
-    EndpointReviewContext, _endpoint, _review, _row, _time_key, relation_content_sha256,
-)
+from ..graph._relation_status_projection import project_rows
 from ..graph.review_status import RelationReviewStatuses
 
 
@@ -40,8 +37,7 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
         for source in sources for relation in source.relations}
     selected = [value for value in statuses.statuses
         if artifact_id is None or artifact_id in (value.source_id, value.target_id)]
-    rows = [_row(value, index[value.source_id], edges[(value.source_id, value.relation_id)],
-        index.get(value.target_id), reviews, owned.profile) for value in selected]
+    rows = project_rows(selected, index, edges, reviews, owned.profile)
     by_relation = {row['relation_id']: row for row in rows}
     findings = []
     for finding in statuses.diagnostics:

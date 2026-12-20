@@ -344,3 +344,30 @@ def test_real_process_loss_on_directory_sync_preserves_quarantine(tmp_path,part,
     assert inspect_write_state(tmp_path)['state']=='corrupted'
     with pytest.raises(FAILURES):read_guarded_completion(tmp_path,TRANSACTION,expected_project_id='sample')
     assert {p.relative_to(tmp_path).as_posix():p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}==before
+
+
+def test_receipt_source_groups_preserve_counts_and_projection_order(native_write_receipt):
+    from specroad.changes.write_guard_values import _validate_native_report
+    report = json.loads(native_write_receipt)['write']['validation']
+    path = 'spec/zz-test.md'
+    binding = {'path': path, 'sha256': 'c' * 64}
+    ids = ['SR-ENTRY-' + str(i) * 26 for i in (1, 2)]
+    report['source_bindings'].append(binding)
+    report['source_bindings'].sort(key=lambda s: s['path'])
+    targets = {s['path']: s for s in report['source_bindings']}
+    report['source_count'] += 1
+    report['plan_sources'] = [{**binding, 'projections': [
+        {'id': ident, 'sha256': 'd' * 64} for ident in reversed(ids)]}]
+    report['checked_ids'] = report['identified_ids'] = sorted([*report['identified_ids'], *ids])
+    old = report['identified_sources']
+    first, last = [{'path': path, 'artifact_id': key} for key in ids]
+    report['identified_sources'] = [first, *old, last]
+    original = jcs(report)
+    _validate_native_report(report, targets)
+    assert jcs(report) == original
+    for bad in ([last, *old, first], [first, *old], [first, last, *old, old[0]],
+                [first, *old, {**last, 'path': 'spec/foreign.md'}],
+                [first, *old, {**last, 'artifact_id': False}]):
+        with pytest.raises(WriteGuardError) as rejected:
+            _validate_native_report({**report, 'identified_sources': bad}, targets)
+        assert rejected.value.reason == 'write_validation_binding'

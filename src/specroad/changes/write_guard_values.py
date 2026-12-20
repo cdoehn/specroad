@@ -141,10 +141,20 @@ def _validate_native_report(native, targets):
     sources=native['identified_sources']
     require(type(sources) is list and all(type(s) is dict and set(s)=={'path','artifact_id'}
         and type(s['artifact_id']) is str for s in sources)
-        and sorted(set(s['path'] for s in sources))==[s['path'] for s in expected]
-        and all([s['artifact_id'] for s in sources if s['path']==p['path']] == sorted(r['id'] for r in p['projections'])
+        and sorted(set(s['path'] for s in sources))==[s['path'] for s in expected],
+        'write_validation_binding')
+    # Preserve the recorded order within each plan, even when its rows
+    # interleave with other plans. Each JSON path still needs exactly one ID.
+    counts, projected = {}, {}
+    for row in sources:
+        path = row['path']
+        if path.endswith('.json'):
+            counts[path] = counts.get(path, 0) + 1
+        else:
+            projected.setdefault(path, []).append(row['artifact_id'])
+    require(all(projected[p['path']] == sorted(r['id'] for r in p['projections'])
                 for p in plan_sources)
-        and all(sum(s['path']==p['path'] for s in sources)==1 for p in expected if p['path'].endswith('.json'))
+        and all(counts[p['path']]==1 for p in expected if p['path'].endswith('.json'))
         and sorted(s['artifact_id'] for s in sources)==ids,'write_validation_binding')
     stages=native['stages'];names=[]
     require(type(stages) is list and bool(stages),'write_validation_incomplete')

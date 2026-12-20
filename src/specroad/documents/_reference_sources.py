@@ -2,15 +2,17 @@
 from functools import cached_property
 
 from ..model.canonical import canonical_json_bytes
-from ._read_model import local_references, read_records, read_root, require_read_model, typed_value
+from ._read_model import (local_references, partial_observation, read_records, read_root,
+                          require_read_model, typed_value)
 from .blocks import ContentBlock
 
 
 class ReferenceReads:
     """Private to a single pass. Construction does not read the model."""
 
-    def __init__(self, model):
+    def __init__(self, model, *, recheck_partial=False):
         self.model = model
+        self.recheck_partial = recheck_partial
         self.snapshot = None
         self.references = None
         self.roots = {}
@@ -23,6 +25,12 @@ class ReferenceReads:
             self.index = {record.identity.id: record for record in records}
             self.records = records
             self.snapshot = snapshot
+        elif self.recheck_partial:
+            # PartialDocumentModel.snapshot also checks live membership. Keep
+            # that observation at each former render snapshot boundary.
+            partial = partial_observation(self.snapshot)
+            if partial is not None:
+                partial.verify_current()
         return self.snapshot
 
     def block_source(self, block_id, error_type):

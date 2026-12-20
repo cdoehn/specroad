@@ -12,11 +12,12 @@ from ._branding import require_branding
 from .blocks import ContentBlock
 from .includes import compose_document
 from .prose import parse_prose
-from .references import resolve_artifact_reference
+from ._reference_sources import ReferenceReads
+from .references import _resolve
 from .table_presentation import resolve_table_presentation, resolve_view_presentation
 from ._render_formats import Emitter
 from ._render_assets import resolve_render_attachment
-from .requirement_presentation import resolve_requirement_presentation
+from .requirement_presentation import _presentation
 
 
 class RenderError(ModelError):
@@ -67,13 +68,15 @@ def render_document(model, document_id, *, output_format='markdown', branding=Tr
     linked = {}
     assets = {}
     presentations = {}
+    reads = ReferenceReads(model, recheck_partial=True)
+
     def record_node(target, mode, level):
         node = {'type': 'record', 'record': target, 'mode': mode, 'level': level,
                 'content_language': ContentLanguage(target.get('language'),
                     target.get('text_direction', 'auto')).as_dict()}
         if target['artifact_type'] == 'requirement':
             if target['id'] not in presentations:
-                presentations[target['id']] = resolve_requirement_presentation(model, target['id'])
+                presentations[target['id']] = _presentation(reads, target['id'])
             node['presentation'] = presentations[target['id']].data
         return node
     shown = set(data['records'])
@@ -109,7 +112,7 @@ def render_document(model, document_id, *, output_format='markdown', branding=Tr
             nodes.append({'type': 'table', 'id': identifier, 'data': presentation['projection'],
                           'presentation': presentation})
         elif kind == 'artifact_ref':
-            reference = resolve_artifact_reference(model, identifier).data
+            reference = _resolve(reads, identifier).data
             target = reference['target']['record']
             nodes.append({'type': 'anchor', 'id': identifier})
             nodes.append(record_node(target, reference['render_mode'], level))

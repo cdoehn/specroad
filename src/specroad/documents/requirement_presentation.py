@@ -3,14 +3,14 @@
 The original statement is never a template or input to language inference.
 Only explicitly supplied model resources can contribute display labels.
 """
-from ._read_model import require_read_model, read_scope, read_root, partial_observation, local_references
+from ._read_model import require_read_model, read_scope
+from ._reference_sources import ReferenceReads
 
 from dataclasses import dataclass
 from hashlib import sha256
 
 from .._metadata import __version__, MODEL_SCHEMA_VERSION
 from ..model.language_labels import label_for
-from ..graph.relations import SourceRelations
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
 from ..model.content_language import ContentLanguage
 from ..model.errors import ModelError
@@ -51,14 +51,15 @@ def resolve_requirement_presentation(model, requirement_id):
     entire project, language policy, registry membership or natural language.
     No host locale, detector, translation or implicit resource loading is used.
     """
-    from ..changes.target_model import TargetModel, _default_scope
-    require_read_model(model)
+    return _presentation(ReferenceReads(model), requirement_id)
+
+
+def _presentation(reads, requirement_id):
+    require_read_model(reads.model)
     if type(requirement_id) is not str:
         raise RequirementPresentationError('presentation_requirement_id_required', pointer='/requirement_id')
-    model = model.snapshot()
-    from ._read_model import read_records
-    records = read_records(model)
-    source = next((r for r in records if r.identity.id == requirement_id), None)
+    model = reads.prepare()
+    source = reads.index.get(requirement_id)
     if source is None:
         raise RequirementPresentationError('presentation_requirement_not_found', pointer='/requirement_id')
     if source.identity.artifact_type != 'requirement':
@@ -74,7 +75,7 @@ def resolve_requirement_presentation(model, requirement_id):
         'generated': True, 'normative': False, 'tool_version': __version__,
         'schema_version': MODEL_SCHEMA_VERSION, 'profiles': list(model.profile.profile_chain),
         'project_id': model.binding.project_id,
-        'model_root_sha256': read_root(model),
+        'model_root_sha256': reads.root(read_scope(model)),
         'input_sha256': model._sources_sha256,
         'requirement': {'artifact_id': requirement_id, 'revision': value['revision'],
             'path': source.path, 'source_sha256': sha256(requirement.source_bytes).hexdigest(),

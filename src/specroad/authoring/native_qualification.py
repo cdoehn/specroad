@@ -31,6 +31,9 @@ def publication_gates(sources, target, *, services=None, transaction_id=None, re
     files = {**target.source_files, **{p: sources.snapshot.raw[p] for p in sources.packages}}
     share = (batch_jobs is not None and _shareable(target, expected.values())
              and all(type(p) is str and type(raw) is bytes for p, raw in files.items()))
+    if share:
+        from ..changes._batch_work import bind_target
+        bind_target(files)
     observed = None
     normalized_configuration = None
     if target.configuration_bytes != sources.model.configuration_bytes:

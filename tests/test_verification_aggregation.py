@@ -239,7 +239,11 @@ def test_per_subject_results_do_not_spread_failure_to_another_fully_bound_subjec
     evaluation = VerificationEvaluation(artifact_bytes(data))
     failure = observation(records, evaluation, key, run='ci:expected')
     success = observation(records, evaluation, other_key, token='2', run='ci:second', result='passed')
-    report = aggregate(records + [failure, success], evaluation, cfg)
+    from unittest.mock import patch
+    from specroad.qualification import force_provenance
+    with patch.object(force_provenance, 'affected', wraps=force_provenance.affected) as affected:
+        report = aggregate(records + [failure, success], evaluation, cfg)
+    assert affected.call_count == 1
     assert {s['subject_artifact_id']: s['verification_result'] for s in report.data['subjects']} == {
         key['subject_artifact_id']: 'failed', other['id']: 'passed'}
 

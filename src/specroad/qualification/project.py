@@ -194,7 +194,8 @@ def full_model_validation_options(model, gates, approvals):
 
 
 def _project_report(files, services, preimage, jobs):
-    model, root = project_bytes(files)
+    from ..changes._batch_work import prepare_project
+    model, root = prepare_project(files, project_bytes)
     gates, approvals, originals = _native_inputs(model, files, services, preimage, jobs)
     report = validate_model(model.documents, document_role_scope='full_project',
                             **full_model_validation_options(model, gates, approvals))

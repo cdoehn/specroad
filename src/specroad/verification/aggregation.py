@@ -95,6 +95,7 @@ def _aggregation_document(model, evaluation, *, configuration_id, inputs,
     scope = ScopeDescriptor(required['scope_descriptor'])
     by_subject = checks_by_subject(aggregate_checks(assessed, replaced))
     results, diagnostics = [], []
+    forced = None
     for applicability in required['subjects']:
         subject_id = applicability['artifact_id']
         document = documents[subject_id]
@@ -114,8 +115,11 @@ def _aggregation_document(model, evaluation, *, configuration_id, inputs,
         result, reasons = subject_result(applicability=applicability, waiver=waiver,
             plan_status=value['verification_plan_status'], bound=bound, coverage=coverage,
             broken=broken, selected=selected, runs=runs)
-        from ..qualification.force_provenance import affected
-        forced = affected(model)
+        # Keep the first observation at its original position, even for an
+        # empty subject set or a failing waiver. This snapshot is owned here.
+        if forced is None:
+            from ..qualification.force_provenance import affected
+            forced = affected(model)
         forced_evidence = {e['evidence_id'] for run in runs for e in run['evidence']} & forced
         if forced_evidence and result == 'passed':
             result = 'incomplete'
