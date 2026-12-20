@@ -153,7 +153,7 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
 
 
 def render_type_fallback(documents, *, source_kind, scope_descriptor=None,
-                         boundary_references=(), output_format='markdown', plan_sources=()):
+                         boundary_references=(), output_format='markdown', plan_sources=(), branding=True):
     """Escape passive original fields, without migration or source discovery."""
     from ._render_formats import Emitter
     if type(output_format) is not str or output_format not in ('markdown', 'html'):
@@ -167,4 +167,4 @@ def render_type_fallback(documents, *, source_kind, scope_descriptor=None,
         'input_sha256', 'model_root_sha256', 'source_context_verified', 'legacy_semantics_verified',
         'verification_evaluated', 'release_readiness_evaluated', 'computed_reports')}
     metadata['projection_sha256'] = result.sha256
-    return Emitter(output_format).output(metadata, 'specification', nodes)
+    return Emitter(output_format, branding=branding).output(metadata, 'specification', nodes)

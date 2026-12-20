@@ -28,7 +28,9 @@ NOTES = {
         "obtain fresh proofs. Only the active policy determines ready and the exit code.",
     ),
     "render": ("Select one document, built-in view, or plan. A plan uses HTML by default. "
-               "A bare --output filename belongs to the generated directory. PDF and DOCX require a file and LibreOffice Writer. "
+               "A bare --output filename belongs to the generated directory. PDF and DOCX plans require a file and LibreOffice Writer. "
+               "Document and plan HTML, PDF plans and DOCX plans carry a small offline SpecRoad credit by default. "
+               "Use --no-branding to omit it and the HTML tab icon. "
                "A verified partial plan can be read inline.",),
     "help": (
         "Run specroad, python3 -m specroad, or python3 specroad.pyz with the same arguments. "
@@ -241,7 +243,8 @@ EXAMPLES = {
                      "specroad plan context --project model --step 15.C --plan SR-IPLAN-00000000000000000000000001 --format json"),
     "plan.progress": ("specroad plan progress SR-IPLAN-00000000000000000000000001 --summary --format json",
                       "specroad plan progress SR-PENTRY-00000000000000000000000002 --format json"),
-    "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",),
+    "render": ("specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html",
+               "specroad render --view specification --output-format html --no-branding"),
     "help": ("specroad --help", "specroad plan --help", "specroad version --format json"),
     "query": ("specroad query --project project --type requirement --owner team-a --limit 100 --format json",
               "specroad query --project project --filter filter.json --select /title --sort title:desc"),

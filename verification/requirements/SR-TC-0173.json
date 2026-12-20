@@ -118,7 +118,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
+  "specification_sha256": "f7f5179646f14d9531638f5b74e4c8b30a21c8183958bc8280fbd3f9de620a9a",
   "steps": [
     "Invoke the native proposal review writer with an explicit human decision and optional comment, retaining content binding and every prior history row.",
     "Observe distinct human actor_ids reaching the configured quorum, an insufficient count remaining in_review, original canonical assessment bytes and actual writer completion.",

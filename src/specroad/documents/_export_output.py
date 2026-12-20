@@ -30,7 +30,7 @@ def write_view_export(model, view_id, *, source, path, output_format='json',
                     lambda: _check_source(model, source), kind='view-export-publication-v1')
 
 
-def write_plan_export(snapshot, data, raw, output_format, path, output_root):
+def write_plan_export(snapshot, data, raw, output_format, path, output_root, *, branding=True):
     from .._plan_formats import MEDIA_TYPES
     from ..model.paths import project_path
     from ..query.show import _preflight
@@ -58,7 +58,7 @@ def write_plan_export(snapshot, data, raw, output_format, path, output_root):
                 elif output_root is not None:
                     raise ViewExportError('view_export_directory_required', path=path, exit_code=5)
         from ._plan_office import office_bytes
-        raw = office_bytes(data, output_format, source.boundary.root)
+        raw = office_bytes(data, output_format, source.boundary.root, branding=branding)
     publication = _publish(raw, source, path, parts, boundary, output_root, verify,
                            kind='plan-export-publication-v1', create_directories=output_root is None)
     return {**publication, 'format': output_format, 'media_type': MEDIA_TYPES[output_format]}

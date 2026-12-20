@@ -45,7 +45,7 @@ def _csv(data):
     return table.getvalue()
 
 
-def render_plan(model, plan_id, output_format):
+def render_plan(model, plan_id, output_format, *, branding=True):
     require_read_model(model)
     source = next((s for s in model.plan_sources if s.sections[0].artifact.data['id'] == plan_id), None)
     if source is None:
@@ -65,7 +65,7 @@ def render_plan(model, plan_id, output_format):
         return data, None
     if output_format != 'html':
         raise ModelError('unsupported_plan_export_format')
-    return data, _html(records, metadata)
+    return data, _html(records, metadata, branding=branding)
 
 
 def _prerequisite(emitter, ref, local_entries):
@@ -76,8 +76,8 @@ def _prerequisite(emitter, ref, local_entries):
     return emitter.reference(ref['entry_id'], display_id)
 
 
-def _html(records, metadata):
-    emitter = Emitter('html')
+def _html(records, metadata, *, branding):
+    emitter = Emitter('html', branding=branding)
     local_entries = {(entry['plan_id'], entry['id']): entry['display_id']
                      for entry in records if entry['artifact_type'] == 'plan_entry'}
     body = [emitter.paragraph('GENERATED — DO NOT EDIT')]

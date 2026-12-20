@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
+  "specification_sha256": "f7f5179646f14d9531638f5b74e4c8b30a21c8183958bc8280fbd3f9de620a9a",
   "steps": [
     "Implement the complete new contract in 18.x and bind real behavioral tests and evidence before declaring acceptance.",
     "For each real client and each changed file, kill or fail the native writer at each durable boundary; compare actual prefix, original backup, blocked retry or original confirmed receipt without any repair."

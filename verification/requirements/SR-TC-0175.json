@@ -106,7 +106,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "7353383af38d87958d3fa7f12bd0e88846e3a42d59d25f6daad0b649e44451cd",
+  "specification_sha256": "f7f5179646f14d9531638f5b74e4c8b30a21c8183958bc8280fbd3f9de620a9a",
   "steps": [
     "Durably set committing; atomically replace targets in canonical path order and sync each acknowledgement before the next target; recompute the full live target root.",
     "Inject errors at journal and target boundaries; preserve before images and active recovery blocker; never claim receipts, committed state or automatic rollback.",

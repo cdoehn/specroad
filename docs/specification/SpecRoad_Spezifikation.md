@@ -4542,6 +4542,30 @@ Das CommonMark-Kernsubset umfasst Absätze, Emphasis, Strong, Inline-Code, Fence
 
 `include_document`-Kanten werden vor Rendering als eigener Include-Graph geprüft; jeder direkte oder transitive Zyklus ist ein Fehler. `section remove` verlangt standardmäßig einen leeren Abschnitt. Für einen nichtleeren Abschnitt ist genau eine Option aus `--cascade` oder `--move-children-to <SECTION-ID>` erforderlich; alle Änderungen werden als Retire-/Relationsoperationen geplant, ohne verwaiste Kindobjekte zu hinterlassen.
 
+#### 10.14.1 Optionale Herkunftsangabe für Dokumente und Pläne
+
+`render` und sein Alias `document render` ergänzen bei HTML-Dokumenten
+(einschließlich `--view specification`) und HTML-Plänen standardmäßig das
+Bildzeichen 6E als Favicon und einen kleinen SpecRoad-Herkunftshinweis mit
+Bildzeichen einmal am Ende der gesamten Ausgabe. Bei den Planformaten PDF
+und DOCX nach X.10.2 erscheint der Hinweis mit Bildzeichen ebenfalls einmal
+am Ende. Titel und Urheberschaft bleiben beim Projekt.
+
+`--no-branding` unterdrückt für diesen Aufruf beide Ergänzungen. Im
+strukturierten Auftrag entspricht dies der Option `--no-branding` mit dem
+Wert `true`. Weglassen wählt das Standardverhalten. Die Option hat bei
+Markdown, JSON, CSV und anderen Ansichten keine Wirkung. Die Formatauswahl,
+der Geltungsbereich und die Zulassung eines Dateiziels bleiben unverändert.
+
+Als Bildquelle ist ausschließlich das mitgelieferte passive PNG aus der
+6E-Vorlage zulässig. HTML verwendet eingebettete PNG-Daten für das Symbol
+und den einzigen zulässigen Icon-Link. Der Office-Adapter erhält die
+Bildbytes eingebettet. Es gibt keinen Ressourcenabruf, keine Ausführung von
+Projektinhalten und keine Erweiterung der erlaubten Anhangstypen.
+Generierungsvermerke, Quellbindungen, Komposition, Sprungziele, Fachdaten
+und Freigabestatus bleiben unabhängig von der Wahl erhalten. Länge und
+SHA-256 der Ausgabe binden jeweils die tatsächlich erzeugten Bytes.
+
 ### 10.15 Semantischer Merge-Plan
 
 Implementierungspläne und Einträge verwenden zusätzlich den vollständigen Dreiwegevertrag X.9 M01–M12. Bestehende Schutzkonflikte bleiben im Normalmodus wirksam; mit Force sind ausdrücklich bezeichnete Zielentscheidungen nach X.12 möglich, keine unsichtbare Seitenwahl.
@@ -14669,8 +14693,9 @@ getrenntes externes Verzeichnis für einen relativen Zielpfad gewählt werden.
 Ohne explizites `--output-format` wählt die Endung `.html`, `.md`,
 `.markdown`, `.json`, `.csv`, `.pdf` oder `.docx` das Dateiformat. PDF und DOCX
 erfordern ein Dateiziel und den optionalen lokalen LibreOffice-Writer-Adapter.
-Er erhält ausschließlich vom Export strukturierte Textdaten, arbeitet mit
-privatem temporärem Profil und meldet eine fehlende Laufzeit oder unvollständige
+Er erhält vom Export strukturierte Textdaten und bei aktivierter
+Herkunftsangabe ausschließlich das zusätzliche feste PNG nach 10.14.1.
+Er arbeitet mit privatem temporärem Profil und meldet eine fehlende Laufzeit oder unvollständige
 Ausgabe mit Exit 5. Der Core behält seine installationsfreie Textausgabe.
 Die Dateipublikation prüft den aktuellen Quellstand und legt die vollständigen
 Bytes atomar an. Ein vorhandenes Ziel bleibt erhalten. Der Ergebnisbeleg

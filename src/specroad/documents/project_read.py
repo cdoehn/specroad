@@ -17,6 +17,7 @@ def document_read_steps(root, operation, identifier=None, **options):
     details = read_details()
     try:
         plan = options.pop('plan', None)
+        branding = options.pop('branding', True)
         output = options.pop('output', None)
         output_root = options.pop('output_root', None)
         if plan is not None and operation != 'render':
@@ -55,13 +56,13 @@ def document_read_steps(root, operation, identifier=None, **options):
             view = options.pop('view', None)
             if plan is not None:
                 from .plan_rendering import render_plan
-                data, content = render_plan(model, plan, output_format)
+                data, content = render_plan(model, plan, output_format, branding=branding)
             elif view is None:
                 data = compose_document(model, identifier).data
-                content = render_document(model, identifier, **options)
+                content = render_document(model, identifier, branding=branding, **options)
             else:
                 data = resolve_builtin_view(model, view).data
-                content = render_builtin_view(model, view, **options)
+                content = render_builtin_view(model, view, branding=branding, **options)
         elif operation == 'view.render':
             from .views import resolve_view
             from .rendering import render_view
@@ -94,7 +95,8 @@ def document_read_steps(root, operation, identifier=None, **options):
         validate_result_document('document-read-v1', payload)
         if output is not None:
             from ._export_output import write_plan_export
-            publication = write_plan_export(snapshot, data, content, output_format, output, output_root)
+            publication = write_plan_export(snapshot, data, content, output_format, output, output_root,
+                                            branding=branding)
             payload['data'] = {'plan_id': plan, 'source': data['source'],
                                'source_sha256': data['source_sha256'], 'publication': publication}
         return CommandResult(operation, result=payload, details=details,
@@ -137,6 +139,7 @@ def document_read_command(invocation):
                     raise CommandUsageError('Render accepts one document selection.')
                 identifier = document
             values['view'] = options.get('--view')
+            values['branding'] = '--no-branding' not in options
             if '--plan' in options:
                 values.update(plan=options['--plan'], output_format=options.get('--output-format'),
                               output=options.get('--output'), output_root=options.get('--output-root'))

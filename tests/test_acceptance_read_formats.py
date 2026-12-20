@@ -138,8 +138,14 @@ def test_native_html_keeps_untrusted_values_inert_and_self_contained(tmp_path, k
     raw = result.as_dict()['result']['rendered']['utf8']
     parsed = Parsed(); parsed.feed(raw); parsed.close()
     assert hostile in ''.join(parsed.values)
-    assert not {'script', 'form', 'input', 'iframe', 'object', 'embed', 'link', 'base'} & {
+    assert not {'script', 'form', 'input', 'iframe', 'object', 'embed', 'base'} & {
         tag for tag, _ in parsed.elements}
+    # The only admitted link is a package-owned raster. Reject any other
+    # relation, attributes, URL or media type, even with a data: scheme.
+    from specroad.documents._export_mark import PNG_BASE64
+    links = [attrs for tag, attrs in parsed.elements if tag == 'link']
+    icon = {'rel': 'icon', 'type': 'image/png', 'href': 'data:image/png;base64,' + PNG_BASE64}
+    assert links == ([icon] if kind == 'document' else [])
     for tag, attrs in parsed.elements:
         assert not any(name.startswith('on') for name in attrs)
         assert not {'action', 'formaction', 'srcset'} & attrs.keys()

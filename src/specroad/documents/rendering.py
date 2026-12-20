@@ -50,7 +50,7 @@ def _render_policy(policy, output_format, path):
         raise RenderError('render_document_format_not_declared', path=path, pointer='/render_policy/formats')
 
 
-def render_document(model, document_id, *, output_format='markdown'):
+def render_document(model, document_id, *, output_format='markdown', branding=True):
     """Render validated composition, preserving repeated includes and data errors.
 
     Raster attachments are embedded only from exact declared resource bytes.
@@ -128,7 +128,8 @@ def render_document(model, document_id, *, output_format='markdown'):
             nodes.append(record_node(target, 'summary', 2))
     metadata = {**_metadata(model, data), 'document_id': document_id,
                 'document_revision': data['document_revision']}
-    return Emitter(output_format).output(metadata, data['records'][document_id]['record']['title'], nodes)
+    title = data['records'][document_id]['record']['title']
+    return Emitter(output_format, branding=branding).output(metadata, title, nodes)
 
 
 def render_view(model, view_id, *, output_format='markdown', configuration_id=None):

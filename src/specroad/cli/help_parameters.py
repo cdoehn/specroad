@@ -302,6 +302,9 @@ def option_note(command_id, flag):
         }
         if flag in notes:
             return notes[flag]
+    if command_id == "render" and flag == "--no-branding":
+        return ("Omit the embedded SpecRoad icon and credit from document and plan HTML "
+                "and from PDF and DOCX plans. Keep source metadata and generation notices.")
     if command_id == "render" and flag == "--output-format":
         return "Documents and views use Markdown or HTML. Plans also support JSON and CSV, plus PDF and DOCX with LibreOffice Writer."
     if command_id == "render" and flag == "--plan":

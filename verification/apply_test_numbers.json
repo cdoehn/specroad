@@ -32848,6 +32848,11 @@
     "tests/test_invocation_lock.py::test_configuration_errors_interrupts_and_failed_output_release_the_root",
     "tests/test_invocation_lock.py::test_unsupported_kernel_refuses_access_and_missing_owner_information_never_unblocks",
     "tests/test_invocation_lock.py::test_bootstrap_retains_created_root_until_the_last_output",
-    "tests/test_invocation_lock.py::test_owner_hint_is_limited_to_command_and_job_count"
+    "tests/test_invocation_lock.py::test_owner_hint_is_limited_to_command_and_job_count",
+    "tests/test_export_branding.py::test_document_alias_and_structured_primary_view_preserve_the_read_binding",
+    "tests/test_export_branding.py::test_office_input_only_admits_the_fixed_raster_and_no_external_references[False]",
+    "tests/test_export_branding.py::test_office_input_only_admits_the_fixed_raster_and_no_external_references[True]",
+    "tests/test_export_branding.py::test_plan_data_exports_are_independent_of_the_mark",
+    "tests/test_export_branding.py::test_plan_opt_out_binds_published_bytes_and_never_touches_the_carrier"
   ]
 }

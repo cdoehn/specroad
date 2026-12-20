@@ -41,7 +41,7 @@ def read_commands():
     rows = (
         ('render', ('render',), (('document', 'render'),), (PositionalSpec('id', required=False),),
          (OptionSpec('--view', takes_value=True, choices=('specification', 'traceability', 'roadmap', 'verification')),
-          OptionSpec('--document', takes_value=True),
+          OptionSpec('--document', takes_value=True), OptionSpec('--no-branding'),
           OptionSpec('--plan', takes_value=True, excludes=('--view', '--document')),
           OptionSpec('--output', takes_value=True), OptionSpec('--output-root', takes_value=True),
           OptionSpec('--output-format', takes_value=True, choices=PLAN_FORMATS)),

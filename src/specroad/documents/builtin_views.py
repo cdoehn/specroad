@@ -209,7 +209,7 @@ def resolve_builtin_view(model, view_name, *, verification=None, currentness=Non
 
 def render_builtin_view(model, view_name, *, output_format='markdown', verification=None,
                         currentness=None, readiness=None, readiness_gates=(),
-                        blocker_reviews=(), blocker_verifier=None):
+                        blocker_reviews=(), blocker_verifier=None, branding=True):
     """Return bytes through the existing safe document/table renderers."""
     from .rendering import _snapshot, render_document
     from ._render_formats import Emitter
@@ -221,7 +221,8 @@ def render_builtin_view(model, view_name, *, output_format='markdown', verificat
         blocker_reviews=blocker_reviews, blocker_verifier=blocker_verifier)
     data = resolved.data
     if view_name == 'specification':
-        return render_document(model, data['primary_document']['artifact_id'], output_format=output_format)
+        return render_document(model, data['primary_document']['artifact_id'],
+                               output_format=output_format, branding=branding)
     if view_name in ('roadmap', 'verification'):
         def table(identifier, rows, fields):
             return {'type': 'table', 'id': identifier, 'data': {

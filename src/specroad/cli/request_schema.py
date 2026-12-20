@@ -27,6 +27,10 @@ def request_schema(command):
             {'required': ['--cache-dir']},
             {'properties': {'--cache': {'not': {'const': 'read-write'}}}},
         ]
+    if '--no-branding' in options['properties']:
+        options['properties']['--no-branding']['description'] = (
+            'Omit the SpecRoad mark and credit in HTML documents and plans and in PDF and DOCX plans. '
+            'Source identity and generation metadata are retained.')
     if '--code-root' in options['properties']:
         options['properties']['--code-root']['description'] = (
             'Read code references from this checkout for this invocation only. '

@@ -1,9 +1,13 @@
-# SpecRoad
+<h1 align="center" id="specroad">
+  <img src=".github/branding/specroad.svg" width="540" alt="SpecRoad">
+</h1>
 
-[![Full regression (manual, dev)](https://github.com/cdoehn/specroad/actions/workflows/behavior.yml/badge.svg?branch=dev&event=workflow_dispatch)](https://github.com/cdoehn/specroad/actions/workflows/behavior.yml?query=branch%3Adev)
-[![CPython 3.10 to 3.14](https://img.shields.io/badge/CPython-3.10%E2%80%933.14-3776AB?logo=python&logoColor=white)](#install)
-[![Linux x86_64](https://img.shields.io/static/v1?label=platform&message=Linux%20x86_64&color=555555&logo=linux&logoColor=white)](#quickstart)
-[![SpecRoad project license: MIT](https://img.shields.io/badge/project%20license-MIT-2E7D32)](LICENSE)
+<p align="center">
+  <a href="https://github.com/cdoehn/specroad/actions/workflows/behavior.yml?query=branch%3Adev"><img alt="Full regression (manual, dev)" src="https://github.com/cdoehn/specroad/actions/workflows/behavior.yml/badge.svg?branch=dev&amp;event=workflow_dispatch"></a>
+  <a href="LICENSE"><img alt="SpecRoad project license: MIT" src="https://img.shields.io/badge/project%20license-MIT-2E7D32"></a>
+  <a href="#install"><img alt="CPython 3.10 to 3.14" src="https://img.shields.io/badge/CPython-3.10%E2%80%933.14-3776AB?logo=python&amp;logoColor=white"></a>
+  <a href="#quickstart"><img alt="Linux x86_64" src="https://img.shields.io/static/v1?label=platform&amp;message=Linux%20x86_64&amp;color=555555&amp;logo=linux&amp;logoColor=white"></a>
+</p>
 
 SpecRoad is a local, Git-native workbench for specifying a product and tracking how its requirements are implemented and verified. **It is designed for an AI agent to operate through the command line.** Give a shell-capable agent such as OpenAI Codex or Claude Code a project directory and a task. The agent can discover commands, read the specification, trace a requirement to its evidence and prepare a change for review. A person can run exactly the same commands in a terminal. [OpenAI Codex](https://developers.openai.com/codex/cli/) · [Claude Code](https://code.claude.com/docs/en/overview)
 
@@ -1875,16 +1879,21 @@ specroad view render SR-VIEW-00000000000000000000000000
 <a id="cmd-render" name="cmd-render"></a>
 #### `specroad render`
 
-Choose a document ID, a named built-in view, or `--plan ID --output FILE` for a full plan. For plans the extension can select Markdown, HTML, JSON, CSV, PDF or DOCX. Export to an external destination and keep the native plan records for subsequent edits.
+Choose a document ID, a named built-in view or a plan ID. Documents and built-in views return Markdown or HTML inline. Plans default to HTML. With `--plan ID --output FILE`, the file extension can select Markdown, HTML, JSON, CSV, PDF or DOCX. PDF and DOCX require local LibreOffice Writer. A bare filename goes in the project's generated directory. Existing files are never replaced.
+
+**Export credits.** HTML documents (including `--view specification`) and HTML plans have a tab icon and a small “Generated with SpecRoad” credit at the end. PDF and DOCX plans carry the same credit once at the end. The image is embedded and works offline. The project keeps its own title and authorship.
+
+Add [`--no-branding`](#opt-no-branding) to omit both the icon and the credit for this export. The source metadata, generation notice and reference targets stay intact. The switch leaves Markdown, JSON and CSV exports and other views unchanged. File receipts and inline hashes always describe the actual bytes produced.
 
 **Usage** `specroad render [<id>] [options]`
 
 **Examples**
 
 ```sh
-specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html
+specroad render --view specification --output-format html --no-branding
 specroad render SR-DOC-00000000000000000000000000
-specroad render --plan SR-IPLAN-00000000000000000000000000 --output plan.html
+specroad render --plan SR-IPLAN-00000000000000000000000001 --output plan.html
+specroad render --plan SR-IPLAN-00000000000000000000000001 --output review.pdf --no-branding
 ```
 
 **Equivalent spelling** · <a id="alias-document-render" name="alias-document-render"></a>`specroad document render`
@@ -1903,7 +1912,7 @@ specroad render --plan SR-IPLAN-00000000000000000000000000 --output plan.html
 
 **Options for this command**
 
-- Optional · [`--document`](#opt-document), [`--output`](#opt-output), [`--output-format`](#opt-output-format), [`--output-root`](#opt-output-root), [`--plan`](#opt-plan), [`--view`](#opt-view)
+- Optional · [`--document`](#opt-document), [`--no-branding`](#opt-no-branding), [`--output`](#opt-output), [`--output-format`](#opt-output-format), [`--output-root`](#opt-output-root), [`--plan`](#opt-plan), [`--view`](#opt-view)
 - Output, project and runtime · [`--cpu-budget-ms`](#opt-cpu-budget-ms), [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--memory-budget-mib`](#opt-memory-budget-mib), [`--metrics`](#opt-metrics), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet), [`--resource-profile`](#opt-resource-profile), [`--scratch-budget-mib`](#opt-scratch-budget-mib), [`--step-cpu-ms`](#opt-step-cpu-ms), [`--step-wall-ms`](#opt-step-wall-ms), [`--wall-budget-ms`](#opt-wall-budget-ms)
 
 **Values in this command** · `--output-format` (markdown / html / json / csv / pdf / docx) · `--view` (specification / traceability / roadmap / verification).
@@ -4783,6 +4792,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | Switch | What to supply and how it affects the operation |
 | --- | --- |
 | <a id="opt-format" name="opt-format"></a>`--format` (value) | Select the result on stdout. Pretty is the default. Use JSON for the complete envelope and SARIF only on the commands that advertise it. An exported file has its own format independent of this switch. |
+| <a id="opt-no-branding" name="opt-no-branding"></a>`--no-branding` (switch) | Omit the optional SpecRoad mark and credit for one [render](#cmd-render) call. In a structured request, set `options["--no-branding"]` to `true` or leave the key out for the default. |
 | <a id="opt-no-color" name="opt-no-color"></a>`--no-color` (switch) | Keep the same pretty layout without ANSI color sequences. Useful for a text log or accessible terminal. JSON output already has no terminal styling. |
 | <a id="opt-quiet" name="opt-quiet"></a>`--quiet` (switch) | Reduce incidental progress and decoration during unattended runs. Continue to check the process exit code and the structured result. |
 | <a id="opt-progress" name="opt-progress"></a>`--progress MODE` (value) | [Validate](#validation-progress) only. `auto` follows terminal stderr, `always` includes redirected stderr, `off` disables live display. `--quiet` takes precedence. |

@@ -2,6 +2,7 @@
 from html import escape
 import re
 
+from ._export_mark import PNG_BASE64
 from ._render_text import _anchor, _attribute, _value
 from ._render_prose import ProseEmitter
 from ._render_tables import TableEmitter
@@ -10,7 +11,8 @@ from ._render_tables import TableEmitter
 class Emitter(ProseEmitter, TableEmitter):
     """Only constant markup is executable syntax; source strings stay data."""
 
-    def __init__(self, output_format):
+    def __init__(self, output_format, *, branding=False):
+        self.branding = branding
         self.html = output_format == 'html'
         self.anchors = set()
 
@@ -103,6 +105,15 @@ class Emitter(ProseEmitter, TableEmitter):
 
     def finish(self, title, text, *, plan=False):
         if self.html:
+            icon = credit = ''
+            if self.branding:
+                uri = 'data:image/png;base64,' + PNG_BASE64
+                icon = f'<link rel="icon" type="image/png" href="{uri}">'
+                credit = ('<footer lang="en" dir="ltr" style="border-top:1px solid #d6dfe4;margin-top:3em;'
+                         'padding-top:1em;display:flex;align-items:center;justify-content:flex-end;'
+                         'gap:.5em;break-inside:avoid;color:#465c69;font-size:.8125rem">'
+                         f'<img src="{uri}" alt="" width="22" height="22">'
+                         '<span>Generated with <strong>SpecRoad</strong></span></footer>\n')
             mobile = '<meta name="viewport" content="width=device-width, initial-scale=1">' if plan else ''
             plan_style = ('body{max-width:70rem;line-height:1.55;overflow-wrap:anywhere}'
                           'section>section{padding-inline-start:min(2vw,1.15rem);border-inline-start:1px solid #aaa}'
@@ -111,10 +122,10 @@ class Emitter(ProseEmitter, TableEmitter):
                           if plan else '')
             text = ('<!doctype html>\n<html><head><meta charset="utf-8">'
                     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
-                    + mobile + '<title>' + _attribute(title) + '</title>'
+                    + mobile + icon + '<title>' + _attribute(title) + '</title>'
                     '<style>body{font-family:sans-serif;max-width:80em;margin:2em auto;padding:0 1em}'
                     'table{border-collapse:collapse}td,th{border:1px solid;padding:.4em;vertical-align:top}'
                     'pre,p,td{white-space:pre-wrap}img{max-width:100%}aside{border-left:.3em solid;padding:1em}'
                     '.specroad-page-break{break-after:page;page-break-after:always}' + plan_style + '</style>'
-                    '</head><body>\n' + text + '</body></html>\n')
+                    '</head><body>\n' + text + credit + '</body></html>\n')
         return text.encode('utf-8')
