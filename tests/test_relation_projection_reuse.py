@@ -31,3 +31,18 @@ def test_shared_endpoints_and_selectors_match_independent_rows():
     first, second, _ = [r for r in rows if r['relation_type'] == 'references']
     first['current_target'].clear()
     assert second['current_target']['id']
+
+
+def test_status_policy_cannot_escape_its_profile_or_filtered_invocation():
+    from test_relation_review_status import endpoints
+    from test_relation_status_policy import bound, policy
+    source, target = endpoints()
+    for severity in ('info', 'error', 'warning'):
+        supplied = bound([source, target], [policy(severity=severity)])
+        with no_write_attempts():
+            report = relation_status.relation_status_report(supplied, target['id'], strict=True)
+        row, = report['relations']
+        assert row['severity'] == report['diagnostics'][0]['severity'] == severity
+        assert report['artifact_filter'] == target['id']
+        assert report['exit_code'] == (0 if severity == 'info' else 1)
+        assert report['profile'] == supplied.profile.binding()

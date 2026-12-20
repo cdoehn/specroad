@@ -108,3 +108,59 @@ def test_only_bound_target_bytes_reuse_detached_models_and_failures_stay_live(tm
         with pytest.raises(BundleError):
             work.prepare_project(payload, build)
         assert build.call_count == 1
+
+
+def test_copied_context_cannot_reactivate_an_aborted_writer(tmp_path):
+    from contextvars import copy_context
+    payload = project(tmp_path).source_files
+    with pytest.raises(InterruptedError):
+        with work.batch_work(True):
+            work.bind_target(payload)
+            work.prepare_project(payload, qualification.project_bytes)
+            callback = copy_context()
+            raise InterruptedError
+
+    with patch.object(qualification, 'project_bytes', wraps=qualification.project_bytes) as build:
+        callback.run(work.bind_target, payload)
+        for _ in range(2):
+            callback.run(work.prepare_project, payload, build)
+        assert build.call_count == 2
+
+
+def test_nested_writes_and_oversized_images_use_separate_builds(tmp_path, monkeypatch):
+    payload = project(tmp_path).source_files
+    with patch.object(qualification, 'project_bytes', wraps=qualification.project_bytes) as build:
+        with work.batch_work(True):
+            work.bind_target(payload)
+            outer = work.prepare_project(payload, build)
+            with work.batch_work(True):
+                work.bind_target(payload)
+                other = work.prepare_project(payload, build)
+                assert other[0] is not outer[0] and other[1] == outer[1]
+            assert work.prepare_project(payload, build)[1] == outer[1]
+            assert build.call_count == 2
+        for limit in ('_MAX_FILES', '_MAX_BYTES'):
+            with monkeypatch.context() as bounds, work.batch_work(True):
+                bounds.setattr(work, limit, 1)
+                work.bind_target(payload)
+                for _ in range(2):
+                    assert work.prepare_project(payload, build)[1] == outer[1]
+        assert build.call_count == 6
+
+
+def test_denial_after_reused_preparation_keeps_all_input_files(tmp_path):
+    root = tmp_path / 'p'
+    sample(root)
+    before = files(root)
+    requests = []
+
+    def refuse(request):
+        requests.append(request)
+        return False
+
+    authority = PublicationAuthority('deny-after-validation', '1', refuse)
+    with patch.object(target, '_describe', wraps=target._describe) as comparisons:
+        result = run_as_author(root, COMMAND, authority=authority)
+    assert result.exit_code == 7, result.as_dict()
+    assert comparisons.call_count == len(requests) == 1
+    assert files(root) == before

@@ -325,3 +325,28 @@ print(json.dumps(aggregate_verification_results(owned,evaluation,configuration_i
             'import sys;sys.path.insert(0,' + repr(str(package)) + ')\n' + body], tmp_path, capture=True)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == expected
+
+
+def test_force_evidence_belongs_only_to_the_observed_model_and_selected_run():
+    from specroad.changes import TargetModel
+    from specroad.model.paths import artifact_path
+    records, evaluation, cfg, key = scenario()
+    passed = observation(records, evaluation, key, run='ci:expected', result='passed')
+    historical = observation(records, evaluation, key, token='2', run='ci:old', result='passed')
+    historical['run_context']['subject_state_sha256'] = 'a' * 64
+    supplied = model(records + [passed, historical])
+
+    def observe(item):
+        rows = [] if item is None else [{'path': artifact_path('evidence', item['id'], 'SR')}]
+        current = TargetModel(supplied.configuration_bytes, supplied.binding, supplied.documents,
+            profile=supplied.profile, resource_files=supplied.resource_files, force_provenance=rows)
+        report = aggregate_verification_results(current, evaluation, configuration_id=cfg,
+            inputs=dict(INPUTS), input_roles={path: 'input' for path in INPUTS}, evaluated_at=NOW)
+        assert report.data.get('force_provenance', []) == rows
+        return subject(report)
+
+    assert observe(historical)['verification_result'] == 'passed'
+    forced = observe(passed)
+    assert forced['verification_result'] == 'incomplete'
+    assert forced['reasons'][-1] == 'force_evidence_requires_independent_original'
+    assert observe(None)['verification_result'] == 'passed'

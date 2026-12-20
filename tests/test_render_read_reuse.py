@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
+from specroad.bundles import BundleError
 from specroad.bundles._partial_read import partial_read_snapshot
 from specroad.changes.target_model import TargetModel
 from specroad.documents import _reference_sources as sources, rendering
@@ -59,6 +60,16 @@ def test_partial_export_preserves_original_read_checks_and_exact_bytes(tmp_path)
         assert rendering.render_document(supplied, values[0]['id'], output_format='html') == expected
         assert calls.call_count == observations > 0
 
+    # Even a whitespace change between lookup and presentation invalidates the snapshot.
+    reads = sources.ReferenceReads(supplied, recheck_partial=True)
+    with no_write_attempts():
+        target = rendering._resolve(reads, values[2]['id']).data['target']
+    path = root / target['path']
+    path.write_bytes(path.read_bytes() + b'\n')
+    with no_write_attempts(), pytest.raises(BundleError) as stale:
+        rendering._presentation(reads, target['artifact_id'])
+    assert (stale.value.reason, stale.value.exit_code) == ('bundle_partial_read_changed', 6)
+
 
 def test_missing_referenced_object_keeps_the_first_native_failure():
     values = records(3, requirements=2)
@@ -90,3 +101,31 @@ def test_reference_preparation_is_constant_across_distinct_requirements():
         assert inventory.call_count == edges.call_count == 1
         counts.append((snapshots.call_count, manifests.call_count))
     assert len(set(counts)) == 1 and all(counts[0])
+
+
+@pytest.mark.parametrize('fmt', ['html', 'markdown'])
+def test_nested_occurrences_retain_bound_text_and_cycle_diagnostics(fmt):
+    from support.domain import domain_value
+    from support.records import block_value
+    from test_document_includes import edge, include_project
+    values = include_project()
+    requirement = domain_value('requirement', statement='مثال', language='ar', text_direction='rtl')
+    values[-1] = {**block_value('artifact_ref'), 'id': values[-1]['id'],
+                  'relations': [edge('references', requirement['id'], 20)]}
+    values.append(requirement)
+    doc = values[0]['id']
+    supplied = model(values)
+    with no_write_attempts():
+        expected = separate_reads(supplied, doc, fmt)
+        with patch.object(rendering, '_resolve', wraps=rendering._resolve) as resolved:
+            assert rendering.render_document(supplied, doc, output_format=fmt) == expected
+        assert [c.args[1] for c in resolved.call_args_list] == [values[-2]['id']] * 2
+        values[4]['relations'][0]['target'] = doc
+        cyclic = model(values)
+        with pytest.raises(ModelError) as original:
+            separate_reads(cyclic, doc, fmt)
+        with pytest.raises(ModelError) as actual:
+            rendering.render_document(cyclic, doc, output_format=fmt)
+        assert actual.value.reason == 'document_include_cycle'
+        assert actual.value.diagnostic() == original.value.diagnostic()
+        assert actual.value.exit_code == original.value.exit_code == 3

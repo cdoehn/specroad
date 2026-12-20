@@ -18,6 +18,7 @@ _MAX_BYTES = 128 * 1024 * 1024
 
 class _Work:
     def __init__(self):
+        self.closed = False
         self.target_files = None
         self.project = None
         self.comparison = None
@@ -33,13 +34,16 @@ def batch_work(enabled):
     finally:
         _CURRENT.reset(token)
         if work is not None:
+            # A callback may have copied the context. Revoke its work even
+            # when it attempts another binding after the writer has exited.
+            work.closed = True
             work.target_files = work.project = work.comparison = None
 
 
 def bind_target(files):
     """Only the gate's private target image can enter the working set."""
     work = _CURRENT.get()
-    if work is not None and work.target_files is None and _bounded(files):
+    if work is not None and not work.closed and work.target_files is None and _bounded(files):
         work.target_files = files
 
 
