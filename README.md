@@ -13,7 +13,7 @@ SpecRoad is a local, Git-native workbench for specifying a product and tracking 
 
 A SpecRoad project contains typed records, structured documents, relationships, implementation plans and verification evidence. Stable IDs let you follow the same requirement through a rename, a revision or a Git comparison. The CLI can show which requirements a plan covers, which prerequisites block an entry and which evidence became stale after a change. It can also render documents and plans, exchange projects or proposals, and report release readiness. The operator decides what to accept and publish.
 
-**Run one command at a time per project copy.** SpecRoad 1.1.0 reserves the project even for reads, previews and dry runs. A second command fails immediately. Use [`specroad lock status`](#cmd-lock-status) to check which command is running. Internal workers such as `--jobs 6` belong to one command. Use separate checkouts or worktrees for independent work in parallel.
+**Run one command at a time per project copy.** SpecRoad reserves the project even for reads, previews and dry runs. A second command fails immediately. Use [`specroad lock status`](#cmd-lock-status) to check which command is running. Internal workers such as `--jobs 6` belong to one command. Use separate checkouts or worktrees for independent work in parallel.
 
 Pause editor saves, Git operations and sync tools on that copy. The lock only coordinates cooperating SpecRoad calls. **Concurrent external changes can be lost without warning.**
 
@@ -51,7 +51,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade from 1.0.0](#upgrade-110) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.1.1](#upgrade-111) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -2786,7 +2786,7 @@ specroad release readiness SR-REL-00000000000000000000000000
 - Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--preview-profile`](#opt-preview-profile)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
-**Read the compact report in SpecRoad 1.1.0**
+**Read the compact release report**
 
 Check `result.format_version` for `release-readiness-v2`. This is the
 only readiness result format. The outer CLI envelope has its own version.
@@ -5164,15 +5164,15 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.1.0](https://github.com/cdoehn/specroad/releases/tag/v1.1.0)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.1.1](https://github.com/cdoehn/specroad/releases/tag/v1.1.1)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v1.1.0
-deb="specroad_1.1.0-1ubuntu${VERSION_ID}.1_amd64.deb"
+tag=v1.1.1
+deb="specroad_${tag#v}-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
@@ -5225,18 +5225,25 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 **Remove the package.** `sudo apt remove specroad` uninstalls the tools. Your projects remain at the locations you created. To remove the update source as well, delete `/etc/apt/sources.list.d/specroad.sources` and `/etc/apt/keyrings/specroad.gpg`, then run `sudo apt update`. For installation under your own account, use the [uv instructions](#install).
 
 <a id="upgrade-110" name="upgrade-110"></a>
-### Upgrade from 1.0.0 to 1.1.0
+<a id="upgrade-111" name="upgrade-111"></a>
+### Upgrade to 1.1.1
 
 Check `specroad version --format json` and keep the previous distribution
 until you have verified the new one. Use the same installation method and
 account. An upgrade of the program does not rewrite a project.
 
-**Update readiness readers before switching.** SpecRoad 1.1.0 emits only
-the [compact v2 release report](#cmd-release-readiness). Resolve the shared
+**From 1.1.0.** No project migration is required. [Rendered HTML documents
+and plans](#cmd-render) now include an embedded icon and a credit. PDF and
+DOCX plans also include the credit. Add [`--no-branding`](#opt-no-branding)
+to omit these additions. Check any stored output hashes against the new
+files because version metadata can still change.
+
+**From 1.0.0.** Update readiness readers before switching. Since 1.1.0,
+SpecRoad emits only the [compact v2 release report](#cmd-release-readiness). Resolve the shared
 exclusions for each check and verify hashes against the compact data.
 Keep earlier reports with their original hashes.
 
-| Current installation | Upgrade when the 1.1.0 assets are available |
+| Current installation | How to upgrade |
 | --- | --- |
 | Ubuntu package | With the [signed repository](#ubuntu-packages) configured, run `sudo apt update`, check `apt-cache policy specroad` for the candidate version, then run `sudo apt install --only-upgrade specroad`. For a direct install, verify and install the new DEB for the same Ubuntu series. |
 | Portable or chatbot distribution | Extract the new verified package into a separate directory. Keep the matching tools and instructions together. Run `python3 specroad.pyz version --format json` there before switching paths. |
