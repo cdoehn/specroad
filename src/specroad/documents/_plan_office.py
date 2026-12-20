@@ -10,7 +10,7 @@ from zipfile import BadZipFile, ZipFile
 
 from ..cli.results import FailureKind, OperationFailure
 from .._plan_formats import OFFICE_FILTERS, plan_heading
-from ._export_mark import PNG_BASE64
+from ._branding import office_credit, office_styles
 from ._render_text import _value
 
 OFFICE_BINARY = Path('/usr/bin/libreoffice')
@@ -38,35 +38,12 @@ def _text(parent, tag, value, attrs=None):
                 last.tail = part
 
 
-def _mark_style(doc):
-    doc.attrib.update({'xmlns:draw': NS + 'drawing:1.0', 'xmlns:svg': NS + 'svg-compatible:1.0',
-                       'xmlns:style': NS + 'style:1.0', 'xmlns:fo': NS + 'xsl-fo-compatible:1.0'})
-    styles = ET.SubElement(doc, 'office:automatic-styles')
-    label = ET.SubElement(styles, 'style:style', {'style:name': 'Origin', 'style:family': 'paragraph'})
-    ET.SubElement(label, 'style:paragraph-properties', {
-        'fo:text-align': 'end', 'fo:margin-top': '0.5cm', 'fo:keep-together': 'always'})
-    ET.SubElement(label, 'style:text-properties', {'fo:font-size': '8.5pt', 'fo:color': '#465c69'})
-    mark = ET.SubElement(styles, 'style:style', {'style:name': 'Mark', 'style:family': 'graphic'})
-    ET.SubElement(mark, 'style:graphic-properties', {
-        'style:vertical-pos': 'middle', 'style:vertical-rel': 'text'})
-
-
-def _mark(body):
-    label = ET.SubElement(body, 'text:p', {'text:style-name': 'Origin'})
-    frame = ET.SubElement(label, 'draw:frame', {
-        'draw:style-name': 'Mark', 'text:anchor-type': 'as-char',
-        'svg:width': '0.46cm', 'svg:height': '0.46cm'})
-    image = ET.SubElement(frame, 'draw:image')
-    ET.SubElement(image, 'office:binary-data').text = PNG_BASE64
-    ET.SubElement(label, 'text:s').tail = 'Generated with SpecRoad'
-
-
 def _flat_document(data, *, branding=True):
     doc = ET.Element(OFFICE + 'document', {'xmlns:office': NS + 'office:1.0', 'xmlns:text': NS + 'text:1.0',
         OFFICE + 'version': '1.2',
         OFFICE + 'mimetype': 'application/vnd.oasis.opendocument.text'})
     if branding:
-        _mark_style(doc)
+        office_styles(doc, NS)
     body = ET.SubElement(ET.SubElement(doc, OFFICE + 'body'), OFFICE + 'text')
     depths = {}
     for item in data['records']:
@@ -79,7 +56,7 @@ def _flat_document(data, *, branding=True):
             _text(body, 'p', key + ': ' + _value(item[key]))
     _text(body, 'p', 'Source: ' + data['source'] + ' — SHA-256: ' + data['source_sha256'])
     if branding:
-        _mark(body)
+        office_credit(body)
     return ET.tostring(doc, encoding='utf-8', xml_declaration=True)
 
 

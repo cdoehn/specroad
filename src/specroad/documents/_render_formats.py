@@ -2,7 +2,7 @@
 from html import escape
 import re
 
-from ._export_mark import PNG_BASE64
+from ._branding import html_credit
 from ._render_text import _anchor, _attribute, _value
 from ._render_prose import ProseEmitter
 from ._render_tables import TableEmitter
@@ -105,15 +105,7 @@ class Emitter(ProseEmitter, TableEmitter):
 
     def finish(self, title, text, *, plan=False):
         if self.html:
-            icon = credit = ''
-            if self.branding:
-                uri = 'data:image/png;base64,' + PNG_BASE64
-                icon = f'<link rel="icon" type="image/png" href="{uri}">'
-                credit = ('<footer lang="en" dir="ltr" style="border-top:1px solid #d6dfe4;margin-top:3em;'
-                         'padding-top:1em;display:flex;align-items:center;justify-content:flex-end;'
-                         'gap:.5em;break-inside:avoid;color:#465c69;font-size:.8125rem">'
-                         f'<img src="{uri}" alt="" width="22" height="22">'
-                         '<span>Generated with <strong>SpecRoad</strong></span></footer>\n')
+            icon, credit = html_credit() if self.branding else ('', '')
             mobile = '<meta name="viewport" content="width=device-width, initial-scale=1">' if plan else ''
             plan_style = ('body{max-width:70rem;line-height:1.55;overflow-wrap:anywhere}'
                           'section>section{padding-inline-start:min(2vw,1.15rem);border-inline-start:1px solid #aaa}'
