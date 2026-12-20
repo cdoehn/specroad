@@ -19,6 +19,7 @@ from ._builtin_projection import _bound_record, _computed_reports, _project, _ty
 from ._builtin_providers import (require_view_name, roadmap_fields,
                                 verification_fields, traceability_verification_fields)
 from .includes import compose_document
+from ._branding import require_branding
 from .roles import assess_document_roles
 
 
@@ -215,6 +216,7 @@ def render_builtin_view(model, view_name, *, output_format='markdown', verificat
     from ._render_formats import Emitter
     from .requirement_presentation import resolve_requirement_presentation
     from ..model.content_language import ContentLanguage
+    require_branding(branding)
     model = _snapshot(model, output_format)
     resolved = resolve_builtin_view(model, view_name, verification=verification,
         currentness=currentness, readiness=readiness, readiness_gates=readiness_gates,

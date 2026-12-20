@@ -19,6 +19,7 @@ from ..model.paths import project_path
 from ..storage.json_syntax import parse_json_object
 from ..validation import ModelDocument
 from ._builtin_projection import _bound_record, _typed_records
+from ._branding import require_branding
 from .builtin_views import BuiltinViewError, _result
 
 
@@ -155,6 +156,7 @@ def resolve_type_fallback(documents, *, source_kind, scope_descriptor=None, boun
 def render_type_fallback(documents, *, source_kind, scope_descriptor=None,
                          boundary_references=(), output_format='markdown', plan_sources=(), branding=True):
     """Escape passive original fields, without migration or source discovery."""
+    require_branding(branding)
     from ._render_formats import Emitter
     if type(output_format) is not str or output_format not in ('markdown', 'html'):
         raise BuiltinViewError('render_format_not_supported', pointer='/output_format')

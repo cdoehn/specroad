@@ -4,6 +4,7 @@ from ..model.canonical import canonical_json_bytes
 from .._metadata import __version__
 from ..model.errors import ModelError
 from .._plan_formats import OFFICE_FILTERS, plan_heading
+from ._branding import require_branding
 from ._read_model import require_read_model
 from ._render_formats import Emitter
 from ._render_text import _value
@@ -46,6 +47,7 @@ def _csv(data):
 
 
 def render_plan(model, plan_id, output_format, *, branding=True):
+    require_branding(branding)
     require_read_model(model)
     source = next((s for s in model.plan_sources if s.sections[0].artifact.data['id'] == plan_id), None)
     if source is None:

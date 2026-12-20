@@ -8,6 +8,7 @@ from ._read_model import require_read_model, read_scope, read_root, partial_obse
 from .._metadata import __version__, MODEL_SCHEMA_VERSION
 from ..model.errors import ModelError
 from ..model.content_language import ContentLanguage
+from ._branding import require_branding
 from .blocks import ContentBlock
 from .includes import compose_document
 from .prose import parse_prose
@@ -57,6 +58,7 @@ def render_document(model, document_id, *, output_format='markdown', branding=Tr
     Other media and executable render policies remain unsupported. Neither
     declaration is silently ignored or used to read a filesystem path.
     """
+    require_branding(branding)
     model = _snapshot(model, output_format)
     composed = compose_document(model, document_id)
     data = composed.data

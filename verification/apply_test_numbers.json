@@ -32853,6 +32853,11 @@
     "tests/test_export_branding.py::test_office_input_only_admits_the_fixed_raster_and_no_external_references[False]",
     "tests/test_export_branding.py::test_office_input_only_admits_the_fixed_raster_and_no_external_references[True]",
     "tests/test_export_branding.py::test_plan_data_exports_are_independent_of_the_mark",
-    "tests/test_export_branding.py::test_plan_opt_out_binds_published_bytes_and_never_touches_the_carrier"
+    "tests/test_export_branding.py::test_plan_opt_out_binds_published_bytes_and_never_touches_the_carrier",
+    "tests/test_export_branding_right.py::test_malformed_request_flags_never_publish",
+    "tests/test_export_branding_right.py::test_opt_out_keeps_identical_project_owned_raster",
+    "tests/test_export_branding_right.py::test_python_switch_rejects_non_booleans_before_reading_any_source",
+    "tests/test_export_branding_right.py::test_writer_failure_cannot_publish_or_overwrite[docx-flags1]",
+    "tests/test_export_branding_right.py::test_writer_failure_cannot_publish_or_overwrite[pdf-flags0]"
   ]
 }
