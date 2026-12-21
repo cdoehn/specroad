@@ -10,6 +10,9 @@ NOTES = {
     "release.readiness": (
         "Run against a release ID. Use a stored verification evaluation and --evaluation-inputs FILE "
         "for original bytes. A conflicting --evaluation is rejected (6). Missing proof blocks readiness (3).",
+        "Add --explain for a short work list. Use --explain --format json for every ID in "
+        "result.explanation.groups, review actors, missing checks, risk decisions and scope_paths. "
+        "Follow parent links to the release. Counts overlap across groups. A provisional work list grants no approval.",
         "The full evidence history is checked. In release-readiness-v2 the coverage assessment stores "
         "historical_other_state and unbound rows once in exclusion_groups. Look up exclusion_group_ids "
         "and merge those rows with excluded_evidence by UTF-8 evidence_id. Exit 3 can include a full report.",
@@ -219,6 +222,8 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
 
 EXAMPLES = {
     "release.readiness": (
+        "specroad release readiness SR-REL-00000000000000000000000000 --explain",
+        "specroad release readiness SR-REL-00000000000000000000000000 --explain --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile solo --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile ai-assisted --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile regulated --format json",

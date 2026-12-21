@@ -35,6 +35,7 @@ class ReleaseReadinessContext:
     _model: TargetModel
     _verification: object
     _profile_provider: object = field(repr=False, compare=False)
+    _origins: tuple = field(repr=False, compare=False)
 
     def __init__(self, model, release_id, *, scope_bindings, evaluated_at,
                  configuration_id=None, evaluation=None, inputs=None, input_roles=None,
@@ -53,11 +54,14 @@ class ReleaseReadinessContext:
         policy, policy_reason = readiness_policy(release['readiness_policy'])
         scope = None
         scope_error = None
+        origins = {}
         try:
             scope = resolve_release_scope(model, release_id, scope_bindings=scope_bindings,
-                                          configuration_id=configuration_id).data
+                                          configuration_id=configuration_id, _origins=origins).data
         except ModelError as error:
             scope_error = {'reason': error.reason, 'diagnostic': error.diagnostic()}
+        # A failed closure cannot supply a path, even for an admitted prefix.
+        object.__setattr__(self, '_origins', tuple(origins.items()) if scope is not None else ())
         verification = None
         if scope is not None:
             verification = prepare_verification_read_input(model, evaluation,
@@ -141,7 +145,7 @@ class ReleaseReadiness:
 
 
 def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_verifier=None,
-                             preview_profile=None):
+                             preview_profile=None, explain=False):
     """Compute all gates, keeping unavailable providers and every blocker.
 
     ModelGate callbacks are explicitly trusted host code, as in the ordinary
@@ -150,6 +154,8 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
     host must use the actual lifecycle, Requirement-review and Done services;
     a JSON label, bool or previously bound GateResult cannot stand in for one.
     """
+    if type(explain) is not bool:
+        raise ModelError('readiness_explain_boolean_required')
     if type(context) is not ReleaseReadinessContext:
         raise ModelError('typed_release_readiness_context_required')
     if type(gates) not in (tuple, list) or any(type(g) is not ModelGate for g in gates):
@@ -206,6 +212,9 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
                 candidate=candidate, activated=False)
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
+    if explain:
+        from ._readiness_explanation import explain_release
+        report['explanation'] = explain_release(report, records, context._origins)
     value = object.__new__(ReleaseReadiness)
     object.__setattr__(value, '_encoded', canonical_json_bytes(report))
     object.__setattr__(value, '_ready', report['ready'])

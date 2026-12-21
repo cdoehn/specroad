@@ -3,6 +3,18 @@ from collections import Counter
 from copy import deepcopy
 
 
+def review_reason(row):
+    return row['reason'] or {'current': 'review_context_matches',
+        'suspect': 'review_context_changed', 'invalid': 'relation_invalid',
+        'unreviewed': 'review_missing'}[row['status']]
+
+
+def review_proof(record, *, selected):
+    return dict(id=record['id'], decision=record['decision'],
+                reviewer=deepcopy(record.get('reviewer')), reviewed_at=record.get('reviewed_at'),
+                created_at=record['created_at'], selected=selected)
+
+
 def formal_review(row, records):
     """Explain the selected review, or show the closest available historical record."""
     selected = row['selected_review']
@@ -11,9 +23,7 @@ def formal_review(row, records):
     proof = None
     if historical is not None:
         record = records[historical['id']]
-        proof = dict(id=record['id'], decision=record['decision'],
-                     reviewer=deepcopy(record.get('reviewer')), reviewed_at=record.get('reviewed_at'),
-                     created_at=record['created_at'], selected=selected is not None)
+        proof = review_proof(record, selected=selected is not None)
         for end in ('source', 'target'):
             current = row['current_' + end]
             key = end + '_context_sha256'
@@ -25,10 +35,7 @@ def formal_review(row, records):
         if record[field] != row[field]:
             changes.append(dict(field=field, before=record[field], after=row[field],
                                 path=[row['relation_id']]))
-    reason = row['reason'] or {'current': 'review_context_matches',
-        'suspect': 'review_context_changed', 'invalid': 'relation_invalid',
-        'unreviewed': 'review_missing'}[row['status']]
-    return dict(status=row['status'], reason=reason, proof=proof, changes=changes,
+    return dict(status=row['status'], reason=review_reason(row), proof=proof, changes=changes,
                 actions=list(row['required_repair']))
 
 

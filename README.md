@@ -2783,8 +2783,49 @@ specroad release readiness SR-REL-00000000000000000000000000
 
 **Options for this command**
 
-- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--preview-profile`](#opt-preview-profile)
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--explain`](#opt-explain), [`--preview-profile`](#opt-preview-profile)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
+
+**Find out what still blocks a release**
+
+```sh
+specroad release readiness "$RELEASE_ID" --explain
+specroad release readiness "$RELEASE_ID" --explain --format json > readiness.json
+```
+
+Set `RELEASE_ID` to an existing release ID. A blocked assessment can still
+produce a useful report. Read it even when the command exits with code 3.
+The terminal shows counts and up to three open items per group. For every
+item, read `result.explanation` in JSON or call
+`assess_release_readiness(context, explain=True)` with the same inputs.
+The structured request accepts `"--explain": true` in `options`.
+
+Check `format_version` inside the explanation for `release-obligations-v1`
+and compare its `input_sha256` with the enclosing report. Start with
+`provisional_reasons`. A missing evaluation, incomplete scope or unbound
+evaluation inputs can leave the list incomplete. Supply the missing inputs
+and repeat the assessment before relying on the list.
+
+| Group in `groups` | What to inspect |
+| --- | --- |
+| `approvals` | Outstanding artifact approvals, current maturity and the role needed to resolve each finding. |
+| `relations` | The source in `subject_id`, link type, target and review. A historical decision with `selected: false` gives context only. A rejection needs resolution even if other links have no review yet. |
+| `risks` | Impact, mitigation IDs, related check IDs, any recorded rationale for accepting residual risk and the verification of the review. Missing rationale or review remains visible. |
+| `checks` | Required checks, including keys without an active run. The ID hashes the subject, contract, check and optional test. Inspect `runs` for evidence producers, results and freshness. |
+| `other` | Further findings by gate and subject, including issues, implementation, coverage and review policy. A gate can summarize an issue already visible in a detailed group. |
+
+Use `open_count` and `by_status` within each group. Filter `items` by
+`open`, then read `reasons`, `required_actor` and `next_action`. To see why
+a subject is in scope, find its artifact row in `scope_paths` by `kind`
+and `id`. Follow each parent's `kind` and `identity` to the corresponding
+row until the parent is null. Reverse the sequence to read from the seed.
+An `incoming_seed` step follows a membership link towards its source.
+For a relation, finish with the reported source, type and target.
+
+The active gates still determine `ready` and the exit code, including
+when you also request `--preview-profile`. The list grants no approval,
+changes no records and never selects a profile. Omit `--explain` for the
+usual compact report.
 
 **Read the compact release report**
 
@@ -4962,7 +5003,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-request" name="opt-request"></a>`--request` (value) | Supply the original analyzer request file. Use its exact bound inputs on a remote runner or when reopening the saved report. |
 | <a id="opt-run-context" name="opt-run-context"></a>`--run-context` (value) | Supply the context binding for this analysis run. It identifies the circumstances in which observations may be interpreted or imported. |
 | <a id="opt-model-provenance" name="opt-model-provenance"></a>`--model-provenance` (value) | Supply the model origin or identity required to interpret the findings. Retain the actual provenance of the engine that produced the observations. |
-| <a id="opt-explain" name="opt-explain"></a>`--explain` (flag) | Show review and evidence decisions separately, including changed dependencies and next actions. The evaluation options on relation status require this flag. |
+| <a id="opt-explain" name="opt-explain"></a>`--explain` (flag) | On release readiness, list obligations, scope paths and next actions. On relation status, explain review and evidence decisions separately, including changed dependencies. The evaluation options on relation status require this flag. |
 | <a id="opt-original-evaluation" name="opt-original-evaluation"></a>`--original-evaluation` (value) | Supply the preserved evaluation descriptor for the original run alongside --evaluation. |
 | <a id="opt-original-evaluation-inputs" name="opt-original-evaluation-inputs"></a>`--original-evaluation-inputs` (value) | Supply the original verification-files-v1 inventory with --original-evaluation. Its files must match the measured manifest. |
 | <a id="opt-evaluation" name="opt-evaluation"></a>`--evaluation` (value) | Choose the registered evaluation to perform. Read its population, policy and any required supporting inputs before interpreting a score. |

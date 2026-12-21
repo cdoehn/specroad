@@ -35,6 +35,7 @@ Die vollständige Regression bleibt manuell.
 
 ## Wegweiser
 
+- [Implementierungsplan für SpecRoad 1.2.0](implementation/Release_1.2.0.md) für Freigaben, Laufbelege und Fachreviews
 - [Implementierungsplan für SpecRoad 1.1.0](implementation/Release_1.1.0.md) mit Prioritäten und Abnahmen
 - [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
 - [Prüfumfang und Speicherverbrauch der Modellvalidierung](Validation_Scope.md)

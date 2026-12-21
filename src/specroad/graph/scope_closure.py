@@ -57,7 +57,7 @@ class ScopeClosure:
         return False
 
 
-def resolve_scope_closure(seeds, bindings, *, query_page=None):
+def resolve_scope_closure(seeds, bindings, *, query_page=None, _origins=None):
     """Close weak edges or describe omitted targets; never downgrade strong edges.
 
     Targets already in the selected fixed point are internal, not boundaries.
@@ -70,7 +70,8 @@ def resolve_scope_closure(seeds, bindings, *, query_page=None):
     if bindings.inventory.partial_descriptor is not None:
         raise ModelError('complete_origin_inventory_required')
     closed = seeds.descriptor.data['boundary_policy'] == 'closed'
-    values = _resolve_closure_members(seeds, bindings, query_page=query_page, follow_weak=closed)
+    values = _resolve_closure_members(seeds, bindings, query_page=query_page,
+                                      follow_weak=closed, _origins=_origins)
     weak_edges = values.pop('pending_weak_relations')
     included = set(values['artifact_ids'])
     records = {record.identity.id: record for record in bindings.inventory.records}

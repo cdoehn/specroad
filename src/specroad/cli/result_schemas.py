@@ -135,6 +135,46 @@ def _readiness_gates(sha, text):
     return _array({'anyOf': [coverage, other]})
 
 
+def _release_explanation(sha, text, count):
+    """The optional work list has no power to change the eight-gate decision."""
+    flag, obj = {'type': 'boolean'}, {'type': 'object'}
+    optional = _nullable(text)
+    kind = {'enum': ['artifact', 'resource']}
+    path = _object({'kind': kind, 'id': text, 'pointer': text,
+        'via': {'enum': ['seed', 'incoming_seed', 'relation', 'review', 'dependency']},
+        'parent': _nullable(_object({'kind': kind, 'identity': text})),
+        'relation_id': optional, 'relation_type': optional})
+    proof = _object({'id': text, 'selected': flag, 'reviewer': _nullable(obj),
+        'decision': text, 'created_at': text, 'reviewed_at': optional, 'reason': optional})
+    review = _object({'review_id': text, 'decision': text, 'reviewer': obj, 'reviewed_at': text})
+    evidence = _object({'id': text, 'producer': _nullable(obj), 'result': text, 'freshness': text})
+    run = _object({'id': text, 'result': text, 'reason': text, 'evidence': _array(evidence)})
+    key = _object({'subject_artifact_id': text, 'contract_id': text, 'test_id': optional,
+                   'check_id': text})
+
+    def group(fields, identity=text):
+        item = _object({'id': identity, 'subject_id': optional, 'status': text, 'open': flag,
+                        'reasons': _array(text), 'required_actor': optional,
+                        'next_action': optional, **fields})
+        return _object({'total': count, 'open_count': count, 'by_status': _object({}, extra=count),
+                        'items': _array(item)})
+
+    groups = _object({
+        'approvals': group({'artifact_type': text, 'maturity': text}),
+        'relations': group({'relation_type': text, 'target_id': text, 'review': _nullable(proof),
+            'status': {'enum': ['current', 'missing', 'stale', 'invalid', 'rejected']}}),
+        'risks': group({'risk_status': text, 'impact': _nullable({'anyOf': [text, {'type': 'number'}]}),
+            'mitigation_ids': _array(text), 'check_ids': _array(sha), 'acceptance_rationale': optional,
+            'decision': optional, 'decision_reason': optional, 'review_verified': flag,
+            'review': _nullable(review)}),
+        'checks': group({'key': key, 'runs': _array(run)}, sha),
+        'other': group({'gate_id': text}, sha),
+    })
+    return _object({'format_version': {'const': 'release-obligations-v1'}, 'input_sha256': sha,
+        'provisional': flag, 'provisional_reasons': _array(text), 'scope_paths': _array(path),
+        'groups': groups, 'approval_granted': {'const': False}, 'write_authorized': {'const': False}})
+
+
 def _fields(schema_id):
     text = {"type": "string"}; nonempty = {"type": "string", "minLength": 1}
     obj = {"type": "object"}; boolean = {"type": "boolean"}
@@ -181,6 +221,7 @@ def _fields(schema_id):
             'allowing_reasons': strings, 'blocking_reasons': strings, 'eligible': boolean,
             'rule': _nullable(rule), 'confirmed': obj, 'exception_ids': strings,
             'review_open': boolean, 'supplemental_blockers': strings, 'supplemental_reasons': strings})
+        result['properties']['explanation'] = _release_explanation(sha, nonempty, count)
         result['properties']['profile_decision'] = decision
         result['properties']['profile_preview'] = _object({'activated': {'const': False},
             'input_sha256': sha, 'active': decision, 'candidate': decision})

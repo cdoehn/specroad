@@ -3705,6 +3705,59 @@ und Gültigkeit nach Rolle, offene Bestätigungen, wirksame Ausnahme, positive
 und sperrende Gründe getrennt. Nur die aktive Prüfung bestimmt `ready`
 und Exitcode. Eine Projektion erteilt keine Schreib- oder Releasebefugnis.
 
+##### 10.5.6.2 Freigabepflichten erklären · SR120-01
+
+`release readiness ID --explain` ergänzt schreibfrei den aktiven Bericht
+`release-readiness-v2` um `explanation` mit `format_version`
+`release-obligations-v1`. Die strukturierte Anfrage nimmt das Flag einmal
+als boolesche Option an. Die API stellt dieselbe Sicht über
+`assess_release_readiness(..., explain=True)` bereit. Ohne Anforderung
+entfällt das Feld. Auswertung, acht Gates, Prüftiefe, Prüfzeitpunkt,
+Diagnosen, Eingabehash und Exitcode bleiben in beiden Fällen gleich.
+Die Erklärung übernimmt `input_sha256` der aktiven Prüfung. Eine optionale
+Profilvorschau bleibt getrennt. Weder `approval_granted` noch
+`write_authorized` dürfen wahr sein.
+
+Eine fehlende gespeicherte Auswertung, unvollständiger Umfang oder fehlende
+Bindung der Prüfeingaben machen die Arbeitsliste `provisional`. Die Liste
+nennt die Gründe in `provisional_reasons`. Fehlende Belege oder unaufgelöste
+Pfade dürfen weder ergänzt noch als Nachweis gewertet werden. Maßgeblich
+bleibt allein die bestehende Freigabeentscheidung.
+
+Jede Gruppe unter `groups` hat `total`, `open_count`, `by_status` und
+nach ID geordnete `items`. Jede ID zählt je Gruppe einmal. Die Zeile
+enthält Gegenstand, Status, Gründe, Offenheit und bei Handlungsbedarf
+die benötigte Rolle und nächste Handlung. Die Kurzansicht zeigt die
+Gruppenzahlen und höchstens drei offene Beispiele je Gruppe. JSON und API
+liefern alle Zeilen.
+
+- `approvals` führt offene formale Freigaben je Artefakt mit Reifegrad.
+- `relations` benennt je geprüfter Beziehung ID, Quelle, Typ, Ziel und
+  den Reviewbefund. Aktuell, fehlend, überholt, ungültig und ausdrücklich
+  abgelehnt sind unterscheidbar. Eine vorliegende Entscheidung nennt
+  Review-ID, Urheber, Zeitpunkt, Entscheidung und vorhandene Begründung.
+  Rein historische Angaben bleiben mit `selected=false` gekennzeichnet.
+- `risks` nennt Auswirkung, Gegenmaßnahmen, deren Prüfungen, vorhandene
+  Begründung zur Akzeptanz des Restrisikos, Entscheidung und Reviewprüfung.
+  Fehlende Angaben bleiben leer. Technische Belege ersetzen kein Review.
+- `checks` verwendet die unabhängig bestimmten erforderlichen Schlüssel,
+  auch ohne ausgewählten Lauf. Die ID ist der kanonische SHA-256 des
+  Objekts aus `subject_artifact_id`, `contract_id`, `check_id` und
+  `test_id` einschließlich null. Zugeordnete aktive Läufe nennen Ergebnis
+  und Belege mit Urheber und Aktualität.
+- `other` erhält weitere Sperren einschließlich Issues, Umsetzung,
+  Abdeckung und Profilpflichten. Die ID bindet Gate und Gegenstand als
+  kanonischen SHA-256 des Paars in dieser Reihenfolge. Eine Gesamtsumme
+  über Gruppen ist wegen fachlicher Überschneidungen unzulässig.
+
+`scope_paths` hält je erreichtem Knoten aus Art und ID einen belegten
+Vorgänger oder den Startpunkt fest. Bei mehreren Wegen genügt der erste
+deterministisch zugelassene Weg. Der Aufnahmeschritt benennt seine
+Herkunft, bei Relationen auch ID und Typ. Eingehende Zuordnungen zu
+Release und Meilenstein sind von ausgehenden Beziehungen zu unterscheiden.
+Die Kette zum Quellartefakt und die betrachtete Beziehung ergeben zusammen
+den Pfad. Eine wiederholte Kante durchläuft weiter alle Zulassungsprüfungen.
+
 ### 10.6 Schreibzustände und Abbruchsperre
 
 Die folgende Zustandsmaschine beschreibt den Normalmodus. X.12 erlaubt ausdrücklich neue erzwungene Operationen gegen die beobachtete Sperre, ohne Abschluss/Recovery der alten Operation oder einen falschen clean-Nachweis. Alte Unterbrechungsbelege bleiben erhalten.

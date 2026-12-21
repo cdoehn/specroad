@@ -32875,6 +32875,11 @@
     "tests/test_relation_projection_reuse.py::test_status_policy_cannot_escape_its_profile_or_filtered_invocation",
     "tests/test_render_read_reuse.py::test_nested_occurrences_retain_bound_text_and_cycle_diagnostics[html]",
     "tests/test_render_read_reuse.py::test_nested_occurrences_retain_bound_text_and_cycle_diagnostics[markdown]",
-    "tests/test_verification_aggregation.py::test_force_evidence_belongs_only_to_the_observed_model_and_selected_run"
+    "tests/test_verification_aggregation.py::test_force_evidence_belongs_only_to_the_observed_model_and_selected_run",
+    "tests/test_release_obligations.py::test_cli_request_and_api_explain_the_same_provisional_release",
+    "tests/test_release_obligations.py::test_explanation_has_no_implicit_or_repeatable_activation",
+    "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
+    "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
+    "tests/test_release_obligations.py::test_rejection_has_its_own_reason_and_actor_even_when_another_link_is_missing"
   ]
 }

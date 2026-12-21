@@ -16,7 +16,7 @@ from ..model.attachments import AttachmentDescriptor
 from ..model.errors import ModelError
 
 
-def resolve_required_scope(model, records, descriptor, bindings, configuration_id):
+def resolve_required_scope(model, records, descriptor, bindings, configuration_id, *, _origins=None):
     """Recompute seeds and closure without receiving any evaluation descriptor."""
     if type(descriptor) is not ScopeDescriptor:
         raise ModelError('verification_scope_descriptor_required')
@@ -95,4 +95,4 @@ def resolve_required_scope(model, records, descriptor, bindings, configuration_i
         page = QuerySeedPage(descriptor, owned, [item['id'] for item in result.data['items']],
                              total=result.data['total'])
     seeds = resolve_scope_seeds(descriptor, owned, query_page=page)
-    return resolve_scope_closure(seeds, dependencies, query_page=page)
+    return resolve_scope_closure(seeds, dependencies, query_page=page, _origins=_origins)

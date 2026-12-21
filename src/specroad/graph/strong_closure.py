@@ -178,7 +178,7 @@ def _check_seeds(seeds, bindings, query_page):
     # bound QuerySeedPage and preserves the resolver's actual page order.
 
 
-def _resolve_closure_members(seeds, bindings, *, query_page=None, follow_weak=False):
+def _resolve_closure_members(seeds, bindings, *, query_page=None, follow_weak=False, _origins=None):
     """Shared membership walk, optionally also following weak outgoing edges.
 
     The public strong-only API leaves weak edges pending. The policy-aware API
@@ -193,7 +193,7 @@ def _resolve_closure_members(seeds, bindings, *, query_page=None, follow_weak=Fa
     resources = {value.resource_id: value for value in bindings.inventory.resources}
     initial = [artifact_node(identity) for identity in seeds.artifact_ids]
     initial.extend(resource_node(identity) for identity in seeds.resource_ids)
-    frontier = AdmissionFrontier(seeds.descriptor, records, resources)
+    frontier = AdmissionFrontier(seeds.descriptor, records, resources, origins=_origins)
     attachments_by_path = {descriptor.path: (identity, descriptor)
                            for identity, descriptor in bindings.attachments.items()}
 

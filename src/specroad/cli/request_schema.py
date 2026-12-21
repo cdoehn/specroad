@@ -36,6 +36,10 @@ def request_schema(command):
             'Read code references from this checkout for this invocation only. '
             'Resolve a relative directory against the caller working directory, independently of --project. '
             'Cannot override a host code provider.')
+    if command.command_id == 'release.readiness' and '--explain' in options['properties']:
+        options['properties']['--explain']['description'] = (
+            'Add a read-only release-obligations-v1 work list for the active gates. '
+            'Missing scope or product inputs make the work list provisional.')
     if '--preview-profile' in options['properties']:
         options['properties']['--preview-profile']['description'] = (
             'Compare one additional release review policy on the same inputs. '

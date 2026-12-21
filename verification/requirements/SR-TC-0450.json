@@ -19,7 +19,8 @@
     "/gates",
     "/ready",
     "/status",
-    "/provisional"
+    "/provisional",
+    "/explanation"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
@@ -100,7 +101,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f7f5179646f14d9531638f5b74e4c8b30a21c8183958bc8280fbd3f9de620a9a",
+  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -109,7 +110,8 @@
     "13.g.R: use native descriptor normalization for identical repeated stored choices while preserving their complete original stored bytes/hash. Reject different or incomplete alternatives with Code 6, including legacy policies. Provisional external selection, each of eight failed native gates, unbound human completion, changed time/configuration, and forged archive selection metadata cannot publish a Release Baseline. Confirm actual sealed publication with current bound synthetic risk/issue completion and verify its archive.",
     "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build.",
     "SR110-07.R Keep the bound build, technical currentness and independent authority distinct across previews, stored policies and renewed admission.",
-    "SR110-07.C Keep the original technical result, evidence identities and verified inputs identical across the active and hypothetical decisions."
+    "SR110-07.C Keep the original technical result, evidence identities and verified inputs identical across the active and hypothetical decisions.",
+    "SR120-01.W Compare compact and explained readiness on identical inputs. Trace required check keys with and without a run, their current evidence and verified risk decisions."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -169,6 +171,9 @@
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[unbound]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[untyped]",
     "tests/test_release_baseline_right.py::test_unbound_or_unconfirmed_blocker_completion_never_seals_a_baseline[wrong_subject]",
+    "tests/test_release_obligations.py::test_cli_request_and_api_explain_the_same_provisional_release",
+    "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
+    "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
     "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
     "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
     "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",

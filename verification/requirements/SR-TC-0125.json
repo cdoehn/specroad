@@ -22,7 +22,8 @@
     "/status",
     "/provisional",
     "/profile_decision",
-    "/profile_preview"
+    "/profile_preview",
+    "/explanation"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -104,7 +105,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "f7f5179646f14d9531638f5b74e4c8b30a21c8183958bc8280fbd3f9de620a9a",
+  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -115,7 +116,8 @@
     "SR110-07.C Compare all activation, review and exception reasons for one inventory. Preserve the active gate and exit status when only the preview is eligible.",
     "SR110-08.W Compare all gates, intermediate and final report hashes, complete JSON and exit codes against the snapshot reference for ready and blocked releases.",
     "SR110-08.R Verify all gates, report schema, binding hashes and exit codes with and without shared exclusions.",
-    "SR110-08.C Keep canonical v2 observations, exit codes and JSON delivery intact through short writes and report output failures."
+    "SR110-08.C Keep canonical v2 observations, exit codes and JSON delivery intact through short writes and report output failures.",
+    "SR120-01.W Use --explain in API, CLI and structured requests. Compare active gates, binding and exit code, then check open approvals, risk decisions, scope paths and missing or rejected reviews."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
@@ -196,6 +198,11 @@
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-akzeptiert]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-done]",
+    "tests/test_release_obligations.py::test_cli_request_and_api_explain_the_same_provisional_release",
+    "tests/test_release_obligations.py::test_explanation_has_no_implicit_or_repeatable_activation",
+    "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
+    "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
+    "tests/test_release_obligations.py::test_rejection_has_its_own_reason_and_actor_even_when_another_link_is_missing",
     "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
     "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
     "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",

@@ -39,7 +39,7 @@ class ReleaseScope:
         raise TypeError('Release scope is not readiness or approval')
 
 
-def resolve_release_scope(model, release_id, *, scope_bindings, configuration_id=None):
+def resolve_release_scope(model, release_id, *, scope_bindings, configuration_id=None, _origins=None):
     """Resolve native Release seeds and their closed core closure.
 
     Resource uses and current-review observations are mandatory explicit inputs.
@@ -60,7 +60,8 @@ def resolve_release_scope(model, release_id, *, scope_bindings, configuration_id
     planning = assess_planning_relations(model)
     from ..migration.model_inputs import records as model_records
     records = model_records(model)
-    closure = resolve_required_scope(model, records, descriptor, scope_bindings, configuration_id)
+    closure = resolve_required_scope(model, records, descriptor, scope_bindings, configuration_id,
+                                     _origins=_origins)
     seeds = set(closure.seeds.artifact_ids)
     if release_id not in seeds:
         raise ModelError('release_scope_release_excluded', pointer='/selector/release_id')

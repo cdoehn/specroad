@@ -57,6 +57,69 @@ def _relation_lines(report):
     yield 'Read-only comparison. No approval granted.'
 
 
+def _release_lines(report):
+    """Bound the terminal summary independently of the size of the JSON inventory."""
+    view = report['explanation']
+    yield f"{report['release_id']}  {report['status']}"
+    if view['provisional']:
+        yield "Provisional work list  " + ", ".join(view["provisional_reasons"])
+    paths = {(row['kind'], row['id']): row for row in view['scope_paths']}
+
+    def path(subject):
+        row = paths.get(('artifact', subject))
+        if row is None:
+            return 'unresolved'
+        steps = [subject]
+        seen = {('artifact', subject)}
+        while row['parent'] is not None:
+            parent = row['parent']
+            key = parent['kind'], parent['identity']
+            if key in seen or key not in paths:
+                return 'unresolved'
+            seen.add(key)
+            link = row['relation_type'] or row['pointer']
+            steps.append(f"{parent['identity']} ({row['via']} {link})")
+            row = paths[key]
+        return ' / '.join(reversed(steps))
+
+    for name in ('approvals', 'relations', 'risks', 'checks', 'other'):
+        group = view['groups'][name]
+        summary = ', '.join(f"{key} {count}" for key, count in sorted(group['by_status'].items()))
+        yield f"{name.capitalize()}  {group['open_count']} open  {summary}".rstrip()
+        shown = 0
+        for row in group['items']:
+            if not row['open']:
+                continue
+            subject = row['subject_id']
+            yield f"  {row['id']}  {row['status']}"
+            if name == 'relations':
+                yield f"    {subject}  {row['relation_type']}  {row['target_id']}"
+            elif name == 'risks':
+                impact = row['impact'] if row['impact'] is not None else 'unspecified'
+                yield f"    Impact {impact}  Mitigations {len(row['mitigation_ids'])}  Checks {len(row['check_ids'])}"
+                yield "    Residual risk  " + (row['acceptance_rationale'] or 'no acceptance rationale')
+            elif name == 'checks':
+                key = row['key']
+                yield f"    {key['contract_id']}  {key['check_id']}  Test {key['test_id'] or 'none'}"
+            elif name == 'other':
+                yield "    Gate  " + row['gate_id']
+            proof = row.get('review')
+            if proof:
+                actor = proof['reviewer'] or {}
+                label = 'History' if proof.get('selected') is False else 'Recorded'
+                yield f"    {label}  {proof['decision']}  {actor.get('actor_id', 'unknown')}"
+            if subject:
+                yield "    Scope  " + path(subject)
+            yield "    " + ", ".join(row['reasons'])
+            yield f"    {row['required_actor']}  {row['next_action']}"
+            shown += 1
+            if shown == 3:
+                break
+        if group['open_count'] > shown:
+            yield f"  {group['open_count'] - shown} more open"
+    yield 'Use --explain --format json for all items. This view grants no approval.'
+
+
 class PrettyRenderer:
     """Narrow, append-only phases, progress, diagnostics and final summaries.
 
@@ -111,6 +174,10 @@ class PrettyRenderer:
             self._line(stream, ("─" if self.unicode else "-") * length, style="help_rule" if is_help else "muted")
         if is_help:
             render_help(self._terminal, stream, payload)
+        elif (outcome.command == 'release.readiness' and isinstance(payload, dict)
+              and 'explanation' in payload):
+            for line in _release_lines(payload):
+                self._line(stream, line)
         elif (outcome.command == 'relation.status' and isinstance(payload, dict)
               and 'explanation' in payload.get('observation', {})):
             for line in _relation_lines(payload['observation']['explanation']):

@@ -118,7 +118,8 @@ def command(invocation):
                 reviews, verifier = supplied
             readiness = assess_release_readiness(context, gates=gates,
                 blocker_reviews=reviews, blocker_verifier=verifier,
-                preview_profile=invocation.options.get('--preview-profile'))
+                preview_profile=invocation.options.get('--preview-profile'),
+                explain=invocation.options.get('--explain', False))
             payload, code = readiness.data, readiness.exit_code
             # Keep the detached result through the final currentness checks.
             # Release the encoded report and input before freezing the CLI result.
@@ -149,7 +150,7 @@ def commands():
             options=(OptionSpec('--project', takes_value=True),
                 OptionSpec('--configuration', takes_value=True),
                 OptionSpec('--evaluation', takes_value=True), OptionSpec('--evaluation-inputs', takes_value=True),
-                *((OptionSpec('--preview-profile', takes_value=True, choices=PROFILE_NAMES),)
+                *((OptionSpec('--preview-profile', takes_value=True, choices=PROFILE_NAMES), OptionSpec('--explain'))
                   if release else (OptionSpec('--release', takes_value=True), *global_options('--fail-on', '--strict'))),
                 OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
                 OptionSpec('--quiet'), OptionSpec('--no-color')),
