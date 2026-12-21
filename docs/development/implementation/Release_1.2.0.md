@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 3
+bestaetigte_positionen: 4
 geplante_positionen: 9
-naechste_position: SR120-02.W
+naechste_position: SR120-02.R
 ```
 
 ## Reihenfolge
@@ -112,7 +112,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
 [Entscheidung für den externen Laufbelegsatz](decisions/2026-12-21-SR120-02-external-runs.md) nach §10.5.6.3.
 
-- [ ] **SR120-02.W** · `feat(verification): verify external run bindings under an explicit release policy`
+- [x] **SR120-02.W** · `feat(verification): verify external run bindings under an explicit release policy`
 
   Über einen autorisierten, versionierten und an den Freigabestand gebundenen
   Profilwechsel einen separaten Laufbelegsatz zulassen. Einen vollständigen
@@ -140,6 +140,8 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Eine unveränderte strikte Wiederholung liefert dieselben Berichtsbytes.
   Das gespeicherte Modell und der Baselinekontext bleiben unverändert.
 
+  [Abnahme von 02.W in Lauf 52](../archive/history/2026-12-21-SR120-02.W.md)
+
 - [ ] **SR120-02.R** · `fix(verification): bind repeats and reject conflicting run evidence`
 
   Zwei unabhängig erzeugte Läufe mit stabilen Fach-IDs und je eigenen
@@ -152,6 +154,14 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   die Übernahme eines Fachreviews nachweislich gleich sein. Unklarheit
   verlangt erneute Prüfung. Keine Ausnahmen für ganze Relations- oder
   Artefakttypen. Wechsel und Rückkehr zum strikten Verfahren erproben.
+
+  Die [Entscheidung zu Wiederholungen](decisions/2026-12-21-SR120-02-repeats.md)
+  anhand eines fehlgeschlagenen Vorgängers, eines positiven und eines
+  negativen Ersatzlaufs sowie einer nachträglich veränderten Altmenge
+  nachvollziehen. Nur wirksam abgelöste externe Beobachtungen unter
+  `superseded` ausweisen. Die Vergleichswerte je Relation bei einem
+  reinen Laufwechsel, bei geänderter Aussage, bei beiden Endkontexten,
+  bei abweichenden Regeln und bei fehlender Bindung prüfen.
 
 - [ ] **SR120-02.C** · `refactor(verification): isolate run admission from check aggregation`
 

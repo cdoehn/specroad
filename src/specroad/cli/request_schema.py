@@ -44,7 +44,8 @@ def request_schema(command):
     if '--external-runs' in options['properties']:
         options['properties']['--external-runs']['description'] = (
             'Select external-runs-v1 with a re-readable file. Requires trusted host authorization '
-            'of the exact target, complete original file and producer. Omitting it uses stored evidence only.')
+            'of the exact target, complete original file and producer. Each effective run needs its own '
+            'evidence. Check assignments, superseded and reasons. Omit for stored evidence only.')
     if '--preview-profile' in options['properties']:
         options['properties']['--preview-profile']['description'] = (
             'Compare one additional release review policy on the same inputs. '

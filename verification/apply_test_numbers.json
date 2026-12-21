@@ -32897,6 +32897,20 @@
     "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
     "tests/test_external_release_runs.py::test_discovery_limits_external_runs_to_readiness_and_keeps_strict_example",
     "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
-    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call"
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
+    "tests/test_external_run_slots_right.py::test_active_failure_under_another_id_blocks_even_with_every_requested_slot_passed",
+    "tests/test_external_run_slots_right.py::test_active_rules_participate_in_the_binding_and_a_preview_never_changes_it",
+    "tests/test_external_run_slots_right.py::test_all_technical_checks_can_pass_but_missing_context_or_rejection_still_blocks",
+    "tests/test_external_run_slots_right.py::test_an_unapproved_scope_cannot_obtain_external_assignments",
+    "tests/test_external_run_slots_right.py::test_another_run_cannot_inherit_a_previous_assignment",
+    "tests/test_external_run_slots_right.py::test_conflicting_descriptor_stops_both_interfaces_before_processing_an_external_claim",
+    "tests/test_external_run_slots_right.py::test_each_expected_run_survives_grouping_and_duplicates_never_override",
+    "tests/test_external_run_slots_right.py::test_endpoint_or_statement_change_reopens_just_the_affected_human_decisions",
+    "tests/test_external_run_slots_right.py::test_even_an_authorized_file_must_bind_the_current_product_subject_configuration_and_time",
+    "tests/test_external_run_slots_right.py::test_exact_replacement_keeps_the_old_failure_for_audit_and_uses_the_terminal_result",
+    "tests/test_external_run_slots_right.py::test_rebinding_one_hash_does_not_move_an_observation_to_another_run",
+    "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources",
+    "tests/test_external_run_slots_right.py::test_stored_pass_cannot_fill_an_omitted_external_slot",
+    "tests/test_external_run_slots_right.py::test_stored_repeat_rechecks_release_endpoint_and_retains_independent_review"
   ]
 }

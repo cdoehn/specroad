@@ -63,11 +63,30 @@ def external_run_file_schema():
             'target_sha256': digest, 'observations': _array(row)})}
 
 
-def _request(data, verification):
+def _review_rules(data, verification):
+    # The selection of product runs is not a rule for human relation reviews.
+    # A Release used as an endpoint still has its entire Appendix J context.
+    from ..graph._review_projection import CONTEXT_ALGORITHM, CONTEXT_EXCLUDED_FIELDS, RELATION_EXCLUDED_FIELDS
+    binding = data['binding']
+    return canonical_json_sha256(dict(
+        context_algorithm=CONTEXT_ALGORITHM,
+        endpoint_exclusions=sorted(CONTEXT_EXCLUDED_FIELDS),
+        relation_exclusions=sorted(RELATION_EXCLUDED_FIELDS),
+        project_id=verification['project_id'],
+        project_configuration_sha256=verification['project_configuration_sha256'],
+        model_resources_sha256=binding['model_resources_sha256'],
+        scope_descriptor=binding['scope_descriptor'],
+        configuration_sha256=binding['configuration_sha256'],
+        policy={k: v for k, v in data['policy'].items() if k != 'verification_evaluation'},
+        profile_rules_sha256=binding.get('profile_rules_sha256')))
+
+
+def _request(context, data, verification):
     binding = data['binding']
     scope = binding['release_scope']
-    if (data['policy_reason'] or not scope or not scope['scope_applicability_complete']
-            or verification is None or verification['evaluation'] is None):
+    if (not context._scope_matches or data['policy_reason'] or not scope
+            or not scope['scope_applicability_complete'] or verification is None
+            or verification['evaluation'] is None):
         raise ModelError('external_run_selection_unbound')
     aggregation = verification['aggregation']
     product = aggregation['input_binding']
@@ -78,6 +97,7 @@ def _request(data, verification):
     target = dict(format_version=VERSION, project_id=verification['project_id'],
         project_configuration_sha256=verification['project_configuration_sha256'],
         release_sha256=data['selection']['release_sha256'],
+        relation_rules_sha256=_review_rules(data, verification),
         release_scope_sha256=canonical_json_sha256(scope),
         profile_rules_sha256=binding.get('profile_rules_sha256'),
         product_sha256=product['state_sha256'], input_binding_sha256=aggregation['input_binding_sha256'],
@@ -94,7 +114,7 @@ def external_run_request(context):
     if type(context) is not ReleaseReadinessContext:
         raise ModelError('typed_release_readiness_context_required')
     verification = context._verification
-    return _request(context.data, None if verification is None else verification.data)
+    return _request(context, context.data, None if verification is None else verification.data)
 
 
 def _grant(provider, request, file_sha256, now):
@@ -170,11 +190,11 @@ def evaluate_external(context, data, raw, provider):
         raise ModelError('external_run_file_invalid', pointer=error.pointer) from error
     report = dict(format_version=VERSION, file_sha256=sha256(raw).hexdigest(),
                   target_sha256=bundle['target_sha256'], grant=None, status='rejected',
-                  reasons=[], assignments=[])
+                  relation_rules_sha256=None, reasons=[], assignments=[], superseded=[])
     try:
         strict = context._verification
         observed = None if strict is None else strict.data
-        request = _request(data, observed)
+        request = _request(context, data, observed)
         if request['target_sha256'] != bundle['target_sha256']:
             raise ModelError('external_run_target_changed')
         now = waiver_time(data['binding']['evaluated_at'])
@@ -185,11 +205,10 @@ def evaluate_external(context, data, raw, provider):
         records, grouped, documents = _records(context._model, bundle['observations'], request['slots'],
             grant, now, observed['aggregation']['input_binding'])
         from ..verification._external_observations import combine
-        verification, rows = combine(context._model, observed, documents, records, grouped, request['slots'])
+        verification, assignments = combine(context._model, observed, documents, records, grouped, request['slots'])
     except ModelError as error:
         report['reasons'] = [error.reason]
         return context._verification, report
-    report['assignments'] = rows
-    report['reasons'] = sorted({row['reason'] for row in rows if not row['machine_verified']})
+    report.update(assignments, relation_rules_sha256=request['target']['relation_rules_sha256'])
     report['status'] = 'blocked' if report['reasons'] else 'verified'
     return verification, report

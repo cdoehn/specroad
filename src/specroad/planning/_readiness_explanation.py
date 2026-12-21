@@ -33,7 +33,7 @@ def _approvals(findings, records):
                     finding_indices=list(linked))
 
 
-def _relations(observations, findings, records, scope):
+def _relations(observations, findings, records, scope, rules_sha256):
     for row in observations:
         if 'relation_id' not in row:  # minimum-relations validation has its own findings
             continue
@@ -54,7 +54,13 @@ def _relations(observations, findings, records, scope):
                   'current': None}[status]
         linked = findings.get(identity, {})
         if status == 'current' and linked:
-            action = 'include_required_review'
+            action = ('review_changed_context' if 'relation_review_binding_unconfirmed' in linked.values()
+                      else 'include_required_review')
+        elif status == 'current' and rules_sha256 is not None and proof is not None:
+            # The selected original includes the statement and both context hashes.
+            # No previous report, grant, or run ID is an input to this comparison.
+            proof['review_binding_sha256'] = canonical_json_sha256(
+                dict(relation_rules_sha256=rules_sha256, review_sha256=canonical_json_sha256(record)))
         actor = ('project_author' if action in ('repair_relation', 'include_required_review')
                  else 'human_reviewer' if action else None)
         yield _item(identity, row['source_id'], status, [reason, *linked.values()],
@@ -91,7 +97,14 @@ def _risks(observations, records, mitigations, checks, findings):
                         ('review_id', 'decision', 'reviewer', 'reviewed_at')})
 
 
-def _checks(coverage, observations, records, members, inputs_ready, detached):
+def _checks(coverage, observations, records, members, inputs_ready, assignments):
+    detached = {}
+    external_reasons = defaultdict(set)
+    for assignment in assignments:
+        for item in assignment['evidence']:
+            detached[item['evidence_id']] = item['producer']
+        if not assignment['machine_verified']:
+            external_reasons[_key(assignment['key'])].add(assignment['reason'])
     # The required set is independent of observed and even expected runs.
     selected = {_key(check): check for row in observations
                 for check in row['observation']['checks']}
@@ -99,7 +112,7 @@ def _checks(coverage, observations, records, members, inputs_ready, detached):
     for entry in required:
         key = {field: entry[field] for field in KEY_FIELDS}
         check = selected.get(_key(entry))
-        runs, reasons = [], []
+        runs, reasons = [], list(external_reasons.get(_key(entry), ()))
         status = 'unselected' if check is None else check['evidence_result']
         if check is None:
             reasons.append('required_check_unselected')
@@ -189,15 +202,14 @@ def explain_release(report, records, origins):
     profile = report.get('profile_decision')
     links = ScopeLinks(report, records)
     findings = FindingIndex(gates, profile)
-    detached = {e['evidence_id']: e['producer']
-                for assignment in report.get('external_runs', {}).get('assignments', ())
-                for e in assignment['evidence']}
+    external = report.get('external_runs', {})
     checks = _group(_checks(coverage, gates['verification']['evidence_bindings'],
-                            records, links.members, inputs_ready, detached))
+                            records, links.members, inputs_ready, external.get('assignments', ())))
     groups = {
         'approvals': _group(_approvals(findings.approvals, records)),
         'relations': _group(_relations(gates['relations']['evidence_bindings'],
-                                       findings.relations, records, links)),
+                                       findings.relations, records, links,
+                                       external.get('relation_rules_sha256'))),
         'risks': _group(_risks(gates['risks']['evidence_bindings'], records,
                                links.mitigations, checks['items'], findings.risks)),
         'checks': checks,

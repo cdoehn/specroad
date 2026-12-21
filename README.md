@@ -2924,7 +2924,9 @@ adds a project artifact or creates a `produces` edge.
 
 The host must look up a **live, independently authenticated** grant for
 the request in its protected release inventory. The callback receives
-the target, its hash and the slots. Return an `ExternalRunGrant` with
+the target, its hash and the slots. The target also binds the effective
+relation review rules in `relation_rules_sha256`. Generate the request
+again for each new selection. Return an `ExternalRunGrant` with
 `authority_id`, `grant_id`, `target_sha256`, `file_sha256`,
 `producer_type` (`ci`, `tool` or `monitoring`), `producer_id`, UTC
 `valid_from` and `expires_at`, and the current `revoked` flag. The file
@@ -2966,6 +2968,37 @@ failures, replacements and existing relation reviews remain effective.
 Only the external section reports authentication. The native aggregation
 alone cannot attest to an external execution. The check grants no human
 approval, permission to write or authority to seal a release baseline.
+
+**Repeat a run or replace a failure**
+
+For an independent run, select its own namespaced run ID, regenerate
+the request and obtain the new original observations and host grant.
+Changing a slot hash cannot turn an old observation into the new one.
+A stored pass cannot fill a gap in the submitted set. Changing the
+stored release selection can affect reviews of the release itself.
+An explicit selection without a stored one remains provisional.
+
+A later pass alone leaves earlier failures active. Use the evaluation's
+human replacement decision to bind the complete set of predecessor
+records and all replacement runs. Inspect these fields together.
+
+| Field in `result.external_runs` | How to interpret it |
+|---|---|
+| `assignments` | Check each effective run and its evidence. A valid slot can pass while a separate active failure blocks the set. |
+| `superseded` | Submitted predecessors of effective replacements remain visible with the complete old set hash and terminal run IDs. They never count as new passes. |
+| `reasons` | A changed old set or a missing terminal observation leaves the replacement unresolved. Check the original records and ask the decision maker to review any change. |
+| `relation_rules_sha256` | Identifies the review rules for this assessment. A rejected file has no comparison value. |
+
+**Compare the human reviews.** Run both assessments with
+`--explain --format json`. Match entries in
+`result.explanation.groups.relations.items` by `id`. A matching
+`review.review_binding_sha256` in both reports identifies the same
+confirmed decision, statement, endpoint contexts and rules. If either
+value is absent or different, inspect the current review and the required
+action again. In particular, a change to the test contract can reopen a
+`verified_by` review while an unrelated decision remains current.
+SpecRoad always recomputes review status from the project. A comparison
+hash cannot serve as a review or authorize a release.
 
 **Read the compact release report**
 

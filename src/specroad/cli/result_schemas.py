@@ -146,6 +146,7 @@ def _release_explanation(sha, text, count):
         'relation_id': optional, 'relation_type': optional})
     proof = _object({'id': text, 'selected': flag, 'reviewer': _nullable(obj),
         'decision': text, 'created_at': text, 'reviewed_at': optional, 'reason': optional})
+    proof['properties']['review_binding_sha256'] = sha
     review = _object({'review_id': text, 'decision': text, 'reviewer': obj, 'reviewed_at': text})
     evidence = _object({'id': text, 'producer': _nullable(obj), 'result': text, 'freshness': text,
                         'reasons': _array(text)})
@@ -191,9 +192,13 @@ def _external_runs(sha, text):
                         produced_at=text, result=text, freshness=text))
     assignment = _object(dict(slot_sha256=sha, key=key, run_id=text, evidence=_array(item),
                               machine_verified={'type': 'boolean'}, result=text, reason=text))
+    superseded = _object(dict(slot_sha256=sha, key=key, run_id=text, evidence=_array(item),
+                              machine_verified={'const': False}, evidence_set_sha256=sha,
+                              terminal_run_ids=_array(text)))
     return _object(dict(format_version={'const': 'external-runs-v1'}, file_sha256=sha,
                         target_sha256=sha, grant=_nullable(grant), reasons=_array(text),
                         status={'enum': ['verified', 'blocked', 'rejected']},
+                        relation_rules_sha256=_nullable(sha), superseded=_array(superseded),
                         assignments=_array(assignment)))
 
 

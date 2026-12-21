@@ -4,6 +4,7 @@ Scope, verification aggregation and relationship currentness are never rebuilt
 here. Each adapter adds its observations to the same bound gate contributions.
 """
 from ..changes._target_materialization import validation_resources
+from ..graph._review_projection import CONTEXT_ALGORITHM
 from ..graph.relations import SourceRelations
 from ..graph.review_status import RelationReviewStatuses
 from ..model.canonical import canonical_json_sha256
@@ -181,19 +182,29 @@ def assess_blockers(data, binding: ReadinessBinding, records, expected, reviews,
             rows[gate].include_blocker(BlockerDecision.from_observation(binding, observation))
 
 
-def assess_relations(model, ids, rows: GateDecisions):
+def assess_relations(model, ids, rows: GateDecisions, *, review_records=None):
     from ..migration.model_inputs import records as model_records
     sources = model_records(model)
     reviews = RelationReviewStatuses(sources, force_provenance=model.force_provenance)
     # Closed core closure follows every stored outgoing edge, including weak
     # edges, and their review dependencies. These are used scope relations.
-    relations = [r for r in reviews.data['relations'] if r['source_id'] in ids]
+    members = set(ids)
+    relations = [r for r in reviews.data['relations'] if r['source_id'] in members]
     rows['relations'].subject_ids = sorted({r['source_id'] for r in relations})
     for row in relations:
         rows['relations'].evidence_bindings.append(row)
         if row['status'] != 'current':
             rows['relations'].finding(row['source_id'], 'relation_' + row['status'], status='failed',
                     relation_ids=[row['relation_id']])
-        elif row['selected_review_id'] not in ids:
+        elif row['selected_review_id'] not in members:
             rows['relations'].finding(row['source_id'], 'required_relation_review_outside_scope',
                     evidence_ids=[row['selected_review_id']], relation_ids=[row['relation_id']])
+        elif review_records is not None:
+            # Appendix J already matched the statement and both context hashes.
+            # Older records may lack the identity or algorithm for a comparison.
+            record = review_records[row['selected_review_id']]
+            if (record.get('context_hash_algorithm') != CONTEXT_ALGORITHM
+                    or record.get('source_id') != row['source_id']
+                    or record.get('target_id') != row['target_id']):
+                rows['relations'].finding(row['source_id'], 'relation_review_binding_unconfirmed',
+                    evidence_ids=[record['id']], relation_ids=[row['relation_id']])

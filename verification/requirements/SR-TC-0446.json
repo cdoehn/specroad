@@ -26,7 +26,8 @@
     "/evaluated_subject/manifest",
     "/evaluated_subject/state_sha256",
     "/required_runs",
-    "/replacements"
+    "/replacements",
+    "/external_runs/superseded"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
@@ -113,7 +114,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
+  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
   "steps": [
     "Retain W manifest/hash and isolated runtime checks. Check exact role/byte binding, reject Evidence/output/descriptor/selection inputs without filtering, preserve missing binding observations as incomplete/SRV176, verify ownership and isolated Core/PYZ.",
     "Derive required keys independently from every applicable subject in an owned whole-project model, native verified_by targets and all slots. Compare descriptor coverage without changing the scope; retain missing or unresolved obligations and reject foreign keys. Bind explicit selected configuration and preserve input files without executing tests or Evidence.",
@@ -126,13 +127,19 @@
     "12.o.R: Evaluate all 144 mixed pairs; require exact per-subject priorities and per-key evidence details. Preserve every blocking observation; reject positive defaults for missing or unresolved runs and for unsupported subject contexts beside stale tests. Check higher binding gates, native run conflicts, expired or differently scoped waivers, ineffective replacement terminals and changed old sets, independently scoped subjects, input ordering, ownership and isolated Core/PYZ.",
     "SR110-08.W Constrain candidates by state, both endpoints and slot only after validating all records. Preserve observed failures and missing runs through aggregation.",
     "SR110-08.R Keep complete dispositions and every missing run. Bind shared groups once per release assessment through aggregation and coverage.",
-    "SR110-08.C Bind every nested stage while avoiding additional decoded inventories."
+    "SR110-08.C Bind every nested stage while avoiding additional decoded inventories.",
+    "SR120-02.R Keep the complete old run set and evaluate every effective terminal and other active run."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0446",
   "test_ids": [
     "tests/test_evidence_jobs.py::test_failed_partitions_restore_the_first_serial_diagnostic",
     "tests/test_evidence_jobs.py::test_run_conflict_across_partitions_is_checked_before_workers",
+    "tests/test_external_run_slots_right.py::test_active_failure_under_another_id_blocks_even_with_every_requested_slot_passed",
+    "tests/test_external_run_slots_right.py::test_another_run_cannot_inherit_a_previous_assignment",
+    "tests/test_external_run_slots_right.py::test_each_expected_run_survives_grouping_and_duplicates_never_override",
+    "tests/test_external_run_slots_right.py::test_exact_replacement_keeps_the_old_failure_for_audit_and_uses_the_terminal_result",
+    "tests/test_external_run_slots_right.py::test_stored_pass_cannot_fill_an_omitted_external_slot",
     "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-state]",
     "tests/test_qualification_evidence.py::test_conflicting_run_is_reported_at_its_first_record[other-subject]",
     "tests/test_qualification_evidence.py::test_consistent_runs_scan_the_snapshot_once_for_all_records",

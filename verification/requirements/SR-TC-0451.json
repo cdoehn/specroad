@@ -11,7 +11,8 @@
     "/freshness",
     "/reasons",
     "/subject/verification_context_sha256",
-    "/configuration_hash"
+    "/configuration_hash",
+    "/external_runs/reasons"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
@@ -93,17 +94,19 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
+  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
   "steps": [
     "Project the Appendix L subject fields and calculate the RFC 8785 SHA-256.",
     "Compare recorded subject identity/context and exact configuration; grant independence only from the matching, context-current explicit contract and recorded check/test.",
-    "Observe freshness independently of Evidence result, product/run selection and release readiness."
+    "Observe freshness independently of Evidence result, product/run selection and release readiness.",
+    "SR120-02.R Reject a changed configuration binding even on a separately authorized original."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0451",
   "test_ids": [
     "tests/test_evidence_jobs.py::test_cache_reuses_only_contract_inputs_within_one_pass",
     "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
+    "tests/test_external_run_slots_right.py::test_even_an_authorized_file_must_bind_the_current_product_subject_configuration_and_time",
     "tests/test_qualification_evidence.py::test_snapshot_reuses_subjects_and_preserves_every_individual_report",
     "tests/test_verification_context.py::test_configuration_selection_must_be_explicit_even_when_unconfigured",
     "tests/test_verification_context.py::test_context_and_configuration_failures_are_both_observed",

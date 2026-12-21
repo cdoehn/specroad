@@ -9,7 +9,8 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [
-    "/external_runs/assignments"
+    "/external_runs/assignments",
+    "/external_runs/superseded"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -90,12 +91,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
+  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Construct immutable Evidence from a fresh identity reservation and complete explicit measurement inputs; compare actual subject, contract, optional test and configuration bindings without publishing files.",
     "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks.",
-    "SR120-02.W Match the complete native Evidence records and subject bindings for each external assignment to the candidate inventory."
+    "SR120-02.W Match the complete native Evidence records and subject bindings for each external assignment to the candidate inventory.",
+    "SR120-02.R Require the complete original per effective run and retain the full predecessor hash and individual outcomes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0132",
@@ -219,6 +221,11 @@
     "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[reason8]",
     "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
     "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
-    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call"
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
+    "tests/test_external_run_slots_right.py::test_active_failure_under_another_id_blocks_even_with_every_requested_slot_passed",
+    "tests/test_external_run_slots_right.py::test_even_an_authorized_file_must_bind_the_current_product_subject_configuration_and_time",
+    "tests/test_external_run_slots_right.py::test_exact_replacement_keeps_the_old_failure_for_audit_and_uses_the_terminal_result",
+    "tests/test_external_run_slots_right.py::test_rebinding_one_hash_does_not_move_an_observation_to_another_run",
+    "tests/test_external_run_slots_right.py::test_stored_pass_cannot_fill_an_omitted_external_slot"
   ]
 }

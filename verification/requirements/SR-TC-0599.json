@@ -95,7 +95,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
+  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
   "steps": [
     "Build the actual core module tree and zipapp and invoke their trusted host evaluation adapter in independent isolated Python processes with no PATH discovery.",
     "Move runtime, Work and protected project roots between invocations, remove original captured source files and alternate resource profiles; resume from durable bytes.",

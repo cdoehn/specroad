@@ -32,43 +32,81 @@ def combine(model, observed, documents, records, grouped, slots):
     replaced = _replace_runs(model, assessed, evaluation['replacements'], additional=additional)
     subjects, diagnostics = _subject_results(model, aggregation['subjects'], replaced,
                                              aggregation['input_binding'])
-    rows = _assignments(subjects, grouped, slots, records)
+    assignments = _assignments(subjects, assessed, grouped, slots, records)
     aggregation.update(replacement_assessment=replaced,
         replacement_assessment_sha256=canonical_json_sha256(replaced),
         subjects=subjects, diagnostics=diagnostics)
     observed['aggregation_sha256'] = canonical_json_sha256(aggregation)
-    return _seal(observed), rows
+    return _seal(observed), assignments
 
 
-def _assignments(subjects, grouped, slots, records):
-    """Match actual active observations, including every negative in a shared run."""
+def _evidence(run, ids, records):
+    actual = {item['evidence_id']: item for item in run['evidence']}
+    evidence = []
+    for identity in ids:
+        if identity not in actual:
+            raise ModelError('external_run_not_selected')
+        item = actual[identity]
+        record = records[identity].data
+        evidence.append(dict(evidence_id=identity, record_sha256=item['artifact_sha256'],
+            producer=record['producer'], produced_at=record['produced_at'],
+            result=item['result'], freshness=item['freshness']))
+    return evidence
+
+
+def _assignments(subjects, assessed, grouped, slots, records):
+    """Report exactly the active union and keep effective predecessors for audit."""
     checks = {_key(check): check for subject in subjects for check in subject['checks']}
     runs = {(key, run['run_id']): run for key, check in checks.items() for run in check['active_runs']}
     expected = {key: set(check['effective_expected_run_ids']) for key, check in checks.items()}
-    rows = []
+    old = {}
+    broken = set()
+    for key, check in checks.items():
+        for replacement in check['replacements']:
+            if not replacement['effective']:
+                broken.add(key)
+                continue
+            old[key, replacement['decision']['replaced_run_id']] = replacement
+    history = {}
+    if old:
+        for check in assessed['checks']:
+            key = _key(check)
+            for run in check['runs']:
+                identity = key, run['run_id']
+                if identity in old:
+                    history[identity] = run
+    reasons = {run['reason'] for run in runs.values() if run['run_result'] != 'passed'}
+    if broken:
+        reasons.add('replacement_binding_changed')
+    rows, superseded = [], []
     for digest, slot in slots.items():
         key = _key(slot['key'])
         run_id = slot['run_id']
         ids = grouped[digest]
         if run_id not in expected[key] and not ids:
             continue
+        row = dict(slot_sha256=digest, key=slot['key'], run_id=run_id)
+        replacement = old.get((key, run_id))
+        if replacement is not None:
+            # The native decision has already checked the complete old set,
+            # including stored records, and the transitive terminal observations.
+            superseded.append(dict(row, machine_verified=False,
+                evidence=_evidence(history[key, run_id], ids, records),
+                evidence_set_sha256=replacement['actual_evidence_set_sha256'],
+                terminal_run_ids=replacement['terminal_run_ids']))
+            continue
         run = runs.get((key, run_id))
         if run is None:
             raise ModelError('external_run_not_active')
-        actual = {item['evidence_id']: item for item in run['evidence']}
-        if any(identity not in actual for identity in ids):
-            raise ModelError('external_run_not_selected')
-        evidence = []
-        for identity in ids:
-            item = actual[identity]
-            record = records[identity].data
-            evidence.append(dict(evidence_id=identity, record_sha256=item['artifact_sha256'],
-                producer=record['producer'], produced_at=record['produced_at'],
-                result=item['result'], freshness=item['freshness']))
-        rows.append(dict(slot_sha256=digest, key=slot['key'], run_id=run_id, evidence=evidence,
-            machine_verified=bool(ids) and run['run_result'] == 'passed',
-            result=run['run_result'] if ids else 'incomplete',
-            reason=run['reason'] if ids else 'external_run_evidence_missing'))
+        result, reason = run['run_result'], run['reason']
+        if not ids:
+            result, reason = 'incomplete', 'external_run_evidence_missing'
+        elif key in broken and result == 'passed':
+            result, reason = 'incomplete', 'replacement_binding_changed'
+        if result != 'passed':
+            reasons.add(reason)
+        rows.append(dict(row, evidence=_evidence(run, ids, records),
+                         machine_verified=result == 'passed', result=result, reason=reason))
     if not rows:
         raise ModelError('external_run_evidence_missing')
-    return rows
+    return dict(assignments=rows, superseded=superseded, reasons=sorted(reasons))

@@ -34,6 +34,7 @@ class ReleaseReadinessContext:
     _work_encoded: bytes
     _model: TargetModel
     _verification: object
+    _scope_matches: bool
     _profile_provider: object = field(repr=False, compare=False)
     _origins: tuple = field(repr=False, compare=False)
 
@@ -51,6 +52,7 @@ class ReleaseReadinessContext:
         evaluation, selection = resolve_read_evaluation(model, evaluation, descriptor,
             conflict_type=VerificationReadBindingConflict)
         release = next(v for v in model.artifacts if v['id'] == release_id)
+        object.__setattr__(self, '_scope_matches', release.get('scope_descriptor') == descriptor.data)
         policy, policy_reason = readiness_policy(release['readiness_policy'])
         scope = None
         scope_error = None
@@ -202,7 +204,8 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
                     for item in assignment['evidence']}
     assess_verification(model, verification, expected, ids, rows, detached=detached)
     assess_blockers(data, binding, records, expected, reviews, blocker_verifier, rows)
-    assess_relations(model, ids, rows)
+    compare_reviews = external is not None and external['relation_rules_sha256'] is not None
+    assess_relations(model, ids, rows, review_records=records if compare_reviews else None)
     from .plan_coverage import assess_release_plan_coverage
     planning = assess_release_plan_coverage(model, data['policy'], ids,
         configuration_id=binding_data['scope_descriptor']['configuration_id'])

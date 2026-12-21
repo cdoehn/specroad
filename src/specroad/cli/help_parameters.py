@@ -132,7 +132,7 @@ OPTIONS = {
     "analysis-id": "Analysis identity, 1–128 characters, starting with a letter or digit.",
     "analyzer": "Select a registered analyzer by its identity.",
     "explain": "Show decisions and next actions. Release readiness groups obligations and traces scope paths. Relation status separates reviews and evidence, with all check_inputs in JSON even when filtering by ID.",
-    "external-runs": "Activate external-runs-v1 for this check only. Provide a file and an independent trusted host grant. Stored evidence still applies.",
+    "external-runs": "Select external-runs-v1 for this call. Supply a fresh file for the selected runs with independent host authorization. Stored failures still apply.",
     "preview-profile": "Compare solo, ai-assisted or regulated with the active release policy on the same inputs. Read only. The exit code follows the active policy.",
     "original-evaluation": "Compare the preserved run descriptor with --evaluation. Requires --explain.",
     "original-evaluation-inputs": "Read the original verification-files-v1 inventory. Supply both original and current bytes to establish equivalence.",

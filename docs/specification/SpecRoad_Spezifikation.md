@@ -3806,8 +3806,9 @@ Umfangs und der Pflichtmenge, die Auswahlpriorität nach §10.5.4 sowie die
 vollständige Prüfung der Originalbytes und Rollen. Widerspruch zur
 gespeicherten Auswahl ergibt weiterhin Code 6. Ohne gespeicherte Auswahl
 bleibt ein externer Descriptor vorläufig. Bei ungeklärtem Umfang, fehlender
-Policyversion, unvollständiger Prüfauswahl oder ungebundenem Produkt sind
-keine externen Bestätigungen zulässig.
+Policyversion, fehlender Übereinstimmung mit dem im Release gespeicherten
+Scope Descriptor, unvollständiger Prüfauswahl oder ungebundenem Produkt
+sind keine externen Bestätigungen zulässig.
 
 `external_run_request` liefert die Felder `target`, `target_sha256` und
 `slots`. Hashes von Objekten sind SHA-256 der kanonischen JSON-Bytes.
@@ -3822,6 +3823,7 @@ Das Ziel umfasst genau folgende Werte aus dem ursprünglichen Prüfkontext.
 | `policy_sha256`, `profile_rules_sha256` | Normalisierte Policy und bei aktivem Reviewprofil das Regelwerk, sonst null für das Regelwerk |
 | `product_sha256`, `evaluation_sha256`, `input_binding_sha256` | Produktzustand, normalisierte Auswahl und ursprüngliche Eingabeprüfung samt Rollen |
 | `required_checks_sha256` | Unabhängig ermittelte Pflichtprüfungen |
+| `relation_rules_sha256` | Vergleichsgrundlage für Fachreviews nach diesem Abschnitt |
 
 `target_sha256` bindet `target`. Jeder Eintrag in `slots` verwendet als
 Schlüssel den Hash seines Werts aus `target_sha256`, `key` und `run_id`.
@@ -3874,16 +3876,37 @@ benötigen beim Coverage-Gate keine Mitgliedschaft als gespeichertes
 Artefakt. Alle bisherigen Artefakt-, Relations- und Reviewpflichten
 einschließlich vorhandener `produces`-Kanten bleiben bestehen.
 
+**Wiederholung.** Jeder neu ausgewählte Lauf erfordert seine eigene
+Lauf-ID, die zugehörigen Originale und eine erneute Autorisierungsprüfung.
+Eine Bestätigung aus einem früheren Bericht ist kein Eingang. Ein
+gespeicherter Erfolg kann keine fehlende externe Beobachtung ersetzen.
+Die Eingabe und das Wirksamwerden einer Ablösung richten sich weiterhin
+nach §10.5. Die Altmenge umfasst die passenden gespeicherten und externen
+Records. Die native Prüfung der Ersetzungen entscheidet, welche Endläufe
+wirksam sind. Wirksam abgelöste externe Beobachtungen bleiben einzeln
+nachvollziehbar und zählen weder als offene Pflicht noch als Erfolg.
+Bei unwirksamer Ablösung bleibt die betroffene Prüfung gesperrt.
+`replacement_binding_changed` verhindert eine positive Bestätigung
+ihrer betroffenen Zuordnungen. Fehlschläge und unvollständige aktive
+Läufe einschließlich zusätzlicher gespeicherter Kandidaten sperren
+den gesamten Satz auch bei einzelnen positiven Zuordnungen.
+
 **Ausgabe.** Die Erweiterung `external_runs` in `release-readiness-v2`
 enthält genau `format_version`, `file_sha256`, `target_sha256`, `grant`
-(oder null), `status`, `reasons` und `assignments`. Bei verworfenem Satz
-(`rejected`) bleiben die Zuordnungen leer und die strikten Befunde erhalten.
-Andernfalls nennt jede Zeile `slot_sha256`, `key`, `run_id`, `evidence`,
+(oder null), `status`, `reasons`, `assignments`, `superseded` und
+`relation_rules_sha256`. Bei verworfenem Satz (`rejected`) bleiben beide
+Listen der Zuordnungen leer, der Regelhash ist null und die strikten
+Befunde bleiben erhalten. Andernfalls nennt jede Zeile in `assignments`
+die Felder `slot_sha256`, `key`, `run_id`, `evidence`,
 `result`, `reason` und `machine_verified`. Die externen Belege nennen je
 `evidence_id`, `record_sha256`, `producer`, `produced_at`, `result` und
 `freshness`. Nur ein belegter aktiver Lauf mit bestandenem Gesamtergebnis
-ergibt eine maschinelle Bestätigung dieser Zuordnung. Der Satz hat nur
-bei vollständigen Bestätigungen `verified`, sonst `blocked`. Die
+ergibt eine maschinelle Bestätigung dieser Zuordnung. Jede Zeile in
+`superseded` nennt `slot_sha256`, `key`, `run_id`, dieselben Belegfelder
+unter `evidence`, `machine_verified=false`, den geprüften vollständigen
+Altmengenhash `evidence_set_sha256` und die erreichbaren
+`terminal_run_ids`. Der Satz hat nur bei vollständigen Bestätigungen ohne
+weitere aktive Sperren der Laufprüfung `verified`, sonst `blocked`. Die
 Eingabebindung enthält zusätzlich `external_runs_sha256` über diesen
 gesamten Abschnitt sowie den Hash der tatsächlich verwendeten
 Verifikationseingabe. Die rein nativen Teilauswertungen selbst authentifizieren
@@ -3895,6 +3918,37 @@ eine menschliche Entscheidung, Maturity, Baseline-Befugnis oder ein
 Schreibrecht erzeugen. Das Verfahren ändert keine Fachdatei, keinen
 Review und keine Work-Eingabe. Die Baselineprüfung verwendet weiterhin
 ausschließlich ihren gespeicherten Auswahl- und Nachweisweg.
+
+**Vergleich von Fachreviews.** Die Prüfung verwendet bei jedem Aufruf
+Anhang J und ermittelt alle Reviewpflichten aus dem aktuellen Modell.
+Für zugelassene externe Sätze bindet `relation_rules_sha256` den Hash
+des kanonischen Objekts aus folgenden Feldern.
+
+- `context_algorithm` ist `relation_context_hash-v1`. Die Felder
+  `endpoint_exclusions` und `relation_exclusions` sind die jeweils
+  lexikografisch sortierten Ausschlüsse aus J.2 und J.1.
+- `project_id`, `project_configuration_sha256`, `model_resources_sha256`,
+  `configuration_sha256` und `profile_rules_sha256` entsprechen dem Ziel.
+  `scope_descriptor` bezeichnet den vollständigen geprüften Umfangsselektor.
+- `policy` ist die normalisierte Policy ohne `verification_evaluation`.
+  Der vollständige Selektionshash bleibt im technischen Ziel. Bei einem
+  Release als Relationsendpunkt bleibt auch die Auswahl Teil von J.2.
+
+Bei einem aktuellen Review im Umfang müssen der deklarierte
+Kontextalgorithmus sowie Quell- und Ziel-ID zur geprüften Relation
+passen. Fehlen diese Bindungen oder sind sie widersprüchlich, sperrt
+`relation_review_binding_unconfirmed` das Relationsgate des externen
+Verfahrens. Der native Reviewstatus nach J.3 bleibt nachvollziehbar.
+Nur bei einem aktuell bestätigten, vollständig gebundenen Review ohne
+offenen Befund für diese Relation enthält `--explain` unter
+`explanation.groups.relations.items[].review` den zusätzlichen
+`review_binding_sha256`. Er ist der Hash des Objekts mit
+`relation_rules_sha256` und `review_sha256` über den vollständig
+ausgewählten Review-Record einschließlich der drei Hashes nach Anhang J.
+Nur für dieselbe Relations-ID und zwei vorliegende gleiche Werte ist
+die unveränderte Entscheidung im selben Regelkontext nachgewiesen.
+Andernfalls ist das Review erneut zu prüfen. Der Vergleich ersetzt
+keine eigene Pflicht, auch keine Profilaktivierung oder Risikoentscheidung.
 
 ### 10.6 Schreibzustände und Abbruchsperre
 

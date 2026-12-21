@@ -67,6 +67,8 @@ def _release_lines(report):
         external = report['external_runs']
         count = sum(row['machine_verified'] for row in external['assignments'])
         yield f"External runs  {external['status']}  {count} machine-verified assignments"
+        if external['superseded']:
+            yield f"  {len(external['superseded'])} superseded assignments retained for audit"
         if external['reasons']:
             yield '  ' + ', '.join(external['reasons'])
     if view['provisional']:

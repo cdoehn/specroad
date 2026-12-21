@@ -14,7 +14,10 @@ NOTES = {
         "Only a trusted host can authorize the target, original file, producer and time window. "
         "Without a grant the check blocks. Omit the option for strict stored evidence only.",
         "Read external_runs.assignments in JSON for the run, check, evidence hashes and machine_verified. "
-        "No reviews, project records or baseline permissions are created.",
+        "Use fresh evidence for each effective run. Superseded evidence stays in external_runs.superseded. "
+        "Check reasons for missing runs, other failures or incomplete replacements.",
+        "With --explain, compare review_binding_sha256 on the same relation in both results. "
+        "A missing or changed hash requires a fresh review check. The hash grants no permission.",
         "Add --explain for a short work list. Use --explain --format json for every ID in "
         "result.explanation.groups, review actors, missing checks, risk decisions and scope_paths. "
         "Follow parent links to the release. Counts overlap across groups. A provisional work list grants no approval.",

@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/external_runs/relation_rules_sha256"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -90,17 +92,23 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
+  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
-    "SR110 batch qualification. Compare review statuses and diagnostics for rejected, historic, missing and unreviewed edges."
+    "SR110 batch qualification. Compare review statuses and diagnostics for rejected, historic, missing and unreviewed edges.",
+    "SR120-02.R Compare current selected reviews under the active rules and both endpoint contexts without importing earlier decisions."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0276",
   "test_ids": [
     "tests/test_batch_qualification.py::test_review_fast_path_keeps_invalid_edges_and_actual_history",
+    "tests/test_external_run_slots_right.py::test_active_rules_participate_in_the_binding_and_a_preview_never_changes_it",
+    "tests/test_external_run_slots_right.py::test_all_technical_checks_can_pass_but_missing_context_or_rejection_still_blocks",
+    "tests/test_external_run_slots_right.py::test_endpoint_or_statement_change_reopens_just_the_affected_human_decisions",
+    "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources",
+    "tests/test_external_run_slots_right.py::test_stored_repeat_rechecks_release_endpoint_and_retains_independent_review",
     "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
     "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
