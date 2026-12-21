@@ -289,7 +289,14 @@ def _fields(schema_id):
             'test_code_executed': {'const': False}})
         endpoint = _object({'artifact_id': nonempty, 'revision': {'type': 'integer', 'minimum': 1},
             'algorithm': {'const': 'relation_context_hash-v1'}, 'artifact_sha256': sha, 'context_sha256': sha})
+        advisory = _object({'evidence_id': nonempty, 'artifact_sha256': sha,
+            'relation_ids': {**_array(nonempty), 'minItems': 1, 'uniqueItems': True},
+            'producer': _object({'producer_type': {'const': 'ai'}, 'producer_id': nonempty}),
+            'origin': nonempty, 'produced_at': nonempty, 'result': nonempty,
+            'run_context': _nullable(obj), 'approval_granted': {'const': False},
+            'currentness_checked': {'const': False}})
         edge = _object({'relation_id': nonempty, 'relation': obj, 'relation_sha256': sha,
+            'requires_individual_resolution': boolean,
             'source': endpoint, 'target': endpoint, 'history': _array(obj),
             'status': _object({'relation_id': nonempty, 'source_id': nonempty, 'target_id': nonempty,
                 'status': text, 'reason': _nullable(text), 'selected_review_id': _nullable(text),
@@ -299,7 +306,8 @@ def _fields(schema_id):
                 'project_id': nonempty, 'model_sources_sha256': sha, 'model_resources_sha256': sha,
                 'rules': _object({'profile': obj, 'profiles': strings, 'context_algorithm': text,
                     'endpoint_exclusions': strings, 'relation_exclusions': strings}),
-                'artifacts': obj, 'relations': {**_array(edge), 'minItems': 1}, 'force_provenance': _array(obj)})})
+                'artifacts': obj, 'relations': {**_array(edge), 'minItems': 1},
+                'ai_findings': _array(advisory), 'force_provenance': _array(obj)})})
         return _object({'format_version': {'const': 'acceptance-read-v1'},
             'command_id': {'enum': ['relation.status', 'baseline.show', 'baseline.verify', 'baseline.compare']},
             'observation': _object({'explanation': explanation, 'review_set': review_set},

@@ -90,7 +90,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Resolve every declared slot for an explicit subject/contract verified_by pair; bind actual contract/test bytes and inspect passive metadata without executing code. Prepare only new draft defaults when no additional dimension is declared.",

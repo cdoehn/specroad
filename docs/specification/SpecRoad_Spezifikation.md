@@ -1,17 +1,17 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.126
+## Version 0.2.127
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.126` |
+| Dokumentversion | `0.2.127` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 6. Dezember 2026 |
+| Stand | 21. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.126 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.127 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
-| Vorgängerversion | Repository-Spezifikation v0.2.105; historische Nachweise bleiben unverändert. |
+| Vorgängerversion | Repository-Spezifikation v0.2.126. Historische Nachweise behalten ihre ursprüngliche Bindung. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
 | Änderungsart | Implementierungs-/Commitpläne im gemeinsamen Modell, Markdownquelle, allgemeine Text-/JSON-Ergebnisse und explizites Force; technischer Rest vor gemeinsamer menschlicher Endabnahme. |
 
@@ -6356,6 +6356,32 @@ Artefakt- und Kontexthash, Status mit wirksamer Review-ID sowie die
 chronologische Historie der Einzelbelege. Leere, unbekannte, doppelte
 oder uneindeutige IDs und fehlende Endpunkte liefern keine nutzbare Bindung.
 
+Die Zeile trägt `requires_individual_resolution=true`, wenn der Status
+`invalid` ist oder der Migrationskontext nach Anhang J ungeprüft bleibt.
+Eine solche Zeile darf mit angezeigt werden. Die Auswahl auch nur einer
+solchen ID verwirft alle Bestätigungen des Vorgangs. Eine aktuelle
+Ablehnung bleibt bei Bestätigung anderer IDs unverändert wirksam.
+Die Auflösung durch einen neueren gültigen Einzelentscheid erhält den
+abgelehnten Beleg in der Historie. Jede neue Beziehung, jede Änderung der
+Regeln, der Historie oder der angezeigten Werte verlangt eine neue Anzeige,
+auch wenn die gewählte Teilmenge unverändert wäre. Für bereits gespeicherte
+Entscheidungen gelten weiterhin die drei Hashvergleiche nach Anhang J.
+
+**KI-Befunde.** `selection.ai_findings` ist eine nach Evidence-ID sortierte
+Liste. Sie enthält einmal je ID die gespeicherte native Evidence mit
+`producer.producer_type=ai`, die selbst ein angezeigter Endpunkt ist oder
+deren `subjects` beide Endpunkt-IDs einer angezeigten Beziehung enthalten.
+Ein einzelnes gemeinsames Subject genügt nicht. Das Ergebnis enthält
+`evidence_id`, die zugehörigen sortierten `relation_ids`, den vollständigen
+JCS-Hash `artifact_sha256`, `producer`, `origin`, `produced_at`, `result`
+und den unveränderten `run_context` einschließlich eines möglichen Nullwerts.
+Es gilt stets `currentness_checked=false` und `approval_granted=false`.
+Die Zuordnung zeigt auch ältere oder ungebundene Befunde. Sie bewertet
+weder deren Gültigkeit noch die Erfüllung einer Prüfung. Die Liste gehört
+zur Anzeigehashbindung und bleibt getrennt von der menschlichen Historie.
+Ohne Treffer ist sie leer. Für die fachliche Auswertung von Läufen gelten
+unverändert Kapitel 10.5 und die gesonderte Auswertung mit `--explain`.
+
 **Entscheidung.** Der direkte Fachbefehl `relation review --input <DATEI>`
 akzeptiert alternativ zur Einzelentscheidung ein geschlossenes Objekt
 `format_version=relation-review-set-v1` mit drei weiteren Feldern.
@@ -6363,7 +6389,7 @@ akzeptiert alternativ zur Einzelentscheidung ein geschlossenes Objekt
 | Feld | Bindung |
 |---|---|
 | `displayed_ids` | Vollständige nichtleere ID-Liste der vorab geprüften Ansicht |
-| `selection_sha256` | Unveränderter Hash der Anzeige einschließlich der nicht gewählten Beziehungen |
+| `selection_sha256` | Unveränderter Hash der Anzeige einschließlich der nicht gewählten Beziehungen, genau 64 kleine Hexadezimalzeichen |
 | `confirmations` | Nichtleere Liste aus genau `relation_id`, `decision=confirmed` und nichtleerer `reason` je ausdrücklich ausgewählter ID |
 
 Die IDs beider Listen müssen jeweils eindeutig sein. Jede gewählte ID
@@ -6389,7 +6415,7 @@ KI-Beiträge und Laufbelege erteilen keine Zustimmung.
 Vertrauensentscheidung neu ermittelt und vor der Veröffentlichung erneut
 geprüft. Der reguläre Change Plan enthält in ID-Folge für jede gewählte
 Beziehung genau eine `relation_review_record`-Operation mit Quellhash
-und leerer Rücknahmemenge. Nur die erste trägt zusätzlich `review_set`
+als einziger Quellbedingung und leerer Rücknahmemenge. Nur die erste trägt zusätzlich `review_set`
 mit Formatkennung, vollständigen Anzeige-IDs, Anzeigehash, Request-ID,
 Entscheidungshash, `verifier_id` und `version` des Prüfers. Der gemeinsame
 Zeitpunkt erfüllt 11.13 für jede dieser Beziehungen. Jede erhält einen
@@ -6400,6 +6426,10 @@ veränderter Stand noch eine unzulässige Zeile darf eine Teilfreigabe
 bewirken. Für Unterbrechung und identische Wiederholung mit bestätigtem
 Receipt gelten 10.7 und 11.13. Die unabhängigen Anforderungen an
 Risikobehandlung, Einzelprüfungen und technische Nachweise bleiben bestehen.
+Eine andere Auswahl, Begründung oder Identität zum selben abgeschlossenen
+Request erzeugt einen Konflikt. Bei einer Unterbrechung nach dem ersten
+Dateiwechsel bleibt die Projektsperre nach 10.7 wirksam. Aus einem solchen
+Zwischenstand darf keine wirksame Bestätigung abgeleitet werden.
 
 ---
 
@@ -9233,6 +9263,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.127 | 2026-12-21 | Gemeinsame Relationsprüfung | Auswahlgrenzen, Herkunft von KI-Befunden, Ablehnung und Wiederholung nach 11.13.1. |
 | 0.2.126 | 2026-12-06 | Voraussetzungen im HTML-Planexport | Planinterne Sprungziele und qualifizierte Verweise nach X.10.2. |
 | 0.2.125 | 2026-12-06 | Kompakter Planfortschritt | Kurzausgabe mit Pflichtzählern und eindeutigen Blockern nach X.6. |
 | 0.2.124 | 2026-12-06 | Native Projektinspektion | Prüfdienste, Prüfumfang und Dienstkennungen nach 11.5.1. |

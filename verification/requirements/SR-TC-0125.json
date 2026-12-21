@@ -27,7 +27,8 @@
     "/explanation/scope_error",
     "/explanation/groups/relations/items",
     "/external_runs",
-    "/external_runs/superseded"
+    "/external_runs/superseded",
+    "/explanation/groups"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -109,7 +110,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -125,7 +126,8 @@
     "SR120-01.R Trace one admitted path through cycles and multiple releases. Pair every gate finding with an obligation and distinguish missing, stale, invalid, rejected and out-of-scope reviews. Check applicability, scope failure, preview, expiry and conflicting selections.",
     "SR120-02.W Compare release decisions, gate findings, host authorization, strict replay and machine assignments through API, CLI and structured requests.",
     "SR120-02.R Evaluate repeated release selections, rejected and superseded observations and preserved review obligations on unchanged and changed endpoints.",
-    "SR120-02.C Compare each stored and external context assessment in a mixed run with the single-pair API and verify the nested selection and assessment hashes."
+    "SR120-02.C Compare each stored and external context assessment in a mixed run with the single-pair API and verify the nested selection and assessment hashes.",
+    "SR120-03.R Keep open risks, missing reviews and rejections visible across two independent runs with complete verification."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
@@ -225,6 +227,7 @@
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-akzeptiert]",
     "tests/test_readiness_updates.py::test_status_migration_never_guesses_legacy_aliases[risk-done]",
+    "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
     "tests/test_release_obligations.py::test_cli_request_and_api_explain_the_same_provisional_release",
     "tests/test_release_obligations.py::test_explanation_has_no_implicit_or_repeatable_activation",
     "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",

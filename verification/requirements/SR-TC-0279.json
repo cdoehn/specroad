@@ -8,7 +8,8 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [
-    "/explanation/groups/relations/items"
+    "/explanation/groups/relations/items",
+    "/observation/review_set/selection_sha256"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
@@ -92,12 +93,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
-    "SR120-02.R Observe stale context, rejection and missing identity information separately for each affected relation."
+    "SR120-02.R Observe stale context, rejection and missing identity information separately for each affected relation.",
+    "SR120-03.R A changed endpoint invalidates the inspected set without staling independent records."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0279",
@@ -121,6 +123,9 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_release_right.py::test_editing_one_code_target_reopens_only_its_review_but_invalidates_the_whole_pending_set",
+    "tests/test_relation_review_selection_right.py::test_exact_subset_keeps_other_decisions_out_and_cannot_reuse_a_stale_view",
+    "tests/test_relation_review_selection_right.py::test_new_edge_and_profile_change_each_invalidate_the_entire_inspection",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_artifact_sha256]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_revision]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[target_artifact_sha256]",

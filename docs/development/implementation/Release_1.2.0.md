@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 6
+bestaetigte_positionen: 7
 geplante_positionen: 9
-naechste_position: SR120-03.W
+naechste_position: SR120-03.R
 ```
 
 ## Reihenfolge
@@ -183,7 +183,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 [Entscheidung zur Auswahl und Bestätigung](decisions/2026-12-21-SR120-03-review-sets.md)
 nach §11.13.1.
 
-- [ ] **SR120-03.W** · `feat(review): confirm an explicitly inspected set of relations`
+- [x] **SR120-03.W** · `feat(review): confirm an explicitly inspected set of relations`
 
   Eine zusammengehörige Gruppe mit ihren Aussagen, Quellen, Typen,
   Zielen, aktuellen und historischen Entscheidungen vorab anzeigen.
@@ -202,6 +202,8 @@ nach §11.13.1.
   Ohne unabhängige Bestätigung oder mit einem abweichenden Akteur, Beleg
   oder Request muss die Autorisierung scheitern.
 
+  [Abnahme von 03.W in Lauf 55](../archive/history/2026-12-21-SR120-03.W.md)
+
 - [ ] **SR120-03.R** · `fix(review): guard selection changes, rejections and atomic retries`
 
   Teilmengen und mehrere Beziehungen derselben Quelle prüfen. Leere,
@@ -215,6 +217,15 @@ nach §11.13.1.
   Offene Risiken, fehlende Nachweise und weiterhin verlangte Einzelreviews
   bleiben nach der Sammelbestätigung sichtbar und sperrend. Annahme und
   Erledigung eines Risikos erfordern den eigenen authentifizierten Weg.
+
+  Die [Entscheidung zu KI-Befunden](decisions/2026-12-21-SR120-03-observations.md)
+  an einer abgelehnten Beziehung mit positivem KI-Befund, einer fremden
+  Beobachtung und einer technischen Messung prüfen. Nach Entzug der
+  Autorisierung und nach einem unterbrochenen ersten Dateiwechsel muss
+  die wirksame Freigabe ausbleiben. Bei einem neuen Codeziel die gesamte
+  offene Auswahl verwerfen und das bereits gespeicherte Review der
+  unabhängigen Beziehung erhalten. Im kleinen Referenzfall beide Läufe
+  getrennt prüfen und einen ausgelassenen Nachweis sichtbar machen.
 
 - [ ] **SR120-03.C** · `refactor(review): reuse individual decision and receipt handling`
 

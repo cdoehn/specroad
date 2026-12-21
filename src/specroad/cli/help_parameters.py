@@ -128,7 +128,7 @@ OPTIONS = {
     "actor": "Actor identified by the supplied record.",
     "target": "Target identity to which the relation points.",
     "relation-id": "Identity of the selected relation.",
-    "review-set": "One relation ID to display. Repeat for each ID. Omit the artifact filter and --explain. Read result.observation.review_set in JSON.",
+    "review-set": "One distinct relation ID per occurrence. Omit the artifact filter and --explain. Read result.observation.review_set in JSON for the complete selection, history and separate AI observations.",
     "request": "Path to the original analyzer request.",
     "analysis-id": "Analysis identity, 1–128 characters, starting with a letter or digit.",
     "analyzer": "Select a registered analyzer by its identity.",

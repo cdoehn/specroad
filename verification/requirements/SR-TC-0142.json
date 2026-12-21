@@ -10,7 +10,8 @@
   "implementation_status": "partial",
   "json_pointers": [
     "/external_runs/grant",
-    "/external_runs/grant/expires_at"
+    "/external_runs/grant/expires_at",
+    "/observation/review_set/selection/ai_findings"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -91,13 +92,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Construct immutable Evidence from a fresh identity reservation and complete explicit measurement inputs; compare actual subject, contract, optional test and configuration bindings without publishing files.",
     "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks.",
     "SR120-02.W Distinguish a producer label from the independently authorized producer and reject a changed file.",
-    "SR120-02.R Check authorization expiry, revocation and producer time bounds against independent originals."
+    "SR120-02.R Check authorization expiry, revocation and producer time bounds against independent originals.",
+    "SR120-03.R Show the exact AI producer and linked evidence separately, omitting unrelated observations."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0142",
@@ -134,6 +136,7 @@
     "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
     "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
     "tests/test_external_run_slots_right.py::test_even_an_authorized_file_must_bind_the_current_product_subject_configuration_and_time",
-    "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources"
+    "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources",
+    "tests/test_relation_review_selection_right.py::test_only_linked_ai_evidence_is_shown_and_it_cannot_override_a_rejection"
   ]
 }

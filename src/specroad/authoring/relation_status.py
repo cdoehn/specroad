@@ -39,7 +39,8 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
         if artifact_id is None or artifact_id in (value.source_id, value.target_id)]
     if review_ids is not None:
         from ..changes._review_selection import selection_view
-        if artifact_id is not None or explain:
+        if artifact_id is not None or explain or any(value is not None for value in
+                                                     (configuration_id, evaluation, original_evaluation)):
             raise TargetError('review_set_requires_explicit_ids_only')
         view, contexts = selection_view(owned, review_ids, sources, statuses)
         selected = [value for value in selected if value.relation_id in contexts]

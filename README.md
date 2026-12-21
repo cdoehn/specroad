@@ -1003,8 +1003,21 @@ jq '.result.observation.review_set' ../inspection.json
    rationales, selected decisions and history in `selection.relations`.
    Match each source and target by `artifact_id` in `selection.artifacts`.
    Check the statements, revisions, content and context hashes and the
-   active rules. Preserve the original inspection. A technical pass or
-   an AI observation cannot supply the human decision.
+   active rules. Preserve the original inspection. Leave any row with
+   `requires_individual_resolution: true` out of the confirmations.
+   For example, a reviewer can confirm chapter two while a rejection
+   of chapter one remains in force. To resolve that rejection, use the
+   individual review command above. Both decisions stay in the history.
+
+   Read `selection.ai_findings` separately. Each stored AI observation
+   appears once, with its producer, origin, time, result, run context,
+   evidence ID, artifact hash and the matching relation IDs. The evidence
+   is either an endpoint or names both endpoints as subjects. Matching IDs
+   alone cannot establish that the finding still applies. These rows can
+   include old observations. They neither count as human decisions nor
+   satisfy a check in this view. For run details use `relation status
+   --explain` separately with the evaluation and original input files.
+
 3. Save a separate `../review.json`. Copy **every displayed ID** and
    the actual `selection_sha256` from the inspection. In `confirmations`,
    list only the IDs the reviewer explicitly accepts. This example leaves
@@ -1055,10 +1068,18 @@ Read `result.outcome.audit.operations` for the individual review IDs,
 decisions, reviewers, timestamps and reasons. The first operation carries
 the shared `review_set` binding. The whole request commits together.
 After a confirmed write, retry an identical request with its original ID
-to recover the receipt. For an interrupted transaction follow normal
-recovery. If the view changed, inspect again and obtain a fresh decision
-with a new request ID. A relation confirmation leaves artifact approval,
-risk decisions and technical evidence to their respective checks.
+to recover the receipt. Changing a reason, reviewer or chosen ID under
+that request ID causes a conflict. For an interrupted transaction, stop
+and follow the project's recovery instructions. A partially written file
+cannot establish approval. If any displayed or undisplayed relation,
+history, evidence or active rule changed before submission, inspect again
+and obtain a fresh decision with a new request ID. Recreate any inspection
+that predates the AI findings field.
+
+Run `release readiness` with `--explain` to see which reviews, artifact
+approvals, risk decisions and technical checks remain open. Confirming a
+mitigation link leaves the risk open until its own decision is recorded
+and authenticated. A later test run must provide its own evidence.
 
 | Positional argument | Meaning |
 | --- | --- |

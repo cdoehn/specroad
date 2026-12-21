@@ -758,9 +758,12 @@
       "workflow_nodes": [
         "tests/test_negative_relation_review.py::test_negative_review_and_single_revision_withdrawal_share_native_receipt",
         "tests/test_relation_review_authoring.py::test_record_binds_exact_review_and_publishes_one_new_immutable_artifact",
+        "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
         "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
         "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
-        "tests/test_relation_review_status.py::test_changed_endpoint_statement_makes_previous_review_suspect"
+        "tests/test_relation_review_status.py::test_changed_endpoint_statement_makes_previous_review_suspect",
+        "tests/test_relation_review_transactions_right.py::test_interrupted_group_never_publishes_an_effective_partial_approval",
+        "tests/test_relation_review_transactions_right.py::test_one_confirmed_id_leaves_its_sibling_unreviewed_and_prevents_reentry"
       ]
     },
     {
@@ -1618,5 +1621,5 @@
       ]
     }
   ],
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c"
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0"
 }

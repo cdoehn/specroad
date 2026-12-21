@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/observation/review_set/selection/relations/0/requires_individual_resolution"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -90,11 +92,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
-    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
+    "SR120-03.R An effective rejection requires individual resolution, even alongside positive AI observations or passing runs."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0280",
@@ -115,6 +118,9 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
+    "tests/test_relation_review_selection_right.py::test_current_rejection_is_visible_and_blocks_the_whole_chosen_group",
+    "tests/test_relation_review_selection_right.py::test_only_linked_ai_evidence_is_shown_and_it_cannot_override_a_rejection",
     "tests/test_relation_review_status.py::test_duplicate_history_identity_is_rejected_before_selection",
     "tests/test_relation_review_status.py::test_duplicate_relation_identity_in_two_sources_is_rejected",
     "tests/test_relation_review_status.py::test_equal_timestamp_uses_highest_review_id_not_input_order[False]",

@@ -12,7 +12,9 @@
     "SR-FIX-OWNED-TEMP-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/observation/review_set/selection/ai_findings"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
     "current_stage": {
@@ -94,11 +96,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Invoke actual native requests and observe policy refusals, current review requirements, exact original file effects and durable receipts.",
     "Compare owned external resources and Git bytes/modes where present; observe forbidden execution attempts.",
-    "Validate complete historical originals, reject forged routes, write grants, duplicate controls and malformed present evidence; reject their operation list as a new Apply request."
+    "Validate complete historical originals, reject forged routes, write grants, duplicate controls and malformed present evidence; reject their operation list as a new Apply request.",
+    "SR120-03.R Reject authority inferred from observations, altered attestations or expired permission."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0177",
@@ -176,6 +179,9 @@
     "tests/test_proposal_policy_right.py::test_apply_route_refuses_nonempty_unproved_or_misrouted_operations[review_payload]",
     "tests/test_proposal_policy_right.py::test_apply_route_refuses_nonempty_unproved_or_misrouted_operations[unapproved_report]",
     "tests/test_proposal_policy_right.py::test_complete_bound_apply_request_is_owned_but_never_write_authority",
-    "tests/test_proposal_policy_right.py::test_validated_request_cannot_replace_host_authority_or_current_human_review"
+    "tests/test_proposal_policy_right.py::test_validated_request_cannot_replace_host_authority_or_current_human_review",
+    "tests/test_relation_review_selection_right.py::test_invalid_or_expanded_claim_and_mutated_verifier_input_are_never_authority",
+    "tests/test_relation_review_selection_right.py::test_only_linked_ai_evidence_is_shown_and_it_cannot_override_a_rejection",
+    "tests/test_relation_review_transactions_right.py::test_revoked_authority_fails_before_any_decision_is_published"
   ]
 }

@@ -34,7 +34,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Run complete assigned R-83/native language selection, currentness, profile/glossary/SRX and durable Work oracles in this exact stage Apply gate. Compare original text, projections, byte hashes, languages, coverage and unchanged sources; never equate currentness with language or evidence approval.",
     "Preserve the original unavailable-Work test identity: a short title is undetermined/insufficient_text before model availability and a long description is open/unavailable, yielding partial. Independently require unavailable for two long fields, with exact coverage, original bindings, no language approval, code 5, unchanged source bytes and byte-identical completed Work resume without recomputation."

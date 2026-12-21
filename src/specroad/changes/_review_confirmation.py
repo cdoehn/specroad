@@ -4,6 +4,7 @@ The persisted descriptor lets a reader reconstruct the exact claim. It cannot
 replace the live verifier supplied by the invocation's trusted host.
 """
 from copy import deepcopy
+from re import fullmatch
 
 from ..model.canonical import canonical_json_sha256 as digest
 from ..validation import ReviewVerification, ReviewVerifier
@@ -27,6 +28,9 @@ def claim_for(intent, actor, request_id):
         raise AuthoringError('human_review_required', exit_code=7)
     if not request_id:
         raise AuthoringError('review_set_request_id_required')
+    if (type(intent['selection_sha256']) is not str
+            or not fullmatch('[a-f0-9]{64}', intent['selection_sha256'])):
+        raise AuthoringError('review_selection_digest_required', pointer='/selection_sha256')
     displayed = selection_ids(intent['displayed_ids'])
     answers = {}
     for answer in intent['confirmations']:
@@ -48,7 +52,8 @@ def from_operations(ops, actor):
     """Recover the claim from the marker and every record, including singletons."""
     marker = ops[0]['review_set']
     if any('reason' not in op['record'] or 'comment' in op['record']
-           or op['approval_withdrawals'] or 'expected_sha256' not in op for op in ops):
+           or op['approval_withdrawals'] or 'expected_sha256' not in op or 'expected_revision' in op
+           for op in ops):
         raise TargetError('review_set_record_mismatch')
     answers = [{key: op['record'][key] for key in ('relation_id', 'decision', 'reason')}
                for op in ops]

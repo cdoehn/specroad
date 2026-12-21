@@ -203,7 +203,7 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
     time = datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z')
     txid, planid = 'author-' + str(uuid4()), 'author-' + str(uuid4())
     policy = _execution_policy(command)
-    if command == 'relation.review' and {'source','relation_id','decision','reason'} <= intent.keys():
+    if not grouped and command == 'relation.review' and {'source','relation_id','decision','reason'} <= intent.keys():
         from ..changes.reviews import review_time
         from .negative_reviews import _preflight_context
         time = review_time(model.artifacts, _preflight_context(model, intent), time)

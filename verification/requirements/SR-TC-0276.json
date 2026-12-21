@@ -93,14 +93,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
     "SR110 batch qualification. Compare review statuses and diagnostics for rejected, historic, missing and unreviewed edges.",
     "SR120-02.R Compare current selected reviews under the active rules and both endpoint contexts without importing earlier decisions.",
-    "SR120-03.W Compare the initial observations with the selected records and current status after a single transaction."
+    "SR120-03.W Compare the initial observations with the selected records and current status after a single transaction.",
+    "SR120-03.R Keep confirmed decisions independent of other answers and subsequent external test runs."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0276",
@@ -127,6 +128,8 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
+    "tests/test_relation_review_selection_right.py::test_exact_subset_keeps_other_decisions_out_and_cannot_reuse_a_stale_view",
     "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
     "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_artifact_sha256]",
@@ -209,6 +212,7 @@
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[bad4]",
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[records0]",
     "tests/test_relation_review_status_right.py::test_untyped_history_input_never_produces_a_passing_observation[records1]",
+    "tests/test_relation_review_transactions_right.py::test_one_confirmed_id_leaves_its_sibling_unreviewed_and_prevents_reentry",
     "tests/test_validation_reuse.py::test_cache_native_file_canonical_manifest_and_projected_context_have_distinct_domains",
     "tests/test_validation_reuse.py::test_review_parallel_history_latest_rejection_force_and_new_observation",
     "tests/test_validation_reuse.py::test_review_rejects_bad_partition_and_replays_every_history[stale-receipt]",

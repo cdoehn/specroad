@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Fold operations on private intermediate values, assign one final metadata set per changed identity, and compare returned data and canonical hashes.",
     "Execute the exact bound tests in this stage-specific Apply gate; compare owned bytes, typed identities, native diagnostics and side effects.",

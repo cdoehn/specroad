@@ -30,6 +30,8 @@ def _selection_lines(view):
     for row in selection['relations']:
         edge, status = row['relation'], row['status']
         yield f"{row['relation_id']}  {edge['type']}  {status['status']}  {status['reason'] or ''}"
+        if row['requires_individual_resolution']:
+            yield '  Resolve individually before including this relation in a confirmation.'
         for side in ('source', 'target'):
             key = row[side]['artifact_id']
             artifact = selection['artifacts'][key]
@@ -43,6 +45,11 @@ def _selection_lines(view):
             label = 'Selected' if status['selected_review_id'] == decision['id'] else 'Historical'
             yield (f"  {label}  {decision['id']}  {decision['decision']}  {decision['reviewer']['actor_id']}  "
                    f"{decision.get('reviewed_at', decision['created_at'])}  {decision.get('reason', '')}")
+    if selection['ai_findings']:
+        yield 'AI observations only. Currency and verification results have not been checked here.'
+        for item in selection['ai_findings']:
+            yield (f"  {item['evidence_id']}  {item['producer']['producer_id']}  {item['origin']}  "
+                   f"{item['produced_at']}  {item['result']}  {', '.join(item['relation_ids'])}")
     yield 'Selection SHA-256  ' + view['selection_sha256']
     yield 'Read-only. Inspect full artifact fields, provenance and hashes with --format json.'
 

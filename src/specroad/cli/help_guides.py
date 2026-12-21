@@ -3,14 +3,18 @@
 NOTES = {
     "relation.status": (
         "Use --review-set once per relation. Inspect both endpoint statements, rationale, current decision "
-        "and history. Keep every displayed ID and selection_sha256 for relation review. A preview grants no approval.",),
+        "and history. Keep every displayed ID and selection_sha256 for relation review. A preview grants no approval.",
+        "Inspect ai_findings separately. Matching endpoint IDs show where AI evidence may be relevant. "
+        "Use --explain in a separate call to check run context and currency.",),
     "relation.review": (
         "For one edge, supply its source, --relation-id, --decision, --reason and a source revision or hash.",
         "For a set, use --input with format_version relation-review-set-v1, displayed_ids, selection_sha256 "
         "and a nonempty confirmations array. Each selected relation_id needs decision confirmed and its own reason. "
         "Inspect with relation status --review-set first. Refresh after any project change.",
         "Use a fresh --request-id and --actor-type human. The host must authenticate this exact selection "
-        "and reviewer even on dry runs. No force or proposal redirect. Retry unchanged with the same request ID.",),
+        "and reviewer even on dry runs. No force or proposal redirect. Retry unchanged with the same request ID.",
+        "Leave rows marked requires_individual_resolution out of confirmations. Resolve a rejection with "
+        "a new individual review. If a write was interrupted, check project integrity before retrying.",),
     "lock.status": (
         "Run this while another command is active. summary.project_use.state is busy, idle or unknown. "
         "Process ID, command, requested jobs, UTC start and elapsed seconds are optional Linux hints.",

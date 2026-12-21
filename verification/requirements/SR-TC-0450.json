@@ -24,7 +24,8 @@
     "/explanation/groups/checks/items",
     "/explanation/groups/other/items",
     "/binding/external_runs_sha256",
-    "/external_runs/reasons"
+    "/external_runs/reasons",
+    "/explanation/groups"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
@@ -105,7 +106,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
+  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -118,7 +119,8 @@
     "SR120-01.W Compare compact and explained readiness on identical inputs. Trace required check keys with and without a run, their current evidence and verified risk decisions.",
     "SR120-01.R Keep each stale evidence record and gate finding on a shared run. Compare scope failures, original input bindings, conflict exits and expired reviews with the ordinary decision.",
     "SR120-02.W Keep release check keys, context and stored failures in the combined evaluation and bind the complete machine report.",
-    "SR120-02.R Bind each release evaluation anew, reject conflicts and check the agreed scope before admitting external evidence."
+    "SR120-02.R Bind each release evaluation anew, reject conflicts and check the agreed scope before admitting external evidence.",
+    "SR120-03.R Compare independent runs and incomplete evidence against a stable model with explicit decisions and residual risk."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -136,6 +138,7 @@
     "tests/test_external_run_slots_right.py::test_rebinding_one_hash_does_not_move_an_observation_to_another_run",
     "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources",
     "tests/test_external_run_slots_right.py::test_stored_pass_cannot_fill_an_omitted_external_slot",
+    "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
     "tests/test_release_baseline.py::test_a_missing_mandatory_native_provider_keeps_release_preparation_read_only[evidence_currentness]",
     "tests/test_release_baseline.py::test_a_missing_mandatory_native_provider_keeps_release_preparation_read_only[lifecycle]",
     "tests/test_release_baseline.py::test_a_missing_mandatory_native_provider_keeps_release_preparation_read_only[review_currentness]",

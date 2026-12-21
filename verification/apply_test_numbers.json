@@ -32915,6 +32915,17 @@
     "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
     "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
     "tests/test_relation_review_sets.py::test_publication_authority_alone_cannot_confirm_a_set",
-    "tests/test_relation_review_sets.py::test_verification_must_bind_the_observation_reviewer_and_request"
+    "tests/test_relation_review_sets.py::test_verification_must_bind_the_observation_reviewer_and_request",
+    "tests/test_relation_review_release_right.py::test_editing_one_code_target_reopens_only_its_review_but_invalidates_the_whole_pending_set",
+    "tests/test_relation_review_release_right.py::test_verified_runs_do_not_supersede_rejections_missing_reviews_or_open_risks",
+    "tests/test_relation_review_selection_right.py::test_current_rejection_is_visible_and_blocks_the_whole_chosen_group",
+    "tests/test_relation_review_selection_right.py::test_exact_subset_keeps_other_decisions_out_and_cannot_reuse_a_stale_view",
+    "tests/test_relation_review_selection_right.py::test_invalid_or_expanded_claim_and_mutated_verifier_input_are_never_authority",
+    "tests/test_relation_review_selection_right.py::test_new_edge_and_profile_change_each_invalidate_the_entire_inspection",
+    "tests/test_relation_review_selection_right.py::test_only_linked_ai_evidence_is_shown_and_it_cannot_override_a_rejection",
+    "tests/test_relation_review_transactions_right.py::test_bad_second_answer_never_approves_the_first",
+    "tests/test_relation_review_transactions_right.py::test_interrupted_group_never_publishes_an_effective_partial_approval",
+    "tests/test_relation_review_transactions_right.py::test_one_confirmed_id_leaves_its_sibling_unreviewed_and_prevents_reentry",
+    "tests/test_relation_review_transactions_right.py::test_revoked_authority_fails_before_any_decision_is_published"
   ]
 }

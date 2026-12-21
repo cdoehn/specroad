@@ -28,7 +28,8 @@ class _ReviewSetCheck:
         expected = {value['id']: value for value in self.model.artifacts}
         for op in operations:
             expected[op['record']['id']] = op['record']
-        if expected != {key: context.artifact(key) for key in context.all_ids}:
+        actual = {key: context.artifact(key) for key in context.all_ids}
+        if canonical_json_sha256(expected) != canonical_json_sha256(actual):
             raise TargetError('review_target_mismatch')
         return context.result(outcome_findings(self.model, list(expected.values())))
 
