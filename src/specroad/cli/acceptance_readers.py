@@ -44,8 +44,16 @@ def command(invocation):
         if name == 'relation.status':
             from ..authoring._inspection_snapshot import InspectionSnapshot
             from ..authoring.relation_status import relation_status_report
-            snapshot = InspectionSnapshot(source.boundary.root, None, include_plan_sources=True)
             kwargs, files = _explanation_inputs(invocation)
+            if '--review-set' in invocation.options:
+                from ..authoring.project_sources import AuthoringSources
+                if invocation.arguments.get('id') is not None or kwargs:
+                    raise OperationFailure(FailureKind.USAGE, 'Use --review-set alone with explicit relation IDs.')
+                # The writer also binds historical reservations and force provenance.
+                snapshot = AuthoringSources(source.boundary.root, services=invocation.restore_services)
+                kwargs['review_ids'] = invocation.options['--review-set']
+            else:
+                snapshot = InspectionSnapshot(source.boundary.root, None, include_plan_sources=True)
             observed = relation_status_report(snapshot.model, invocation.arguments.get('id'),
                 fail_on=invocation.resolved.values['fail_on'],
                 strict=invocation.resolved.values['strict'], **kwargs)
@@ -103,6 +111,7 @@ def commands():
         if name == 'baseline.compare':
             arguments['other'] = 'SR-BASE-' + '0' * 25 + '1'
         extra = ((*global_options('--fail-on', '--strict'), OptionSpec('--explain'),
+                  OptionSpec('--review-set', takes_value=True, repeatable=True, excludes=('--explain',)),
                   *(OptionSpec(key, takes_value=True) for key in ('--configuration', *_FILES))) if optional else
                  (OptionSpec('--configuration', takes_value=True),
                   OptionSpec('--fail-on-change')) if name == 'baseline.compare' else ())

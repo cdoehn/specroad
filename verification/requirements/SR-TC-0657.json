@@ -93,7 +93,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Change requirement language, normative_force or statement through ordered field options, a saved RFC-6902 array or explicit binary stdin.",
     "Publish through the common full planner, lifecycle/metadata and real native transaction.",

@@ -47,7 +47,10 @@ def _replay(root, intent, actor, request_id, *, as_proposal, proposal_fields, ex
         if not ops or (as_proposal and record is None):
             raise AuthoringError('request_operations_conflict', exit_code=6)
         try:
-            if intent['command_id'] == 'change.batch' and 'source_map' in intent:
+            from . import review_sets
+            if review_sets.is_set(intent) or 'review_set' in ops[0]:
+                review_sets.verify_replay(intent, ops, actor, request_id)
+            elif intent['command_id'] == 'change.batch' and 'source_map' in intent:
                 from .source_batch import verify_replay
                 verify_replay(intent, source, ops)
             else:
@@ -93,7 +96,7 @@ def _fold(model, operations, actor, time):
         from ..changes.lifecycle import prepare_change_lifecycle
         fn = prepare_review_candidates if review_mode(operations) else prepare_change_lifecycle
         folded = fn(model.artifacts, operations, **options, source_files=model.source_files,
-            **model.reservations, **({'profile':model.profile} if review_mode(operations) else {}))
+            **model.reservations, **({'profile':model.profile, 'model':model} if review_mode(operations) else {}))
     from ..changes._target_materialization import materialize_target
     from ..model.paths import artifact_path
     originals = {v['id']: v for v in model.artifacts}
@@ -147,6 +150,10 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
     if type(intent) is dict and intent.get('command_id') in LINKED_COMMANDS:
         services = project_code_services(root, services)
     mapped = type(intent) is dict and intent.get('command_id') == 'change.batch' and 'source_map' in intent
+    from . import review_sets
+    grouped = review_sets.is_set(intent)
+    if grouped and (requested.requested or as_proposal):
+        raise AuthoringError('review_set_requires_direct_confirmation', exit_code=7)
     if requested.requested and mapped:
         raise AuthoringError('source_map_requires_guarded_authoring', exit_code=7)
     if requested.requested:
@@ -209,8 +216,11 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
     observations = {}
 
     def prepare():
+        nonlocal time
         sources.verify_current()
-        if mapped:
+        if grouped:
+            ops, time, verifier = review_sets.compile_set(intent, sources, actor, request_id, time, services)
+        elif mapped:
             from .source_batch import compile_sections
             ops, observations['source_map'] = compile_sections(intent, sources, actor, time)
         else:
@@ -226,7 +236,11 @@ def author_generic(root, intent, *, actor, request_id=None, dry_run=False,
             transaction_id=None if dry_run else txid, request_id=None if dry_run else request_id)
         gates = native + tuple(g for g in approval_gates if g.gate_id not in {a.gate_id for a in native})
         from .plans import _execution_inputs
-        if mapped and not ops:
+        if grouped:
+            from ..changes._review_set_gate import set_gate
+            selected_policy = policy
+            special = (set_gate(model, ops, actor, time, verifier),)
+        elif mapped and not ops:
             # The input batch was nonempty. Every guarded candidate compared equal.
             selected_policy, special = policy, ()
         else:

@@ -46,6 +46,9 @@ def assess_change_target(plan, model, *, policy, gates=(), strict=False):
     from .requirement_approval import require_requirement_approval_gate
     require_requirement_approval_gate(gates, value['operations'], model,
         actor=value['actor'], planned_at=value['planned_at'])
+    if any('review_set' in op for op in value['operations']):
+        from ._review_set_gate import require_set_gate
+        require_set_gate(gates, value, model, policy)
     from ._saved_plan_fold import fold_saved_plan
     folded, normalize, baseline = fold_saved_plan(plan, model,
         observed_base_root=base.sha256, observed_scope=scope)
@@ -190,7 +193,7 @@ def prepare_change_target(model, operations, *, change_plan_id, request_id, acto
         folded = prepare(model.artifacts, [] if normalize else operations,
             metadata_policy_version=metadata_policy_version, actor=actor, planned_at=planned_at,
             preconditions=preconditions, source_files=model.source_files, **model.reservations,
-            **({'profile': model.profile} if review_mode(operations) else {}))
+            **({'profile': model.profile, 'model': model} if review_mode(operations) else {}))
         target_model = model
     from .incoming_resources import documents as attachment_documents
     incoming = attachment_documents(model, operations)

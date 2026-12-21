@@ -37,6 +37,8 @@ class QualificationServices:
     for an explicit profiled policy. The verifier checks the role on this target.
     external_runs(request) looks up a live ExternalRunGrant in the host's own
     protected release inventory, independently of any claimant-supplied file.
+    relation_reviewer checks the complete displayed snapshot and the exact
+    human claim against independent live host evidence at each publication gate.
     """
     requirement_review: Callable | None = field(default=None, repr=False)
     task_done: Callable | None = field(default=None, repr=False)
@@ -46,8 +48,11 @@ class QualificationServices:
     release_blockers: Callable | None = field(default=None, repr=False)
     release_profiles: Callable | None = field(default=None, repr=False)
     external_runs: Callable | None = field(default=None, repr=False)
+    relation_reviewer: ReviewVerifier | None = field(default=None, repr=False)
 
     def __post_init__(self):
+        if self.relation_reviewer is not None and type(self.relation_reviewer) is not ReviewVerifier:
+            raise ModelError('review_set_verifier_required')
         if any(value is not None and not callable(value) for value in
                (self.requirement_review, self.task_done, self.code_source, self.source_content,
                 self.proposal_inputs, self.release_blockers, self.release_profiles, self.external_runs)):

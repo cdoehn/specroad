@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/outcome/audit/operations"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -90,11 +92,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Record a confirmed relation review under the real writer lock; inspect complete endpoint/context bindings, immutable revision-1 output and native receipts; replay the same request and reject changed intent, nonhuman actors, stale guards and tampered saved plans.",
     "Reject invalid supplied graphs, stale source guards and incomplete known historical exclusions before lock/allocation; verify saved-plan isolation and exact immutable audit bindings, live endpoint byte conflicts and native interrupted publication evidence.",
-    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
+    "SR120-03.W Persist each relation identity, both endpoints, context hashes, human decision, time and reason in an immutable record."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0275",
@@ -183,6 +186,7 @@
     "tests/test_relation_review_authoring_right.py::test_unmatched_historical_context_does_not_shift_new_review_time[relation_content_sha256]",
     "tests/test_relation_review_authoring_right.py::test_unmatched_historical_context_does_not_shift_new_review_time[relation_id]",
     "tests/test_relation_review_authoring_right.py::test_unmatched_historical_context_does_not_shift_new_review_time[source_context_sha256]",
-    "tests/test_relation_review_authoring_right.py::test_unmatched_historical_context_does_not_shift_new_review_time[target_context_sha256]"
+    "tests/test_relation_review_authoring_right.py::test_unmatched_historical_context_does_not_shift_new_review_time[target_context_sha256]",
+    "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt"
   ]
 }

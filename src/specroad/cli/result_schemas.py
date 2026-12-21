@@ -287,9 +287,23 @@ def _fields(schema_id):
             'evaluation': {'type': 'object'}, 'original_evaluation': {'type': 'object'},
             'reasons': reasons, 'approval_granted': {'const': False},
             'test_code_executed': {'const': False}})
+        endpoint = _object({'artifact_id': nonempty, 'revision': {'type': 'integer', 'minimum': 1},
+            'algorithm': {'const': 'relation_context_hash-v1'}, 'artifact_sha256': sha, 'context_sha256': sha})
+        edge = _object({'relation_id': nonempty, 'relation': obj, 'relation_sha256': sha,
+            'source': endpoint, 'target': endpoint, 'history': _array(obj),
+            'status': _object({'relation_id': nonempty, 'source_id': nonempty, 'target_id': nonempty,
+                'status': text, 'reason': _nullable(text), 'selected_review_id': _nullable(text),
+                'matching_review_ids': strings, 'historical_review_ids': strings})})
+        review_set = _object({'selection_sha256': sha, 'approval_granted': {'const': False},
+            'selection': _object({'format_version': {'const': 'relation-review-selection-v1'},
+                'project_id': nonempty, 'model_sources_sha256': sha, 'model_resources_sha256': sha,
+                'rules': _object({'profile': obj, 'profiles': strings, 'context_algorithm': text,
+                    'endpoint_exclusions': strings, 'relation_exclusions': strings}),
+                'artifacts': obj, 'relations': {**_array(edge), 'minItems': 1}, 'force_provenance': _array(obj)})})
         return _object({'format_version': {'const': 'acceptance-read-v1'},
             'command_id': {'enum': ['relation.status', 'baseline.show', 'baseline.verify', 'baseline.compare']},
-            'observation': _object({'explanation': explanation}, required=[], extra=True)})
+            'observation': _object({'explanation': explanation, 'review_set': review_set},
+                                   required=[], extra=True)})
     if schema_id == 'plan-step-context-v1':
         arc = _object({'source_id': nonempty, 'target_id': nonempty, 'type': nonempty,
             'direction': {'enum': ['incoming', 'outgoing']}, 'relation_id': _nullable(nonempty),

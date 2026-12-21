@@ -83,7 +83,11 @@ def relation_review_record_schema():
     ref = text()
     blob = {"type": "object"}
     withdrawal = expected({'target': ref, 'reason': text()}, ['target', 'reason'])
-    return obj({**base, 'record': blob, 'source': ref, 'target': ref,
+    marker = obj({'format_version': {'const': 'relation-review-set-v1'},
+                  'displayed_ids': {**arr(ref), 'minItems': 1, 'uniqueItems': True},
+                  'selection_sha256': digest(), 'request_id': text(), 'review_sha256': digest(),
+                  'verifier_id': text(), 'version': text()})
+    return obj({**base, 'record': blob, 'source': ref, 'target': ref, 'review_set': marker,
         'approval_withdrawals': arr(withdrawal), 'expected_revision': revision(),
         'expected_sha256': digest()}, ['op', 'record', 'source', 'target', 'approval_withdrawals'])
 

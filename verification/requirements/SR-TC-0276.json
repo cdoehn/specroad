@@ -8,7 +8,8 @@
   ],
   "implementation_status": "partial",
   "json_pointers": [
-    "/external_runs/relation_rules_sha256"
+    "/external_runs/relation_rules_sha256",
+    "/observation/review_set/selection/relations"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
@@ -92,13 +93,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
     "SR110 batch qualification. Compare review statuses and diagnostics for rejected, historic, missing and unreviewed edges.",
-    "SR120-02.R Compare current selected reviews under the active rules and both endpoint contexts without importing earlier decisions."
+    "SR120-02.R Compare current selected reviews under the active rules and both endpoint contexts without importing earlier decisions.",
+    "SR120-03.W Compare the initial observations with the selected records and current status after a single transaction."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0276",
@@ -125,6 +127,8 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
+    "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_artifact_sha256]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[source_revision]",
     "tests/test_relation_review_status.py::test_audit_hashes_and_revisions_are_not_currentness_selectors[target_artifact_sha256]",

@@ -1,6 +1,16 @@
 """Operating examples that supplement the registry's bound request examples."""
 
 NOTES = {
+    "relation.status": (
+        "Use --review-set once per relation. Inspect both endpoint statements, rationale, current decision "
+        "and history. Keep every displayed ID and selection_sha256 for relation review. A preview grants no approval.",),
+    "relation.review": (
+        "For one edge, supply its source, --relation-id, --decision, --reason and a source revision or hash.",
+        "For a set, use --input with format_version relation-review-set-v1, displayed_ids, selection_sha256 "
+        "and a nonempty confirmations array. Each selected relation_id needs decision confirmed and its own reason. "
+        "Inspect with relation status --review-set first. Refresh after any project change.",
+        "Use a fresh --request-id and --actor-type human. The host must authenticate this exact selection "
+        "and reviewer even on dry runs. No force or proposal redirect. Retry unchanged with the same request ID.",),
     "lock.status": (
         "Run this while another command is active. summary.project_use.state is busy, idle or unknown. "
         "Process ID, command, requested jobs, UTC start and elapsed seconds are optional Linux hints.",
@@ -233,6 +243,10 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
                  "Repeat a read to obtain a complete current result.")
 
 EXAMPLES = {
+    "relation.status": ("specroad relation status --review-set REL-00000000000000000000000001 "
+                        "--review-set REL-00000000000000000000000002 --format json",),
+    "relation.review": ("specroad relation review --input review.json --actor-type human "
+                        "--actor-id reviewer --request-id review-17 --format json",),
     "release.readiness": (
         "specroad release readiness SR-REL-00000000000000000000000000 --explain",
         "specroad release readiness SR-REL-00000000000000000000000000 --evaluation-inputs files.json "

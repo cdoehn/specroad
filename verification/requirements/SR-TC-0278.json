@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/outcome/audit/operations/0/review_set"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -90,14 +92,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Plan and publish one negative review with its exact Requirement withdrawal; inspect canonical source/review bytes, revision, context hashes, audit operation and durable receipt.",
     "Reject stale guards, nonhuman actors, altered withdrawal payloads, missing required gate, unrelated error and denied authority; verify stable request replay without additional writes.",
     "Record a later confirmed or rejected review without another source revision or automatic approval; preserve optional and nonapproved sources and check remaining mandatory obligations, including a composed both-direction rule.",
     "Compare a successful native receipt with a separate failed read-only review assessment; reject structural defects, nonhuman confirmation and mixed saved operations.",
     "Stop an actual child writer after the first or last coupled target replacement or after receipt commit; recover the exact full basis or target and replay the same native receipt without additional writes.",
-    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
+    "SR120-03.W Bind human confirmation to the full display, exact selection, authenticated actor and request. Publish or replay all chosen records together."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0278",
@@ -165,6 +168,10 @@
     "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
-    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
+    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
+    "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
+    "tests/test_relation_review_sets.py::test_publication_authority_alone_cannot_confirm_a_set",
+    "tests/test_relation_review_sets.py::test_verification_must_bind_the_observation_reviewer_and_request"
   ]
 }

@@ -63,7 +63,7 @@ def fold_saved_plan(plan, model, *, observed_base_root, observed_scope):
         folded = prepare_review_candidates(model.artifacts, value['operations'],
             metadata_policy_version=value['metadata_policy_version'], actor=value['actor'],
             planned_at=value['planned_at'], preconditions=value['preconditions'],
-            source_files=model.source_files, profile=model.profile, **model.reservations)
+            source_files=model.source_files, profile=model.profile, model=model, **model.reservations)
         actual = {c.id: c.candidate_sha256 for c in folded.candidates}
         expected = {r['artifact']['id']: r['sha256'] for r in value['result_artifacts']}
         if actual != expected:

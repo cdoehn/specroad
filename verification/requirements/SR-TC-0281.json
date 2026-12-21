@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/observation/review_set/selection_sha256"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -91,14 +93,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Observe independently expected machine-readable policy/status/repair values from actual profile composition and supplied model bytes; verify invalid policy rejection, immutable input and no write attempts.",
     "Compare legacy and enriched policy diagnostics; exercise structural/negative error floors and owned input boundaries; inspect actual native confirmation, unchanged proposed Requirement bytes and receipt replay.",
     "Re-execute unchanged W/R behavioral oracles after extracting pure status row projection; retain public query behavior, error contracts, policy binding and absence of writes.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
     "SR110-02.W compares the formal review and the original measured check inputs, preserves failed runs and rejects incomplete or changed bindings.",
-    "SR110-02.R separates declared professional and technical evidence from formal decisions and checks each dependency path, incomplete input, changed rule and stale binding in a small network."
+    "SR110-02.R separates declared professional and technical evidence from formal decisions and checks each dependency path, incomplete input, changed rule and stale binding in a small network.",
+    "SR120-03.W Inspect repeated explicit IDs through the CLI, structured request and native reader. Preserve the display binding and individual histories."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0281",
@@ -178,6 +181,8 @@
     "tests/test_relation_explanation_right.py::test_same_descriptor_identity_cannot_bind_two_descriptions_of_one_product",
     "tests/test_relation_explanation_right.py::test_severity_rule_change_reaches_all_checks_even_with_a_display_filter",
     "tests/test_relation_explanation_right.py::test_stale_current_index_identifies_the_changed_slot_without_an_original",
+    "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
+    "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[source]",
     "tests/test_relation_status_policy.py::test_artifact_filter_includes_outgoing_and_incoming_relations[target]",
     "tests/test_relation_status_policy.py::test_audit_only_revision_difference_is_displayed_without_repair",

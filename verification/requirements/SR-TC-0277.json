@@ -7,7 +7,9 @@
     "SR-FIX-PLAN-GRAPH-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/observation/review_set/selection/relations"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.f",
     "current_stage": {
@@ -90,11 +92,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Observe deterministic status from current relation/context hashes and supplied review history; inspect machine-readable selections and reasons; verify immutable inputs, detached outputs and no write attempts.",
     "Inspect typed SRV025/SRV026/SRV027 findings, exact stored pointers and failure policy; verify structural and newest-current rejection precedence, lifecycle/audit exclusions, semantic changes and retained read-only boundaries.",
-    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
+    "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
+    "SR120-03.W Show each inspected relation with empty decision history as unreviewed."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0277",
@@ -115,6 +118,7 @@
     "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
     "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
     "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths",
+    "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
     "tests/test_relation_review_status.py::test_changed_relation_rationale_keeps_history_and_becomes_suspect",
     "tests/test_relation_review_status.py::test_empty_inventory_has_no_invented_status_or_approval",
     "tests/test_relation_review_status.py::test_newer_nonmatching_review_does_not_override_matching_review[confirmed]",

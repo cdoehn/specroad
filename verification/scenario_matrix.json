@@ -758,6 +758,8 @@
       "workflow_nodes": [
         "tests/test_negative_relation_review.py::test_negative_review_and_single_revision_withdrawal_share_native_receipt",
         "tests/test_relation_review_authoring.py::test_record_binds_exact_review_and_publishes_one_new_immutable_artifact",
+        "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
+        "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
         "tests/test_relation_review_status.py::test_changed_endpoint_statement_makes_previous_review_suspect"
       ]
     },
@@ -1616,5 +1618,5 @@
       ]
     }
   ],
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c"
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c"
 }

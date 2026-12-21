@@ -32911,6 +32911,10 @@
     "tests/test_external_run_slots_right.py::test_rebinding_one_hash_does_not_move_an_observation_to_another_run",
     "tests/test_external_run_slots_right.py::test_second_selection_needs_its_own_original_even_with_unchanged_sources",
     "tests/test_external_run_slots_right.py::test_stored_pass_cannot_fill_an_omitted_external_slot",
-    "tests/test_external_run_slots_right.py::test_stored_repeat_rechecks_release_endpoint_and_retains_independent_review"
+    "tests/test_external_run_slots_right.py::test_stored_repeat_rechecks_release_endpoint_and_retains_independent_review",
+    "tests/test_relation_review_sets.py::test_confirm_two_edges_in_one_transaction_and_recover_original_receipt",
+    "tests/test_relation_review_sets.py::test_preview_matches_native_model_and_preserves_every_original",
+    "tests/test_relation_review_sets.py::test_publication_authority_alone_cannot_confirm_a_set",
+    "tests/test_relation_review_sets.py::test_verification_must_bind_the_observation_reviewer_and_request"
   ]
 }

@@ -3157,7 +3157,7 @@ Fortsetzungsfunktion entsteht. Die weiteren 18.l–18.r-Abnahmen bleiben offen.
 
 Die Zuordnung in Tabelle 9.6.2 gilt unverändert. Allgemeine Lifecycle- oder freie Feldpatches auf Spezialstatus sind unzulässig. Evidence, Baseline und Relationsreview entstehen atomar durch ihre Fachbefehle. Proposal-Kontrolländerungen sind ebenfalls `normative_write` und werden vom gemeinsamen Writer als typgeprüfte Spezialoperation `proposal_control` umgesetzt. Ihre Payload enthält Proposal-ID, erwartete Artefaktrevision/Vollhash, Inhaltsbindung, erlaubte Übergangsereignisse und deren geprüfte Begründung. Nur die in Kapitel 11.10 benannten Fachbefehle dürfen diese Operation planen; ein freier Proposal-Patch kann keine menschliche Entscheidung erzeugen.
 
-Relationsreviews verwenden die ausschließlich vom menschlichen Review-Fachbefehl geplante Spezialoperation `relation_review_record` nach Kapitel 11.13. Sie umfasst den unveränderbaren Nachweis und sämtliche daraus erforderlichen Freigaberücknahmen; generische Artefakterzeugung oder freie Feldpatches dürfen diese Operation nicht umgehen.
+Auch bei der Auswahl nach 11.13.1 gilt für jede einzelne Beziehung die folgende Regel. Relationsreviews verwenden die ausschließlich vom menschlichen Review-Fachbefehl geplante Spezialoperation `relation_review_record` nach Kapitel 11.13. Sie umfasst den unveränderbaren Nachweis und sämtliche daraus erforderlichen Freigaberücknahmen; generische Artefakterzeugung oder freie Feldpatches dürfen diese Operation nicht umgehen.
 
 Die Aktualisierung des übernommenen Proposals auf `applied`, die fachlichen Zieländerungen und der Request-Abschluss gehören zu derselben Transaktion. `specification` schließt Proposal- und Baseline-Dateien dauerhaft gemäß 10.8.1 aus; unzulässige Kontrollabhängigkeiten werden statt einer rekursiven Basisbildung abgewiesen; die Proposal-Datei wird zusätzlich über erwartete Revision und Vollhash in die Transaktion gebunden. Ein fehlgeschlagener oder stale Apply meldet den beobachteten Konflikt schreibfrei, statt dafür nachträglich die abgewiesene Datei verändern zu müssen. Ein später ausdrücklich autorisierter Kontrollwrite darf den passenden Endstatus dokumentieren.
 
@@ -6321,7 +6321,7 @@ Diese eng begrenzte Ergebnisausnahme gilt nur für den typisierten Review-Aufnah
 
 **Write-, Diagnose- und Exit-Ergebnis:** Nach erfolgreicher Speicherung ist der Prozesscode 0 und `status=success`, weil der angeforderte Review-Vorgang vollständig erledigt ist. Der Fachpayload enthält mindestens `review_id`, `decision`, `relation_status`, `assessment_status` (`passed` bei confirmed, `failed` bei rejected), `write_state=committed`, `approval_withdrawals`, Planhash, Zielmodellwurzel und Receipt. Sämtliche Diagnosen bleiben im Envelope oder seiner vollständigen Ergebnisdatei sichtbar. `assessment_status=failed` ist kein `verification_result` und niemals ein bestandenes Produktgate. Ein nachfolgendes `validate` liefert beim fortbestehenden negativen Review Code 1 und `status=failed`. Ein Dry-Run liefert `write_state=not_committed`, denselben Plan und dieselben voraussichtlichen Folgen; `--fail-on-change` wirkt unverändert. Bei tatsächlicher Ablehnung durch ein Write-Gate wird Code 1–7 mit `write_state=not_committed` geliefert; Code 8 bedeutet wie bisher noch nicht abgeschlossene Vorbereitung.
 
-**Autorität, Proposal und Idempotenz:** Nur der menschliche Review-Fachbefehl darf die Spezialoperation `relation_review_record` planen. Deren Payload bindet Reviewer, Entscheidung, Grund, Relation, Kontexthashes und die vollständige Rücknahmemenge. Ein generisches `artifact create` oder ein freier JSON-Patch darf sie nicht ersetzen. Mit `--as-proposal` wird nur der vollständige, bereits menschlich begründete Plan vorgeschlagen; keine Ablehnung oder Herabstufung wird vor Apply veröffentlicht. Eine KI kann keinen menschlichen Relationsreview erzeugen. Sie darf einen bereits entsprechend freigegebenen und unverändert gebundenen Plan im bestehenden Proposal-Apply-Vertrag ausführen. Planprüfung, gespeicherte Freigabe und Apply verwenden denselben gekoppelten Endstand. Ein Writer, der unvollständige oder zusätzliche Operationen erkennt, weist den Plan zurück statt sie stillschweigend nachzutragen.
+**Autorität, Proposal und Idempotenz:** Nur der menschliche Review-Fachbefehl darf die Spezialoperation `relation_review_record` planen. Deren Payload bindet Reviewer, Entscheidung, Grund, Relation, Kontexthashes und die vollständige Rücknahmemenge. Ein generisches `artifact create` oder ein freier JSON-Patch darf sie nicht ersetzen. Bei der Einzelprüfung wird mit `--as-proposal` nur der vollständige, bereits menschlich begründete Plan vorgeschlagen; keine Ablehnung oder Herabstufung wird vor Apply veröffentlicht. Eine KI kann keinen menschlichen Relationsreview erzeugen. Sie darf einen bereits entsprechend freigegebenen und unverändert gebundenen Plan im bestehenden Proposal-Apply-Vertrag ausführen. Planprüfung, gespeicherte Freigabe und Apply verwenden denselben gekoppelten Endstand. Ein Writer, der unvollständige oder zusätzliche Operationen erkennt, weist den Plan zurück statt sie stillschweigend nachzutragen.
 
 Review, Rücknahmen und Receipt bilden einen geschützten Fachvorgang.
 Ein identischer abgeschlossener Request liefert dasselbe bestätigte Receipt
@@ -6330,6 +6330,76 @@ bleibt das Projekt nach 10.7 gesperrt; Basis oder Ziel werden nicht automatisch
 wiederhergestellt. Promptteilung betrifft ausschließlich die Vorbereitung.
 
 **Normativer CLI-Sollablauf:** Ein Requirement R steht mit gültig bestätigter Pflichtrelation L auf `approved`, Revision 4. `relation review R --relation-id L --decision rejected --reason ...` plant die neue Review-ID und R Revision 5/`proposed`. Nach Commit: Code 0, Review unveränderbar, L=`invalid`, SRV027/error sichtbar; `validate` danach Code 1. Eine spätere aktuelle Bestätigung erzeugt eine andere Review-ID, L=`current`; R bleibt Revision 5/`proposed`. Erst explizites `lifecycle transition R --to in_review` und danach ein erfolgreiches `--to approved` führen zu Revision 6 und 7. Bei Ausgang R=`draft`/Revision 4 speichert dieselbe Ablehnung nur das Review; R bleibt `draft`/Revision 4. Die IDs R/L dienen hier nur als symbolische Bezeichnungen, nicht als gültige Eingabesyntax.
+
+<a id="relation-review-set"></a>
+
+#### 11.13.1 Gemeinsame Relationsprüfung (SR-REQ-0275, SR-REQ-0278, SR-REQ-0281)
+
+**Anzeige.** `relation status --review-set <RELATIONS-ID>` nimmt eine
+oder mehrere ausdrücklich genannte, verschiedene IDs an. Für jede weitere
+ID wird die Option wiederholt. Artefaktfilter und `--explain` mit seinen
+Auswertungseingaben sind in diesem Aufruf ausgeschlossen. Die schreibfreie
+Prüfung nutzt das vollständige native Inventar einschließlich historischer
+Reservierungen und Force-Herkunft. Sie wendet das Statusverfahren nach
+Anhang J und die Diagnosepolitik auf die angezeigten Beziehungen an.
+Ohne diese Option gilt der bisherige Statusvertrag.
+
+Die Ausgabe `acceptance-read-v1` ergänzt `observation.review_set` mit
+`approval_granted=false`, `selection` und dem JCS-SHA-256 über genau dieses
+Objekt als `selection_sha256`. Die Ansicht `relation-review-selection-v1`
+bindet Projekt-ID, Hashes von Modellquellen und Ressourcen, aktive Profile
+mit Kompositionshash, Kontextalgorithmus und Hashausschlüsse, Force-Herkunft
+und die vollständigen Quell- und Zielwerte einmal je ID unter `artifacts`.
+`relations` enthält aufsteigend nach Relations-ID die gespeicherte Aussage
+mit Typ und Begründung, Inhaltshash, beide Endpunkte mit Revision,
+Artefakt- und Kontexthash, Status mit wirksamer Review-ID sowie die
+chronologische Historie der Einzelbelege. Leere, unbekannte, doppelte
+oder uneindeutige IDs und fehlende Endpunkte liefern keine nutzbare Bindung.
+
+**Entscheidung.** Der direkte Fachbefehl `relation review --input <DATEI>`
+akzeptiert alternativ zur Einzelentscheidung ein geschlossenes Objekt
+`format_version=relation-review-set-v1` mit drei weiteren Feldern.
+
+| Feld | Bindung |
+|---|---|
+| `displayed_ids` | Vollständige nichtleere ID-Liste der vorab geprüften Ansicht |
+| `selection_sha256` | Unveränderter Hash der Anzeige einschließlich der nicht gewählten Beziehungen |
+| `confirmations` | Nichtleere Liste aus genau `relation_id`, `decision=confirmed` und nichtleerer `reason` je ausdrücklich ausgewählter ID |
+
+Die IDs beider Listen müssen jeweils eindeutig sein. Jede gewählte ID
+muss in der Anzeige vorkommen. Für beide Listen gilt aufsteigende ID-Folge
+bei der Bindung. Es gibt keine implizite Auswahl. Pflicht sind eine
+Request-ID und ein menschlicher Akteur. Eine wirksame Ablehnung, ein
+unaufgelöster Migrationskontext oder eine ungültige gewählte Beziehung
+sperrt den gesamten Schreibvorgang. Ablehnungen und ihre Auflösung
+bleiben Einzelvorgänge nach 11.13. Einzeloptionen, Force, Proposal-Umleitung
+und fremde Operationen dürfen nicht mit einer Sammelbestätigung kombiniert werden.
+
+**Authentifizierung.** Ein vom Host registrierter `ReviewVerifier` prüft
+die ursprüngliche Anzeige und die vier Eingabefelder ergänzt um
+`reviewer` (vollständiger Akteur) und `request_id`. Er muss unabhängig
+die aktuelle menschliche Bestätigung für genau diesen Inhalt belegen.
+`ReviewVerification` bindet `input_sha256` an die Anzeige und `review_sha256`
+an den JCS-SHA-256 dieser sechs Felder. Beide Wahrheitswerte
+`authenticated_human` und `current` müssen wahr sein. Auch beim Dry-Run
+genügen weder lokale Angaben noch die allgemeine Schreibautorität.
+KI-Beiträge und Laufbelege erteilen keine Zustimmung.
+
+**Veröffentlichung.** Im gesperrten Projekt werden Anzeige, Auswahl und
+Vertrauensentscheidung neu ermittelt und vor der Veröffentlichung erneut
+geprüft. Der reguläre Change Plan enthält in ID-Folge für jede gewählte
+Beziehung genau eine `relation_review_record`-Operation mit Quellhash
+und leerer Rücknahmemenge. Nur die erste trägt zusätzlich `review_set`
+mit Formatkennung, vollständigen Anzeige-IDs, Anzeigehash, Request-ID,
+Entscheidungshash, `verifier_id` und `version` des Prüfers. Der gemeinsame
+Zeitpunkt erfüllt 11.13 für jede dieser Beziehungen. Jede erhält einen
+eigenen unveränderlichen Beleg mit eigener ID. Die vollständige Zielprüfung
+einschließlich bestehender Freigaben und die Schreibautorisierung gelten
+weiter. Keine weitere fachliche Änderung ist Teil des Vorgangs. Weder ein
+veränderter Stand noch eine unzulässige Zeile darf eine Teilfreigabe
+bewirken. Für Unterbrechung und identische Wiederholung mit bestätigtem
+Receipt gelten 10.7 und 11.13. Die unabhängigen Anforderungen an
+Risikobehandlung, Einzelprüfungen und technische Nachweise bleiben bestehen.
 
 ---
 
@@ -7332,10 +7402,10 @@ Relationsgültigkeit und fachliche Bestätigung werden an konkrete Endpunkthashe
 | SR-REQ-0275 | Ein `relation_review`-Artefakt MUSS die geprüfte `relation_id`, den kanonischen Relationsinhaltshash, Quell- und Ziel-ID, deren Revision und vollständigen Artefakthash, deren `relation_context_hash-v1`, Reviewer, Entscheidung, Zeitstempel und optionalen Kommentar enthalten. | SR-NEED-0003, SR-NEED-0009, SR-NEED-0016 | SR-VER-0021 | SR-TC-0275 |
 | SR-REQ-0276 | SpecRoad MUSS für jede gespeicherte Relation den berechneten Reviewstatus `unreviewed`, `current`, `suspect` oder `invalid` aus Relationsinhaltshash und den beiden `relation_context_hash-v1` bestimmen, ohne diesen Status als zweite normative Kopie in der Relation zu speichern. | SR-NEED-0002, SR-NEED-0003, SR-NEED-0016 | SR-VER-0021 | SR-TC-0276 |
 | SR-REQ-0277 | Eine strukturell gültige Relation MUSS ohne jedes frühere Review `unreviewed` und bei früherem, aber nicht mehr passendem Review `suspect` gemäß Anhang J.3 sein. | SR-NEED-0003, SR-NEED-0016 | SR-VER-0021 | SR-TC-0277 |
-| SR-REQ-0278 | `specroad relation review <SOURCE-ID> --relation-id <RELATION-ID> --decision confirmed\|rejected` MUSS den vollständig gebundenen menschlichen Review-Vorgang einschließlich atomarer Freigabefolgen, Diagnosen und Exit-Ergebnis nach Kapitel 11.13 ausführen. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0016 | SR-VER-0021 | SR-TC-0278 |
+| SR-REQ-0278 | `specroad relation review <SOURCE-ID> --relation-id <RELATION-ID> --decision confirmed\|rejected` MUSS den vollständig gebundenen menschlichen Review-Vorgang einschließlich atomarer Freigabefolgen, Diagnosen und Exit-Ergebnis nach Kapitel 11.13 ausführen. Für explizit gewählte Bestätigungen MUSS der gemeinsame Vorgang nach 11.13.1 jede Einzelentscheidung authentifiziert und atomar binden. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0016 | SR-VER-0021 | SR-TC-0278 |
 | SR-REQ-0279 | Eine Änderung am reviewrelevanten Inhalt des Quell- oder Zielartefakts MUSS jedes zuvor `current` Relationsreview auf Basis abweichender `relation_context_hash-v1` als `suspect` erscheinen lassen. | SR-NEED-0003, SR-NEED-0009, SR-NEED-0016 | SR-VER-0021 | SR-TC-0279 |
 | SR-REQ-0280 | Eine Relation MUSS `invalid` sein, wenn ihr Ziel fehlt, ihre Quell-Ziel-Typkombination unzulässig ist, ihre kanonische Speicherung verletzt ist oder das jüngste aktuelle Review die Entscheidung `rejected` trägt. | SR-NEED-0002, SR-NEED-0003, SR-NEED-0016 | SR-VER-0021 | SR-TC-0280 |
-| SR-REQ-0281 | `specroad relation status [<ID>]` MUSS alle Relationsreviewzustände einschließlich auslösender Revisionen, letzter Reviewentscheidung und erforderlicher Reparatur stabil sortiert ausgeben. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0007 | SR-VER-0021 | SR-TC-0281 |
+| SR-REQ-0281 | `specroad relation status [<ID>]` MUSS alle Relationsreviewzustände einschließlich auslösender Revisionen, letzter Reviewentscheidung und erforderlicher Reparatur stabil sortiert ausgeben. Die Alternative `--review-set` MUSS die ausdrücklich genannten Beziehungen nach 11.13.1 anzeigen und binden. | SR-NEED-0001, SR-NEED-0003, SR-NEED-0007 | SR-VER-0021 | SR-TC-0281 |
 | SR-REQ-0282 | Aktive Profile MÜSSEN je Relationstyp und Artefaktreifegrad festlegen können, ob `unreviewed` oder `suspect` als `info`, `warning` oder `error` gilt. | SR-NEED-0002, SR-NEED-0012, SR-NEED-0016 | SR-VER-0021 | SR-TC-0282 |
 | SR-REQ-0283 | Ein Requirement DARF den Reifegrad `approved` nur bei durchgehend `current` bewerteten profilabhängigen Pflichtrelationen behalten; die atomare Rücknahme bei negativem Relationsreview folgt Kapitel 11.13. | SR-NEED-0003, SR-NEED-0006, SR-NEED-0016 | SR-VER-0021 | SR-TC-0283 |
 | SR-REQ-0284 | `impact`, `diff`, `traceability`, `coverage` und `release readiness` MÜSSEN unreviewed, suspect und invalid Relations getrennt ausweisen und deren betroffene Artefakte erklären. | SR-NEED-0003, SR-NEED-0005, SR-NEED-0006 | SR-VER-0021 | SR-TC-0284 |

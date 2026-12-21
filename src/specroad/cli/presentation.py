@@ -24,6 +24,29 @@ def _detail_rows(values, indent=""):
             yield indent, label + ": " + text
 
 
+def _selection_lines(view):
+    selection = view['selection']
+    yield f"Review set  {selection['project_id']}  {' / '.join(selection['rules']['profiles'])}"
+    for row in selection['relations']:
+        edge, status = row['relation'], row['status']
+        yield f"{row['relation_id']}  {edge['type']}  {status['status']}  {status['reason'] or ''}"
+        for side in ('source', 'target'):
+            key = row[side]['artifact_id']
+            artifact = selection['artifacts'][key]
+            yield f"  {side.capitalize()}  {key}  rev {row[side]['revision']}  {artifact.get('title', '')}"
+            for field in ('statement', 'description', 'body', 'text'):
+                if artifact.get(field):
+                    yield f"    {field}  {artifact[field]}"
+        if edge.get('rationale'):
+            yield '  Rationale  ' + edge['rationale']
+        for decision in row['history']:
+            label = 'Selected' if status['selected_review_id'] == decision['id'] else 'Historical'
+            yield (f"  {label}  {decision['id']}  {decision['decision']}  {decision['reviewer']['actor_id']}  "
+                   f"{decision.get('reviewed_at', decision['created_at'])}  {decision.get('reason', '')}")
+    yield 'Selection SHA-256  ' + view['selection_sha256']
+    yield 'Read-only. Inspect full artifact fields, provenance and hashes with --format json.'
+
+
 def _relation_lines(report):
     counts = report['counts']
     yield f"{counts['relations']} relations"
@@ -201,6 +224,10 @@ class PrettyRenderer:
         elif (outcome.command == 'release.readiness' and isinstance(payload, dict)
               and 'explanation' in payload):
             for line in _release_lines(payload):
+                self._line(stream, line)
+        elif (outcome.command == 'relation.status' and isinstance(payload, dict)
+              and 'review_set' in payload.get('observation', {})):
+            for line in _selection_lines(payload['observation']['review_set']):
                 self._line(stream, line)
         elif (outcome.command == 'relation.status' and isinstance(payload, dict)
               and 'explanation' in payload.get('observation', {})):

@@ -107,7 +107,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "e3220b698d873085cd03dbf13dbd11b26197e13fbc2c56848aa4a569d300122c",
+  "specification_sha256": "3ad0a05495f4949b2a9a6717a8ff84e0859214866b4ecd8e08e7422511f3507c",
   "steps": [
     "Execute native transition/retire through complete target validation, real writer lock, live checks, publication and completion.",
     "Compare complete old/new artifacts and their fach projections, exactly one revision, unrelated files/modes, native operation and bound actor/time in the actual transaction receipt.",

@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 5
+bestaetigte_positionen: 6
 geplante_positionen: 9
-naechste_position: SR120-02.C
+naechste_position: SR120-03.W
 ```
 
 ## Reihenfolge
@@ -165,7 +165,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
   [Abnahme von 02.R in Lauf 53](../archive/history/2026-12-21-SR120-02.R.md)
 
-- [ ] **SR120-02.C** · `refactor(verification): isolate run admission from check aggregation`
+- [x] **SR120-02.C** · `refactor(verification): isolate run admission from check aggregation`
 
   Vertrauensprüfung und Zuordnung am Eingang bündeln. Die fachlichen
   Prüfungen für gespeicherte und extern belegte Läufe gemeinsam halten.
@@ -174,9 +174,14 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Im gemischten Fall jeden Kontext für Anforderung, Vertrag und Test
   mit der Einzelprüfung der jeweiligen Originalbytes vergleichen.
 
+  [Abnahme von 02.C in Lauf 54](../archive/history/2026-12-21-SR120-02.C.md)
+
 <a id="sr120-03"></a>
 
 ## 03 · Beziehungen gemeinsam prüfen
+
+[Entscheidung zur Auswahl und Bestätigung](decisions/2026-12-21-SR120-03-review-sets.md)
+nach §11.13.1.
 
 - [ ] **SR120-03.W** · `feat(review): confirm an explicitly inspected set of relations`
 
@@ -190,6 +195,12 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Für jede Beziehung einen eigenen Record mit ID, Entscheidung, Akteur,
   Zeitpunkt und Grund erhalten. Die Einzelprüfung nach §11.13 bleibt
   verfügbar. Eine Gruppe erteilt keine pauschale Zustimmung.
+
+  Die Anzeige aus `relation status --review-set` über CLI, strukturierte
+  Anfrage und API vergleichen. Zwei bestätigte Beziehungen im selben
+  Vorgang bis zu ihren gespeicherten Einzelbelegen und zum Receipt verfolgen.
+  Ohne unabhängige Bestätigung oder mit einem abweichenden Akteur, Beleg
+  oder Request muss die Autorisierung scheitern.
 
 - [ ] **SR120-03.R** · `fix(review): guard selection changes, rejections and atomic retries`
 

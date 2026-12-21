@@ -24,6 +24,28 @@ def _sources(artifacts):
         a['id'].split('-')[0]) for a in artifacts if a['artifact_type'] not in PLAN_TYPES})
 
 
+def _retained_approval_findings(owned, artifacts):
+    sources = _sources(artifacts)
+    statuses = {s.relation_id: s for s in RelationReviewStatuses(sources, force_provenance=owned.force_provenance).statuses}
+    approved = {a['id'] for a in artifacts if a['maturity'] == 'approved'}
+    checks = RelationObligations(sources, profile_rules=owned.profile.minimum_relation_rules()).checks
+    return [{'reason': 'review_retained_approval_invalid', 'severity': 'error',
+             'artifact_id': c.artifact_id}
+            for c in checks if c.artifact_id in approved and c.minimum > 0 and c.severity == 'error'
+            and (not c.satisfied or any(statuses[key].status != 'current' for key in c.relation_ids))]
+
+
+def outcome_findings(owned, artifacts):
+    # These are freshly recomputed status observations, not findings supplied
+    # by another gate. The complete error assessment is retained separately.
+    findings = [dict(value.as_dict(), reason=value.rationale)
+        for value in RelationReviewStatuses(_sources(artifacts), force_provenance=owned.force_provenance).diagnostics
+        if not (value.code == 'SRV027' and value.severity == 'error'
+                and value.category == 'review_outcome' and value.rationale == 'current_review_rejected')]
+    findings.extend(_retained_approval_findings(owned, artifacts))
+    return findings
+
+
 def prepare_review_outcome_gates(model, operation, *, actor, planned_at):
     """Prove an isolated review, unchanged subjects and remaining obligations.
 
@@ -50,16 +72,6 @@ def prepare_review_outcome_gates(model, operation, *, actor, planned_at):
         return prepare_review_candidates(owned.artifacts, [operation.data],
             **metadata, profile=owned.profile, source_files=owned.source_files, **owned.reservations)
 
-    def retained_approval_findings(artifacts):
-        sources = _sources(artifacts)
-        statuses = {s.relation_id: s for s in RelationReviewStatuses(sources, force_provenance=owned.force_provenance).statuses}
-        approved = {a['id'] for a in artifacts if a['maturity'] == 'approved'}
-        checks = RelationObligations(sources, profile_rules=owned.profile.minimum_relation_rules()).checks
-        return [{'reason': 'review_retained_approval_invalid', 'severity': 'error',
-                 'artifact_id': c.artifact_id}
-                for c in checks if c.artifact_id in approved and c.minimum > 0 and c.severity == 'error'
-                and (not c.satisfied or any(statuses[key].status != 'current' for key in c.relation_ids))]
-
     def dependencies(context):
         return context.all_model_dependencies()
 
@@ -79,13 +91,7 @@ def prepare_review_outcome_gates(model, operation, *, actor, planned_at):
         if canonical_json_sha256(expected) != canonical_json_sha256(
                 {key: context.artifact(key) for key in context.all_ids}):
             return context.result([{'reason': 'review_target_mismatch', 'severity': 'error'}])
-        # These are freshly recomputed status observations, not findings supplied
-        # by another gate. The complete error assessment is retained separately.
-        findings = [dict(value.as_dict(), reason=value.rationale)
-            for value in RelationReviewStatuses(_sources(folded.artifacts), force_provenance=owned.force_provenance).diagnostics
-            if not (value.code == 'SRV027' and value.severity == 'error'
-                    and value.category == 'review_outcome' and value.rationale == 'current_review_rejected')]
-        findings.extend(retained_approval_findings(folded.artifacts))
+        findings = outcome_findings(owned, folded.artifacts)
         return context.result(findings)
 
     return (*tuple(ModelGate(name, 'bound-review-outcome-v1', dependencies, check, resources)

@@ -13,7 +13,7 @@ from ..graph.review_status import RelationReviewStatuses
 
 
 def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=False, explain=False,
-                           configuration_id=None, evaluation=None, original_evaluation=None):
+                           configuration_id=None, evaluation=None, original_evaluation=None, review_ids=None):
     """Stable outgoing/incoming observations for an optional existing artifact.
 
     All supplied inputs are validated before filtering. Revision differences
@@ -37,6 +37,12 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
         for source in sources for relation in source.relations}
     selected = [value for value in statuses.statuses
         if artifact_id is None or artifact_id in (value.source_id, value.target_id)]
+    if review_ids is not None:
+        from ..changes._review_selection import selection_view
+        if artifact_id is not None or explain:
+            raise TargetError('review_set_requires_explicit_ids_only')
+        view, contexts = selection_view(owned, review_ids, sources, statuses)
+        selected = [value for value in selected if value.relation_id in contexts]
     rows = project_rows(selected, index, edges, reviews, owned.profile)
     by_relation = {row['relation_id']: row for row in rows}
     findings = []
@@ -53,6 +59,8 @@ def relation_status_report(model, artifact_id=None, *, fail_on='error', strict=F
     result = {**assessment.as_dict(), **({'force_provenance': list(owned.force_provenance)} if owned.force_provenance else {}), 'report_version': 'relation-status-v1',
         'validation_scope': 'supplied_relation_status_policy_only', 'approval_granted': False,
         'artifact_filter': artifact_id, 'profile': owned.profile.binding(), 'relations': rows}
+    if review_ids is not None:
+        result['review_set'] = view
     if explain:
         from ..graph._review_explanation import explain_rows
         result['explanation'] = explain_rows(rows, reviews, owned,

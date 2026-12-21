@@ -981,6 +981,85 @@ Review the actual relation and its bound endpoints. Supply the decision and evid
 specroad relation review --input intent.json --actor-type human --actor-id author --dry-run
 ```
 
+<a id="review-a-set"></a>
+**Confirm several relations in one transaction.** Use this when a human
+can assess related statements together. To reject a relation or resolve an
+existing rejection, use the individual review above with the current source
+revision or SHA-256, relation ID, decision and reason.
+
+1. Copy the actual relation IDs from `specroad relation status --format json`.
+   Inspect the exact set before deciding. The following IDs illustrate
+   two chapters in a document.
+
+```sh
+specroad relation status \
+  --review-set REL-00000000000000000000000001 \
+  --review-set REL-00000000000000000000000002 \
+  --format json > ../inspection.json
+jq '.result.observation.review_set' ../inspection.json
+```
+
+2. Check the command status and diagnostics. Read the stored relations,
+   rationales, selected decisions and history in `selection.relations`.
+   Match each source and target by `artifact_id` in `selection.artifacts`.
+   Check the statements, revisions, content and context hashes and the
+   active rules. Preserve the original inspection. A technical pass or
+   an AI observation cannot supply the human decision.
+3. Save a separate `../review.json`. Copy **every displayed ID** and
+   the actual `selection_sha256` from the inspection. In `confirmations`,
+   list only the IDs the reviewer explicitly accepts. This example leaves
+   the second chapter undecided. To confirm both, add a second object
+   with its own ID, decision and reason.
+
+```json
+{
+  "format_version": "relation-review-set-v1",
+  "displayed_ids": ["REL-00000000000000000000000001", "REL-00000000000000000000000002"],
+  "selection_sha256": "<copy the 64 lowercase hex characters from review_set>",
+  "confirmations": [
+    {
+      "relation_id": "REL-00000000000000000000000001",
+      "decision": "confirmed",
+      "reason": "The opening chapter defines the terms used in this document."
+    }
+  ]
+}
+```
+
+4. Have the host authenticate the human decision for this exact view,
+   selection, reviewer and request ID. Use the same values when submitting.
+   The writer checks the entire view again under the project lock.
+
+```sh
+specroad relation review --input ../review.json --actor-type human \
+  --actor-id reviewer --request-id review-17 --format json
+```
+
+**Host requirement.** A standalone invocation without a trusted reviewer
+can inspect a set but cannot confirm it. A Python host passes
+`QualificationServices(relation_reviewer=ReviewVerifier(id, version, check))`
+as `restore_services` to `InvocationContextBuilder` alongside its normal
+`publication_authority`. The callback `check(selection, claim)` receives
+detached JSON objects. The claim contains the four input fields with both
+lists sorted by relation ID, plus `reviewer` (the actor object) and
+`request_id`. Verify the original human assent independently for the whole
+claim and the displayed project state on every call. Return a
+`ReviewVerification` binding `input_sha256` to the canonical selection and
+`review_sha256` to the canonical claim. Both use JCS and SHA-256. The
+`authenticated_human` and `current` results must both be true. Never grant
+these from a file, an actor label or a digest alone. Even `--dry-run`
+requires this verifier. Force and proposal redirection are unavailable
+for sets.
+
+Read `result.outcome.audit.operations` for the individual review IDs,
+decisions, reviewers, timestamps and reasons. The first operation carries
+the shared `review_set` binding. The whole request commits together.
+After a confirmed write, retry an identical request with its original ID
+to recover the receipt. For an interrupted transaction follow normal
+recovery. If the view changed, inspect again and obtain a fresh decision
+with a new request ID. A relation confirmation leaves artifact approval,
+risk decisions and technical evidence to their respective checks.
+
 | Positional argument | Meaning |
 | --- | --- |
 | `source` (optional) | Identity of the artifact that owns the relation. |
@@ -1012,6 +1091,13 @@ Use this when an edge appears in a trace but its review may have expired. Inspec
 specroad relation status
 specroad relation status "$REQ_ID" --explain
 ```
+
+**Inspect a review set.** Repeat [`--review-set`](#opt-review-set) with one
+explicit relation ID per option. Omit the positional artifact ID and
+`--explain` with its evaluation options. The command reads the full
+project and its historical reservations, then reports on the named edges.
+The JSON field `result.observation.review_set` contains the exact view and
+its digest. Keep it for [individual decisions in one transaction](#review-a-set).
 
 <a id="relation-check-inputs"></a>
 
@@ -1132,7 +1218,7 @@ bindings untouched.
 
 **Options for this command**
 
-- Optional · [`--explain`](#opt-explain), [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--original-evaluation`](#opt-original-evaluation), [`--original-evaluation-inputs`](#opt-original-evaluation-inputs), [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
+- Optional · [`--review-set`](#opt-review-set), [`--explain`](#opt-explain), [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--original-evaluation`](#opt-original-evaluation), [`--original-evaluation-inputs`](#opt-original-evaluation-inputs), [`--fail-on`](#opt-fail-on), [`--strict`](#opt-strict)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--quiet`](#opt-quiet)
 
 **Values in this command** · `--fail-on` (error / warning).
@@ -5087,6 +5173,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-proposal-input" name="opt-proposal-input"></a>`--proposal-input` (value) | Read a JSON file with the proposal fields used when preparing a proposal. Keep that metadata separate from the operation being proposed. |
 | <a id="opt-reason" name="opt-reason"></a>`--reason` (value) | Provide a durable explanation for this transition, removal or cancellation. Say what changed and why the requested action is warranted. |
 | <a id="opt-to" name="opt-to"></a>`--to` (value) | For lifecycle transitions this is the intended target state. For migration it is the target data-format version. Check the permitted transition from the observed source. |
+| <a id="opt-review-set" name="opt-review-set"></a>`--review-set` (repeatable value) | Include this relation ID in the [read-only review set](#review-a-set). Supply each ID once. The digest covers all displayed edges, including any you leave undecided. |
 | <a id="opt-relation-id" name="opt-relation-id"></a>`--relation-id` (value) | Identify the particular edge owned by the source record. This distinguishes multiple edges even when titles or endpoints look similar. |
 | <a id="opt-target" name="opt-target"></a>`--target` (value) | Give the native ID of the relation’s endpoint. The positional argument names the source of the outgoing edge. |
 | <a id="opt-operation" name="opt-operation"></a>`--operation` (value) | Read the native proposal operation from a file. Editing an existing change requires its change ID and current proposal revision in addition to the replacement data. |

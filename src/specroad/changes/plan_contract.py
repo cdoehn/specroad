@@ -98,6 +98,14 @@ def _validate_plan(value, *, hash_present=True):
         _at("/base/scope_descriptor", ScopeDescriptor, value["base"]["scope_descriptor"])
     for index, operation in enumerate(value["operations"]):
         _validate_operation(operation, "/operations/" + str(index))
+    if any('review_set' in op for op in operations):
+        from .reviews import review_mode
+        from ._review_confirmation import from_operations
+        if value['format_version'] != '1.2.0' or not review_mode(operations):
+            raise ChangePlanError('review_set_operations_required')
+        claim = from_operations(operations, value['actor'])
+        if claim['request_id'] != value['request_id']:
+            raise ChangePlanError('review_set_request_mismatch', pointer='/request_id')
     for index, precondition in enumerate(value["preconditions"]):
         at = "/preconditions/" + str(index)
         if precondition["kind"] == "artifact":
