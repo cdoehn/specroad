@@ -98,7 +98,8 @@
     "Reject invalid supplied graphs, stale source guards and incomplete known historical exclusions before lock/allocation; verify saved-plan isolation and exact immutable audit bindings, live endpoint byte conflicts and native interrupted publication evidence.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
     "SR120-03.W Persist each relation identity, both endpoints, context hashes, human decision, time and reason in an immutable record.",
-    "SR120-03.R Persist only named answers with distinct identities. Bind an exact retry to its original request."
+    "SR120-03.R Persist only named answers with distinct identities. Bind an exact retry to its original request.",
+    "SR120-03.C Compare the canonical operation without its group marker and the stored bytes against the individual review at the original endpoints. Reject omission of a previously supplied comment on retry."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0275",

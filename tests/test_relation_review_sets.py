@@ -5,10 +5,12 @@ from specroad.authoring.project_sources import AuthoringSources
 from specroad.authoring.relation_status import relation_status_report
 from specroad.changes import AuthoringError, TargetError
 from specroad.changes._review_confirmation import authenticate, claim_for
+from specroad.changes.reviews import prepare_review_record, review_context
 from specroad.cli.application import execute, execute_request
 from specroad.cli.invocation_context import InvocationContextBuilder
 from specroad.cli.result_schemas import validate_result_document
 from specroad.model.canonical import canonical_json_bytes as jcs, canonical_json_sha256 as digest
+from specroad.model.identity_values import artifact_identity
 from specroad.qualification.services import QualificationServices
 from specroad.validation import ReviewVerification, ReviewVerifier
 from support.model import put
@@ -100,6 +102,19 @@ def test_confirm_two_edges_in_one_transaction_and_recover_original_receipt(tmp_p
     operations = outcome['audit']['operations']
     assert len(operations) == 2 and 'review_set' not in operations[1]
     assert operations[0]['review_set']['review_sha256'] == digest(approved)
+    # Rebuild each decision with the individual API on the original endpoints.
+    # Only the shared marker sits outside the single-operation contract.
+    for op, row, answer in zip(operations, view['selection']['relations'], data['confirmations'], strict=True):
+        source_id = row['source']['artifact_id']
+        context = review_context(model.artifacts, source_id, answer['relation_id'])
+        identity = artifact_identity(op['record'])
+        single = prepare_review_record(context, identity, actor=ACTOR,
+            planned_at=outcome['audit']['planned_at'], decision=answer['decision'], reason=answer['reason'])
+        expected = dict(op='relation_review_record', record=single, approval_withdrawals=[],
+                        source=source_id, target=row['target']['artifact_id'],
+                        expected_sha256=digest(original[source_id]))
+        assert jcs({k: v for k, v in op.items() if k != 'review_set'}) == jcs(expected)
+        assert (tmp_path / identity.path).read_bytes() == jcs(single)
     current = values(tmp_path)
     assert {key: current[key] for key in original} == original
     assert set(current) - set(original) == {op['record']['id'] for op in operations}

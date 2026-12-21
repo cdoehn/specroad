@@ -6,24 +6,24 @@ the new record only; general review-history/approval services remain required
 for other relevant subjects. No CLI, actor authentication or history discovery
 is implied by calling this embedding API.
 """
-from ..changes import (AuthoringError, ChangeOperation, TargetModel, TargetPolicy, PublicationAuthority, prepare_authoring_request, prepare_publication_check, project_lock, read_transaction_completion, resolve_normative_request)
+from ..changes import (AuthoringError, ChangeOperation, TargetModel, TargetPolicy,
+                       PublicationAuthority, prepare_authoring_request,
+                       prepare_publication_check, project_lock)
 from ..changes._common import _text, _reference
 from ..changes._fold_inputs import _inventory, _relation_inventory, _check_expected
 from .plans import prepare_authoring_target as prepare_change_target
 from ..changes._journal_codec import _transaction
-from ..changes._lock_files import LockFiles
 from ..changes._publication_observation import _root
 from ..changes._schema_fields import expected
-from ..changes.receipt_read import _read_confirmed_request, _CompletionProof
-from ..changes.reviews import (review_context, review_time, prepare_review_record,
-                              prepare_review_gates)
+from ..changes.reviews import review_context, review_time, prepare_review_gates
 from ..model._schema import validate_builtin
 from ..model.audit_values import UtcTimestamp
 from ..model.errors import ModelError
 from ..model.identities import IdentityInventory, allocate_artifact_identity
-from ..model.paths import artifact_path
 from ..model.relation_values import RelationIdentity
 from ..storage.project import ProjectSource
+from ._review_operations import confirmed_data
+from ._review_receipts import replay_single, review_result
 
 _UNSPECIFIED = object()
 _POLICY = TargetPolicy('relation.review', '1', ())
@@ -46,30 +46,6 @@ def _intent(source_id, relation_id, decision, reason, comment, guards):
     return value
 
 
-def _operation(intent, record):
-    # On replay, immutable observations and original actor/time come from the
-    # verified committed proof. Only the caller's explicit intent is reapplied.
-    value = {k: v for k, v in record.items() if k != 'comment'}
-    value.update({k: intent[k] for k in ('relation_id', 'decision', 'reason')})
-    if 'comment' in intent:
-        value['comment'] = intent['comment']
-    return ChangeOperation({'op': 'relation_review_record', 'source': intent['source'],
-        'target': record['target_id'], 'record': value, 'approval_withdrawals': [],
-        **{k: intent[k] for k in ('expected_revision', 'expected_sha256') if k in intent}})
-
-
-def _result(operation, completion, *, replayed=False):
-    from ..changes.plan_impact import completion_impacts
-    record = operation.data['record']
-    return {'format_version': '1.0.0', 'command_id': 'relation.review',
-        'review_id': record['id'], 'relation_id': record['relation_id'],
-        'source_id': record['source_id'], 'target_id': record['target_id'],
-        'decision': record['decision'], 'review_state': record['review_state'],
-        'maturity': record['maturity'], 'revision': record['revision'],
-        'path': artifact_path('relation_review', record['id'], record['id'].split('-')[0]),
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion)}
-
-
 def _preflight_context(model, intent):
     """Reject an inconsistent supplied graph/guard before locking or allocation.
 
@@ -83,35 +59,6 @@ def _preflight_context(model, intent):
     context = review_context(list(state.values()), intent['source'], intent['relation_id'])
     _check_expected(state[intent['source']], intent)
     return context
-
-
-def _replay(source, intent, actor, request_id):
-    if request_id is None:
-        return None
-    receipt = _read_confirmed_request(source, request_id)
-    if receipt is None:
-        return None
-    transaction = receipt.data['transaction_id']
-    with LockFiles(source.boundary.root) as files:
-        proof = _CompletionProof(files, source, transaction)
-        value = proof.journal.data
-        if value['receipts']['request'] != {'path': receipt.path, 'sha256': receipt.sha256}:
-            raise AuthoringError('request_receipt_changed', exit_code=6)
-        operations = value['authoring_binding']['operations']
-        if (len(operations) != 1 or operations[0]['op'] != 'relation_review_record'
-                or 'target_id' not in operations[0]['record']):
-            raise AuthoringError('request_operations_conflict', pointer='/request_id', exit_code=6)
-        operation = _operation(intent, operations[0]['record'])
-        request = prepare_authoring_request(command_id='relation review', actor=actor,
-            operations=[operation.data], request_id=request_id)
-        resolution = resolve_normative_request(source, request).data
-        if resolution['action'] != 'replay' or resolution['receipt'] != {
-                'path': receipt.path, 'sha256': receipt.sha256}:
-            raise AuthoringError('request_receipt_changed', exit_code=6)
-        proof.check()
-        completion = read_transaction_completion(source, transaction)
-        proof.check()
-        return _result(operation, completion, replayed=True)
 
 
 def record_relation_review(model, source_id, relation_id, *, decision, reason,
@@ -150,7 +97,7 @@ def record_relation_review(model, source_id, relation_id, *, decision, reason,
     source = ProjectSource(model.binding.source_root, expected_project_id=model.binding.project_id)
     if source.boundary._root_identity != model.binding.root_identity:
         raise AuthoringError('review_project_changed', exit_code=6)
-    replay = _replay(source, intent, actor, request_id)
+    replay = replay_single(source, intent, actor, request_id, coupled=False)
     if replay is not None:
         return replay
     model = model.snapshot()
@@ -165,7 +112,7 @@ def record_relation_review(model, source_id, relation_id, *, decision, reason,
     with project_lock(source.boundary.root, kind='writer', command='change apply',
             project_id=model.configuration.project_id, request_id=request_id,
             transaction_id=transaction_id) as held:
-        replay = _replay(source, intent, actor, request_id)
+        replay = replay_single(source, intent, actor, request_id, coupled=False)
         if replay is not None:
             return replay
         current = _root(model)
@@ -175,9 +122,8 @@ def record_relation_review(model, source_id, relation_id, *, decision, reason,
             identity = allocate_artifact_identity('relation_review', inventory).identity
         except ModelError as error:
             raise AuthoringError(error.reason, pointer=error.pointer, exit_code=5) from error
-        record = prepare_review_record(context, identity, actor=actor, planned_at=planned_at,
-            decision=decision, reason=reason, comment=comment)
-        operation = _operation(intent, record)
+        fields = confirmed_data(intent, context, identity, actor=actor, planned_at=planned_at)
+        operation = ChangeOperation(fields)
         gates += prepare_review_gates(model, operation, actor=actor, planned_at=planned_at)
         checked = prepare_change_target(model, [operation.data], change_plan_id=change_plan_id,
             request_id=request_id, actor=actor, planned_at=planned_at, scope_descriptor=_SCOPE,
@@ -188,4 +134,4 @@ def record_relation_review(model, source_id, relation_id, *, decision, reason,
         from ..changes.guarded_write import publish_guarded_change
         completion = publish_guarded_change(preflight, held_lock=held,
                                             authority=authority, gates=gates)
-        return _result(operation, completion)
+        return review_result(operation.data['record'], completion, replayed=False)

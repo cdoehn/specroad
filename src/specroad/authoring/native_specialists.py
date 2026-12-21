@@ -100,23 +100,27 @@ def _compile(name, data, sources, actor, time, old):
         if release!=data.get('release_id'):raise AuthoringError('request_operations_conflict',exit_code=6)
         return [op]
     if name=='relation.review':
-        from .negative_reviews import _intent, _operation, _preflight_context
-        from ..changes.reviews import prepare_review_record, review_time
+        from .negative_reviews import _intent, _preflight_context
+        from ._review_operations import confirmed_data, operation_data, replay_operation
+        from ..changes.reviews import review_time
         from ..changes.negative_reviews import prepare_negative_review_record, required_review_withdrawals
-        intent=_intent(data['source'],data['relation_id'],data['decision'],data['reason'],data.get('comment'),guards())
+        intent = _intent(data['source'], data['relation_id'], data['decision'], data['reason'],
+                         data.get('comment'), guards())
         if old is not None:
-            return [_operation(intent,old[0]['record'],old[0]['approval_withdrawals']).data]
-        context=_preflight_context(sources.model,intent)
-        identity=allocate('relation_review')
-        if review_time(sources.model.artifacts,context,time)!=time:
-            raise AuthoringError('review_timestamp_not_newest',exit_code=6)
-        options=dict(actor=actor,planned_at=time,reason=data['reason'],comment=data.get('comment'))
-        negative=data['decision']=='rejected'
-        record=(prepare_negative_review_record(context,identity,**options) if negative else
-            prepare_review_record(context,identity,decision='confirmed',**options))
-        withdrawals=required_review_withdrawals(sources.model.artifacts,data['source'],data['relation_id'],
-            profile=sources.model.profile) if negative else []
-        return [_operation(intent,record,withdrawals).data]
+            return [replay_operation(intent, old[0]['record'], old[0]['approval_withdrawals']).data]
+        context = _preflight_context(sources.model, intent)
+        identity = allocate('relation_review')
+        if review_time(sources.model.artifacts, context, time) != time:
+            raise AuthoringError('review_timestamp_not_newest', exit_code=6)
+        if intent['decision'] == 'confirmed':
+            fields = confirmed_data(intent, context, identity, actor=actor, planned_at=time)
+        else:
+            record = prepare_negative_review_record(context, identity, actor=actor, planned_at=time,
+                reason=intent['reason'], comment=intent.get('comment'))
+            withdrawals = required_review_withdrawals(sources.model.artifacts, intent['source'],
+                intent['relation_id'], profile=sources.model.profile)
+            fields = operation_data(intent, record, withdrawals)
+        return [ChangeOperation(fields).data]
     if name=='evidence.record':
         from .evidence import prepare_evidence_operation
         from ..storage.record_artifact import RecordArtifact

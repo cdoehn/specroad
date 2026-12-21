@@ -129,6 +129,10 @@ def test_confirmed_retry_reuses_proof_before_lock_allocation_or_context_replanni
     assert replay['completion']['transaction_id'] == 'txn-review'
     assert not replay['completion']['current_target_verified']
     assert receipt(root, replay)['write']['actor'] == ACTOR
+    # Omitting the original comment changes the request even if every other field matches.
+    with no_write_attempts(), pytest.raises(RequestIdConflict) as error:
+        call(model, source, options(model))
+    assert error.value.exit_code == 6
     assert file_inventory(root) == before
 
 

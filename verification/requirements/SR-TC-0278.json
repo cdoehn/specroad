@@ -101,7 +101,8 @@
     "Stop an actual child writer after the first or last coupled target replacement or after receipt commit; recover the exact full basis or target and replay the same native receipt without additional writes.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes.",
     "SR120-03.W Bind human confirmation to the full display, exact selection, authenticated actor and request. Publish or replay all chosen records together.",
-    "SR120-03.R Reject changed displays, revoked authority or invalid answers as a group. Block partial publication after interruption."
+    "SR120-03.R Reject changed displays, revoked authority or invalid answers as a group. Block partial publication after interruption.",
+    "SR120-03.C Replay the original rejection with the same review, approval withdrawals, failed assessment, diagnostics, plan hash and target root. Confirm each group operation carries only its selected decision."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0278",

@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 7
+bestaetigte_positionen: 8
 geplante_positionen: 9
-naechste_position: SR120-03.R
+naechste_position: SR120-03.C
 ```
 
 ## Reihenfolge
@@ -204,7 +204,7 @@ nach §11.13.1.
 
   [Abnahme von 03.W in Lauf 55](../archive/history/2026-12-21-SR120-03.W.md)
 
-- [ ] **SR120-03.R** · `fix(review): guard selection changes, rejections and atomic retries`
+- [x] **SR120-03.R** · `fix(review): guard selection changes, rejections and atomic retries`
 
   Teilmengen und mehrere Beziehungen derselben Quelle prüfen. Leere,
   doppelte, unbekannte, nicht angezeigte und inzwischen veränderte
@@ -227,12 +227,22 @@ nach §11.13.1.
   unabhängigen Beziehung erhalten. Im kleinen Referenzfall beide Läufe
   getrennt prüfen und einen ausgelassenen Nachweis sichtbar machen.
 
+  [Abnahme von 03.R in Lauf 56](../archive/history/2026-12-21-SR120-03.R.md)
+
 - [ ] **SR120-03.C** · `refactor(review): reuse individual decision and receipt handling`
 
   Einzelne und gemeinsam vorbereitete Reviews teilen die Aufbereitung
   der Einzelbelege. Umfangsbindung und transaktionale Veröffentlichung
   bleiben getrennt. Bestehende Regeln für Ablehnung und Historie, IDs,
   Receipts, Wiederanlauf und Fehlerausgabe unverändert prüfen.
+
+  Jeden Einzelbeleg der Gruppe mit der Einzelprüfung am ursprünglichen
+  Modell bei gleicher ID, gleichem Akteur und Zeitpunkt vergleichen.
+  Die kanonischen Bytes der Operation ohne Gruppenkennzeichen müssen
+  denen der Einzeloperation entsprechen. Die gespeicherte Datei muss
+  den Einzelbeleg bytegenau enthalten. Bei Wiederholung auch die
+  Rücknahmen, Diagnosen und den Zielhash einer Ablehnung erhalten. Ein
+  ausgelassener Kommentar zum selben Request muss einen Konflikt auslösen.
 
 <a id="abnahme"></a>
 

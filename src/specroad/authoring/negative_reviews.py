@@ -4,26 +4,26 @@ The host supplies complete project inputs, authentic history and authority.
 Computed Requirement withdrawals and subsequent confirmations preserve all
 unrelated write gates. The first-confirmation API retains its earlier scope.
 """
-from ..changes import (AuthoringError, ChangeOperation, TargetModel, TargetPolicy, PublicationAuthority, prepare_authoring_request, prepare_publication_check, project_lock, read_transaction_completion, resolve_normative_request)
+from ..changes import (AuthoringError, ChangeOperation, TargetModel, TargetPolicy,
+                       PublicationAuthority, prepare_authoring_request,
+                       prepare_publication_check, project_lock)
 from ..changes._common import _text, _reference
 from ..changes._fold_inputs import _inventory, _relation_inventory, _check_expected
 from .plans import prepare_authoring_target as prepare_change_target
 from ..changes._journal_codec import _transaction
-from ..changes._lock_files import LockFiles
 from ..changes._publication_observation import _root
 from ..changes._schema_fields import expected
-from ..changes.receipt_read import _read_confirmed_request, _CompletionProof
-from ..changes.reviews import review_context, review_time, prepare_review_record
+from ..changes.reviews import review_context, review_time
 from ..changes.negative_reviews import (prepare_negative_review_record,
     required_review_withdrawals, prepare_review_outcome_gates)
-from ..diagnostics import Diagnostic, code_metadata
 from ..model._schema import validate_builtin
 from ..model.audit_values import UtcTimestamp
 from ..model.errors import ModelError
 from ..model.identities import IdentityInventory, allocate_artifact_identity
-from ..model.paths import artifact_path
 from ..model.relation_values import RelationIdentity
 from ..storage.project import ProjectSource
+from ._review_operations import confirmed_data, operation_data
+from ._review_receipts import coupled_result, replay_single
 
 _UNSPECIFIED = object()
 _POLICY = TargetPolicy('relation.review', 'review-outcome-v1', ('extension:review-withdrawal',))
@@ -46,44 +46,6 @@ def _intent(source_id, relation_id, decision, reason, comment, guards):
     return value
 
 
-def _operation(intent, record, withdrawals):
-    # On replay, immutable observations and original actor/time come from the
-    # verified committed proof. Only the caller's explicit intent is reapplied.
-    value = {k: v for k, v in record.items() if k != 'comment'}
-    value.update({k: intent[k] for k in ('relation_id', 'decision', 'reason')})
-    if 'comment' in intent:
-        value['comment'] = intent['comment']
-    return ChangeOperation({'op': 'relation_review_record', 'source': intent['source'],
-        'target': record['target_id'], 'record': value, 'approval_withdrawals': withdrawals,
-        **{k: intent[k] for k in ('expected_revision', 'expected_sha256') if k in intent}})
-
-
-def _result(operation, completion, *, plan_sha256, target_root, replayed=False):
-    from ..changes.plan_impact import completion_impacts
-    record = operation.data['record']
-    negative = record['decision'] == 'rejected'
-    diagnostic = Diagnostic('SRV027', 'error', 'review_outcome', code_metadata('SRV027')['meaning'],
-        rule_id='core:relation-review-status', artifact_id=record['source_id'],
-        rationale='current_review_rejected',
-        related_ids=(record['relation_id'], record['target_id'], record['id']))
-    withdrawals = [{'artifact_id': item['target'], 'base_revision': item['expected_revision'],
-        'target_revision': item['expected_revision'] + 1, 'from': 'approved', 'to': 'proposed',
-        'relation_id': record['relation_id'], 'review_id': record['id'], 'reason': item['reason']}
-        for item in operation.data['approval_withdrawals']]
-    return {'format_version': '1.0.0', 'command_id': 'relation.review',
-        'review_id': record['id'], 'relation_id': record['relation_id'],
-        'source_id': record['source_id'], 'target_id': record['target_id'],
-        'decision': record['decision'], 'review_state': record['review_state'],
-        'maturity': record['maturity'], 'revision': record['revision'],
-        'path': artifact_path('relation_review', record['id'], record['id'].split('-')[0]),
-        'write_state': 'committed', 'replayed': replayed, 'completion': completion.data, **completion_impacts(completion),
-        'plan_sha256': plan_sha256, 'target_model_root_sha256': target_root,
-        'approval_withdrawals': withdrawals, 'relation_status': 'invalid' if negative else 'current',
-        'assessment_status': 'failed' if negative else 'passed',
-        'assessment_scope': 'recorded_review_outcome_only',
-        'diagnostics': [diagnostic.as_dict()] if negative else [], 'approval_granted': False}
-
-
 def _preflight_context(model, intent):
     """Reject an inconsistent supplied graph/guard before locking or allocation.
 
@@ -97,37 +59,6 @@ def _preflight_context(model, intent):
     context = review_context(list(state.values()), intent['source'], intent['relation_id'])
     _check_expected(state[intent['source']], intent)
     return context
-
-
-def _replay(source, intent, actor, request_id):
-    if request_id is None:
-        return None
-    receipt = _read_confirmed_request(source, request_id)
-    if receipt is None:
-        return None
-    transaction = receipt.data['transaction_id']
-    with LockFiles(source.boundary.root) as files:
-        proof = _CompletionProof(files, source, transaction)
-        value = proof.journal.data
-        if value['receipts']['request'] != {'path': receipt.path, 'sha256': receipt.sha256}:
-            raise AuthoringError('request_receipt_changed', exit_code=6)
-        operations = value['authoring_binding']['operations']
-        if (len(operations) != 1 or operations[0]['op'] != 'relation_review_record'
-                or 'target_id' not in operations[0]['record']
-                or operations[0]['record']['decision'] not in ('confirmed', 'rejected')):
-            raise AuthoringError('request_operations_conflict', pointer='/request_id', exit_code=6)
-        operation = _operation(intent, operations[0]['record'], operations[0]['approval_withdrawals'])
-        request = prepare_authoring_request(command_id='relation review', actor=actor,
-            operations=[operation.data], request_id=request_id)
-        resolution = resolve_normative_request(source, request).data
-        if resolution['action'] != 'replay' or resolution['receipt'] != {
-                'path': receipt.path, 'sha256': receipt.sha256}:
-            raise AuthoringError('request_receipt_changed', exit_code=6)
-        proof.check()
-        completion = read_transaction_completion(source, transaction)
-        proof.check()
-        return _result(operation, completion, replayed=True, plan_sha256=value['plan_sha256'],
-            target_root=value['target_model_root_sha256'])
 
 
 def record_coupled_relation_review(model, source_id, relation_id, *, reason, decision,
@@ -166,7 +97,7 @@ def record_coupled_relation_review(model, source_id, relation_id, *, reason, dec
     source = ProjectSource(model.binding.source_root, expected_project_id=model.binding.project_id)
     if source.boundary._root_identity != model.binding.root_identity:
         raise AuthoringError('review_project_changed', exit_code=6)
-    replay = _replay(source, intent, actor, request_id)
+    replay = replay_single(source, intent, actor, request_id, coupled=True)
     if replay is not None:
         return replay
     model = model.snapshot()
@@ -183,7 +114,7 @@ def record_coupled_relation_review(model, source_id, relation_id, *, reason, dec
     with project_lock(source.boundary.root, kind='writer', command='change apply',
             project_id=model.configuration.project_id, request_id=request_id,
             transaction_id=transaction_id) as held:
-        replay = _replay(source, intent, actor, request_id)
+        replay = replay_single(source, intent, actor, request_id, coupled=True)
         if replay is not None:
             return replay
         current = _root(model)
@@ -193,10 +124,13 @@ def record_coupled_relation_review(model, source_id, relation_id, *, reason, dec
             identity = allocate_artifact_identity('relation_review', inventory).identity
         except ModelError as error:
             raise AuthoringError(error.reason, pointer=error.pointer, exit_code=5) from error
-        prepare = prepare_negative_review_record if decision == 'rejected' else prepare_review_record
-        record = prepare(context, identity, actor=actor, planned_at=planned_at,
-            reason=reason, comment=comment, **({'decision': decision} if decision == 'confirmed' else {}))
-        operation = _operation(intent, record, withdrawals)
+        if decision == 'rejected':
+            record = prepare_negative_review_record(context, identity, actor=actor,
+                planned_at=planned_at, reason=reason, comment=comment)
+            fields = operation_data(intent, record, withdrawals)
+        else:
+            fields = confirmed_data(intent, context, identity, actor=actor, planned_at=planned_at)
+        operation = ChangeOperation(fields)
         gates += prepare_review_outcome_gates(model, operation, actor=actor, planned_at=planned_at)
         checked = prepare_change_target(model, [operation.data], change_plan_id=change_plan_id,
             request_id=request_id, actor=actor, planned_at=planned_at, scope_descriptor=_SCOPE,
@@ -207,8 +141,8 @@ def record_coupled_relation_review(model, source_id, relation_id, *, reason, dec
         from ..changes.guarded_write import publish_guarded_change
         completion = publish_guarded_change(preflight, held_lock=held,
                                             authority=authority, gates=gates)
-        return _result(operation, completion, plan_sha256=checked.plan.sha256,
-            target_root=checked.data['binding']['target_model_root'])
+        return coupled_result(operation, completion, plan_sha256=checked.plan.sha256,
+                              target_root=checked.data['binding']['target_model_root'])
 
 
 def record_negative_relation_review(model, source_id, relation_id, *, decision='rejected', **options):

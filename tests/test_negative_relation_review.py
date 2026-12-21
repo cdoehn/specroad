@@ -244,6 +244,9 @@ def test_negative_retry_returns_same_receipt_without_second_review_or_revision(t
     assert again['replayed'] and again['review_id'] == first['review_id']
     assert again['completion']['receipts'] == first['completion']['receipts']
     assert again['approval_withdrawals'] == first['approval_withdrawals']
+    assert again['target_model_root_sha256'] == first['target_model_root_sha256']
+    assert again['diagnostics'] == first['diagnostics']
+    assert again['relation_status'] == 'invalid' and again['assessment_status'] == 'failed'
     assert again['plan_sha256'] == first['plan_sha256'] and file_inventory(root) == before
 
 

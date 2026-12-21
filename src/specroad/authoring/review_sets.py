@@ -1,9 +1,10 @@
 """Compile one explicit review set under the native writer and replay its receipt."""
 from ..changes._review_confirmation import authenticate, claim_for, from_operations, inspect_claim
 from ..changes.request_ids import AuthoringError
-from ..changes.review_record import prepare_review_record, review_time
+from ..changes.review_record import review_time
 from ..model.identities import allocate_artifact_identity
 from ..qualification.services import native_services
+from ._review_operations import confirmed_data
 
 
 def is_set(intent):
@@ -33,10 +34,8 @@ def compile_set(intent, sources, actor, request_id, time, services):
         _, context = selected[answer['relation_id']]
         allocated = allocate_artifact_identity('relation_review', inventory)
         inventory = allocated.inventory
-        record = prepare_review_record(context, allocated.identity, actor=actor, planned_at=time,
-                                       decision=answer['decision'], reason=answer['reason'])
-        ops.append(dict(op='relation_review_record', record=record, approval_withdrawals=[],
-                        source=context.source.artifact_id, target=context.target.artifact_id,
-                        expected_sha256=context.source.artifact_sha256))
+        single = dict(answer, source=context.source.artifact_id,
+                      expected_sha256=context.source.artifact_sha256)
+        ops.append(confirmed_data(single, context, allocated.identity, actor=actor, planned_at=time))
     ops[0]['review_set'] = marker
     return ops, time, verifier
