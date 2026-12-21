@@ -87,7 +87,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
+  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
   "steps": [
     "Acquire three complete sources, compare exact bytes and native scope/model-root bindings, check immutable detached output and original source provenance, and verify no writes or Git checkout occur.",
     "Reject partial markers/bundles and retained proof removal, foreign identities, old/new unsupported schemas, selected Baselines, unsafe or missing dependencies and late input changes; retain historic profiles and registered original bytes without changing them.",

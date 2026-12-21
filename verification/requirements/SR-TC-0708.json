@@ -98,7 +98,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
+  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
   "steps": [
     "Preserve complete independent original strings, declared tags and hashes; use ASCII edge stripping only to count codepoints.",
     "Check minimum bounds and insufficient_text before optional loading, plus complete real-backend rankings on all five supported runtimes.",

@@ -3758,6 +3758,37 @@ Release und Meilenstein sind von ausgehenden Beziehungen zu unterscheiden.
 Die Kette zum Quellartefakt und die betrachtete Beziehung ergeben zusammen
 den Pfad. Eine wiederholte Kante durchläuft weiter alle Zulassungsprüfungen.
 
+Bei fehlgeschlagener Auflösung bleibt `scope_paths` leer und `scope_error`
+übernimmt Grund und Diagnose aus dem Umfangsgate. Bei erfolgreicher
+Auflösung ist `scope_error` null. Offene Anwendbarkeit bleibt dann als
+Befund am betroffenen Artefakt sichtbar. Das Erreichen eines anderen
+Releases startet keine neue Auswahl seiner eingehenden Zuordnungen.
+Bei aufgelöstem Umfang gibt `external_dependency` für `depends_on` an,
+ob das Ziel außerhalb der Startmenge liegt. Sonst ist der Wert null.
+`review_in_scope` bezeichnet die Mitgliedschaft des angezeigten
+Reviewbelegs im aufgelösten Umfang. Ohne Beleg oder aufgelösten Umfang
+ist der Wert null. Ein aktueller, aber außerhalb liegender Pflichtbeleg
+bleibt als offen erkennbar. Eine historische Ablehnung zählt nur zur
+Historie. Eine ausgewählte aktuelle Ablehnung ergibt `rejected`.
+
+`finding_indices` verweist auf alle zugehörigen Positionen ab null im
+endgültigen Array `findings` des jeweiligen Gates. Für `approvals` gilt
+`approval`, für `relations` und `risks` der gleichnamige Schlüssel, für
+`other` die angegebene `gate_id`. Gleiche Gründe dürfen in `reasons`
+zusammenfallen. Verschiedene Befunde bleiben einzeln erreichbar. Bei
+`checks` stehen die Gründe zum Beleg in `runs[].evidence[].reasons`.
+Die Gatebefunde zur Verifikation und Abdeckung bleiben nach Gegenstand
+in `other` verknüpft.
+
+Bei offenen Profilpflichten verweist `profile_reviews` über Review-ID,
+Art und Zustand auf die Beobachtungen in `profile_decision.reviews` zu
+Aktivierung, geforderter Rolle und Ausnahme des aktiven Profils. Ein
+abgelaufener Ausnahmebeleg erfüllt keine Pflicht. Die Profilvorschau
+erzeugt keine zusätzlichen Pflichten. Fehlende Originaldaten oder Rollen
+erscheinen in den vorläufigen Gründen der Auswertung. Ein Konflikt mit
+der gespeicherten Prüfauswahl bricht weiterhin mit Exitcode 6 vor der
+Berichtserstellung ab.
+
 ### 10.6 Schreibzustände und Abbruchsperre
 
 Die folgende Zustandsmaschine beschreibt den Normalmodus. X.12 erlaubt ausdrücklich neue erzwungene Operationen gegen die beobachtete Sperre, ohne Abschluss/Recovery der alten Operation oder einen falschen clean-Nachweis. Alte Unterbrechungsbelege bleiben erhalten.

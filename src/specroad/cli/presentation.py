@@ -63,6 +63,13 @@ def _release_lines(report):
     yield f"{report['release_id']}  {report['status']}"
     if view['provisional']:
         yield "Provisional work list  " + ", ".join(view["provisional_reasons"])
+    if view['scope_error'] is not None:
+        error = view['scope_error']
+        yield 'No scope path available  ' + error['reason']
+        diagnostic = error['diagnostic']
+        for field in ('source_id', 'relation_id', 'target_id', 'configuration_id', 'pointer'):
+            if diagnostic.get(field):
+                yield f"  {field}  {diagnostic[field]}"
     paths = {(row['kind'], row['id']): row for row in view['scope_paths']}
 
     def path(subject):
@@ -94,6 +101,10 @@ def _release_lines(report):
             yield f"  {row['id']}  {row['status']}"
             if name == 'relations':
                 yield f"    {subject}  {row['relation_type']}  {row['target_id']}"
+                if row['external_dependency']:
+                    yield '    Dependency outside release seeds'
+                if row['review_in_scope'] is False:
+                    yield '    Review outside release scope'
             elif name == 'risks':
                 impact = row['impact'] if row['impact'] is not None else 'unspecified'
                 yield f"    Impact {impact}  Mitigations {len(row['mitigation_ids'])}  Checks {len(row['check_ids'])}"
@@ -103,11 +114,22 @@ def _release_lines(report):
                 yield f"    {key['contract_id']}  {key['check_id']}  Test {key['test_id'] or 'none'}"
             elif name == 'other':
                 yield "    Gate  " + row['gate_id']
+                shown_reviews = 0
+                for review in row['profile_reviews']:
+                    if review['status'] == 'confirmed':
+                        continue
+                    if shown_reviews == 3:
+                        yield '    See JSON for further reviews'
+                        break
+                    yield f"    {review['kind']}  {review['review_id']}  {review['status']}"
+                    shown_reviews += 1
             proof = row.get('review')
             if proof:
                 actor = proof['reviewer'] or {}
                 label = 'History' if proof.get('selected') is False else 'Recorded'
                 yield f"    {label}  {proof['decision']}  {actor.get('actor_id', 'unknown')}"
+                if proof.get('reason'):
+                    yield '    ' + proof['reason']
             if subject:
                 yield "    Scope  " + path(subject)
             yield "    " + ", ".join(row['reasons'])

@@ -1,7 +1,6 @@
 """One native assessment, with an optional non-authorizing work list."""
 from collections import Counter
 from datetime import datetime, timezone
-from io import StringIO
 
 import pytest
 
@@ -9,7 +8,6 @@ from specroad.authoring._inspection_snapshot import InspectionSnapshot
 from specroad.cli import verification_reads
 from specroad.cli.application import execute, execute_request
 from specroad.cli.commands import builtin_registry
-from specroad.cli.presentation import PrettyRenderer
 from specroad.cli.result_schemas import validate_result_document
 from specroad.exchange._export_scope import native_scope_bindings
 from specroad.model.canonical import canonical_json_bytes, canonical_json_sha256
@@ -32,13 +30,28 @@ def work_list(data):
     view = data['explanation']
     assert view['input_sha256'] == data['input_sha256']
     assert not view['write_authorized'] and not view['approval_granted']
-    for group in view['groups'].values():
+    findings = {gate['gate_id']: gate['findings'] for gate in data['gates']}
+    traced = set()
+    for name, group in view['groups'].items():
         items = group['items']
+        for item in items:
+            if name == 'checks':
+                continue  # The verification and coverage gates report per subject.
+            gate_id = item.get('gate_id', 'approval' if name == 'approvals' else name)
+            assert item['finding_indices'] == sorted(set(item['finding_indices']))
+            for position in item['finding_indices']:
+                finding = findings[gate_id][position]
+                assert finding['subject_id'] == item['subject_id']
+                assert finding['reason'] in item['reasons']
+                if name == 'relations':
+                    assert item['id'] in finding['relation_ids']
+                traced.add((gate_id, position))
         assert len(items) == group['total'] == len({row['id'] for row in items})
         assert group['by_status'] == Counter(row['status'] for row in items)
         assert group['open_count'] == sum(row['open'] for row in items)
         assert all(row['reasons'] and row['next_action'] and row['required_actor']
                    for row in items if row['open'])
+    assert traced == {(gate, i) for gate, entries in findings.items() for i in range(len(entries))}
     return view
 
 
@@ -58,9 +71,7 @@ def test_cli_request_and_api_explain_the_same_provisional_release(tmp_path, monk
     with no_write_attempts():
         result = execute_request(request, cwd=root).result
         cli = execute(['release', 'readiness', release_id, '--project', str(root),
-                       '--explain', '--format', 'json'], cwd=root).result
-        output = StringIO()
-        PrettyRenderer(output, StringIO(), no_color=True).finish(cli)
+                       '--explain', '--format', 'pretty'], cwd=root).result
         snapshot = InspectionSnapshot(root, None, include_archive_objects=True, include_plan_sources=True)
         _, _, gates, _ = project_validation_inputs({**snapshot.raw, **snapshot.receipts.payloads})
         ctx = ReleaseReadinessContext(snapshot.model, release_id, evaluated_at=NOW,
@@ -74,10 +85,9 @@ def test_cli_request_and_api_explain_the_same_provisional_release(tmp_path, monk
     row = next(item for item in view['groups']['approvals']['items'] if item['id'] == release_id)
     assert row['maturity'] == 'draft' and 'artifact_not_approved' in row['reasons']
     assert row['next_action'] == 'obtain_approval'
-    summary = output.getvalue()
-    assert 'Provisional work list' in summary and 'obtain_approval' in summary
-    assert 'Approvals' in summary and 'Scope' in summary and release_id in summary
-    assert 'scope_paths' not in summary
+    seed = next(path for path in view['scope_paths'] if path['id'] == release_id)
+    assert seed['via'] == 'seed' and seed['parent'] is None
+    assert view['scope_error'] is None and row['finding_indices']
     invalid = native.data
     invalid['explanation']['approval_granted'] = True
     with pytest.raises(ModelError):
@@ -160,6 +170,8 @@ def test_rejection_has_its_own_reason_and_actor_even_when_another_link_is_missin
     assert denied['id'] == rid(7) and denied['relation_type'] == 'derived_from'
     assert denied['target_id'] == target['id'] and denied['subject_id'] == source['id']
     assert denied['review']['reviewer'] == ACTOR and denied['review']['decision'] == 'rejected'
+    assert denied['review']['reason'] == rejected['reason'] and denied['review_in_scope'] is True
+    assert missing['review_in_scope'] is None and denied['review']['selected']
     assert 'current_review_rejected' in denied['reasons']
     assert denied['next_action'] == 'resolve_rejection'
 

@@ -147,7 +147,9 @@ def _release_explanation(sha, text, count):
     proof = _object({'id': text, 'selected': flag, 'reviewer': _nullable(obj),
         'decision': text, 'created_at': text, 'reviewed_at': optional, 'reason': optional})
     review = _object({'review_id': text, 'decision': text, 'reviewer': obj, 'reviewed_at': text})
-    evidence = _object({'id': text, 'producer': _nullable(obj), 'result': text, 'freshness': text})
+    evidence = _object({'id': text, 'producer': _nullable(obj), 'result': text, 'freshness': text,
+                        'reasons': _array(text)})
+    profile_review = _object({'review_id': text, 'kind': text, 'status': text})
     run = _object({'id': text, 'result': text, 'reason': text, 'evidence': _array(evidence)})
     key = _object({'subject_artifact_id': text, 'contract_id': text, 'test_id': optional,
                    'check_id': text})
@@ -160,18 +162,22 @@ def _release_explanation(sha, text, count):
                         'items': _array(item)})
 
     groups = _object({
-        'approvals': group({'artifact_type': text, 'maturity': text}),
+        'approvals': group({'artifact_type': text, 'maturity': text, 'finding_indices': _array(count)}),
         'relations': group({'relation_type': text, 'target_id': text, 'review': _nullable(proof),
+            'finding_indices': _array(count), 'review_in_scope': _nullable(flag),
+            'external_dependency': _nullable(flag),
             'status': {'enum': ['current', 'missing', 'stale', 'invalid', 'rejected']}}),
         'risks': group({'risk_status': text, 'impact': _nullable({'anyOf': [text, {'type': 'number'}]}),
             'mitigation_ids': _array(text), 'check_ids': _array(sha), 'acceptance_rationale': optional,
             'decision': optional, 'decision_reason': optional, 'review_verified': flag,
-            'review': _nullable(review)}),
+            'review': _nullable(review), 'finding_indices': _array(count)}),
         'checks': group({'key': key, 'runs': _array(run)}, sha),
-        'other': group({'gate_id': text}, sha),
+        'other': group({'gate_id': text, 'finding_indices': _array(count),
+                        'profile_reviews': _array(profile_review)}, sha),
     })
     return _object({'format_version': {'const': 'release-obligations-v1'}, 'input_sha256': sha,
         'provisional': flag, 'provisional_reasons': _array(text), 'scope_paths': _array(path),
+        'scope_error': _nullable(_object({'reason': text, 'diagnostic': obj})),
         'groups': groups, 'approval_granted': {'const': False}, 'write_authorized': {'const': False}})
 
 

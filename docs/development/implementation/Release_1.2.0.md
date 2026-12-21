@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 0
+bestaetigte_positionen: 1
 geplante_positionen: 9
-naechste_position: SR120-01.W
+naechste_position: SR120-01.R
 ```
 
 ## Reihenfolge
@@ -56,7 +56,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
 [Entscheidung zur Freigabeansicht](decisions/2026-12-21-SR120-01-obligations.md) nach §10.5.6.2.
 
-- [ ] **SR120-01.W** · `feat(readiness): explain release obligations and scope paths`
+- [x] **SR120-01.W** · `feat(readiness): explain release obligations and scope paths`
 
   Eine ausdrücklich angeforderte Leseansicht von `release readiness`
   liefert eine Kurzfassung und dieselben fachlichen Daten als JSON und API.
@@ -76,6 +76,8 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Arbeitsliste. Sie erteilt keine Freigabe. Ohne neue Option bleiben
   Bericht, Diagnosen, Exitcode und Nebeneffekte unverändert.
 
+  [Abnahme von 01.W in Lauf 49](../archive/history/2026-12-21-SR120-01.W.md)
+
 - [ ] **SR120-01.R** · `fix(readiness): trace indirect blockers and distinguish review outcomes`
 
   Mehrfachzugehörigkeit, schwache Kanten zu älteren Releases, Zyklen,
@@ -87,6 +89,11 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   unterscheiden. Ein Review außerhalb des Umfangs bleibt erkennbar.
   Fehlende Eingaben, Konflikt, Profilvorschau und abgelaufene Belege
   gegen die aktive Entscheidung und deren Rückgabecode prüfen.
+  Aus den Befundpositionen alle ursprünglichen Gatebefunde wiederfinden,
+  auch bei zwei Belegen mit demselben Grund. Beim Scheitern der
+  Umfangsauflösung die Diagnose ohne Teilpfad ausgeben. Bei identischer
+  Eingabe den kanonischen Bericht nach Entfernen von `explanation`
+  bytegleich mit der gewöhnlichen Auswertung vergleichen.
 
 - [ ] **SR120-01.C** · `refactor(readiness): share obligation indexing across report views`
 

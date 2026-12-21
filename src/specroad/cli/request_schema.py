@@ -39,6 +39,7 @@ def request_schema(command):
     if command.command_id == 'release.readiness' and '--explain' in options['properties']:
         options['properties']['--explain']['description'] = (
             'Add a read-only release-obligations-v1 work list for the active gates. '
+            'Trace findings, review membership and external dependencies. '
             'Missing scope or product inputs make the work list provisional.')
     if '--preview-profile' in options['properties']:
         options['properties']['--preview-profile']['description'] = (

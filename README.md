@@ -2822,6 +2822,31 @@ row until the parent is null. Reverse the sequence to read from the seed.
 An `incoming_seed` step follows a membership link towards its source.
 For a relation, finish with the reported source, type and target.
 
+If a path reaches an earlier release, its own incoming assignments do
+not automatically join the current scope. An `external_dependency` of
+`true` means a `depends_on` target lies outside the release seeds. That
+target can still be required. When scope resolution fails, inspect
+`scope_error.reason` and `scope_error.diagnostic` for the failing link,
+configuration or input. There is no partial path to follow. If paths
+exist but applicability is unresolved, check the `scope` rows in `other`.
+
+A current relation can still be open. Check `review_in_scope` before
+requesting another vote. A value of `false` places the displayed review
+outside the scope. A null value means the review or scope is unavailable.
+A rejection with `selected: false` belongs to an earlier context. For
+profile blockers, match `profile_reviews[].review_id` against
+`profile_decision.reviews` to see who reviewed the active policy and why
+a claim such as an expired exception did not satisfy it.
+
+To audit a row, find the gate in `result.gates` by `gate_id` and read each
+zero-based `finding_indices` entry from its `findings` array. Use the
+`approval` gate for `approvals`, the matching gate for `relations` or
+`risks`, and the row's `gate_id` for `other`. Two stale files can share a
+reason and still have separate findings. For a check, inspect
+`runs[].evidence[].reasons` for each file and use its subject to find
+the `verification` and `coverage` rows in `other`. A conflicting explicit
+evaluation stops the command with exit 6 before it can return a list.
+
 The active gates still determine `ready` and the exit code, including
 when you also request `--preview-profile`. The list grants no approval,
 changes no records and never selects a profile. Omit `--explain` for the

@@ -265,6 +265,13 @@
       "workflow_nodes": [
         "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
         "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
+        "tests/test_release_obligations_right.py::test_a_reached_older_release_does_not_import_its_own_incoming_seeds",
+        "tests/test_release_obligations_right.py::test_an_explicit_cli_conflict_still_exits_six_without_a_partial_explanation",
+        "tests/test_release_obligations_right.py::test_an_unresolvable_slot_never_leaves_a_partial_path_in_the_work_list",
+        "tests/test_release_obligations_right.py::test_current_review_outside_the_observed_closure_is_not_a_missing_vote",
+        "tests/test_release_obligations_right.py::test_expiry_at_evaluation_time_reopens_only_the_active_profile_role",
+        "tests/test_release_obligations_right.py::test_two_stale_artifacts_of_one_run_preserve_both_original_findings_on_one_check",
+        "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct",
         "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
         "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
         "tests/test_release_profile_preview.py::test_ai_review_is_bound_once_and_the_hypothetical_human_requirement_remains_open",
@@ -1592,5 +1599,5 @@
       ]
     }
   ],
-  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821"
+  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97"
 }

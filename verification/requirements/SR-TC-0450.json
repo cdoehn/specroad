@@ -20,7 +20,9 @@
     "/ready",
     "/status",
     "/provisional",
-    "/explanation"
+    "/explanation",
+    "/explanation/groups/checks/items",
+    "/explanation/groups/other/items"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.l",
@@ -101,7 +103,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
+  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -111,7 +113,8 @@
     "SR110-07.W Use the same native evaluation and evidence for both profiles and block a missing stored build.",
     "SR110-07.R Keep the bound build, technical currentness and independent authority distinct across previews, stored policies and renewed admission.",
     "SR110-07.C Keep the original technical result, evidence identities and verified inputs identical across the active and hypothetical decisions.",
-    "SR120-01.W Compare compact and explained readiness on identical inputs. Trace required check keys with and without a run, their current evidence and verified risk decisions."
+    "SR120-01.W Compare compact and explained readiness on identical inputs. Trace required check keys with and without a run, their current evidence and verified risk decisions.",
+    "SR120-01.R Keep each stale evidence record and gate finding on a shared run. Compare scope failures, original input bindings, conflict exits and expired reviews with the ordinary decision."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0450",
@@ -174,6 +177,13 @@
     "tests/test_release_obligations.py::test_cli_request_and_api_explain_the_same_provisional_release",
     "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
     "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
+    "tests/test_release_obligations_right.py::test_a_stored_manifest_without_original_bytes_or_roles_cannot_close_a_check",
+    "tests/test_release_obligations_right.py::test_an_explicit_cli_conflict_still_exits_six_without_a_partial_explanation",
+    "tests/test_release_obligations_right.py::test_an_unresolvable_slot_never_leaves_a_partial_path_in_the_work_list",
+    "tests/test_release_obligations_right.py::test_expiry_at_evaluation_time_reopens_only_the_active_profile_role",
+    "tests/test_release_obligations_right.py::test_preview_never_inherits_a_second_role_or_redoes_the_host_review",
+    "tests/test_release_obligations_right.py::test_two_stale_artifacts_of_one_run_preserve_both_original_findings_on_one_check",
+    "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct",
     "tests/test_release_profile_decision.py::test_all_profiles_keep_the_same_evidence_and_explain_their_different_effects",
     "tests/test_release_profile_decision.py::test_eligible_preview_neither_inherits_nor_clears_the_active_approval_blocker",
     "tests/test_release_profile_decision.py::test_identical_rules_share_all_reasons_and_evidence_without_a_second_host_call",

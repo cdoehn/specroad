@@ -810,7 +810,7 @@
     "SR-TC-0789",
     "SR-TC-0790"
   ],
-  "specification_sha256": "dace7a6d87117946141843739411c7b35fc0aa557265104cd7fff10f7c2d0821",
+  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
   "test_case_ids": [
     "SR-TC-0001",
     "SR-TC-0002",
