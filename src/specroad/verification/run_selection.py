@@ -8,10 +8,9 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
-from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
-from ..storage.record_artifact import RecordArtifact
-from .evaluation import VerificationEvaluation, VerificationEvaluationError
+from .evaluation import VerificationEvaluation
+from ._run_inventory import RunInputs
 from .required_checks import _required_resolution, _compare_resolution
 from ._required_keys import _key
 from ._run_candidates import EvidenceBySubject, candidate_check
@@ -46,19 +45,16 @@ def select_verification_runs(model, evaluation, *, configuration_id,
     all supplied Evidence can witness those keys. The descriptor's product
     hash is an explicit declaration, not proof of available product inputs.
     """
-    report = _selection_document(model, evaluation, configuration_id=configuration_id,
+    report = _selection_document(RunInputs.from_model(model), evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
     result = object.__new__(VerificationRunSelection)
     object.__setattr__(result, '_encoded', canonical_json_bytes(report))
     return result
 
 
-def _selection_document(model, evaluation, *, configuration_id, scope_descriptor=None, scope_bindings=None):
+def _selection_document(inputs, evaluation, *, configuration_id, scope_descriptor=None, scope_bindings=None):
     """Keep the validated inventory in its original order for the next stage."""
-    from ..changes.target_model import TargetModel
-    if type(model) is not TargetModel:
-        raise ModelError('verification_target_model_required')
-    model = model.snapshot()
+    model = inputs.model
     contracts = {}
     resolution = _required_resolution(model, configuration_id, scope_descriptor, scope_bindings, contracts)
     coverage = _compare_resolution(resolution, evaluation)
@@ -66,7 +62,7 @@ def _selection_document(model, evaluation, *, configuration_id, scope_descriptor
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     selected = None if evaluation is None else evaluation.data
     eligible = required['coverage_status'] == 'ready'
-    inventory, checks, unused = _select_inventory(model, selected, required, contracts)
+    inventory, checks, unused = _select_inventory(inputs.inventory, selected, required, contracts)
     report = {'format_version': 'verification-run-selection-v1',
         'validation_scope': 'supplied_model_run_candidates',
         'project_id': model.binding.project_id, 'input_sha256': model._sources_sha256,
@@ -86,11 +82,10 @@ def _selection_document(model, evaluation, *, configuration_id, scope_descriptor
     return report
 
 
-def _select_inventory(model, selected, required, contracts, *, additional=()):
+def _select_inventory(sources, selected, required, contracts):
     checks, used = [], set()
     eligible = required['coverage_status'] == 'ready'
-    inventory, index = _bound_inventory(model, selected['evaluated_subject'] if eligible else None,
-                                        additional=additional)
+    inventory, index = _bound_inventory(sources, selected['evaluated_subject'] if eligible else None)
     if eligible:
         expected = {_key(row): row['run_ids'] for row in selected['required_runs']}
         for key in required['required_set']['required_checks']:
@@ -102,34 +97,10 @@ def _select_inventory(model, selected, required, contracts, *, additional=()):
     return inventory, checks, [row['evidence_id'] for row in inventory if row['evidence_id'] not in used]
 
 
-def _bound_inventory(model, subject, *, additional=()):
-    """Validate all records before limiting the lifetime of non-candidates."""
-    evidence = _evidence_records(model, additional=additional)
+def _bound_inventory(sources, subject):
     inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
-                  'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
+                  'artifact_sha256': canonical_json_sha256(value)} for record, value in sources.evidence.values()]
     if subject is None:
         return inventory, None
-    rows = ((value, binding) for (_, value), binding in zip(evidence, inventory, strict=True))
+    rows = ((value, row) for (_, value), row in zip(sources.evidence.values(), inventory, strict=True))
     return inventory, EvidenceBySubject(rows, evaluated_subject=subject)
-
-
-def _evidence_records(model, *, additional=()):
-    from ..changes._evidence_runs import RecordedRuns
-    evidence = [(record, record.data) for record in additional]
-    for document in model.documents:
-        if parse_json_object(document.content)['artifact_type'] == 'evidence':
-            record = RecordArtifact(document.content, expected_type='evidence', path=document.path)
-            value = record.data
-            run = value['run_context']
-            if run is not None:
-                namespace, separator, local = run['run_id'].partition(':')
-                if (not separator or not namespace.strip() or not local.strip()
-                        or run['run_id'] != run['run_id'].strip()):
-                    raise VerificationEvaluationError('namespaced_evidence_run_id_required',
-                        path=document.path, pointer='/run_context/run_id')
-            evidence.append((record, value))
-    evidence.sort(key=lambda pair: pair[1]['id'].encode('utf-8'))
-    history = RecordedRuns({value['id']: value for _, value in evidence})
-    for _, value in evidence:
-        history.check(value)
-    return evidence

@@ -4,44 +4,59 @@ Only native record/context/configuration comparisons operate on these inputs.
 Scope resolution, model ownership and public report construction stay in their
 adapters. No replacement or result-aggregation policy is introduced here.
 """
+from functools import cache
+
 from ..configurations import resolve_configuration
 from ..graph.relations import SourceRelations
 from ..storage.domain_artifact import DomainArtifact
 from ..storage.json_syntax import parse_json_object
-from ..storage.record_artifact import RecordArtifact
-from .context import VerificationContext, assess_verification_context
+from ._context_contract import prepare_contract
+from .context import VerificationContext, _assess_current
 from .contracts import VerificationContract, VerificationTest
 from ._required_keys import KEY_FIELDS, required_subjects
 from ._run_candidates import check_exclusions, run_state_issue
 
 
-def selected_run_dispositions(selected, document_inputs, configuration_id, *,
-                              group_exclusions=False, additional=()):
-    """Derive detached classifications without mutating the caller's snapshot."""
+def selected_run_dispositions(selected, inputs, configuration_id, *, group_exclusions=False):
+    """Classify every selected record against the same snapshot used for selection."""
     eligible = selected['run_selection_evaluated']
-    documents, records = {}, {}
-    for path, content in document_inputs:
-        value = parse_json_object(content)
-        documents[value['id']] = (path, content)
-        records[value['id']] = value
-    # Detached evidence never participates in resolving the project configuration.
-    for record in additional:
-        value = record.data
-        documents[value['id']] = (record.path, record.source_bytes)
-        records[value['id']] = value
+    sources = inputs.inventory
     inventory = {row['evidence_id']: row for row in selected['evidence_inventory']}
-    evidence = {key: RecordArtifact(documents[key][1], expected_type='evidence',
-                                   path=documents[key][0]) for key in inventory}
     configuration = None
     if eligible and configuration_id is not None:
+        # Detached evidence never participates in resolving the project configuration.
         configuration = resolve_configuration(
-            [SourceRelations(content, path=path) for path, content in document_inputs], configuration_id)
+            [SourceRelations(d.content, path=d.path) for d in inputs.model.documents], configuration_id)
+
+    @cache
+    def contract_for(identity):
+        document, kind = sources.documents[identity]
+        if kind == 'verification':
+            contract = VerificationContract(document.content, path=document.path)
+            return contract.data, contract
+        return parse_json_object(document.content), None
+
+    @cache
+    def context_for(identity):
+        document, kind = sources.documents[identity]
+        if kind == 'verification':
+            _, subject = contract_for(identity)
+        elif kind == 'test':
+            subject = VerificationTest(document.content, path=document.path)
+        elif kind in ('capability', 'task', 'requirement'):
+            subject = DomainArtifact(document.content, path=document.path)
+        else:
+            return None
+        return VerificationContext(subject, configuration=configuration)
+
+    # These typed contracts and evidence bindings are private to this invocation.
+    prepare = cache(prepare_contract)
     dispositions, bindings = {}, {}
     # Only these two dispositions are independent of every check key.
     # Retain separate rows even if two artifacts have matching hashes.
     groups = {'historical_other_state': [], 'unbound': []}
     for evidence_id, binding in inventory.items():
-        value = records[evidence_id]
+        _, value = sources.evidence[evidence_id]
         run = value['run_context']
         reasons = []
         issue = run_state_issue(run, selected['evaluated_subject'])
@@ -66,34 +81,29 @@ def selected_run_dispositions(selected, document_inputs, configuration_id, *,
     individual = bindings if group_exclusions else inventory
     group_ids = [name for name, rows in groups.items() if rows]
     checks, missing_runs, unresolved = [], [], False
-    context_cache = {}
     for check in selected['checks']:
         key = {field: check[field] for field in KEY_FIELDS}
         ids = required_subjects(key)
-        contract_value = records[key['contract_id']]
-        contract = (VerificationContract(documents[key['contract_id']][1],
-                        path=documents[key['contract_id']][0])
-                    if contract_value['artifact_type'] == 'verification' else None)
+        ordered_ids = sorted(ids, key=lambda item: item.encode('utf-8'))
+        contract_value, contract = contract_for(key['contract_id'])
         runs, used = [], set()
         for run in check['runs']:
             observations = []
             for observation in run['evidence']:
                 evidence_id = observation['evidence_id']
+                record, value = sources.evidence[evidence_id]
+
+                def hashes(binding=inventory[evidence_id]):
+                    return binding['source_sha256'], binding['artifact_sha256']
+
                 contexts, unsupported = [], []
-                for subject_id in sorted(ids, key=lambda item: item.encode('utf-8')):
-                    if subject_id not in context_cache:
-                        document = documents[subject_id]
-                        cls = {'capability': DomainArtifact, 'task': DomainArtifact,
-                               'requirement': DomainArtifact, 'verification': VerificationContract,
-                               'test': VerificationTest}.get(records[subject_id]['artifact_type'])
-                        context_cache[subject_id] = (None if cls is None else VerificationContext(
-                            cls(document[1], path=document[0]), configuration=configuration))
-                    context = context_cache[subject_id]
+                for subject_id in ordered_ids:
+                    context = context_for(subject_id)
                     if context is None:
                         unsupported.append(subject_id)
                     else:
-                        contexts.append(assess_verification_context(context, evidence[evidence_id],
-                                                                   contract=contract).data)
+                        contexts.append(_assess_current(context, record, value, contract, prepare,
+                                                        hashes=hashes).data)
                 stale = any(row['freshness'] == 'stale' for row in contexts)
                 # Incomplete context coverage must never be presented as current,
                 # even when all assessable contexts match.
@@ -118,7 +128,7 @@ def selected_run_dispositions(selected, document_inputs, configuration_id, *,
                 continue
             binding = inventory[evidence_id]
             disposition = dispositions[evidence_id]
-            value = records[evidence_id]
+            _, value = sources.evidence[evidence_id]
             reasons = list(disposition['reasons'])
             missing_subjects = []
             if evidence_id in bindings:

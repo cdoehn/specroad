@@ -2,6 +2,7 @@
 from ..model.canonical import canonical_json_sha256
 from ..model.errors import ModelError
 from ._required_keys import _key
+from ._run_inventory import RunInputs
 from .aggregation import _subject_results
 from .read_input import _seal
 from .run_assessment import _assess_selection
@@ -9,7 +10,7 @@ from .run_replacements import _replace_runs
 from .run_selection import _select_inventory
 
 
-def combine(model, observed, documents, records, grouped, slots):
+def combine(model, observed, admitted):
     """Reuse the frozen scope, comparison, role checks and waiver observations.
 
     'observed' is a fresh decoded copy. The strict input in the context and the
@@ -18,21 +19,20 @@ def combine(model, observed, documents, records, grouped, slots):
     aggregation = observed['aggregation']
     selection = aggregation['replacement_assessment']['assessment']['selection']
     required = selection['coverage']
-    contracts = {(k['subject_artifact_id'], k['contract_id']): documents[k['contract_id']]
+    contracts = {(k['subject_artifact_id'], k['contract_id']): admitted.contracts[k['contract_id']]
                  for k in required['required_set']['required_checks']}
-    additional = tuple(records.values())
+    inputs = RunInputs(model, additional=admitted.records.values())
     evaluation = observed['evaluation']
-    inventory, checks, unused = _select_inventory(model, evaluation, required, contracts,
-                                                  additional=additional)
-    if records.keys() & set(unused):
+    inventory, checks, unused = _select_inventory(inputs.inventory, evaluation, required, contracts)
+    if admitted.records.keys() & set(unused):
         raise ModelError('external_run_not_selected')
     selection.update(evidence_inventory=inventory, checks=checks, unselected_evidence_ids=unused)
-    assessed = _assess_selection(model, selection, observed['scope_descriptor']['configuration_id'],
-                                 _for_readiness=True, additional=additional)
-    replaced = _replace_runs(model, assessed, evaluation['replacements'], additional=additional)
+    assessed = _assess_selection(inputs, selection, observed['scope_descriptor']['configuration_id'],
+                                 _for_readiness=True)
+    replaced = _replace_runs(inputs.inventory, assessed, evaluation['replacements'])
     subjects, diagnostics = _subject_results(model, aggregation['subjects'], replaced,
                                              aggregation['input_binding'])
-    assignments = _assignments(subjects, assessed, grouped, slots, records)
+    assignments = _assignments(subjects, assessed, admitted)
     aggregation.update(replacement_assessment=replaced,
         replacement_assessment_sha256=canonical_json_sha256(replaced),
         subjects=subjects, diagnostics=diagnostics)
@@ -47,14 +47,14 @@ def _evidence(run, ids, records):
         if identity not in actual:
             raise ModelError('external_run_not_selected')
         item = actual[identity]
-        record = records[identity].data
+        _, record = records[identity]
         evidence.append(dict(evidence_id=identity, record_sha256=item['artifact_sha256'],
             producer=record['producer'], produced_at=record['produced_at'],
             result=item['result'], freshness=item['freshness']))
     return evidence
 
 
-def _assignments(subjects, assessed, grouped, slots, records):
+def _assignments(subjects, assessed, admitted):
     """Report exactly the active union and keep effective predecessors for audit."""
     checks = {_key(check): check for subject in subjects for check in subject['checks']}
     runs = {(key, run['run_id']): run for key, check in checks.items() for run in check['active_runs']}
@@ -79,10 +79,10 @@ def _assignments(subjects, assessed, grouped, slots, records):
     if broken:
         reasons.add('replacement_binding_changed')
     rows, superseded = [], []
-    for digest, slot in slots.items():
+    for digest, slot in admitted.slots.items():
         key = _key(slot['key'])
         run_id = slot['run_id']
-        ids = grouped[digest]
+        ids = admitted.grouped[digest]
         if run_id not in expected[key] and not ids:
             continue
         row = dict(slot_sha256=digest, key=slot['key'], run_id=run_id)
@@ -91,7 +91,7 @@ def _assignments(subjects, assessed, grouped, slots, records):
             # The native decision has already checked the complete old set,
             # including stored records, and the transitive terminal observations.
             superseded.append(dict(row, machine_verified=False,
-                evidence=_evidence(history[key, run_id], ids, records),
+                evidence=_evidence(history[key, run_id], ids, admitted.records),
                 evidence_set_sha256=replacement['actual_evidence_set_sha256'],
                 terminal_run_ids=replacement['terminal_run_ids']))
             continue
@@ -105,7 +105,7 @@ def _assignments(subjects, assessed, grouped, slots, records):
             result, reason = 'incomplete', 'replacement_binding_changed'
         if result != 'passed':
             reasons.add(reason)
-        rows.append(dict(row, evidence=_evidence(run, ids, records),
+        rows.append(dict(row, evidence=_evidence(run, ids, admitted.records),
                          machine_verified=result == 'passed', result=result, reason=reason))
     if not rows:
         raise ModelError('external_run_evidence_missing')

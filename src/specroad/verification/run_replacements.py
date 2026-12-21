@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from ..model.canonical import canonical_json_bytes, canonical_json_sha256
-from ..model.errors import ModelError
 from ..storage.json_syntax import parse_json_object
 from .evaluation import VerificationEvaluation
+from ._run_inventory import RunInputs
 from .run_assessment import _assessment_document
 from ._required_keys import KEY_FIELDS, _key, required_subjects, same_slot
 from ._run_replacement_graph import resolve_replacement_graph
@@ -53,30 +53,21 @@ No files, clocks, product code or external commands are accessed.
 def _replacement_document(model, evaluation, *, configuration_id,
                             scope_descriptor=None, scope_bindings=None, _for_readiness=False):
     """Pass an owned document to the next stage before sealing the public result."""
-    from ..changes.target_model import TargetModel
-    if type(model) is not TargetModel:
-        raise ModelError('verification_target_model_required')
-    model = model.snapshot()
-    assessed = _assessment_document(model, evaluation, configuration_id=configuration_id,
+    inputs = RunInputs.from_model(model)
+    assessed = _assessment_document(inputs, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     decisions = [] if evaluation is None else evaluation.data['replacements']
-    return _replace_runs(model, assessed, decisions)
+    return _replace_runs(inputs.inventory, assessed, decisions)
 
 
-def _replace_runs(model, assessed, decisions, *, additional=()):
+def _replace_runs(sources, assessed, decisions):
     eligible = assessed['run_selection_evaluated']
     selected = assessed['selection']
     # Native selection has validated every Evidence record. The set binding
     # includes ALL records of a key/product/run, even excluded configurations:
     # an additional old observation must not disappear from the authorized set.
-    evidence = []
-    if decisions:
-        evidence.extend(record.data for record in additional)
-        for document in model.documents:
-            value = parse_json_object(document.content)
-            if value['artifact_type'] == 'evidence':
-                evidence.append(value)
+    evidence = selected['evidence_inventory'] if decisions else ()
     checks, diagnostics, missing = [], [], []
     if not eligible:
         diagnostics.extend(selected['coverage']['diagnostics'])
@@ -87,7 +78,8 @@ def _replace_runs(model, assessed, decisions, *, additional=()):
         runs = {row['run_id']: row for row in check['runs']}
         sets = {}
         ids = required_subjects(key)
-        for item in (evidence if rows else ()):
+        for binding in (evidence if rows else ()):
+            _, item = sources.evidence[binding['evidence_id']]
             run = item['run_context']
             if (run is not None and run['run_id'] in rows
                     and run['subject_id'] == selected['evaluated_subject']['subject_id']
@@ -95,7 +87,7 @@ def _replace_runs(model, assessed, decisions, *, additional=()):
                     and same_slot(run, key)
                     and ids <= {s['artifact_id'] for s in item['subjects']}):
                 sets.setdefault(run['run_id'], []).append(
-                    {'id': item['id'], 'sha256': canonical_json_sha256(item)})
+                    {'id': item['id'], 'sha256': binding['artifact_sha256']})
         observations = {}
         for old, row in rows.items():
             items = sorted(sets.get(old, []), key=lambda item: item['id'].encode('utf-8'))

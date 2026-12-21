@@ -124,7 +124,8 @@
     "SR120-01.W Use --explain in API, CLI and structured requests. Compare active gates, binding and exit code, then check open approvals, risk decisions, scope paths and missing or rejected reviews.",
     "SR120-01.R Trace one admitted path through cycles and multiple releases. Pair every gate finding with an obligation and distinguish missing, stale, invalid, rejected and out-of-scope reviews. Check applicability, scope failure, preview, expiry and conflicting selections.",
     "SR120-02.W Compare release decisions, gate findings, host authorization, strict replay and machine assignments through API, CLI and structured requests.",
-    "SR120-02.R Evaluate repeated release selections, rejected and superseded observations and preserved review obligations on unchanged and changed endpoints."
+    "SR120-02.R Evaluate repeated release selections, rejected and superseded observations and preserved review obligations on unchanged and changed endpoints.",
+    "SR120-02.C Compare each stored and external context assessment in a mixed run with the single-pair API and verify the nested selection and assessment hashes."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",

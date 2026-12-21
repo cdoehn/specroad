@@ -9,7 +9,7 @@ from ._run_candidates import EvidenceBySubject, exclusion_reason
 from ._subject_binding import subject_context_sha256, subject_issue
 from .check_inputs import build_inputs, PATH
 from .required_checks import _required_resolution, _compare_resolution
-from .run_selection import _evidence_records
+from ._run_inventory import RunInventory
 
 
 OBSERVATIONS = ('professional_review', 'technical')
@@ -145,7 +145,7 @@ def explain_checks(model, rows, records, configuration_id, evaluation, original_
         required = resolution.data
         native = build_inputs(model, records, required)
         details['check_inputs'] = native
-        evidence = _evidence_records(model)
+        evidence = RunInventory(model.documents).evidence.values()
         coverage = _compare_resolution(resolution, evaluation.get('evaluation')).data
     except ModelError as error:
         details['reasons'] = [error.reason]

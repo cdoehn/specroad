@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 4
+bestaetigte_positionen: 5
 geplante_positionen: 9
-naechste_position: SR120-02.R
+naechste_position: SR120-02.C
 ```
 
 ## Reihenfolge
@@ -142,7 +142,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
   [Abnahme von 02.W in Lauf 52](../archive/history/2026-12-21-SR120-02.W.md)
 
-- [ ] **SR120-02.R** · `fix(verification): bind repeats and reject conflicting run evidence`
+- [x] **SR120-02.R** · `fix(verification): bind repeats and reject conflicting run evidence`
 
   Zwei unabhängig erzeugte Läufe mit stabilen Fach-IDs und je eigenen
   Originalen prüfen. Beim zweiten Lauf darf kein Beleg des ersten die
@@ -163,12 +163,16 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   reinen Laufwechsel, bei geänderter Aussage, bei beiden Endkontexten,
   bei abweichenden Regeln und bei fehlender Bindung prüfen.
 
+  [Abnahme von 02.R in Lauf 53](../archive/history/2026-12-21-SR120-02.R.md)
+
 - [ ] **SR120-02.C** · `refactor(verification): isolate run admission from check aggregation`
 
   Vertrauensprüfung und Zuordnung am Eingang bündeln. Die fachlichen
   Prüfungen für gespeicherte und extern belegte Läufe gemeinsam halten.
   Keine wiederholte Einlesung pro Zuordnung. Inventar, Hashbindungen,
   Fehlermeldungen und Entscheidungen durch die bisherigen Fälle sichern.
+  Im gemischten Fall jeden Kontext für Anforderung, Vertrag und Test
+  mit der Einzelprüfung der jeweiligen Originalbytes vergleichen.
 
 <a id="sr120-03"></a>
 

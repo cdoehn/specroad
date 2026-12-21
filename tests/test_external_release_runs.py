@@ -20,6 +20,10 @@ from specroad.planning import ReleaseReadinessContext, assess_release_readiness
 from specroad.planning.external_runs import ExternalRunGrant, external_run_request
 from specroad.qualification.project import project_validation_inputs
 from specroad.qualification.services import QualificationServices
+from specroad.storage.domain_artifact import DomainArtifact
+from specroad.storage.record_artifact import RecordArtifact
+from specroad.verification import (VerificationContext, VerificationContract, VerificationTest,
+                                   assess_verification_context)
 from support.acceptance_cli import project
 from support.domain import domain_value
 from support.languages import small_restore_registry
@@ -187,6 +191,29 @@ def test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_ru
         assess_release_readiness(ctx, external_runs=jcs(dict(document, authorized=True)))
 
 
+def _compare_mixed_contexts(result, values, submitted):
+    """Compare all three bindings per observation with the public single-pair API."""
+    [coverage] = [row['observation'] for row in gates(result)['coverage']['evidence_bindings']
+                  if 'observation' in row]
+    replaced = coverage['aggregation']['replacement_assessment']
+    assessment = replaced['assessment']
+    assert replaced['assessment_sha256'] == digest(assessment)
+    assert assessment['selection_sha256'] == digest(assessment['selection'])
+    [check] = assessment['checks']
+    [run] = check['runs']
+    _, requirement, verification, test, stored = values
+    contract = VerificationContract(jcs(verification))
+    subjects = {requirement['id']: DomainArtifact(jcs(requirement)), verification['id']: contract,
+                test['id']: VerificationTest(jcs(test))}
+    contexts = [VerificationContext(subjects[key], configuration=None) for key in sorted(subjects)]
+    originals = {value['id']: value for value in (submitted, stored)}
+    assert [row['evidence_id'] for row in run['evidence']] == sorted(originals)
+    for row in run['evidence']:
+        record = RecordArtifact(jcs(originals[row['evidence_id']]), expected_type='evidence')
+        expected = [assess_verification_context(ctx, record, contract=contract).data for ctx in contexts]
+        assert jcs(row['context_assessments']) == jcs(expected)
+
+
 def test_current_failure_from_either_inventory_remains_blocking():
     values, evaluation = fixture()
     [key] = evaluation.data['required_runs']
@@ -202,6 +229,7 @@ def test_current_failure_from_either_inventory_remains_blocking():
     [assignment] = result.data['external_runs']['assignments']
     assert not assignment['machine_verified'] and assignment['result'] == 'failed'
     assert [row['evidence_id'] for row in assignment['evidence']] == [ref('EVD', '1')]
+    _compare_mixed_contexts(result, values, document['observations'][0]['evidence'])
     # An additional authenticated failure in the same slot must also survive.
     fresh = context(values[:-1], language_registry=small_restore_registry())
     document = package(fresh, values[:-1], evaluation)
