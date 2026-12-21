@@ -6,51 +6,10 @@ predecessors and findings as references into the existing, ordered gates.
 from collections import Counter, defaultdict
 
 from ..graph._review_explanation import review_proof, review_reason
-from ..graph.closure_inputs import artifact_node
 from ..graph.review_status import _time_key
 from ..model.canonical import canonical_json_sha256
 from ..verification._required_keys import KEY_FIELDS, _key
-
-
-def _paths(release_id, scope, origins, records, edges):
-    """First admitted parent per node, plus the stored reason for seed membership."""
-    if scope is None:
-        return []
-    seeds = set(scope['seed_artifact_ids'])
-    milestones = {key for key in seeds if records[key]['artifact_type'] == 'milestone'
-                  and any(edge['type'] == 'part_of' and edge['target'] == release_id
-                          for edge in records[key]['relations'])}
-    result = []
-    for node, (parent, relation_id, pointer) in origins:
-        identity = node.identity
-        via = 'seed'
-        if parent is not None:
-            via = ('review' if pointer.startswith('/current_reviews/') else
-                   'relation' if relation_id else 'dependency')
-        elif node.kind == 'artifact' and identity != release_id:
-            # Release selection walks incoming schedule/membership links.
-            # Keep their direction distinct from outgoing closure links.
-            source = records[identity]
-            candidates = []
-            for link in source['relations']:
-                target = link['target']
-                if target not in seeds or target == identity:
-                    continue
-                direct = target == release_id
-                if not direct and target not in milestones:
-                    continue
-                if link['type'] == 'scheduled_for' or (link['type'] == 'part_of' and
-                        (source['artifact_type'] == 'task' or
-                         (direct and source['artifact_type'] == 'milestone'))):
-                    candidates.append((not direct, target, link['relation_id']))
-            if candidates:
-                _, target, relation_id = min(candidates)
-                parent = artifact_node(target)
-                via = 'incoming_seed'
-        result.append(dict(kind=node.kind, id=identity, via=via, pointer=pointer,
-            parent=None if parent is None else parent.data, relation_id=relation_id,
-            relation_type=edges[relation_id]['type'] if relation_id else None))
-    return result
+from ._readiness_index import FindingIndex, ScopeLinks
 
 
 def _group(rows):
@@ -64,7 +23,17 @@ def _item(identity, subject, status, reasons, actor, action, **details):
                 reasons=sorted(set(reasons)), required_actor=actor, next_action=action, **details)
 
 
-def _relations(observations, findings, records, edges, members, dependencies):
+def _approvals(findings, records):
+    for identity, linked in findings.items():
+        record = records[identity]
+        actor = 'human_reviewer' if record['artifact_type'] == 'requirement' else 'approver'
+        action = 'obtain_approval' if 'artifact_not_approved' in linked.values() else 'verify_approval'
+        yield _item(identity, identity, 'blocked', linked.values(), actor, action,
+                    artifact_type=record['artifact_type'], maturity=record['maturity'],
+                    finding_indices=list(linked))
+
+
+def _relations(observations, findings, records, scope):
     for row in observations:
         if 'relation_id' not in row:  # minimum-relations validation has its own findings
             continue
@@ -89,10 +58,11 @@ def _relations(observations, findings, records, edges, members, dependencies):
         actor = ('project_author' if action in ('repair_relation', 'include_required_review')
                  else 'human_reviewer' if action else None)
         yield _item(identity, row['source_id'], status, [reason, *linked.values()],
-                    actor, action, relation_type=edges[identity]['type'], target_id=row['target_id'],
+                    actor, action, relation_type=scope.relation_types[identity], target_id=row['target_id'],
                     finding_indices=list(linked), review=proof,
-                    review_in_scope=None if proof is None or members is None else proof['id'] in members,
-                    external_dependency=dependencies.get(identity))
+                    review_in_scope=(proof['id'] in scope.members
+                                     if proof is not None and scope.resolved else None),
+                    external_dependency=scope.external.get(identity))
 
 
 def _risks(observations, records, mitigations, checks, findings):
@@ -201,16 +171,6 @@ def _other(gate, subject, linked, profile):
 def explain_release(report, records, origins):
     gates = {gate['gate_id']: gate for gate in report['gates']}
     scope = report['binding']['release_scope']
-    members = set(scope['artifact_ids']) if scope is not None else set()
-    edges, mitigations = {}, defaultdict(set)
-    for source in members | {report['release_id']}:
-        for edge in records[source]['relations']:
-            edges[edge['relation_id']] = edge
-            if edge['type'] == 'mitigates' and source in members:
-                mitigations[edge['target']].add(source)
-
-    dependencies = {} if scope is None else {
-        link['relation_id']: link['external'] for link in scope['required_dependencies']}
     scope_error = next((b['scope_resolution_error'] for b in gates['scope']['evidence_bindings']
                         if 'scope_resolution_error' in b), None)
     coverage = gates['coverage']['evidence_bindings']
@@ -225,43 +185,22 @@ def explain_release(report, records, origins):
     if not inputs_ready:
         unbound.extend(aggregation['input_binding']['reasons'] if aggregation else ['evaluation_unavailable'])
 
-    # Positions refer to the final, canonical gate arrays. Two observations
-    # with the same reason may identify different original evidence.
-    approvals, relations, other = defaultdict(dict), defaultdict(dict), defaultdict(dict)
-    risks = gates['risks']['evidence_bindings']
-    risk_findings = {row['subject_id']: [] for row in risks}
-    approval_ids = set(gates['approval']['subject_ids'])
     profile = report.get('profile_decision')
-    supplemental = set(profile['supplemental_blockers']) if profile else set()
-    for gate, result in gates.items():
-        for position, finding in enumerate(result['findings']):
-            subject, reason = finding['subject_id'], finding['reason']
-            if gate == 'relations' and finding['relation_ids']:
-                for identity in finding['relation_ids']:
-                    relations[identity][position] = reason
-            elif gate == 'approval' and subject in approval_ids and reason not in supplemental:
-                approvals[subject][position] = reason
-            elif gate == 'risks' and subject in risk_findings:
-                risk_findings[subject].append(position)
-            else:
-                other[gate, subject][position] = reason
-
-    checks = list(_checks(coverage, gates['verification']['evidence_bindings'],
-                          records, members, inputs_ready))
+    links = ScopeLinks(report, records)
+    findings = FindingIndex(gates, profile)
+    checks = _group(_checks(coverage, gates['verification']['evidence_bindings'],
+                            records, links.members, inputs_ready))
     groups = {
-        'approvals': _group(_item(key, key, 'blocked', linked.values(),
-            'human_reviewer' if records[key]['artifact_type'] == 'requirement' else 'approver',
-            'obtain_approval' if 'artifact_not_approved' in linked.values() else 'verify_approval',
-            artifact_type=records[key]['artifact_type'], maturity=records[key]['maturity'],
-            finding_indices=list(linked)) for key, linked in approvals.items()),
-        'relations': _group(_relations(gates['relations']['evidence_bindings'], relations, records,
-                                       edges, members if scope is not None else None, dependencies)),
-        'risks': _group(_risks(risks, records, mitigations, checks, risk_findings)),
-        'checks': _group(checks),
+        'approvals': _group(_approvals(findings.approvals, records)),
+        'relations': _group(_relations(gates['relations']['evidence_bindings'],
+                                       findings.relations, records, links)),
+        'risks': _group(_risks(gates['risks']['evidence_bindings'], records,
+                               links.mitigations, checks['items'], findings.risks)),
+        'checks': checks,
         'other': _group(_other(gate, subject, linked, profile)
-                        for (gate, subject), linked in other.items()),
+                        for (gate, subject), linked in findings.other.items()),
     }
     return dict(format_version='release-obligations-v1', input_sha256=report['input_sha256'],
                 scope_error=scope_error, provisional=bool(unbound), provisional_reasons=sorted(set(unbound)),
-                scope_paths=_paths(report['release_id'], scope, origins, records, edges),
+                scope_paths=list(links.paths(origins)),
                 groups=groups, approval_granted=False, write_authorized=False)

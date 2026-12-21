@@ -59,6 +59,8 @@ def _relation_lines(report):
 
 def _release_lines(report):
     """Bound the terminal summary independently of the size of the JSON inventory."""
+    from itertools import pairwise
+    from ..planning._readiness_index import ScopePathIndex
     view = report['explanation']
     yield f"{report['release_id']}  {report['status']}"
     if view['provisional']:
@@ -70,24 +72,16 @@ def _release_lines(report):
         for field in ('source_id', 'relation_id', 'target_id', 'configuration_id', 'pointer'):
             if diagnostic.get(field):
                 yield f"  {field}  {diagnostic[field]}"
-    paths = {(row['kind'], row['id']): row for row in view['scope_paths']}
+    paths = ScopePathIndex(view['scope_paths'])
 
     def path(subject):
-        row = paths.get(('artifact', subject))
-        if row is None:
+        chain = paths.to_artifact(subject)
+        if not chain:
             return 'unresolved'
-        steps = [subject]
-        seen = {('artifact', subject)}
-        while row['parent'] is not None:
-            parent = row['parent']
-            key = parent['kind'], parent['identity']
-            if key in seen or key not in paths:
-                return 'unresolved'
-            seen.add(key)
-            link = row['relation_type'] or row['pointer']
-            steps.append(f"{parent['identity']} ({row['via']} {link})")
-            row = paths[key]
-        return ' / '.join(reversed(steps))
+        steps = [f"{parent['id']} ({child['via']} {child['relation_type'] or child['pointer']})"
+                 for parent, child in pairwise(chain)]
+        steps.append(subject)
+        return ' / '.join(steps)
 
     for name in ('approvals', 'relations', 'risks', 'checks', 'other'):
         group = view['groups'][name]

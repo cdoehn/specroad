@@ -212,6 +212,7 @@
     "tests/test_release_obligations_right.py::test_an_obsolete_rejection_remains_historical_and_never_approves_a_new_context",
     "tests/test_release_obligations_right.py::test_an_unresolvable_slot_never_leaves_a_partial_path_in_the_work_list",
     "tests/test_release_obligations_right.py::test_current_review_outside_the_observed_closure_is_not_a_missing_vote",
+    "tests/test_release_obligations_right.py::test_direct_and_shared_milestone_paths_preserve_every_membership_obligation",
     "tests/test_release_obligations_right.py::test_expiry_at_evaluation_time_reopens_only_the_active_profile_role",
     "tests/test_release_obligations_right.py::test_invalid_endpoints_preserve_the_individual_causes_when_scope_fails",
     "tests/test_release_obligations_right.py::test_preview_never_inherits_a_second_role_or_redoes_the_host_review",

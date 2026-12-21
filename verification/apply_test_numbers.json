@@ -32891,6 +32891,7 @@
     "tests/test_release_obligations_right.py::test_invalid_endpoints_preserve_the_individual_causes_when_scope_fails",
     "tests/test_release_obligations_right.py::test_preview_never_inherits_a_second_role_or_redoes_the_host_review",
     "tests/test_release_obligations_right.py::test_two_stale_artifacts_of_one_run_preserve_both_original_findings_on_one_check",
-    "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct"
+    "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct",
+    "tests/test_release_obligations_right.py::test_direct_and_shared_milestone_paths_preserve_every_membership_obligation"
   ]
 }

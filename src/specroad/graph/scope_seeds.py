@@ -54,16 +54,29 @@ class ScopeSeeds:
         return tuple(sorted(self.artifact_ids, key=lambda value: value.encode('utf-8')))
 
 
-def _release_seeds(release_id, inputs):
-    milestones = {edge.source.id for edge in inputs.references.relations
-                  if edge.relation.type == 'part_of' and edge.source.artifact_type == 'milestone'
-                  and edge.target.id == release_id}
+def _release_seeds(release_id, inputs, parents=None):
+    def remember(edge):
+        if parents is None:
+            return
+        source, target = edge.source.id, edge.target.id
+        # Prefer direct membership and break ties independently of file order.
+        candidate = target != release_id, target, edge.relation.identity.id
+        if source not in parents or candidate < parents[source]:
+            parents[source] = candidate
+
+    milestones = set()
+    for edge in inputs.references.relations:
+        if (edge.relation.type == 'part_of' and edge.source.artifact_type == 'milestone'
+                and edge.target.id == release_id):
+            milestones.add(edge.source.id)
+            remember(edge)
     targets = milestones | {release_id}
     selected = set(targets)
     for edge in inputs.references.relations:
         if edge.target.id in targets and (edge.relation.type == 'scheduled_for'
                 or (edge.relation.type == 'part_of' and edge.source.artifact_type == 'task')):
             selected.add(edge.source.id)
+            remember(edge)
     return selected
 
 
@@ -74,6 +87,11 @@ def resolve_scope_seeds(descriptor, inputs, *, query_page=None):
     outcome certified by this function. Configured scopes evaluate candidates
     before admission; a query requires a bound page of its applicable inventory.
     """
+    return _resolve_scope_seeds(descriptor, inputs, query_page=query_page)
+
+
+def _resolve_scope_seeds(descriptor, inputs, *, query_page, release_parents=None):
+    """Optionally record incoming links without changing the certified seed value."""
     if type(descriptor) is not ScopeDescriptor or type(inputs) is not ScopeSeedInputs:
         raise ModelError('scope_values_required')
     data = descriptor.data
@@ -111,7 +129,7 @@ def resolve_scope_seeds(descriptor, inputs, *, query_page=None):
         name = selector[kind + '_id']
         if name not in by_id or by_id[name].identity.artifact_type != kind:
             raise ModelError('scope_seed_missing')
-        selected = _release_seeds(name, inputs) if kind == 'release' else {name}
+        selected = _release_seeds(name, inputs, release_parents) if kind == 'release' else {name}
     elif kind == 'explicit':
         selected, selected_resources = set(selector['artifact_ids']), set(selector['resource_ids'])
         if not selected <= by_id.keys() or not selected_resources <= resources.keys():

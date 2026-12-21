@@ -5,13 +5,13 @@ no empty provider, query page or closure is invented from an evaluation.
 """
 from collections import Counter
 
-from .closure_inputs import ClosureBindings
+from .closure_inputs import ClosureBindings, artifact_node
 from .relations import SourceRelations
 from .scope_closure import resolve_scope_closure
 from .scope_descriptors import ScopeDescriptor
 from .scope_inputs import ScopeResource, ScopeSeedInputs
 from .scope_query_page import QuerySeedPage
-from .scope_seeds import resolve_scope_seeds
+from .scope_seeds import _resolve_scope_seeds
 from ..model.attachments import AttachmentDescriptor
 from ..model.errors import ModelError
 
@@ -94,5 +94,15 @@ def resolve_required_scope(model, records, descriptor, bindings, configuration_i
                                project=model.configuration.data, configuration_id=configuration_id)
         page = QuerySeedPage(descriptor, owned, [item['id'] for item in result.data['items']],
                              total=result.data['total'])
-    seeds = resolve_scope_seeds(descriptor, owned, query_page=page)
-    return resolve_scope_closure(seeds, dependencies, query_page=page, _origins=_origins)
+    parents = {} if _origins is not None else None
+    seeds = _resolve_scope_seeds(descriptor, owned, query_page=page, release_parents=parents)
+    closure = resolve_scope_closure(seeds, dependencies, query_page=page, _origins=_origins)
+    if parents:
+        # Only annotate seeds after every edge has passed closure admission.
+        # Neither the seed order nor the first admission pointer may change.
+        admitted = set(seeds.artifact_ids)
+        for identity, (_, target, relation_id) in parents.items():
+            if identity in admitted and target in admitted:
+                node = artifact_node(identity)
+                _origins[node] = artifact_node(target), relation_id, _origins[node][2]
+    return closure

@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 1
+bestaetigte_positionen: 2
 geplante_positionen: 9
-naechste_position: SR120-01.R
+naechste_position: SR120-01.C
 ```
 
 ## Reihenfolge
@@ -78,7 +78,7 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
   [Abnahme von 01.W in Lauf 49](../archive/history/2026-12-21-SR120-01.W.md)
 
-- [ ] **SR120-01.R** · `fix(readiness): trace indirect blockers and distinguish review outcomes`
+- [x] **SR120-01.R** · `fix(readiness): trace indirect blockers and distinguish review outcomes`
 
   Mehrfachzugehörigkeit, schwache Kanten zu älteren Releases, Zyklen,
   externe Pflichten, unaufgelöste Ziele und Konfigurationsgrenzen abdecken.
@@ -94,6 +94,8 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Umfangsauflösung die Diagnose ohne Teilpfad ausgeben. Bei identischer
   Eingabe den kanonischen Bericht nach Entfernen von `explanation`
   bytegleich mit der gewöhnlichen Auswertung vergleichen.
+
+  [Abnahme von 01.R in Lauf 50](../archive/history/2026-12-21-SR120-01.R.md)
 
 - [ ] **SR120-01.C** · `refactor(readiness): share obligation indexing across report views`
 

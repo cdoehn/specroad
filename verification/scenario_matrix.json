@@ -269,6 +269,7 @@
         "tests/test_release_obligations_right.py::test_an_explicit_cli_conflict_still_exits_six_without_a_partial_explanation",
         "tests/test_release_obligations_right.py::test_an_unresolvable_slot_never_leaves_a_partial_path_in_the_work_list",
         "tests/test_release_obligations_right.py::test_current_review_outside_the_observed_closure_is_not_a_missing_vote",
+        "tests/test_release_obligations_right.py::test_direct_and_shared_milestone_paths_preserve_every_membership_obligation",
         "tests/test_release_obligations_right.py::test_expiry_at_evaluation_time_reopens_only_the_active_profile_role",
         "tests/test_release_obligations_right.py::test_two_stale_artifacts_of_one_run_preserve_both_original_findings_on_one_check",
         "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct",

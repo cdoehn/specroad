@@ -253,3 +253,27 @@ def test_expiry_at_evaluation_time_reopens_only_the_active_profile_role():
     assert row['required_actor'] == 'self_review' and 'profile_self_review_missing' in row['reasons']
     assert {(item['kind'], item['status']) for item in row['profile_reviews']} == {
         ('activation', 'confirmed'), ('exception', 'expired_exception')}
+
+
+def test_direct_and_shared_milestone_paths_preserve_every_membership_obligation():
+    first, second = ref('MS', '1'), ref('MS', '2')
+    direct, shared = ref('TASK'), ref('TASK', '1')
+    view = explained([
+        release(),
+        domain_value('milestone', id=first, relations=[edge('part_of', RELEASE, 1)]),
+        domain_value('milestone', id=second, relations=[edge('part_of', RELEASE, 2)]),
+        domain_value('task', id=direct, relations=[
+            edge('part_of', second, 3), edge('scheduled_for', first, 4),
+            edge('scheduled_for', RELEASE, 8)]),
+        domain_value('task', id=shared, relations=[
+            edge('scheduled_for', second, 5), edge('scheduled_for', first, 7),
+            edge('part_of', first, 6)])])
+    paths = [row for row in view['scope_paths'] if row['kind'] == 'artifact']
+    assert len(paths) == 5
+    assert {row['id']: (row['parent']['identity'], row['relation_id'])
+            for row in paths if row['via'] == 'incoming_seed'} == {
+        first: (RELEASE, rid(1)), second: (RELEASE, rid(2)),
+        direct: (RELEASE, rid(8)), shared: (first, rid(6))}
+    obligations = view['groups']['relations']
+    assert obligations['total'] == obligations['open_count'] == 8
+    assert {row['id'] for row in obligations['items']} == {rid(i) for i in range(1, 9)}
