@@ -11,10 +11,10 @@ art: OFF-PLAN
 zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
-status: in_arbeit
-bestaetigte_positionen: 8
+status: planpositionen_bestaetigt
+bestaetigte_positionen: 9
 geplante_positionen: 9
-naechste_position: SR120-03.C
+naechste_position: null
 ```
 
 ## Reihenfolge
@@ -229,7 +229,7 @@ nach §11.13.1.
 
   [Abnahme von 03.R in Lauf 56](../archive/history/2026-12-21-SR120-03.R.md)
 
-- [ ] **SR120-03.C** · `refactor(review): reuse individual decision and receipt handling`
+- [x] **SR120-03.C** · `refactor(review): reuse individual decision and receipt handling`
 
   Einzelne und gemeinsam vorbereitete Reviews teilen die Aufbereitung
   der Einzelbelege. Umfangsbindung und transaktionale Veröffentlichung
@@ -243,6 +243,8 @@ nach §11.13.1.
   den Einzelbeleg bytegenau enthalten. Bei Wiederholung auch die
   Rücknahmen, Diagnosen und den Zielhash einer Ablehnung erhalten. Ein
   ausgelassener Kommentar zum selben Request muss einen Konflikt auslösen.
+
+  [Abnahme von 03.C in Lauf 57](../archive/history/2026-12-21-SR120-03.C.md)
 
 <a id="abnahme"></a>
 
@@ -283,6 +285,8 @@ Zuordnungen und verbleibende Sperren mit Gründen getrennt zählen. Keine
 Hochrechnung aus Gruppensummen. Laufzeit und Spitzenwert des residenten
 Speichers unter gleichen Bedingungen erfassen. Abweichungen bis zur
 Bindung erklären. Kein Original ändern oder reale Freigabe erteilen.
+
+[Ergebnisse des Größenvergleichs am 21. Dezember 2026](../archive/history/2026-12-21-SR120-Vergleich.md)
 
 **Veröffentlichung.** Nach bestätigten Positionen, Vergleich und geprüftem
 Versionsstand folgen die vollständigen Prüfungen auf `dev` und auf `main`

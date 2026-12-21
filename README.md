@@ -51,7 +51,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.1.1](#upgrade-111) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.2.0](#upgrade-120) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -3029,6 +3029,13 @@ relations and extensions empty and omit attachments, applicability and
 unbound reasons. The report retains individual record hashes. No file
 adds a project artifact or creates a `produces` edge.
 
+For example, one test run can cover two requirements. If the request lists
+two slots for that run, submit a separate record for each slot. Both records
+carry the same run ID and refer to the same test. Each binds its own
+requirement and has its own evidence ID. A test that also serves as its
+own contract appears once in each record's subject list. Existing
+`produces` relations still require their usual reviews.
+
 The host must look up a **live, independently authenticated** grant for
 the request in its protected release inventory. The callback receives
 the target, its hash and the slots. The target also binds the effective
@@ -5487,14 +5494,14 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.1.1](https://github.com/cdoehn/specroad/releases/tag/v1.1.1)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.2.0](https://github.com/cdoehn/specroad/releases/tag/v1.2.0)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v1.1.1
+tag=v1.2.0
 deb="specroad_${tag#v}-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
@@ -5549,11 +5556,27 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 
 <a id="upgrade-110" name="upgrade-110"></a>
 <a id="upgrade-111" name="upgrade-111"></a>
-### Upgrade to 1.1.1
+<a id="upgrade-120" name="upgrade-120"></a>
+### Upgrade to 1.2.0
 
 Check `specroad version --format json` and keep the previous distribution
 until you have verified the new one. Use the same installation method and
 account. An upgrade of the program does not rewrite a project.
+
+**From 1.1.1.** Existing projects need no migration. Your usual
+`release readiness` command still uses the stored evidence. The result
+format stays `release-readiness-v2`. Opt in to each new capability separately.
+
+- Use [`--explain`](#cmd-release-readiness) to trace release blockers.
+  Readers that request it should check `result.explanation.format_version`
+  for `release-obligations-v1` and inspect the provisional reasons.
+- To submit [external run evidence](#external-release-runs), register a
+  trusted verifier in the host and pass `--external-runs FILE`. Each new
+  run needs its own evidence. Omit the option for the stored evidence alone.
+- For a [group review](#review-a-set), inspect the current relations and
+  obtain a human decision for each selected ID. The host must authenticate
+  that exact selection. Individual reviews remain available. A passing run
+  cannot resolve a rejected relation or accept a risk.
 
 **From 1.1.0.** No project migration is required. [Rendered HTML documents
 and plans](#cmd-render) now include an embedded icon and a credit. PDF and
