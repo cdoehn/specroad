@@ -26,6 +26,11 @@ class VerificationFiles:
             if path != '-':
                 self.observed.append((lambda: _read_input(path, cwd, None), raw))
             return raw
+        self.external_runs = None
+        if '--external-runs' in options:
+            if options['--external-runs'] == '-':
+                raise OperationFailure(FailureKind.USAGE, 'External runs require a re-readable file.')
+            self.external_runs = read(options['--external-runs'])
         if '--evaluation' in options:
             from ..verification.evaluation import VerificationEvaluation
             self.evaluation = VerificationEvaluation(read(options['--evaluation']))
@@ -119,6 +124,7 @@ def command(invocation):
             readiness = assess_release_readiness(context, gates=gates,
                 blocker_reviews=reviews, blocker_verifier=verifier,
                 preview_profile=invocation.options.get('--preview-profile'),
+                external_runs=files.external_runs, run_authority=invocation.restore_services.external_runs,
                 explain=invocation.options.get('--explain', False))
             payload, code = readiness.data, readiness.exit_code
             # Keep the detached result through the final currentness checks.
@@ -150,7 +156,8 @@ def commands():
             options=(OptionSpec('--project', takes_value=True),
                 OptionSpec('--configuration', takes_value=True),
                 OptionSpec('--evaluation', takes_value=True), OptionSpec('--evaluation-inputs', takes_value=True),
-                *((OptionSpec('--preview-profile', takes_value=True, choices=PROFILE_NAMES), OptionSpec('--explain'))
+                *((OptionSpec('--preview-profile', takes_value=True, choices=PROFILE_NAMES), OptionSpec('--explain'),
+                   OptionSpec('--external-runs', takes_value=True))
                   if release else (OptionSpec('--release', takes_value=True), *global_options('--fail-on', '--strict'))),
                 OptionSpec('--format', takes_value=True, choices=('pretty', 'json')),
                 OptionSpec('--quiet'), OptionSpec('--no-color')),

@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "Build both adjacency directions from all current artifact records, select one artifact and inspect returned edge identities and byte bindings.",
     "Compare an index-independent scan with fresh and stale hints; inject late sources, deletion, byte replacement, invalid sources and missing cache entries."

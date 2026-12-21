@@ -108,7 +108,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "Compare semantic categories and exact values/identities with independent fixtures; check explicit unknown scope/currency, input hashes, read-only boundaries and isolated-process parity.",
     "Compare declared and opaque text changes with independent exact-value, identity and pointer oracles; preserve machine-value classes, complete containers and all W behavior.",

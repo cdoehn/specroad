@@ -112,7 +112,7 @@ def assess_validation(model, bound: ReadinessBinding, gates, ids, rows: GateDeci
                         status='failed' if negative else 'incomplete')
 
 
-def assess_verification(model, verification, expected, ids, rows: GateDecisions):
+def assess_verification(model, verification, expected, ids, rows: GateDecisions, *, detached=()):
     if verification is not None:
         observed = _coverage_document(model, verification)
         subjects = {v['subject_artifact_id']: v for v in observed['aggregation']['subjects']}
@@ -155,7 +155,7 @@ def assess_verification(model, verification, expected, ids, rows: GateDecisions)
                         rows['coverage'].finding(identifier, 'evidence_missing')
                     for evidence in run['evidence']:
                         evidence_id = evidence['evidence_id']
-                        if evidence_id not in ids:
+                        if evidence_id not in ids and evidence_id not in detached:
                             rows['coverage'].finding(identifier, 'required_evidence_outside_scope',
                                     evidence_ids=[evidence_id])
                         if evidence['freshness'] != 'current':

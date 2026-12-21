@@ -145,7 +145,7 @@ class ReleaseReadiness:
 
 
 def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_verifier=None,
-                             preview_profile=None, explain=False):
+                             preview_profile=None, explain=False, external_runs=None, run_authority=None):
     """Compute all gates, keeping unavailable providers and every blocker.
 
     ModelGate callbacks are explicitly trusted host code, as in the ordinary
@@ -174,6 +174,14 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
     if data['policy'].get('format_version') == '1.2.0':
         active = data['policy']['review_profile']['profile']
         binding_data['profile_review_inputs'], claims, checker = release_profiles.review_inputs(context, data)
+    verification = context._verification
+    external = None
+    if external_runs is not None:
+        from .external_runs import evaluate_external
+        verification, external = evaluate_external(context, data, external_runs, run_authority)
+        binding_data['external_runs_sha256'] = canonical_json_sha256(external)
+        if verification is not None:
+            binding_data['verification_input_sha256'] = verification.sha256
     binding = ReadinessBinding.from_value(binding_data)
     scope = binding_data['release_scope']
     records = {v['id']: v for v in model.artifacts}
@@ -186,7 +194,13 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
     assess_scope(data, binding_data, records, rows, complete=complete)
     assess_artifacts(records, expected, rows)
     assess_validation(model, binding, gates, ids, rows)
-    assess_verification(model, context._verification, expected, ids, rows)
+    detached = set()
+    if external is not None:
+        for reason in external['reasons']:
+            rows['verification'].finding(None, reason)
+        detached = {item['evidence_id'] for assignment in external['assignments']
+                    for item in assignment['evidence']}
+    assess_verification(model, verification, expected, ids, rows, detached=detached)
     assess_blockers(data, binding, records, expected, reviews, blocker_verifier, rows)
     assess_relations(model, ids, rows)
     from .plan_coverage import assess_release_plan_coverage
@@ -210,6 +224,8 @@ def assess_release_readiness(context, *, gates=(), blocker_reviews=(), blocker_v
         if candidate is not None:
             report['profile_preview'] = dict(input_sha256=report['input_sha256'], active=current,
                 candidate=candidate, activated=False)
+    if external is not None:
+        report['external_runs'] = external
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
     if explain:

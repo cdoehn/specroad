@@ -3789,6 +3789,113 @@ erscheinen in den vorläufigen Gründen der Auswertung. Ein Konflikt mit
 der gespeicherten Prüfauswahl bricht weiterhin mit Exitcode 6 vor der
 Berichtserstellung ab.
 
+##### 10.5.6.3 Externe technische Laufbelege · SR120-02
+
+**Geltung.** Nur `release readiness --external-runs DATEI` oder die
+gleichwertige Übergabe der Originalbytes an `assess_release_readiness`
+fordert für diese eine Auswertung das Verfahren `external-runs-v1` an.
+Die CLI verlangt eine erneut lesbare Datei und prüft vor der Ausgabe ihre
+unveränderten Bytes wie bei den übrigen Freigabeeingaben. Ohne diese
+Anforderung bleibt die strikte Auswertung bytegleich. Eine gespeicherte
+Policy, ein Reviewprofil, seine Vorschau, die Herkunftsangabe
+`generated_internal` oder ein Dateiname können das Verfahren nicht
+aktivieren. Die Projektsperre nach §1.2 gilt unverändert.
+
+**Ziel.** Maßgeblich bleiben die getrennte Ermittlung des geschlossenen
+Umfangs und der Pflichtmenge, die Auswahlpriorität nach §10.5.4 sowie die
+vollständige Prüfung der Originalbytes und Rollen. Widerspruch zur
+gespeicherten Auswahl ergibt weiterhin Code 6. Ohne gespeicherte Auswahl
+bleibt ein externer Descriptor vorläufig. Bei ungeklärtem Umfang, fehlender
+Policyversion, unvollständiger Prüfauswahl oder ungebundenem Produkt sind
+keine externen Bestätigungen zulässig.
+
+`external_run_request` liefert die Felder `target`, `target_sha256` und
+`slots`. Hashes von Objekten sind SHA-256 der kanonischen JSON-Bytes.
+Das Ziel umfasst genau folgende Werte aus dem ursprünglichen Prüfkontext.
+
+| Feld | Herkunft |
+|---|---|
+| `format_version` | `external-runs-v1` |
+| `project_id`, `release_id`, `release_sha256` | Tatsächliches Projekt und vollständiger Release-Record |
+| `model_sources_sha256`, `model_resources_sha256`, `project_configuration_sha256` | Modellquellen, Ressourcen und Projektkonfiguration |
+| `release_scope_sha256`, `configuration_sha256` | Vollständige Umfangsauflösung und effektive Konfiguration oder null |
+| `policy_sha256`, `profile_rules_sha256` | Normalisierte Policy und bei aktivem Reviewprofil das Regelwerk, sonst null für das Regelwerk |
+| `product_sha256`, `evaluation_sha256`, `input_binding_sha256` | Produktzustand, normalisierte Auswahl und ursprüngliche Eingabeprüfung samt Rollen |
+| `required_checks_sha256` | Unabhängig ermittelte Pflichtprüfungen |
+
+`target_sha256` bindet `target`. Jeder Eintrag in `slots` verwendet als
+Schlüssel den Hash seines Werts aus `target_sha256`, `key` und `run_id`.
+`key` enthält genau `subject_artifact_id`, `contract_id`, `test_id`
+(gegebenenfalls null) und `check_id`. Zulässig sind nur die erwarteten
+Läufe und die ausdrücklich erklärten Ersatzläufe des Schlüssels.
+Die Zuordnung erteilt keine Berechtigung.
+
+**Autorisierung.** Der unabhängig registrierte Hostdienst erhält eine
+abgelöste Kopie dieser Anfrage ohne eingereichte Belegdatei oder deren Hash.
+Er MUSS die Befugnis zur Aktivierung, die tatsächliche Identität und Zulassung
+des Erzeugers, das vollständige Original des Laufs und den aktuellen
+Widerrufsstand aus einer geschützten Quelle überprüfen. Für genau dieses
+Ziel liefert er pro Auswertung einen typisierten `ExternalRunGrant` mit
+`authority_id`, `grant_id`, `target_sha256`, `file_sha256`, `producer_type`
+(`ci`, `tool` oder `monitoring`), `producer_id`, `valid_from`,
+`expires_at` und `revoked`. Ohne eindeutige aktive Erlaubnis darf er
+keinen gültigen Grant liefern. Die Vertrauensquelle darf weder der
+eingereichten Datei noch einer Projektdeklaration entstammen.
+`file_sha256` gilt für alle Originalbytes einschließlich Leerraum.
+Es gilt `valid_from ≤ produced_at ≤ evaluated_at < expires_at` mit UTC
+nach §10.5. Ein fehlender oder fehlerhafter Dienst, Widerruf, eine
+abweichende Bindung oder ein fremder Erzeuger sperrt den ganzen Satz.
+
+**Datei.** Das geschlossene Objekt besteht aus `format_version`
+(`external-runs-v1`), `target_sha256` und `observations`. Jede Zeile
+enthält genau `slot_sha256` und `evidence`. Das zweite Feld ist ein
+vollständiger nativer Evidence-Record. Der Satz muss mindestens eine
+Beobachtung enthalten. Jeder Record verwendet eine eigene freie ID mit
+Projektpräfix und genau die Subjects des Schlüssels, jeweils mit aktueller
+Revision, vollständigem Artefakthash und Kontext nach Anhang L.
+Produkt-ID, Zustand, Konfiguration, Lauf-ID, Test und Prüfkriterium müssen
+übereinstimmen. Konfigurationsbindung und Konfigurationsregel sind Pflicht.
+Eine leere Relationsliste und leere Extensions sind erforderlich. Keine
+Anhänge, zusätzliche Anwendbarkeit oder ungebundene Beobachtung. Die
+formalen Recordfelder beschreiben die Eingabe. Sie erzeugen kein freigegebenes
+Projektartefakt. Doppelte und kollidierende IDs sind unzulässig.
+
+**Entscheidung.** Der Prüfer vereinigt die zugelassenen Beobachtungen
+mit dem vollständigen gespeicherten Inventar. Er prüft für beide dieselbe
+Laufhistorie, die Eignung, Aktualität der beteiligten Kontexte, die
+Ersatzentscheidungen samt vollständiger Altmenge und die Ergebnispriorität
+nach §10.5. Jeder effektiv erwartete Lauf braucht in diesem Verfahren
+mindestens eine eigene externe Beobachtung. Mehrere Beobachtungen mit
+verschiedenen IDs bleiben einzeln erhalten. Keine eingereichte Beobachtung
+darf bei der Auswahl verschwinden. Ein aktueller Fehlschlag im selben Lauf
+hat Vorrang vor Erfolgen. Andere aktive Läufe und unvollständige Ersetzungen
+behalten ihre Wirkung. Nur die ausdrücklich zugelassenen externen IDs
+benötigen beim Coverage-Gate keine Mitgliedschaft als gespeichertes
+Artefakt. Alle bisherigen Artefakt-, Relations- und Reviewpflichten
+einschließlich vorhandener `produces`-Kanten bleiben bestehen.
+
+**Ausgabe.** Die Erweiterung `external_runs` in `release-readiness-v2`
+enthält genau `format_version`, `file_sha256`, `target_sha256`, `grant`
+(oder null), `status`, `reasons` und `assignments`. Bei verworfenem Satz
+(`rejected`) bleiben die Zuordnungen leer und die strikten Befunde erhalten.
+Andernfalls nennt jede Zeile `slot_sha256`, `key`, `run_id`, `evidence`,
+`result`, `reason` und `machine_verified`. Die externen Belege nennen je
+`evidence_id`, `record_sha256`, `producer`, `produced_at`, `result` und
+`freshness`. Nur ein belegter aktiver Lauf mit bestandenem Gesamtergebnis
+ergibt eine maschinelle Bestätigung dieser Zuordnung. Der Satz hat nur
+bei vollständigen Bestätigungen `verified`, sonst `blocked`. Die
+Eingabebindung enthält zusätzlich `external_runs_sha256` über diesen
+gesamten Abschnitt sowie den Hash der tatsächlich verwendeten
+Verifikationseingabe. Die rein nativen Teilauswertungen selbst authentifizieren
+weiterhin keine Ausführung.
+
+Ein verworfener oder blockierter Satz sperrt das Verifikationsgate.
+Eine maschinelle Bestätigung kann weder die übrigen Gates erfüllen noch
+eine menschliche Entscheidung, Maturity, Baseline-Befugnis oder ein
+Schreibrecht erzeugen. Das Verfahren ändert keine Fachdatei, keinen
+Review und keine Work-Eingabe. Die Baselineprüfung verwendet weiterhin
+ausschließlich ihren gespeicherten Auswahl- und Nachweisweg.
+
 ### 10.6 Schreibzustände und Abbruchsperre
 
 Die folgende Zustandsmaschine beschreibt den Normalmodus. X.12 erlaubt ausdrücklich neue erzwungene Operationen gegen die beobachtete Sperre, ohne Abschluss/Recovery der alten Operation oder einen falschen clean-Nachweis. Alte Unterbrechungsbelege bleiben erhalten.

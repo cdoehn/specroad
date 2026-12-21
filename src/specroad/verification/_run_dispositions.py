@@ -16,13 +16,18 @@ from ._run_candidates import check_exclusions, run_state_issue
 
 
 def selected_run_dispositions(selected, document_inputs, configuration_id, *,
-                              group_exclusions=False):
+                              group_exclusions=False, additional=()):
     """Derive detached classifications without mutating the caller's snapshot."""
     eligible = selected['run_selection_evaluated']
     documents, records = {}, {}
     for path, content in document_inputs:
         value = parse_json_object(content)
         documents[value['id']] = (path, content)
+        records[value['id']] = value
+    # Detached evidence never participates in resolving the project configuration.
+    for record in additional:
+        value = record.data
+        documents[value['id']] = (record.path, record.source_bytes)
         records[value['id']] = value
     inventory = {row['evidence_id']: row for row in selected['evidence_inventory']}
     evidence = {key: RecordArtifact(documents[key][1], expected_type='evidence',

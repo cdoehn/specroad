@@ -8,7 +8,9 @@
     "SR-FIX-EVIDENCE-CONSTRUCTION-RIGHT-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/external_runs/assignments"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
     "current_stage": {
@@ -88,21 +90,22 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Construct immutable Evidence from a fresh identity reservation and complete explicit measurement inputs; compare actual subject, contract, optional test and configuration bindings without publishing files.",
-    "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks."
+    "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks.",
+    "SR120-02.W Match the complete native Evidence records and subject bindings for each external assignment to the candidate inventory."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0132",
   "test_ids": [
-    "test_record_schemas.RecordWorkTests.test_evidence_subjects_require_revision_and_hash_bindings",
-    "test_record_schemas.RecordWorkTests.test_run_context_is_closed_and_test_reference_typed",
-    "test_record_schemas.RecordWorkTests.test_loaded_record_does_not_infer_success",
-    "test_record_schemas.RecordRightTests.test_multiple_evidence_subjects_remain_explicit",
     "test_record_schemas.RecordRightTests.test_bound_configuration_policy_requires_an_explicit_hash",
     "test_record_schemas.RecordRightTests.test_independent_evidence_does_not_automatically_apply_to_any_configuration",
+    "test_record_schemas.RecordRightTests.test_multiple_evidence_subjects_remain_explicit",
+    "test_record_schemas.RecordWorkTests.test_evidence_subjects_require_revision_and_hash_bindings",
+    "test_record_schemas.RecordWorkTests.test_loaded_record_does_not_infer_success",
+    "test_record_schemas.RecordWorkTests.test_run_context_is_closed_and_test_reference_typed",
     "tests/test_evidence_construction.py::test_bound_configuration_cannot_be_omitted_or_inferred",
     "tests/test_evidence_construction.py::test_bound_value_is_accepted_by_existing_evidence_operation_contract",
     "tests/test_evidence_construction.py::test_check_slot_requires_the_exact_optional_test[extra]",
@@ -213,6 +216,9 @@
     "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[\\u2003]",
     "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[]",
     "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[reason7]",
-    "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[reason8]"
+    "tests/test_evidence_construction_right.py::test_unknown_run_requires_a_real_explicit_reason[reason8]",
+    "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+    "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call"
   ]
 }

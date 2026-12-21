@@ -32892,6 +32892,11 @@
     "tests/test_release_obligations_right.py::test_preview_never_inherits_a_second_role_or_redoes_the_host_review",
     "tests/test_release_obligations_right.py::test_two_stale_artifacts_of_one_run_preserve_both_original_findings_on_one_check",
     "tests/test_release_obligations_right.py::test_unresolved_applicability_and_a_closed_configuration_boundary_are_distinct",
-    "tests/test_release_obligations_right.py::test_direct_and_shared_milestone_paths_preserve_every_membership_obligation"
+    "tests/test_release_obligations_right.py::test_direct_and_shared_milestone_paths_preserve_every_membership_obligation",
+    "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+    "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
+    "tests/test_external_release_runs.py::test_discovery_limits_external_runs_to_readiness_and_keeps_strict_example",
+    "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call"
   ]
 }

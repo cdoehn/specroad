@@ -263,6 +263,10 @@
         "SR-TC-0450"
       ],
       "workflow_nodes": [
+        "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+        "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
+        "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
+        "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
         "tests/test_release_obligations.py::test_explanation_keeps_all_native_gates_and_authenticated_risk_decision",
         "tests/test_release_obligations.py::test_open_risk_and_required_check_remain_visible_without_a_run",
         "tests/test_release_obligations_right.py::test_a_reached_older_release_does_not_import_its_own_incoming_seeds",
@@ -1600,5 +1604,5 @@
       ]
     }
   ],
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97"
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724"
 }

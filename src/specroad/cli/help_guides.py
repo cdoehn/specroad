@@ -10,6 +10,11 @@ NOTES = {
     "release.readiness": (
         "Run against a release ID. Use a stored verification evaluation and --evaluation-inputs FILE "
         "for original bytes. A conflicting --evaluation is rejected (6). Missing proof blocks readiness (3).",
+        "Use --external-runs FILE with --evaluation-inputs for a complete external-runs-v1 inventory. "
+        "Only a trusted host can authorize the target, original file, producer and time window. "
+        "Without a grant the check blocks. Omit the option for strict stored evidence only.",
+        "Read external_runs.assignments in JSON for the run, check, evidence hashes and machine_verified. "
+        "No reviews, project records or baseline permissions are created.",
         "Add --explain for a short work list. Use --explain --format json for every ID in "
         "result.explanation.groups, review actors, missing checks, risk decisions and scope_paths. "
         "Follow parent links to the release. Counts overlap across groups. A provisional work list grants no approval.",
@@ -227,6 +232,8 @@ READ_GUIDANCE = ("Reads bind the explicit inputs and check their currency before
 EXAMPLES = {
     "release.readiness": (
         "specroad release readiness SR-REL-00000000000000000000000000 --explain",
+        "specroad release readiness SR-REL-00000000000000000000000000 --evaluation-inputs files.json "
+        "--external-runs runs.json --explain --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --explain --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile solo --format json",
         "specroad release readiness SR-REL-00000000000000000000000000 --preview-profile ai-assisted --format json",

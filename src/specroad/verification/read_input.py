@@ -105,6 +105,10 @@ def prepare_verification_read_input(model, evaluation, *, configuration_id, inpu
         'write_authorized': False, 'approval_granted': False}
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
+    return _seal(report)
+
+
+def _seal(report):
     value = object.__new__(VerificationReadInput)
     object.__setattr__(value, '_encoded', canonical_json_bytes(report))
     object.__setattr__(value, '_summary', value._summary_bytes(report))

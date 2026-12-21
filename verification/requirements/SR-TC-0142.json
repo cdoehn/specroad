@@ -8,7 +8,9 @@
     "SR-FIX-EVIDENCE-CONSTRUCTION-RIGHT-v1"
   ],
   "implementation_status": "partial",
-  "json_pointers": [],
+  "json_pointers": [
+    "/external_runs/grant"
+  ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
     "current_stage": {
@@ -88,11 +90,12 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Construct immutable Evidence from a fresh identity reservation and complete explicit measurement inputs; compare actual subject, contract, optional test and configuration bindings without publishing files.",
-    "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks."
+    "Construct explicitly unbound measurements with a documented reason; reject partial/inconsistent bindings and verify unchanged recorded bytes across native mutation/normalization refusals and AI authoring/review policy checks.",
+    "SR120-02.W Distinguish a producer label from the independently authorized producer and reject a changed file."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0142",
@@ -124,6 +127,9 @@
     "tests/test_evidence_construction_right.py::test_unbound_producer_kind_is_not_an_implicit_success_or_human_actor[ci]",
     "tests/test_evidence_construction_right.py::test_unbound_producer_kind_is_not_an_implicit_success_or_human_actor[human]",
     "tests/test_evidence_construction_right.py::test_unbound_producer_kind_is_not_an_implicit_success_or_human_actor[monitoring]",
-    "tests/test_evidence_construction_right.py::test_unbound_producer_kind_is_not_an_implicit_success_or_human_actor[tool]"
+    "tests/test_evidence_construction_right.py::test_unbound_producer_kind_is_not_an_implicit_success_or_human_actor[tool]",
+    "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+    "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call"
   ]
 }

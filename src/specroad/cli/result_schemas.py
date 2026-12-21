@@ -181,6 +181,22 @@ def _release_explanation(sha, text, count):
         'groups': groups, 'approval_granted': {'const': False}, 'write_authorized': {'const': False}})
 
 
+def _external_runs(sha, text):
+    producer_type = {'enum': ['ci', 'tool', 'monitoring']}
+    producer = {'producer_type': producer_type, 'producer_id': text}
+    grant = _object(dict(authority_id=text, grant_id=text, target_sha256=sha, file_sha256=sha,
+                         valid_from=text, expires_at=text, revoked={'const': False}, **producer))
+    key = _object(dict(subject_artifact_id=text, contract_id=text, check_id=text, test_id=_nullable(text)))
+    item = _object(dict(evidence_id=text, record_sha256=sha, producer=_object(producer),
+                        produced_at=text, result=text, freshness=text))
+    assignment = _object(dict(slot_sha256=sha, key=key, run_id=text, evidence=_array(item),
+                              machine_verified={'type': 'boolean'}, result=text, reason=text))
+    return _object(dict(format_version={'const': 'external-runs-v1'}, file_sha256=sha,
+                        target_sha256=sha, grant=_nullable(grant), reasons=_array(text),
+                        status={'enum': ['verified', 'blocked', 'rejected']},
+                        assignments=_array(assignment)))
+
+
 def _fields(schema_id):
     text = {"type": "string"}; nonempty = {"type": "string", "minLength": 1}
     obj = {"type": "object"}; boolean = {"type": "boolean"}
@@ -228,6 +244,7 @@ def _fields(schema_id):
             'rule': _nullable(rule), 'confirmed': obj, 'exception_ids': strings,
             'review_open': boolean, 'supplemental_blockers': strings, 'supplemental_reasons': strings})
         result['properties']['explanation'] = _release_explanation(sha, nonempty, count)
+        result['properties']['external_runs'] = _external_runs(sha, nonempty)
         result['properties']['profile_decision'] = decision
         result['properties']['profile_preview'] = _object({'activated': {'const': False},
             'input_sha256': sha, 'active': decision, 'candidate': decision})

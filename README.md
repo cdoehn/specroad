@@ -2783,7 +2783,7 @@ specroad release readiness SR-REL-00000000000000000000000000
 
 **Options for this command**
 
-- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--explain`](#opt-explain), [`--preview-profile`](#opt-preview-profile)
+- Optional · [`--configuration`](#opt-configuration), [`--evaluation`](#opt-evaluation), [`--evaluation-inputs`](#opt-evaluation-inputs), [`--external-runs`](#opt-external-runs), [`--explain`](#opt-explain), [`--preview-profile`](#opt-preview-profile)
 - Output, project and runtime · [`--force`](#opt-force), [`--force-owner`](#opt-force-owner), [`--force-reason`](#opt-force-reason), [`--format`](#opt-format), [`--no-color`](#opt-no-color), [`--project`](#opt-project), [`--code-root`](#opt-code-root), [`--quiet`](#opt-quiet)
 
 **Find out what still blocks a release**
@@ -2851,6 +2851,121 @@ The active gates still determine `ready` and the exit code, including
 when you also request `--preview-profile`. The list grants no approval,
 changes no records and never selects a profile. Omit `--explain` for the
 usual compact report.
+
+<a id="external-release-runs"></a>
+**Check external runs without editing the project**
+
+Use this when a trusted CI host has run the selected checks on the exact
+product and you want to keep test revisions and reviewed relations stable.
+By default, only Evidence stored in the model participates. The option
+`--external-runs FILE` requests `external-runs-v1` for one invocation.
+Omit it on the next call to return to the stored inventory. No migration
+or change to the review profile is required.
+
+```sh
+specroad release readiness "$release" --evaluation-inputs ../files.json \
+  --external-runs ../runs.json --explain --format json
+```
+
+**Host prerequisite.** This example needs a host that has registered the
+`external_runs` service described below. An ordinary installation has no
+such authority. It reports `external_run_authority_unavailable` for an
+otherwise valid submission. A project cannot register its own verifier by
+adding a file. Use the normal [evidence import](#cmd-evidence-import)
+when you want to persist records.
+
+1. Supply the original product inputs with roles in `verification-files-v1`.
+   Use the stored evaluation where available. With only an explicit
+   `--evaluation`, the result stays provisional. A conflict with the
+   stored selection stops the command with exit 6.
+2. On the trusted host, derive the request from the same
+   `ReleaseReadinessContext`. Each slot identifies one required subject,
+   contract, nullable test ID, check and namespaced run. Obtain an original
+   native Evidence record for each effective run from the authorized
+   producer. Keep all observations, including failures.
+3. Save the complete file outside the project. Have the host authorize
+   the target, original file bytes, producer and time window independently.
+   Use the file unchanged. Even a newline changes the file hash. Standard
+   input is unavailable for this option because the command rereads the file.
+4. Check `result.external_runs` and all eight gates. A verified assignment
+   can coexist with an open risk, a missing review or a failed check on
+   another run. Exit 3 can include the complete explanation.
+
+**Producer and host API.** Import the following functions from
+`specroad.planning.external_runs`. The local JSON schema is available
+from `external_run_file_schema()`. For a prepared context `ctx`, this
+example serializes a complete producer inventory. `originals` maps each
+active slot hash to its native Evidence dictionaries. Use the slot keys
+from the request to dispatch the checks before collecting these records.
+
+```python
+from specroad.model.canonical import canonical_json_bytes
+from specroad.planning.external_runs import external_run_request
+
+request = external_run_request(ctx)
+payload = canonical_json_bytes({
+    "format_version": "external-runs-v1",
+    "target_sha256": request["target_sha256"],
+    "observations": [
+        {"slot_sha256": slot, "evidence": record}
+        for slot in sorted(originals)
+        for record in originals[slot]
+    ],
+})
+```
+
+Each record needs its own unused project ID, exact subject revisions and
+full and verification-context hashes, configuration hash and policy, run
+context, outcome, producer, tool, environment and production time. Use
+exactly the distinct subject, contract and test IDs of that slot. Leave
+relations and extensions empty and omit attachments, applicability and
+unbound reasons. The report retains individual record hashes. No file
+adds a project artifact or creates a `produces` edge.
+
+The host must look up a **live, independently authenticated** grant for
+the request in its protected release inventory. The callback receives
+the target, its hash and the slots. Return an `ExternalRunGrant` with
+`authority_id`, `grant_id`, `target_sha256`, `file_sha256`,
+`producer_type` (`ci`, `tool` or `monitoring`), `producer_id`, UTC
+`valid_from` and `expires_at`, and the current `revoked` flag. The file
+hash must come from the complete trusted original. Computing it from a
+claimant's upload defeats the check. The grant must cover production and
+evaluation time. Its expiry is exclusive. Return no grant if uncertain.
+
+Use the same trusted lookup with either entry point. In this example
+`lookup_grant` is the host service, `gates` are the usual project gates,
+and `host_services` contains the host's other qualification services.
+
+```python
+from dataclasses import replace
+from specroad.cli.application import execute
+from specroad.cli.invocation_context import InvocationContextBuilder
+from specroad.planning import assess_release_readiness
+
+assessment = assess_release_readiness(
+    ctx, gates=gates, external_runs=payload, run_authority=lookup_grant,
+    explain=True,
+)
+builder = InvocationContextBuilder(
+    restore_services=replace(host_services, external_runs=lookup_grant),
+)
+response = execute([
+    "release", "readiness", release_id, "--evaluation-inputs", files_path,
+    "--external-runs", runs_path, "--explain", "--format", "json",
+], cwd=project_root, context_builder=builder)
+```
+
+**Reading the decision.** A rejected file contributes no observations.
+Read `reasons` and correct the binding or obtain fresh authorization.
+For an admitted set, inspect `assignments[]` by `slot_sha256`, `key`
+and `run_id`. Each row includes the external evidence IDs, producer,
+time, hashes, freshness and individual results. `machine_verified` means
+that this active run passed with its authorized evidence. A missing
+external observation or a failure makes the set `blocked`. Stored
+failures, replacements and existing relation reviews remain effective.
+Only the external section reports authentication. The native aggregation
+alone cannot attest to an external execution. The check grants no human
+approval, permission to write or authority to seal a release baseline.
 
 **Read the compact release report**
 
@@ -4867,6 +4982,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-cache-dir" name="opt-cache-dir"></a>`--cache-dir DIR` (value) | Specify the private external directory relative to the working directory or by absolute path. Requires an explicit `--cache` mode. Ignored with `off`. Use the same path and user state on subsequent reads. |
 | <a id="opt-code-root" name="opt-code-root"></a>`--code-root DIR` (value) | Select one existing local checkout for this invocation. Supply the directory once, relative to the caller or absolute. Code paths are relative to that directory. There is no fallback to another checkout. A conflicting host provider is rejected. See [separate code checkout](#code-root). |
 | <a id="opt-project" name="opt-project"></a>`--project` (value) | Point project discovery at a specific root. Set it in scripts that start outside that root. Some otherwise offline commands use a different contract when this option requests live project binding. |
+| <a id="opt-external-runs" name="opt-external-runs"></a>`--external-runs FILE` (value) | [Release readiness](#external-release-runs) only. Request an independently authorized external-runs-v1 file. It must remain readable and unchanged through the check. Omit for stored evidence only. |
 | <a id="opt-preview-profile" name="opt-preview-profile"></a>`--preview-profile NAME` (value) | [Release readiness](#release-review-profiles) only. Compare one of `solo`, `ai-assisted` or `regulated` against the stored decision. Omit for the active report alone. No write, no new authority and no change to the active exit code. |
 | <a id="opt-profile" name="opt-profile"></a>`--profile` (value) | On initialization, choose the registered project profile for the seeded resources. On transport commands, the ai-runtime profile selects a different archive protocol with additional inputs. |
 | <a id="opt-for-command" name="opt-for-command"></a>`--for-command` (value) | Ask environment check about the prerequisites of one named command. Use its registered identity and review the individual results before acting. |

@@ -93,46 +93,26 @@ def _aggregation_document(model, evaluation, *, configuration_id, inputs,
     configuration = (None if configuration_id is None else resolve_configuration(
         [SourceRelations(d.content, path=d.path) for d in model.documents], configuration_id))
     scope = ScopeDescriptor(required['scope_descriptor'])
-    by_subject = checks_by_subject(aggregate_checks(assessed, replaced))
-    results, diagnostics = [], []
-    forced = None
-    for applicability in required['subjects']:
-        subject_id = applicability['artifact_id']
-        document = documents[subject_id]
-        subject = DomainArtifact(document.content, path=document.path)
-        value = subject.data
-        selected = by_subject.get(subject_id, [])
-        runs = [run for check in selected for run in check['active_runs']]
-        broken = [row for row in replaced['diagnostics']
-                  if row.get('subject_artifact_id') == subject_id and
-                  row['reason'] == 'replacement_binding_changed']
-        waiver = None
-        # Excluded Subjects have the highest priority and need no host callback.
-        if applicability['status'] != 'excluded' and value['verification_plan_status'] == 'waived':
-            waiver = assess_verification_waiver(WaiverContext(subject, scope,
-                evaluated_at=evaluated_at, configuration=configuration),
-                review=reviews.get(subject_id), verifier=waiver_verifier).data
-        result, reasons = subject_result(applicability=applicability, waiver=waiver,
-            plan_status=value['verification_plan_status'], bound=bound, coverage=coverage,
-            broken=broken, selected=selected, runs=runs)
-        # Keep the first observation at its original position, even for an
-        # empty subject set or a failing waiver. This snapshot is owned here.
-        if forced is None:
-            from ..qualification.force_provenance import affected
-            forced = affected(model)
-        forced_evidence = {e['evidence_id'] for run in runs for e in run['evidence']} & forced
-        if forced_evidence and result == 'passed':
-            result = 'incomplete'
-            reasons = [*reasons, 'force_evidence_requires_independent_original']
-        results.append({'subject_artifact_id': subject_id,
-            'source_sha256': sha256(subject.source_bytes).hexdigest(),
-            'artifact_sha256': canonical_json_sha256(value),
-            'verification_plan_status': value['verification_plan_status'],
-            'applicability': applicability, 'waiver_assessment': waiver, 'checks': selected,
-            'verification_result': result, 'reasons': reasons})
-        if result == 'incomplete':
-            diagnostics.extend({'code': 'SRV176', 'severity': 'warning',
-                'subject_artifact_id': subject_id, 'reason': reason} for reason in reasons)
+
+    def observations():
+        for applicability in required['subjects']:
+            subject_id = applicability['artifact_id']
+            document = documents[subject_id]
+            subject = DomainArtifact(document.content, path=document.path)
+            value = subject.data
+            waiver = None
+            # Excluded subjects need no host callback.
+            if applicability['status'] != 'excluded' and value['verification_plan_status'] == 'waived':
+                waiver = assess_verification_waiver(WaiverContext(subject, scope,
+                    evaluated_at=evaluated_at, configuration=configuration),
+                    review=reviews.get(subject_id), verifier=waiver_verifier).data
+            yield {'subject_artifact_id': subject_id,
+                'source_sha256': sha256(subject.source_bytes).hexdigest(),
+                'artifact_sha256': canonical_json_sha256(value),
+                'verification_plan_status': value['verification_plan_status'],
+                'applicability': applicability, 'waiver_assessment': waiver}
+
+    results, diagnostics = _subject_results(model, observations(), replaced, bound)
     report = {'format_version': 'verification-result-aggregation-v1',
         'validation_scope': 'supplied_model_verification_results',
         'project_id': replaced['project_id'], 'input_sha256': replaced['input_sha256'],
@@ -150,3 +130,37 @@ def _aggregation_document(model, evaluation, *, configuration_id, inputs,
     if model.force_provenance:
         report['force_provenance'] = list(model.force_provenance)
     return report
+
+
+def _subject_results(model, observations, replaced, bound):
+    """Compute results from the same subject and waiver observations for either inventory."""
+    assessed = replaced['assessment']
+    coverage = assessed['selection']['coverage']
+    by_subject = checks_by_subject(aggregate_checks(assessed, replaced))
+    results, diagnostics = [], []
+    forced = None
+    for subject in observations:
+        subject_id = subject['subject_artifact_id']
+        selected = by_subject.get(subject_id, [])
+        runs = [run for check in selected for run in check['active_runs']]
+        broken = [row for row in replaced['diagnostics']
+                  if row.get('subject_artifact_id') == subject_id and
+                  row['reason'] == 'replacement_binding_changed']
+        result, reasons = subject_result(applicability=subject['applicability'],
+            waiver=subject['waiver_assessment'], plan_status=subject['verification_plan_status'],
+            bound=bound, coverage=coverage, broken=broken, selected=selected, runs=runs)
+        # Keep the first observation at its original position, even for an
+        # empty subject set or a failing waiver. This snapshot is owned here.
+        if forced is None:
+            from ..qualification.force_provenance import affected
+            forced = affected(model)
+        forced_evidence = {e['evidence_id'] for run in runs for e in run['evidence']} & forced
+        if forced_evidence and result == 'passed':
+            result = 'incomplete'
+            reasons = [*reasons, 'force_evidence_requires_independent_original']
+        results.append({**subject, 'checks': selected,
+                        'verification_result': result, 'reasons': reasons})
+        if result == 'incomplete':
+            diagnostics.extend({'code': 'SRV176', 'severity': 'warning',
+                'subject_artifact_id': subject_id, 'reason': reason} for reason in reasons)
+    return results, diagnostics

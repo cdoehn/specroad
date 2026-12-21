@@ -63,6 +63,12 @@ def _release_lines(report):
     from ..planning._readiness_index import ScopePathIndex
     view = report['explanation']
     yield f"{report['release_id']}  {report['status']}"
+    if 'external_runs' in report:
+        external = report['external_runs']
+        count = sum(row['machine_verified'] for row in external['assignments'])
+        yield f"External runs  {external['status']}  {count} machine-verified assignments"
+        if external['reasons']:
+            yield '  ' + ', '.join(external['reasons'])
     if view['provisional']:
         yield "Provisional work list  " + ", ".join(view["provisional_reasons"])
     if view['scope_error'] is not None:

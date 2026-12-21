@@ -65,17 +65,8 @@ def _selection_document(model, evaluation, *, configuration_id, scope_descriptor
     required = coverage.data
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
     selected = None if evaluation is None else evaluation.data
-    checks, used = [], set()
     eligible = required['coverage_status'] == 'ready'
-    inventory, index = _bound_inventory(model, selected['evaluated_subject'] if eligible else None)
-    if eligible:
-        expected = {_key(row): row['run_ids'] for row in selected['required_runs']}
-        for key in required['required_set']['required_checks']:
-            pair = key['subject_artifact_id'], key['contract_id']
-            check, selected_ids = candidate_check(key, expected[_key(key)], contracts[pair],
-                                                   selected, index.for_pair(key))
-            checks.append(check)
-            used.update(selected_ids)
+    inventory, checks, unused = _select_inventory(model, selected, required, contracts)
     report = {'format_version': 'verification-run-selection-v1',
         'validation_scope': 'supplied_model_run_candidates',
         'project_id': model.binding.project_id, 'input_sha256': model._sources_sha256,
@@ -83,7 +74,7 @@ def _selection_document(model, evaluation, *, configuration_id, scope_descriptor
         'evaluation_sha256': None if evaluation is None else evaluation.sha256,
         'evaluated_subject': None if selected is None else selected['evaluated_subject'],
         'evidence_inventory': inventory, 'checks': checks,
-        'unselected_evidence_ids': [item['evidence_id'] for item in inventory if item['evidence_id'] not in used],
+        'unselected_evidence_ids': unused,
         'selection_status': 'selected' if eligible else 'incomplete',
         'run_selection_evaluated': eligible, 'input_bytes_verified': False,
         'input_roles_verified': False, 'project_files_verified': False,
@@ -95,9 +86,25 @@ def _selection_document(model, evaluation, *, configuration_id, scope_descriptor
     return report
 
 
-def _bound_inventory(model, subject):
+def _select_inventory(model, selected, required, contracts, *, additional=()):
+    checks, used = [], set()
+    eligible = required['coverage_status'] == 'ready'
+    inventory, index = _bound_inventory(model, selected['evaluated_subject'] if eligible else None,
+                                        additional=additional)
+    if eligible:
+        expected = {_key(row): row['run_ids'] for row in selected['required_runs']}
+        for key in required['required_set']['required_checks']:
+            pair = key['subject_artifact_id'], key['contract_id']
+            check, selected_ids = candidate_check(key, expected[_key(key)], contracts[pair],
+                                                   selected, index.for_pair(key))
+            checks.append(check)
+            used.update(selected_ids)
+    return inventory, checks, [row['evidence_id'] for row in inventory if row['evidence_id'] not in used]
+
+
+def _bound_inventory(model, subject, *, additional=()):
     """Validate all records before limiting the lifetime of non-candidates."""
-    evidence = _evidence_records(model)
+    evidence = _evidence_records(model, additional=additional)
     inventory = [{'evidence_id': value['id'], 'source_sha256': sha256(record.source_bytes).hexdigest(),
                   'artifact_sha256': canonical_json_sha256(value)} for record, value in evidence]
     if subject is None:
@@ -106,9 +113,9 @@ def _bound_inventory(model, subject):
     return inventory, EvidenceBySubject(rows, evaluated_subject=subject)
 
 
-def _evidence_records(model):
+def _evidence_records(model, *, additional=()):
     from ..changes._evidence_runs import RecordedRuns
-    evidence = []
+    evidence = [(record, record.data) for record in additional]
     for document in model.documents:
         if parse_json_object(document.content)['artifact_type'] == 'evidence':
             record = RecordArtifact(document.content, expected_type='evidence', path=document.path)

@@ -91,7 +91,7 @@ def _risks(observations, records, mitigations, checks, findings):
                         ('review_id', 'decision', 'reviewer', 'reviewed_at')})
 
 
-def _checks(coverage, observations, records, members, inputs_ready):
+def _checks(coverage, observations, records, members, inputs_ready, detached):
     # The required set is independent of observed and even expected runs.
     selected = {_key(check): check for row in observations
                 for check in row['observation']['checks']}
@@ -110,10 +110,11 @@ def _checks(coverage, observations, records, members, inputs_ready):
                 blockers = {item['evidence_id']: item['reasons'] for item in run['blocking_observations']}
                 for item in run['evidence']:
                     identity = item['evidence_id']
-                    evidence.append(dict(id=identity, producer=records[identity].get('producer'),
+                    evidence.append(dict(id=identity, producer=(detached[identity] if identity in detached
+                                                  else records[identity].get('producer')),
                                          result=item['result'], freshness=item['freshness'],
                                          reasons=blockers.get(identity, [])))
-                    if identity not in members:
+                    if identity not in members and identity not in detached:
                         reasons.append('required_evidence_outside_scope')
                     if item['freshness'] != 'current':
                         reasons.append('evidence_' + item['freshness'])
@@ -188,8 +189,11 @@ def explain_release(report, records, origins):
     profile = report.get('profile_decision')
     links = ScopeLinks(report, records)
     findings = FindingIndex(gates, profile)
+    detached = {e['evidence_id']: e['producer']
+                for assignment in report.get('external_runs', {}).get('assignments', ())
+                for e in assignment['evidence']}
     checks = _group(_checks(coverage, gates['verification']['evidence_bindings'],
-                            records, links.members, inputs_ready))
+                            records, links.members, inputs_ready, detached))
     groups = {
         'approvals': _group(_approvals(findings.approvals, records)),
         'relations': _group(_relations(gates['relations']['evidence_bindings'],

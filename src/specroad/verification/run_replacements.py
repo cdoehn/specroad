@@ -60,14 +60,19 @@ def _replacement_document(model, evaluation, *, configuration_id,
     assessed = _assessment_document(model, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings, _for_readiness=_for_readiness)
     evaluation = None if evaluation is None else VerificationEvaluation(evaluation.source_bytes)
+    decisions = [] if evaluation is None else evaluation.data['replacements']
+    return _replace_runs(model, assessed, decisions)
+
+
+def _replace_runs(model, assessed, decisions, *, additional=()):
     eligible = assessed['run_selection_evaluated']
     selected = assessed['selection']
-    decisions = [] if evaluation is None else evaluation.data['replacements']
     # Native selection has validated every Evidence record. The set binding
     # includes ALL records of a key/product/run, even excluded configurations:
     # an additional old observation must not disappear from the authorized set.
     evidence = []
     if decisions:
+        evidence.extend(record.data for record in additional)
         for document in model.documents:
             value = parse_json_object(document.content)
             if value['artifact_type'] == 'evidence':

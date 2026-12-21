@@ -25,7 +25,8 @@
     "/profile_preview",
     "/explanation",
     "/explanation/scope_error",
-    "/explanation/groups/relations/items"
+    "/explanation/groups/relations/items",
+    "/external_runs"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -107,7 +108,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "Evaluate eight fixed gates over the native Release closure and existing verification aggregation, retaining every missing provider and blocker.",
     "Check native Task Done and human Requirement review, actual relation currentness, exact policy/selection binding and isolated Core/PYZ parity without writes.",
@@ -120,11 +121,17 @@
     "SR110-08.R Verify all gates, report schema, binding hashes and exit codes with and without shared exclusions.",
     "SR110-08.C Keep canonical v2 observations, exit codes and JSON delivery intact through short writes and report output failures.",
     "SR120-01.W Use --explain in API, CLI and structured requests. Compare active gates, binding and exit code, then check open approvals, risk decisions, scope paths and missing or rejected reviews.",
-    "SR120-01.R Trace one admitted path through cycles and multiple releases. Pair every gate finding with an obligation and distinguish missing, stale, invalid, rejected and out-of-scope reviews. Check applicability, scope failure, preview, expiry and conflicting selections."
+    "SR120-01.R Trace one admitted path through cycles and multiple releases. Pair every gate finding with an obligation and distinguish missing, stale, invalid, rejected and out-of-scope reviews. Check applicability, scope failure, preview, expiry and conflicting selections.",
+    "SR120-02.W Compare release decisions, gate findings, host authorization, strict replay and machine assignments through API, CLI and structured requests."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0125",
   "test_ids": [
+    "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+    "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
+    "tests/test_external_release_runs.py::test_discovery_limits_external_runs_to_readiness_and_keeps_strict_example",
+    "tests/test_external_release_runs.py::test_generated_label_wrong_producer_and_a_changed_file_cannot_authorize_a_run",
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
     "tests/test_legacy_cli_completion.py::test_bad_verification_descriptor_never_becomes_a_coverage_success",
     "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[lint]",
     "tests/test_legacy_cli_completion.py::test_changed_only_uses_pinned_git_bytes_and_keeps_empty_selection[validate]",

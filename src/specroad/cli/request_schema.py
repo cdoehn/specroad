@@ -41,6 +41,10 @@ def request_schema(command):
             'Add a read-only release-obligations-v1 work list for the active gates. '
             'Trace findings, review membership and external dependencies. '
             'Missing scope or product inputs make the work list provisional.')
+    if '--external-runs' in options['properties']:
+        options['properties']['--external-runs']['description'] = (
+            'Select external-runs-v1 with a re-readable file. Requires trusted host authorization '
+            'of the exact target, complete original file and producer. Omitting it uses stored evidence only.')
     if '--preview-profile' in options['properties']:
         options['properties']['--preview-profile']['description'] = (
             'Compare one additional release review policy on the same inputs. '

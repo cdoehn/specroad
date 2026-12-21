@@ -12,9 +12,9 @@ zielrelease: "1.2.0"
 basis_commit: c0218bc08cdce96f3c71fafd84084322c5f8b0ac
 basis_baum: 2fc0087d42b3fde8ad65f3266e1effe141219f24
 status: in_arbeit
-bestaetigte_positionen: 2
+bestaetigte_positionen: 3
 geplante_positionen: 9
-naechste_position: SR120-01.C
+naechste_position: SR120-02.W
 ```
 
 ## Reihenfolge
@@ -97,16 +97,20 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
 
   [Abnahme von 01.R in Lauf 50](../archive/history/2026-12-21-SR120-01.R.md)
 
-- [ ] **SR120-01.C** · `refactor(readiness): share obligation indexing across report views`
+- [x] **SR120-01.C** · `refactor(readiness): share obligation indexing across report views`
 
   Gemeinsame Projektion und Wegsuche von Ausgabeformat und Gateentscheidung
   trennen. Nachschlagen über IDs, Vorgänger je erreichtem Knoten und
   gemeinsame Belegverweise erhalten. Keine Kopie des vollständigen
   Gateberichts je Zeile. Die fachlichen Tests aus W und R weiterführen.
 
+  [Abnahme von 01.C in Lauf 51](../archive/history/2026-12-21-SR120-01.C.md)
+
 <a id="sr120-02"></a>
 
 ## 02 · Laufbelege prüfen
+
+[Entscheidung für den externen Laufbelegsatz](decisions/2026-12-21-SR120-02-external-runs.md) nach §10.5.6.3.
 
 - [ ] **SR120-02.W** · `feat(verification): verify external run bindings under an explicit release policy`
 
@@ -126,6 +130,15 @@ werden jeweils mit der ersten nutzbaren Funktion spezifiziert.
   Reifegrade. Bestehende gespeicherte Relationen, auch `produces`, behalten
   ihre Pflichten. `generated_internal` verleiht keine Berechtigung. Das
   reguläre Verfahren und die Anforderungen an Baselines bleiben erhalten.
+
+  Für `--external-runs DATEI` das vollständige Original der aktiven
+  Befugnis, den Eingabehash und jeden Prüfschlüssel mit der API vergleichen.
+  Eine fehlende Hostbestätigung, ein anderer Erzeuger und eine einzelne
+  abweichende Dateibytefolge sperren. Im vollständigen Positivfall ohne
+  gespeicherte Laufobjekte müssen alle acht Gates bestehen. Im Fall mit
+  offenen Fachentscheidungen bestehen nur die belegten technischen Prüfungen.
+  Eine unveränderte strikte Wiederholung liefert dieselben Berichtsbytes.
+  Das gespeicherte Modell und der Baselinekontext bleiben unverändert.
 
 - [ ] **SR120-02.R** · `fix(verification): bind repeats and reject conflicting run evidence`
 

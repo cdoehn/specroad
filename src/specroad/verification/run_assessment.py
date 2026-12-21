@@ -58,11 +58,15 @@ def _assessment_document(model, evaluation, *, configuration_id,
     model = model.snapshot()
     selected = _selection_document(model, evaluation, configuration_id=configuration_id,
         scope_descriptor=scope_descriptor, scope_bindings=scope_bindings)
+    return _assess_selection(model, selected, configuration_id, _for_readiness=_for_readiness)
+
+
+def _assess_selection(model, selected, configuration_id, *, _for_readiness, additional=()):
     selection_sha256 = canonical_json_sha256(selected)
     eligible = selected['run_selection_evaluated']
     checks, dispositions, missing_runs, unresolved, groups = selected_run_dispositions(
         selected, tuple((d.path, d.content) for d in model.documents), configuration_id,
-        group_exclusions=_for_readiness)
+        group_exclusions=_for_readiness, additional=additional)
     report = {'format_version': 'verification-run-assessment-v1',
         'validation_scope': 'supplied_model_run_dispositions',
         'selection_sha256': selection_sha256, 'selection': selected,

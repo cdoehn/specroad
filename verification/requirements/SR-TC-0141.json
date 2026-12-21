@@ -15,7 +15,8 @@
     "/gaps",
     "/input_binding_status",
     "/selection_status",
-    "/verification_input_sha256"
+    "/verification_input_sha256",
+    "/external_runs/assignments"
   ],
   "legacy_acceptance": {
     "assigned_group": "21.q",
@@ -96,14 +97,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "ecdc74bce56cb0d86926dc070e069413b08abdddbbfdfcec0c4e30cd331b7c97",
+  "specification_sha256": "8307ced904491f9bc9f91d6d428402d8469ad6414b4d8d101c8502d9d1f8e724",
   "steps": [
     "12.p.R: Compare exact independent gap identities/counts for missing contract/test/selection/evidence and stale observations, active versus historical/superseded runs, configured exclusions and invalid references. Resolve actual Release scope and stored selection precedence; reject conflicts. Preserve full descriptor/time/scope/hash through native Work storage and fresh Core/PYZ process; recompute and reject changed inputs. Compare incremental query pages and provenance to the synchronous path without model writes.",
-    "For 13.f.R: Distinguish missing and stale evidence, absent required test references and additional declared dimensions. A valid explicit null test reference creates no executable-test requirement."
+    "For 13.f.R: Distinguish missing and stale evidence, absent required test references and additional declared dimensions. A valid explicit null test reference creates no executable-test requirement.",
+    "SR120-02.W Report a missing run in strict mode and current external coverage in the authorized invocation. Preserve blocking stored evidence."
   ],
   "test_case_format_version": 1,
   "test_case_id": "SR-TC-0141",
   "test_ids": [
+    "tests/test_external_release_runs.py::test_cli_request_and_api_use_one_independent_inventory_and_preserve_unreviewed_edges",
+    "tests/test_external_release_runs.py::test_current_failure_from_either_inventory_remains_blocking",
+    "tests/test_external_release_runs.py::test_native_release_passes_with_authorized_technical_evidence_only_for_this_call",
     "tests/test_release_readiness_right.py::test_a_missing_descriptor_is_not_misreported_as_a_missing_contract",
     "tests/test_release_readiness_right.py::test_coverage_distinguishes_missing_evidence_and_stale_evidence[missing]",
     "tests/test_release_readiness_right.py::test_coverage_distinguishes_missing_evidence_and_stale_evidence[stale]",

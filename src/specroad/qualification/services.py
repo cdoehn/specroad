@@ -35,6 +35,8 @@ class QualificationServices:
     result or external verifier observation is cached by this adapter.
     release_profiles(target) supplies (ProfileReview originals, ReviewVerifier)
     for an explicit profiled policy. The verifier checks the role on this target.
+    external_runs(request) looks up a live ExternalRunGrant in the host's own
+    protected release inventory, independently of any claimant-supplied file.
     """
     requirement_review: Callable | None = field(default=None, repr=False)
     task_done: Callable | None = field(default=None, repr=False)
@@ -43,11 +45,12 @@ class QualificationServices:
     proposal_inputs: Callable | None = field(default=None, repr=False)
     release_blockers: Callable | None = field(default=None, repr=False)
     release_profiles: Callable | None = field(default=None, repr=False)
+    external_runs: Callable | None = field(default=None, repr=False)
 
     def __post_init__(self):
         if any(value is not None and not callable(value) for value in
                (self.requirement_review, self.task_done, self.code_source, self.source_content,
-                self.proposal_inputs, self.release_blockers, self.release_profiles)):
+                self.proposal_inputs, self.release_blockers, self.release_profiles, self.external_runs)):
             raise ModelError('restore_native_services_required')
 
 
