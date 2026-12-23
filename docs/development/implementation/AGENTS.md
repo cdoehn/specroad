@@ -3,21 +3,31 @@
 Diese Regeln gelten für diesen Verzeichnisbaum. [Projektregeln](../README.md)
 und [Dokumentationsregeln](../../AGENTS.md) zusätzlich beachten.
 
-Der am 8. Dezember 2026 abgeschlossene [Implementierungsplan](../archive/implementation/SpecRoad_Implementierungsplan.md) liegt mit seinen Meilensteinen und Ergänzungen im Entwicklungsarchiv. Die folgenden Pfade gelten relativ zu einem aktiven Plan.
+## Release plans
+
+Use the commissioned `Release_<version>.md` plan and its phase ledger for the
+current release. Keep one source of progress. Record a successful gate only
+against its exact commit and run. Use [Plan_Workflow.md](../Plan_Workflow.md)
+and [Testing.md](../Testing.md) for current delivery. Preserve the completed
+plan when adding later release work.
+
+## Original milestone plan
+
+Der am 8. Dezember 2026 abgeschlossene [Implementierungsplan](../archive/implementation/SpecRoad_Implementation_Plan.md) liegt mit seinen Meilensteinen und Ergänzungen im Entwicklungsarchiv. Die folgenden Pfade gelten relativ zu einem aktiven Plan.
 
 ## Ablage
 
 | Inhalt | Maßgebliche Stelle |
 |---|---|
-| Gesamtfortschritt und nächste Position | YAML-Block in `SpecRoad_Implementierungsplan.md` |
+| Gesamtfortschritt und nächste Position | YAML-Block in `SpecRoad_Implementation_Plan.md` |
 | Meilensteinziel, Schrittumfang, W/R/C-Abnahmen und Checklisten | `milestones/M01.md` bis `M21.md` |
 | Ergänzende fachliche Details und bereits vorhandene Schrittbelege | Verlinkte Datei in `supplements/` |
 | Neue begründete Detailentscheidungen | Eigene Datei in `decisions/`, mit Datum und stabiler Kennung |
 | Neue Ausführungs-/Korrekturberichte | Eigene kurze Datei in `../archive/history/`, mit Datum und Bundle-/Commitkennung |
 | Requirement-, Verifikations-, Szenario- und Regressionszuordnung | `matrices/` |
-| Gemeinsame Phasenregeln | `../Plan_Arbeitsregeln.md` |
-| Wortgleiche C-Invarianten und C-Regressionsabnahme | `rules/C_Abnahme.md` |
-| Übernommene Audit-Nacharbeiten | `audit/Audit_Nacharbeiten.md` |
+| Gemeinsame Phasenregeln | `../Plan_Workflow.md` |
+| Wortgleiche C-Invarianten und C-Regressionsabnahme | `rules/C_Acceptance.md` |
+| Übernommene Audit-Nacharbeiten | `audit/Audit_Follow_Up.md` |
 
 Der Planeinstieg ist ein Wegweiser und die zentrale Fortschrittsstelle. Keine
 neuen Ausführungsprotokolle, vollständigen Logs oder langen Entscheidungsbelege

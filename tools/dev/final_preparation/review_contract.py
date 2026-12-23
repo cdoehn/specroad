@@ -2,8 +2,8 @@
 from reviews.contracts import validate_module
 
 DOCUMENTS = (
-    'docs/specification/SpecRoad_Spezifikation.md',
-    'docs/development/archive/implementation/SpecRoad_Implementierungsplan.md',
+    'docs/specification/SpecRoad_Specification.md',
+    'docs/development/archive/implementation/SpecRoad_Implementation_Plan.md',
     'docs/development/archive/implementation/milestones/M19.md', 'docs/development/archive/implementation/milestones/M20.md',
     'docs/development/archive/implementation/milestones/M21.md',
     'docs/development/archive/implementation/decisions/human-acceptance-last-779.md',

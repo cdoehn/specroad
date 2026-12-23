@@ -25,7 +25,7 @@ naechste_position: null
 | 2 | [02 · Laufbelege prüfen](#sr120-02) | Die Entscheidungen aus 01 müssen sich bis zur Quelle zurückverfolgen lassen |
 | 3 | [03 · Beziehungen gemeinsam prüfen](#sr120-03) | Die Ansicht trennt maschinelle Nachweise von menschlichen Aufgaben |
 
-Jede Position folgt den [Planregeln](../Plan_Arbeitsregeln.md) und erhält
+Jede Position folgt den [Planregeln](../Plan_Workflow.md) und erhält
 eine eigene [Entwicklungsprüfung](../Testing.md). Die Betreffzeilen stehen
 bei den Positionen. Erst der erfolgreiche Lauf für den exakten Commit
 bestätigt die Position. Bei Fehlern den offenen Umfang mit der Korrektur
@@ -42,7 +42,7 @@ Ein externer Descriptor allein bleibt vorläufig. Der reguläre
 Imports schafft keine verifizierte Laufbeobachtung. Diese Grenzen gelten
 bereits in 1.1.0.
 
-Die [Produktspezifikation](../../specification/SpecRoad_Spezifikation.md)
+Die [Produktspezifikation](../../specification/SpecRoad_Specification.md)
 regelt Verifikation und Freigabe in §10.5, den Umfang in §10.8 und die
 Relationsreviews in Anhang J. Die vorhandene Policyversion `1.2.0` nach
 §10.5.6.1 bezeichnet bereits die ergänzenden Reviewprofile. Die neue
@@ -286,7 +286,7 @@ Hochrechnung aus Gruppensummen. Laufzeit und Spitzenwert des residenten
 Speichers unter gleichen Bedingungen erfassen. Abweichungen bis zur
 Bindung erklären. Kein Original ändern oder reale Freigabe erteilen.
 
-[Ergebnisse des Größenvergleichs am 21. Dezember 2026](../archive/history/2026-12-21-SR120-Vergleich.md)
+[Ergebnisse des Größenvergleichs am 21. Dezember 2026](../archive/history/2026-12-21-SR120-comparison.md)
 
 **Veröffentlichung.** Nach bestätigten Positionen, Vergleich und geprüftem
 Versionsstand folgen die vollständigen Prüfungen auf `dev` und auf `main`

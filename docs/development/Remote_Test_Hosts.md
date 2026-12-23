@@ -1,7 +1,7 @@
 # Apply-Tests auf mehreren Hosts
 
 Ausdrücklicher Nutzerauftrag REMOTE-TEST-HOSTS vom 8. November 2026,
-[normativer Vertrag 2.5.5](../specification/SpecRoad_Spezifikation.md#255-verteilte-apply-tests--remote-test-hosts).
+[normativer Vertrag 2.5.5](../specification/SpecRoad_Specification.md#255-verteilte-apply-tests--remote-test-hosts).
 Diese Werkzeuge gehören zur Entwicklung. Sie starten weder CI noch Control
 und verändern keine laufenden Apply-Bundles. Ohne lokale Hostkonfiguration
 arbeitet der bestehende lokale Runner weiter.

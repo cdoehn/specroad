@@ -4,7 +4,7 @@ Die Ressourcenabnahme nach Spezifikation 14.1/T.10 ist getrennt von Corestart,
 Sprachgenauigkeit und dauerhafter CLI-/Work-Integration. Eine aktuelle grüne
 Verhaltenstest-Suite erzeugt keine neue Performancebeobachtung.
 
-Die [Beobachtermethode v3](archive/technical-notes/Resource_Observer_v3.md) gehört zum [T.10-Nachweis des Abschlusskandidaten](archive/history/bundle-908-planabschluss.md). Der nachfolgende ältere Referenznachweis bleibt seinem eigenen Build zugeordnet.
+Die [Beobachtermethode v3](archive/technical-notes/Resource_Observer_v3.md) gehört zum [T.10-Nachweis des Abschlusskandidaten](archive/history/bundle-908-plan-completion.md). Der nachfolgende ältere Referenznachweis bleibt seinem eigenen Build zugeordnet.
 
 ## Versionierter Referenznachweis
 
@@ -106,7 +106,7 @@ Im freigegebenen Fall stehen `measurement_status=missing`,
 Die Prüfung liest vorhandene Belege und startet keinen Benchmark. Ungültige
 Daten blockieren weiterhin. Die Ressourcenprüfung erteilt keine
 Produktfreigabe. Die Regeln für §14 und das Verhaltenstestgate gelten weiter.
-[Spezifikation §2.5.9](../specification/SpecRoad_Spezifikation.md#259-ressourcenmessungen-zum-entwicklungsabschluss--resource-final-809)
+[Spezifikation §2.5.9](../specification/SpecRoad_Specification.md#259-ressourcenmessungen-zum-entwicklungsabschluss--resource-final-809)
 
 Für historische Quellen mit Policy-Version 1 bleiben die frühere
 Zwischenbuild-Aufschiebung, die buildgebundene Lizenz-Ausnahme und die

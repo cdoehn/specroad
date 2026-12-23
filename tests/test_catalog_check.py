@@ -135,3 +135,17 @@ def test_full_gate_with_small_real_catalog_keeps_native_and_legacy_outcomes(tmp_
     assert report["suite_passed"] and report["tests_run"] == 4
     assert report["release_approved"] is False
     assert set(report["test_outcomes"]) == {*NATIVE_IDS, LEGACY_ID}
+
+
+def test_collection_binds_exactly_one_regular_specification(tmp_path):
+    root = make_catalog_project(tmp_path)
+    previous = root / "docs/specification/SpecRoad_Spezifikation.md"
+    current = previous.with_name("SpecRoad_Specification.md")
+    previous.rename(current)
+    code, report = check(root)
+    assert code == 0 and report["catalog_valid"] and not effects(root)
+    assert set(report["nodeid_to_test_id"].values()) == {*NATIVE_IDS, LEGACY_ID}
+    previous.write_bytes(current.read_bytes())
+    code, report = check(root, "ambiguous.json")
+    assert code == 4 and not report["catalog_valid"] and report["collected_tests"] == 0
+    assert not effects(root)

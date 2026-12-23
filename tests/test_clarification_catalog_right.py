@@ -84,3 +84,38 @@ def test_public_progress_cannot_smuggle_payloads_or_replace_full_admission():
     del missing['stages'][0]['before'][REG]
     with pytest.raises(ValueError):
         validate_roles(missing, public=True)
+
+
+def test_english_binding_preserves_catalog_bytes_and_rejects_mixed_generations():
+    from support.clarification_catalog import PLAN
+    from support.plan_scope import add_plan_payload
+
+    value, before, _ = bound_bundle()
+    stage = value['stages'][0]
+    spec = 'docs/specification/SpecRoad_Specification.md'
+    root = 'docs/development/implementation/'
+    plan = root + 'SpecRoad_Implementation_Plan.md'
+    for field in ('before', 'after', 'payloads'):
+        mapping = stage[field]
+        mapping[spec] = mapping.pop(SPEC)
+        mapping[plan] = mapping.pop(PLAN)
+    for name in ('matrices/Verification.md', 'matrices/Scenarios.md', 'matrices/Regressions.md',
+                 'matrices/Handoff.md', 'rules/Foundations.md', 'rules/C_Acceptance.md',
+                 'audit/Audit_Follow_Up.md'):
+        add_plan_payload(stage, root + name)
+    for validate in (validate_regression_catalog, control_catalog):
+        validate(stage, before=before[REG])
+        with pytest.raises(ValueError):
+            validate(stage, before=before[REG] + b' ')
+    for validate in (validate_bundle, validate_roles):
+        validate(value)
+        for extra in (SPEC, PLAN, root + 'rules/C_Abnahme.md', root + 'audit/Other.md',
+                      'docs/development/archive/implementation/SpecRoad_Implementation_Plan.md'):
+            mixed = deepcopy(value)
+            add_plan_payload(mixed['stages'][0], extra)
+            with pytest.raises(ValueError):
+                validate(mixed)
+        wrong = deepcopy(value)
+        wrong['stages'][0]['before'][SPEC] = stage['before'][spec]
+        with pytest.raises(ValueError):
+            validate(wrong)

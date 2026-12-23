@@ -1,20 +1,29 @@
 """Read original final-build inputs. Historical evidence retains its original scope."""
-from pathlib import Path
 import re
 
+from plan_location import unique_input
 from .common import CatalogError, read_object, sha256
 from .final_candidate import candidate_evidence
 
 
 def operator_coverage(root, operator, cases, build):
-    archived = Path('docs/development/archive/history/bundle-900-bedienabnahme.md')
-    previous = Path('docs/implementation/history/bundle-900-bedienabnahme.md')
-    if operator['path'] not in {archived.as_posix(), previous.as_posix()}:
+    locations = (
+        'docs/implementation/history/bundle-900-bedienabnahme.md',
+        'docs/development/archive/history/bundle-900-bedienabnahme.md',
+        'docs/development/archive/history/bundle-900-operator-acceptance.md',
+    )
+    if operator['path'] not in locations:
         raise CatalogError('Unexpected operator review source')
-    # Old attestations name the original Git path. Verify the very same bytes after relocation.
-    reviewed_path = root / archived
-    if operator['path'] == previous.as_posix() and not reviewed_path.exists():
-        reviewed_path = root / previous
+    # A record may move forward in the archive. Keep the attested path in
+    # every case oracle and still verify the original bytes, build and commit.
+    try:
+        reviewed_path = unique_input(root, locations, 'operator review')
+    except ValueError as exc:
+        raise CatalogError(str(exc)) from exc
+    if reviewed_path is None:
+        raise FileNotFoundError(operator['path'])
+    if reviewed_path.relative_to(root).as_posix() not in locations[locations.index(operator['path']):]:
+        raise CatalogError('Unexpected operator review location')
     review_bytes = reviewed_path.read_bytes()
     review_sha = sha256(review_bytes)
     if (review_sha != operator['record_sha256']

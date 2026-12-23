@@ -343,3 +343,23 @@ def test_native_apply_waiver_still_runs_and_enforces_the_behavior_gate(tmp_path,
     with pytest.raises(ValueError, match='Apply tests failed before commit'):
         backend.test({'commit_id': stage, 'test_plan': {}}, 'a'*40)
     assert (root/'behavior-stage').read_text() == stage
+
+
+def test_historical_progress_still_controls_the_gate_without_aliases(tmp_path):
+    root = inputs(tmp_path, state='completed')
+    current = root / PLAN_PATH
+    former = current.with_name('SpecRoad_Implementierungsplan.md')
+    current.rename(former)
+    assert final_required(root)
+    archived = root / ARCHIVED_PLAN_PATH
+    archived.parent.mkdir(parents=True)
+    old_archive = archived.with_name(former.name)
+    former.rename(old_archive)
+    assert final_required(root)
+    archived.write_bytes(old_archive.read_bytes())
+    with pytest.raises(ValueError, match='Ambiguous'):
+        progress_file(root)
+    archived.unlink()
+    archived.symlink_to(old_archive.name)
+    with pytest.raises(ValueError, match='Linked'):
+        progress_file(root)

@@ -59,7 +59,7 @@ sinnvoller Umbau, den Zuschnitt offen neu bewerten. Kein Leercommit.
 
 Aufrufe für noch offene Funktionen sind Entwürfe. Namen und Parameter werden vor der
 jeweiligen Umsetzung am registrierten Befehlskatalog geprüft. Die einschlägigen
-Abschnitte der [Produktspezifikation](../../specification/SpecRoad_Spezifikation.md)
+Abschnitte der [Produktspezifikation](../../specification/SpecRoad_Specification.md)
 und die zugehörigen aktiven Anforderungs-, Verifikations-, Szenario- und
 Regressionsbindungen sind im jeweiligen Schritt fortzuschreiben. Eine nötige
 neue Freigabe bleibt eine offene Entscheidung. Die Planung erteilt sie nicht.
@@ -824,7 +824,7 @@ gelten CLI-Hilfe und [Batchreferenz](../../../README.md#cmd-change-batch).
 
 **Auftrag vom 19. Dezember 2026.** Ein gemeinsamer Commit für 1.1.0 nach
 den 24 bestätigten Positionen. Betrieb und weitere Entwicklung folgen
-[Spezifikation 1.2 und C.2.3](../../specification/SpecRoad_Spezifikation.md).
+[Spezifikation 1.2 und C.2.3](../../specification/SpecRoad_Specification.md).
 Bei großen Änderungen im Modellbaum entfällt die wiederholte Vollkontrolle
 je Datei. Der vollständige Zielbestand wird in einer privaten Kopie geprüft
 und unter der ursprünglichen Sperre in einem Schritt ausgetauscht.
@@ -945,7 +945,7 @@ den Konfliktfall und `summary.project_use` in Referenz und Hilfe abgleichen.
   vollständig und betroffene Regressionen je Zustand auswählen. Kleine native
   Projekte und unveränderliche Vorlagen nutzen. Die großen Vergleichsdaten
   bleiben außerhalb von Produkt und regulären Fixtures.
-- **Je Commit** gelten die [Phasenregeln](../Plan_Arbeitsregeln.md) und
+- **Je Commit** gelten die [Phasenregeln](../Plan_Workflow.md) und
   [Testregeln](../Testing.md). Mehrere Folgestände getrennt vorbereiten.
   Die fällige gefilterte N=3-Gruppe und die vollständige Pflichtauswahl
   laufen auf GitHub je Commit einmal als Vereinigungsmenge. Nach einem

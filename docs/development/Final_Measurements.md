@@ -7,7 +7,7 @@ Analyzer-CPU-/RSS-Messung freigegeben. Technische Messnachweise bleiben an
 den tatsächlich gemessenen Build gebunden. Die folgenden Befehle dienen
 einem gesondert beauftragten Messlauf. [Ressourcenprüfung](Analyzer_Resources.md)
 
-Der [Abschlussbericht zu 20.n.C](archive/history/bundle-908-planabschluss.md) hält die Messwerte für den damaligen Kandidaten, die abgebrochenen Messungen und die Entscheidung zum Planabschluss fest. Die folgenden Verfahren dienen der Prüfung eines konkret benannten Builds.
+Der [Abschlussbericht zu 20.n.C](archive/history/bundle-908-plan-completion.md) hält die Messwerte für den damaligen Kandidaten, die abgebrochenen Messungen und die Entscheidung zum Planabschluss fest. Die folgenden Verfahren dienen der Prüfung eines konkret benannten Builds.
 
 ## Native Referenzdaten
 

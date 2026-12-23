@@ -135,7 +135,7 @@ bleiben für C verpflichtend.
 ## Freie Worker am Laufende: parallele Kopien
 
 Neue live gesteuerte Apply-Hostpools verwenden Profilformat 4 und die
-[Regel SPECULATE-697](../specification/SpecRoad_Spezifikation.md#2438-spekulative-testkopien--speculate-697).
+[Regel SPECULATE-697](../specification/SpecRoad_Specification.md#2438-spekulative-testkopien--speculate-697).
 Noch nicht gestartete Tests haben Vorrang. Erst ohne Warteschlange reserviert
 der Controller freie Slots für zusätzliche Kopien: geringste globale
 Kopienzahl, zunächst verschiedene aktivierte Hosts, bei Gleichstand stabile

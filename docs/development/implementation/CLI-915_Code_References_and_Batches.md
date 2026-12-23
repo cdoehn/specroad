@@ -8,7 +8,7 @@ bestaetigte_positionen_bei_uebergabe: 0
 naechste_position_bei_uebergabe: CLI-915.W
 ```
 
-Dieser Folgeplan erweitert den [archivierten Basisplan](../archive/implementation/SpecRoad_Implementierungsplan.md). Maßgeblich sind [H.4 und X.14.1 der Produktspezifikation](../../specification/SpecRoad_Spezifikation.md) und die [Testregeln](../Testing.md). Abnahmen erfolgen pro Zustand im Apply-Gate.
+Dieser Folgeplan erweitert den [archivierten Basisplan](../archive/implementation/SpecRoad_Implementation_Plan.md). Maßgeblich sind [H.4 und X.14.1 der Produktspezifikation](../../specification/SpecRoad_Specification.md) und die [Testregeln](../Testing.md). Abnahmen erfolgen pro Zustand im Apply-Gate.
 
 | Position | Lieferumfang | Abnahme |
 |---|---|---|

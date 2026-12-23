@@ -3,7 +3,7 @@
 Entscheidung SR120-03-AI vom 21. Dezember 2026, delegiert gemäß
 SPECROAD-DECISION-1. Der [Plan für 03.R](../Release_1.2.0.md#sr120-03)
 verlangt eine erkennbare Herkunft von KI-Befunden. Die gemeinsame Anzeige
-in [§11.13.1](../../../specification/SpecRoad_Spezifikation.md#relation-review-set)
+in [§11.13.1](../../../specification/SpecRoad_Specification.md#relation-review-set)
 brauchte dafür eine genaue Zuordnungsregel. Maßgeblich sind SR-REQ-0142,
 SR-REQ-0177, SR-REQ-0278 und SR-REQ-0281.
 

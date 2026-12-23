@@ -1,5 +1,15 @@
 # SpecRoad entwickeln
 
+## Start here
+
+Use the [1.2.1 implementation plan](implementation/Release_1.2.1.md) for this release,
+the [current test workflow](Testing.md) for delivery, and the [agent guide](../../AGENTS.md)
+for task entry points. Search the [path map](archive/Path_Map.md) for old filenames.
+Use English for new file and directory names. Preserve external identifiers and
+the wording of historical evidence.
+
+## Earlier measurement work
+
 Die geordneten Abnahmen für den manuellen Auftrag zu Testoptimierungen und
 Profiling stehen unter [Testoptimierungen und Profiling](Test_Optimization_Profiling.md).
 
@@ -10,7 +20,7 @@ gehören nicht in das Repository oder in Produkt-Payloads.
 
 ## Ein unabhängiger Aufruf je Projektkopie
 
-Für bestehende und künftige Befehle gilt [Spezifikation 1.2](../specification/SpecRoad_Spezifikation.md).
+Für bestehende und künftige Befehle gilt [Spezifikation 1.2](../specification/SpecRoad_Specification.md).
 Aufrufe auf derselben Arbeitskopie auch beim Lesen nacheinander ausführen.
 Interne Worker sind Teil des einen Aufrufs. Für parallele Entwicklung,
 Messungen und Tests getrennte Arbeitskopien verwenden. Konkurrierende
@@ -39,12 +49,12 @@ Die vollständige Regression bleibt manuell.
 - [Implementierungsplan für SpecRoad 1.1.0](implementation/Release_1.1.0.md) mit Prioritäten und Abnahmen
 - [Bedienung von SpecRoad](../../README.md) für Menschen und KI-Agenten
 - [Prüfumfang und Speicherverbrauch der Modellvalidierung](Validation_Scope.md)
-- [Normative Produktspezifikation](../specification/SpecRoad_Spezifikation.md)
+- [Normative Produktspezifikation](../specification/SpecRoad_Specification.md)
 - [Releaseplan 0.2.2](implementation/Release_0.2.2.md)
 - [GitHub-Folgearbeiten nach 0.2.0](implementation/GitHub_922.md)
-- [Folgeplan für CLI-Codeverweise und Batch-Änderungen](implementation/CLI-915_Codeverweise_und_Batches.md)
-- [Abgeschlossener Implementierungsplan, 999 von 999 Positionen](archive/implementation/SpecRoad_Implementierungsplan.md)
-- [Abschluss von 20.n.C und Entscheidung zu den Messungen](archive/history/bundle-908-planabschluss.md)
+- [Folgeplan für CLI-Codeverweise und Batch-Änderungen](implementation/CLI-915_Code_References_and_Batches.md)
+- [Abgeschlossener Implementierungsplan, 999 von 999 Positionen](archive/implementation/SpecRoad_Implementation_Plan.md)
+- [Abschluss von 20.n.C und Entscheidung zu den Messungen](archive/history/bundle-908-plan-completion.md)
 - [Historische Ausführungsnachweise](archive/history/README.md)
 
 ## Lokale Entwicklungsumgebung
@@ -102,7 +112,7 @@ Die Einrichtung startet keine Tests und ändert keine Dienste.
 
 1. Den aktuellen `dev`-Commit, seinen Entwicklungslauf und die offene
    Pflichtauswahl prüfen. Auch ein fehlgeschlagener Commit ist veröffentlicht.
-2. Der [archivierte Plan](archive/implementation/SpecRoad_Implementierungsplan.md)
+2. Der [archivierte Plan](archive/implementation/SpecRoad_Implementation_Plan.md)
    endet mit `20.n.C`. Für neue Planarbeit den dazu bestätigten Plan und
    seine nächste Position lesen. Für Wartungsaufträge den betroffenen
    Meilenstein, seine Ergänzungen und die relevanten Anforderungen prüfen.
@@ -111,7 +121,7 @@ Die Einrichtung startet keine Tests und ändert keine Dienste.
 
 ## Umsetzung und Nachweis
 
-Die [gemeinsamen Planregeln](Plan_Arbeitsregeln.md) beschreiben die Phasen,
+Die [gemeinsamen Planregeln](Plan_Workflow.md) beschreiben die Phasen,
 [Testing](Testing.md) die Pflichtauswahl und den GitHub-Nachweis je Commit.
 Dev entwickelt Verhaltenstests und führt ausschließlich statische Prüfungen
 und Collection durch. Jeder W/R/C-Zustand braucht einen eigenen grünen Lauf.

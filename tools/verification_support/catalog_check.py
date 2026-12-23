@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from plan_location import specification_file
 from .catalog import load_catalog
 from .common import CatalogError, sha256
 from .identity import source_identity
@@ -52,7 +53,7 @@ def collect_catalog(root, output):
         result["source_sha256"] = before
         catalog = load_catalog(root / "verification")
         result["catalog_sha256"] = catalog.catalog_sha256
-        spec = root / "docs/specification/SpecRoad_Spezifikation.md"
+        spec = specification_file(root)
         spec_hash = sha256(spec.read_bytes())
         result["specification_sha256"] = spec_hash
         if catalog.specification_sha256 != spec_hash:
@@ -68,7 +69,8 @@ def collect_catalog(root, output):
         result["tests_run"] = probe.tests_started
         if code != 0 or probe.collection_failed or probe.tests_started:
             result["errors"].append("collection_not_completed")
-        if (source_identity(root) != before or sha256(spec.read_bytes()) != spec_hash
+        if (source_identity(root) != before or specification_file(root) != spec
+                or sha256(spec.read_bytes()) != spec_hash
                 or load_catalog(root / "verification").catalog_sha256 != catalog.catalog_sha256):
             result["errors"].append("inputs_changed_during_collection")
     except (CatalogError, OSError, ValueError, TypeError, RecursionError):

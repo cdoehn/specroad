@@ -10,7 +10,7 @@ Ein Flag an der Kante könnte der Einreicher selbst setzen. Die vorhandenen
 Reviewprofile beschreiben die nötigen Rollen für die Freigabe. Eine Änderung
 ihrer Bedeutung könnte Entscheidungen anderer Projekte verändern.
 
-Deshalb gilt [§10.5.6.3](../../../specification/SpecRoad_Spezifikation.md)
+Deshalb gilt [§10.5.6.3](../../../specification/SpecRoad_Specification.md)
 für eine explizite Auswahl pro Aufruf. Der vertrauenswürdige Host muss die
 Aktivierung unabhängig von der eingereichten Datei am exakten Ziel bestätigen.
 Ein vollständiges Original pro Ziel und Erzeuger verhindert die Auswahl nur

@@ -24,7 +24,7 @@ unverändert. Dieses Bundle startet oder installiert keinen Dienst.
 
 ## Vorbereitung
 
-Der [Implementierungsplan](archive/implementation/SpecRoad_Implementierungsplan.md)
+Der [Implementierungsplan](archive/implementation/SpecRoad_Implementation_Plan.md)
 ist der zentrale Fortschrittseinstieg. Sein betroffener Meilenstein und die
 dort verlinkten ergänzenden Abnahmen bilden gemeinsam den vollständigen
 Schrittscope. Die [Projektregeln](README.md) und
@@ -144,11 +144,20 @@ Bei der Planaufteilung bleibt die Pflicht zu tatsächlichen Änderungen an
 Spezifikation und Planeinstieg bestehen. Deren bisherige fachliche Inhalte
 liegen zusätzlich in geschlossenen Planpfaden: `milestones/M01.md` bis
 `M21.md`, `supplements/<1..21>-<a..z>.md`, `decisions/<kleinbuchstaben-ziffern-bindestriche>.md`,
-den fünf bestehenden Dateien in `matrices/`, `rules/Grundlagen.md`,
-`rules/C_Abnahme.md` und `audit/Audit_Nacharbeiten.md`, jeweils unter
+den fünf bestehenden Dateien in `matrices/`, `rules/Foundations.md`,
+`rules/C_Acceptance.md` und `audit/Audit_Follow_Up.md`, jeweils unter
 `docs/development/implementation/`. Das erste Zeichen einer Entscheidungskennung ist ein
 Kleinbuchstabe oder eine Ziffer. Apply und Control akzeptieren diese
-normativen Planbestandteile im selben Klärungspräfix. Dieser Ortswechsel
+normativen Planbestandteile im selben Klärungspräfix.
+
+The English plan uses `SpecRoad_Specification.md` together with
+`SpecRoad_Implementation_Plan.md`. The five matrix names are `Requirements.md`,
+`Verification.md`, `Scenarios.md`, `Regressions.md` and `Handoff.md`.
+Historical packages retain their original specification, entry point and
+corresponding matrix, rule and audit names as one set. The earlier
+`docs/implementation/` root still requires a bound preimage.
+
+Dieser Ortswechsel
 erweitert keine fachliche Befugnis nach 2.4.3.1. Anweisungsdateien,
 Entwicklungsregeln, Historie, Produktcode und beliebige andere Dokumentpfade
 gehören weiterhin nicht in diesen Präfix. Vorherbytes, vollständige Restfolge,

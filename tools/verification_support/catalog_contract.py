@@ -1,6 +1,7 @@
 """Exact collection and report contracts; no pytest hooks or scheduling."""
 from pathlib import Path
 
+from plan_location import specification_file
 from .catalog import load_catalog
 from .common import sha256
 
@@ -53,5 +54,5 @@ def validate_preflight_report(root, report, expected_source):
             and checked["missing_test_ids"] == report["missing_test_ids"]
             and report["catalog_sha256"] == catalog.catalog_sha256
             and report["specification_sha256"] == catalog.specification_sha256
-            == sha256((Path(root) / "docs/specification/SpecRoad_Spezifikation.md").read_bytes()))
+            == sha256(specification_file(root).read_bytes()))
 

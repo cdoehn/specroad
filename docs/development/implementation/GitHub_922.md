@@ -1,6 +1,6 @@
 # GitHub-Folgearbeiten nach 0.2.0
 
-Dieser Auftrag folgt auf den [abgeschlossenen Implementierungsplan](../archive/implementation/SpecRoad_Implementierungsplan.md). Er betrifft die Dokumentprüfung aus Abschnitt 10.14, die GitHub-Distribution und den bestehenden Transportvertrag im [Produktvertrag](../../specification/SpecRoad_Spezifikation.md). Die erste Stufe bindet die gemeinsam beauftragten Änderungen im Produktvertrag und im Testkatalog. Die zweite Stufe führt Distribution und Rücktransport ein und erhält ein eigenes Apply-Gate.
+Dieser Auftrag folgt auf den [abgeschlossenen Implementierungsplan](../archive/implementation/SpecRoad_Implementation_Plan.md). Er betrifft die Dokumentprüfung aus Abschnitt 10.14, die GitHub-Distribution und den bestehenden Transportvertrag im [Produktvertrag](../../specification/SpecRoad_Specification.md). Die erste Stufe bindet die gemeinsam beauftragten Änderungen im Produktvertrag und im Testkatalog. Die zweite Stufe führt Distribution und Rücktransport ein und erhält ein eigenes Apply-Gate.
 
 | Apply-Position | Umfang und Abnahme |
 | --- | --- |

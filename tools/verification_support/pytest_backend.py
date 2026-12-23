@@ -20,6 +20,7 @@ import sqlite3
 
 import pytest
 
+from plan_location import specification_file
 from .catalog import load_catalog
 from .common import json_bytes, sha256
 from .evidence import make_report
@@ -75,7 +76,7 @@ class VerificationSession:
         self.history_root = Path(config.rootpath).resolve()
         self.history_source = None
         self.catalog = None
-        self.specification = ROOT / "docs/specification/SpecRoad_Spezifikation.md"
+        self.specification = specification_file(ROOT)
         self.binding = None
         self.required_ids = set()
         self.ci_plan = None
@@ -424,6 +425,7 @@ def pytest_sessionfinish(session, exitstatus):
         if state.gate:
             discovered = bind_test_ids(state.catalog, (state.ledger.aliases.get(n, n) for n in state.ledger.nodeids))
             if (source_identity(ROOT) != state.source
+                    or specification_file(ROOT) != state.specification
                     or sha256(state.specification.read_bytes()) != state.catalog.specification_sha256):
                 raise CatalogError("Inputs changed during testing; no current pass evidence")
             result = state.ledger.result(exitstatus)

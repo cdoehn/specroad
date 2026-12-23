@@ -48,9 +48,9 @@ def validate_regression_catalog(stage, *, before=None, public=False):
     live Apply and passive snapshot replay supply the actual preimage bytes.
     """
     name = 'verification/regressions.json'
-    spec = 'docs/specification/SpecRoad_Spezifikation.md'
     if stage.get('role') != 'clarification' or name not in stage['after']:
         return
+    spec = _specification_path(stage)
     if any(key not in stage['before'] or key not in stage['after'] for key in (name, spec)):
         raise ValueError('Clarification catalog needs existing bound catalog and specification')
     if public:
@@ -102,14 +102,31 @@ def validate_regression_catalog(stage, *, before=None, public=False):
             raise ValueError('Clarification may only replace the catalog specification hash')
 
 
-def _plan_document(name, plan_root):
-    """Closed normative plan locations; never instructions, history or code."""
-    return name.startswith(plan_root) and re.fullmatch(r'(?:'
-        r'milestones/M(?:0[1-9]|1[0-9]|2[01])|'
-        r'supplements/(?:[1-9]|1[0-9]|2[01])-[a-z]|'
-        r'decisions/[a-z0-9][a-z0-9-]*|'
-        r'matrices/(?:Requirements|Verifikation|Szenarien|Regressionen|Uebergabe)|'
-        r'rules/(?:Grundlagen|C_Abnahme)|audit/Audit_Nacharbeiten)\.md', name[len(plan_root):]) is not None
+def _specification_path(stage):
+    names = {'docs/specification/SpecRoad_Specification.md',
+             'docs/specification/SpecRoad_Spezifikation.md'}
+    matches = names.intersection(stage['after'])
+    if len(matches) != 1 or (names - matches).intersection(stage['before']):
+        raise ValueError('Clarification must bind a single specification')
+    return matches.pop()
+
+
+def _plan_document(name, plan_root, english):
+    """A single naming generation per prefix, with no archive or instruction files."""
+    if not name.startswith(plan_root):
+        return False
+    tail = name[len(plan_root):]
+    if re.fullmatch(r'(?:milestones/M(?:0[1-9]|1[0-9]|2[01])|'
+                    r'supplements/(?:[1-9]|1[0-9]|2[01])-[a-z]|'
+                    r'decisions/[a-z0-9][a-z0-9-]*|matrices/Requirements)\.md', tail):
+        return True
+    if english:
+        return tail in ('matrices/Verification.md', 'matrices/Scenarios.md',
+                        'matrices/Regressions.md', 'matrices/Handoff.md',
+                        'rules/Foundations.md', 'rules/C_Acceptance.md', 'audit/Audit_Follow_Up.md')
+    return tail in ('matrices/Verifikation.md', 'matrices/Szenarien.md',
+                    'matrices/Regressionen.md', 'matrices/Uebergabe.md',
+                    'rules/Grundlagen.md', 'rules/C_Abnahme.md', 'audit/Audit_Nacharbeiten.md')
 
 
 def validate_roles(data, *, public=False):
@@ -124,17 +141,22 @@ def validate_roles(data, *, public=False):
         if roles[0] != 'clarification' or roles.count('clarification') != 1 or 'implementation' not in roles[1:]:
             raise ValueError('Mixed handoff requires one optional prefix and implementation')
         first = data['stages'][0]
+        spec = _specification_path(first)
+        english = spec == 'docs/specification/SpecRoad_Specification.md'
         plan_root = 'docs/development/implementation/'
-        plan_name = 'SpecRoad_Implementierungsplan.md'
-        legacy_root = 'docs/implementation/'
-        # A historical plan may be continued only at its existing, bound path.
-        if legacy_root + plan_name in first['before']:
-            plan_root = legacy_root
-        required = {'docs/specification/SpecRoad_Spezifikation.md', plan_root + plan_name}
+        plan_name = 'SpecRoad_Implementation_Plan.md' if english else 'SpecRoad_Implementierungsplan.md'
+        legacy = 'docs/implementation/SpecRoad_Implementierungsplan.md'
+        if not english and legacy in first['before']:
+            plan_root = 'docs/implementation/'
+        required = {spec, plan_root + plan_name}
+        entry_points = {legacy, 'docs/development/implementation/SpecRoad_Implementation_Plan.md',
+                        'docs/development/implementation/SpecRoad_Implementierungsplan.md'}
+        if (entry_points - required).intersection(first['before']):
+            raise ValueError('Ambiguous clarification plan')
         if first.get('deletions'):
             raise ValueError('Clarification cannot delete files')
         paths = set(first['after'])
-        if not required <= paths or any(not (name in required or _plan_document(name, plan_root) or name in ('verification/catalog.json', 'verification/regressions.json')
+        if not required <= paths or any(not (name in required or _plan_document(name, plan_root, english) or name in ('verification/catalog.json', 'verification/regressions.json')
                 or re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', name)) for name in paths):
             raise ValueError('Clarification scope is not the normative document/catalog scope')
         validate_regression_catalog(first, public=public)
