@@ -4,6 +4,7 @@
 
 Der bestätigte Abschlusscommit `55455169ec921a6957a3a8776ae42778946743fc` schließt den [Implementierungsplan](../implementation/SpecRoad_Implementation_Plan.md) mit 999 von 999 Positionen ab. Im Apply-Gate von `20.n.C` bestanden alle 30.306 Tests. Die [Entscheidung des Projektinhabers](../../../../verification/fixtures/final-acceptance/section14-plan-decision.json) betrifft die gemessenen Laufzeiten für den Planabschluss. Die Produktfreigabe steht aus.
 
+- [SR121-01.C · Offline distribution inputs](2026-12-23-SR121-01.C.md)
 - [SR121-01.R · Navigation and verification changes](2026-12-23-SR121-01.R.md)
 - [SR121-01.W · English paths and historical inputs](2026-12-23-SR121-01.W.md)
 - [SR120 · Freigabeprüfung mit gespeicherten und externen Belegen](2026-12-21-SR120-comparison.md)

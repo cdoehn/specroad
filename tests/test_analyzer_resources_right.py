@@ -1,19 +1,18 @@
 """Host blockers and falsified measurement evidence never satisfy T.10."""
 import gzip
 import json
-import shutil
 
 import pytest
 
 from analyzer_benchmark.verify import assess, check, load, object_bytes, time_values, resource_status
-from test_analyzer_resources import EVIDENCE
+from support.analyzer_observations import loose_reference, reference
 
 BUILD = '797fa5577f38ce87e0e62df7cecbe03fca370f1bbfa65efb7781b9592575663f'
 
 
 @pytest.fixture(scope='module')
 def evidence():
-    return load(EVIDENCE)
+    return load(reference())
 
 
 def altered(evidence, file, mutate):
@@ -81,7 +80,7 @@ def test_absent_or_changed_evidence_is_blocked_without_creating_outputs(tmp_path
     missing = tmp_path / 'absent'
     result = check(missing, expected_build=BUILD)
     assert result['status'] == 'blocked' and not missing.exists()
-    shutil.copytree(EVIDENCE, tmp_path / 'copy')
+    loose_reference(tmp_path / 'copy')
     target = tmp_path / 'copy/request.json.gz'
     target.write_bytes(gzip.compress(b'{}'))
     before = target.read_bytes()

@@ -1,15 +1,15 @@
 """Development and explicitly evidence-only checks preserve the real measurement status."""
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
 import pytest
 
 from analyzer_benchmark.acceptance import LEGACY_POLICY, POLICY, POLICY_PATH, PLAN_PATH, WAIVED, evaluate, final_required
+from analyzer_benchmark.frozen import ARCHIVE, FIXTURES, INDEX, REFERENCE
 from plan_location import ARCHIVED_PLAN_PATH, progress_file
-from test_analyzer_resources import EVIDENCE, ROOT
+from support.analyzer_observations import ROOT, loose_reference
 from verification_support.bundle_apply import NativeApply
 from verification_support.identity import source_identity
 
@@ -29,8 +29,7 @@ def inputs(root, *, state='in_progress', completed=900, total=996, last='21.d.C'
 
 def observations(root, build=BUILD):
     destination = root / 'verification/fixtures/analyzer-resources-builds' / build
-    shutil.copytree(EVIDENCE, destination)
-    return destination
+    return loose_reference(destination)
 
 
 def test_unmeasured_intermediate_build_is_deferred_without_success_or_outputs(tmp_path):
@@ -155,7 +154,7 @@ def native_gate_inputs(root):
     # Only the real evidence-check CLI and its inert builder are needed.
     paths = ['tools/plan_location.py', 'tools/check_analyzer_resources.py', 'tools/build_core.py', 'tools/core_build_metadata.py',
              'tools/analyzer_benchmark/acceptance.py', 'tools/analyzer_benchmark/records.py',
-             'tools/analyzer_benchmark/verify.py']
+             'tools/analyzer_benchmark/verify.py', 'tools/analyzer_benchmark/frozen.py']
     for name in paths:
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -363,3 +362,39 @@ def test_historical_progress_still_controls_the_gate_without_aliases(tmp_path):
     archived.symlink_to(old_archive.name)
     with pytest.raises(ValueError, match='Linked'):
         progress_file(root)
+
+
+@pytest.mark.parametrize('defect', [
+    'absent', 'no_index', 'no_archive', 'altered', 'duplicate', 'linked_index', 'hardlink', 'bad_registry',
+])
+def test_an_invalid_frozen_source_cannot_be_waived_as_missing(tmp_path, defect):
+    root = inputs(tmp_path, policy=POLICY)
+    (root / FIXTURES).mkdir()
+    registry = {'SR-FIX-ANALYZER-RESOURCES-v1': {'provider': ARCHIVE.as_posix()}}
+    if defect == 'bad_registry':
+        registry = []
+    (root / 'verification/fixtures.json').write_text(json.dumps({'definitions': registry}))
+    if defect not in ('absent', 'bad_registry'):
+        if defect != 'no_archive':
+            (root / ARCHIVE).write_bytes(b'wrong')
+        if defect == 'linked_index':
+            (root / INDEX).symlink_to(ROOT / INDEX)
+        elif defect != 'no_index':
+            (root / INDEX).write_bytes((ROOT / INDEX).read_bytes())
+        if defect == 'hardlink':
+            (root / 'other').hardlink_to(root / INDEX)
+        if defect == 'duplicate':
+            (root / FIXTURES / REFERENCE).mkdir()
+    result = evaluate(root, expected_build='a' * 64)
+    assert result['status'] == result['measurement_status'] == 'blocked'
+    assert result['final_obligation'] == 'pending'
+    assert result['release_approved'] is False
+    reason = result['measurement']['reason']
+    if defect == 'linked_index':
+        assert 'linked_frozen_input' in reason
+    elif defect == 'hardlink':
+        assert 'invalid_frozen_input' in reason
+    elif defect == 'duplicate':
+        assert 'duplicate_evidence_source' in reason
+    elif defect == 'altered':
+        assert 'wrong_frozen_digest' in reason

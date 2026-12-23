@@ -1,5 +1,7 @@
 """Bound measurement bytes and numeric decoding; no analyzer execution."""
+from collections.abc import Mapping
 import gzip
+from io import BytesIO
 from hashlib import sha256
 import json
 import math
@@ -42,29 +44,42 @@ def number(value):
 
 
 
-def read_limited(path):
-    require(path.is_file() and not path.is_symlink(), 'missing_regular_evidence')
-    with gzip.open(path, 'rb') as stream:
+def _open(source, name):
+    if isinstance(source, Mapping):
+        return BytesIO(source[name])
+    path = Path(source) / name
+    require(not any(p.is_symlink() for p in (path, *path.parents)), 'linked_evidence_path')
+    require(path.is_file(), 'missing_regular_evidence')
+    return path.open('rb')
+
+
+def receipt_bytes(source):
+    with _open(source, 'receipt.json') as stream:
+        return stream.read()
+
+
+def read_limited(source, name):
+    with _open(source, name) as payload, gzip.GzipFile(fileobj=payload, mode='rb') as stream:
         raw = stream.read(16 * 1024**2 + 1)
     require(len(raw) <= 16 * 1024**2, 'oversized_evidence')
     return raw
 
 
-
 def load(directory):
-    directory = Path(directory)
-    receipt = object_bytes((directory / 'receipt.json').read_bytes())
+    """Validate a loose directory or the original compressed bytes of one frozen set."""
+    receipt = object_bytes(receipt_bytes(directory))
     require(type(receipt['format_version']) is int and receipt['format_version'] == 1 and receipt['kind'] == 'analyzer-resource-evidence-export',
             'unknown_evidence_format')
     records = {}
     require(type(receipt['files']) is dict and len(receipt['files']) <= 100, 'invalid_evidence_inventory')
+    if isinstance(directory, Mapping):
+        require(directory.keys() == {'receipt.json', *(name + '.gz' for name in receipt['files'])},
+                'wrong_archived_inventory')
     for name, entry in receipt['files'].items():
         parts = PurePosixPath(name).parts
         require(parts and not name.startswith('/') and '..' not in parts and '\\' not in name,
                 'unsafe_evidence_path')
-        path = directory / (name + '.gz')
-        require(not any(p.is_symlink() for p in (path, *path.parents)), 'linked_evidence_path')
-        raw = read_limited(path)
+        raw = read_limited(directory, name + '.gz')
         require(digest(raw) == entry['exported_sha256'], 'changed_evidence_bytes')
         if entry['transform'] == 'identity':
             require(digest(raw) == entry['original_sha256'], 'changed_original_bytes')

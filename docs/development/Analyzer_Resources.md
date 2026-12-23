@@ -8,7 +8,32 @@ Die [Beobachtermethode v3](archive/technical-notes/Resource_Observer_v3.md) geh�
 
 ## Versionierter Referenznachweis
 
-`verification/fixtures/analyzer-resources-20261121/receipt.json` bindet die
+Seit 1.2.1 liegen die Referenzserie und 16 buildgebundene Serien im
+[Archiv](../../verification/fixtures/analyzer-resources.tar.xz).
+Das [Inventar](../../verification/fixtures/analyzer-resources.json) bindet
+den komprimierten Datenstrom und alle 816 ursprünglichen Pfade relativ zu
+`verification/fixtures/` mit Länge und SHA-256. Der
+[Leser](../../tools/analyzer_benchmark/frozen.py) prüft zuerst den fest
+hinterlegten Hash des Inventars, dann das Archiv. Er liest die angeforderte
+Serie im Speicher und prüft beim Dekomprimieren sämtliche Einträge.
+Er legt keine Dateien im Projekt ab.
+
+Neue Einzelbelege bleiben in
+`verification/fixtures/analyzer-resources-builds/<build_sha256>/`.
+Eine doppelte Lieferung derselben Serie oder ein beschädigtes Archiv
+blockiert die Prüfung. Für einen Build zählen ausschließlich seine eigenen
+Messungen. Die Referenzserie dient dem historischen Vergleich.
+
+Für eine Reproduktion die 816 Dateien aus Commit
+`9e3f435656fbec29f43d72c2f580b4091f717a39` in einer separaten Kopie
+verwenden. Die Pfade aus dem Inventar nach `(Path(name).name, name)`
+sortieren. Für jeden Pfad `tarfile.TarInfo(name)` mit den Standardwerten
+erzeugen, nur `size` setzen und die Originalbytes unverändert hinzufügen.
+Den TAR-Strom mit `tarfile.GNU_FORMAT` und Modus `w|` in
+`lzma.open(..., 'wb', preset=3)` schreiben. Die Größe des TAR-Stroms und
+den SHA-256 der XZ-Datei mit dem Inventar vergleichen.
+
+Im Archiv bindet `analyzer-resources-20261121/receipt.json` die
 Originalbytes und die exportierten Dateien. Alle Nutzdaten sind unabhängig
 gzip-komprimiert; `.gz.gz` bezeichnet eine unverändert erhaltene bereits
 komprimierte originale RSS-Zeitreihe. Keine Fremdlibrary ist zum Lesen nötig.
@@ -154,7 +179,7 @@ Hashketten, CPU-/Speicherwerte und Grenzwerte bleiben unverändert.
 
 Nach ausdrücklichem erneutem Messauftrag am 21. November 2026 wurde jeder
 geänderte 19.w-Corebuild mit derselben unveränderten v1-Messanordnung gemessen.
-Die neue Ablage `verification/fixtures/analyzer-resources-builds/<build_sha256>/`
+Der Archivpfad `analyzer-resources-builds/<build_sha256>/`
 enthält je gemessenem Build die vollständige komprimierte Exporthashkette.
 Das damalige Apply-Gate verlangte für jeden Zwischenbuild dessen exakten
 Hash. Für künftige Lieferungen gilt die oben beschriebene finale Verpflichtung.

@@ -78,7 +78,7 @@
     },
     "SR-FIX-ANALYZER-RESOURCES-v1": {
       "kind": "Original historical reference observation plus exact-build genuine follow-up series; 1000 complete texts, warmup and five measured process pairs, unchanged scripts, full raw/export hash chains. Not a reviewed language corpus or release approval.",
-      "provider": "verification/fixtures/analyzer-resources-20261121;verification/fixtures/analyzer-resources-builds/<build_sha256>"
+      "provider": "verification/fixtures/analyzer-resources.json;verification/fixtures/analyzer-resources.tar.xz;verification/fixtures/analyzer-resources-builds/<build_sha256>"
     },
     "SR-FIX-ANALYZER-SCORE-POLICY-v1": {
       "kind": "Controlled normalized score rankings, exact binary32 residual cases, invalid totals and independent twelve-place half-even/threshold oracles; real runtime matrix separately required.",

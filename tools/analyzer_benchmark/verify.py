@@ -219,14 +219,18 @@ def verify_trial(records, prefix, row, parent, worker, report, platform, outer, 
             'unqualified_observation')
 
 
+def blocked(error):
+    return dict(status='blocked', reason=type(error).__name__ + ': ' + str(error),
+                scope='historical_reference_adapter_measurement', release_approved=False,
+                human_corpus_review_completed=False)
+
+
 def check(directory, *, expected_build):
     """Malformed/unknown/unmeasurable inputs cannot produce a pass."""
     try:
         return assess(load(directory), expected_build=expected_build)
     except (OSError, ValueError, TypeError, KeyError, IndexError, EOFError, RecursionError) as error:
-        return dict(status='blocked', reason=type(error).__name__ + ': ' + str(error),
-                    scope='historical_reference_adapter_measurement', release_approved=False,
-                    human_corpus_review_completed=False)
+        return blocked(error)
 
 
 def resource_status(cpu, peak, upper):

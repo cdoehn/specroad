@@ -8,7 +8,8 @@ import re
 
 from plan_location import PLAN_PATH, progress_file
 from .records import object_bytes, require
-from .verify import check
+from .frozen import build_source
+from .verify import blocked, check
 
 POLICY_PATH = 'verification/resource_measurement_policy.json'
 LEGACY_POLICY = {
@@ -102,17 +103,15 @@ def evaluate(root, *, expected_build, commit_id=None, final=False):
     require(type(expected_build) is str
             and re.fullmatch(r'[0-9a-f]{64}', expected_build) is not None,
             'invalid_expected_build')
-    directory = Path(root) / 'verification/fixtures/analyzer-resources-builds' / expected_build
     try:
-        directory.lstat()  # A dangling link is supplied evidence and must be checked.
-    except FileNotFoundError:
-        exists = False
+        source = build_source(root, expected_build)
+    except (OSError, ValueError, RecursionError) as error:
+        measurement = blocked(error)
     else:
-        exists = True
+        measurement = check(source, expected_build=expected_build) if source is not None else None
     obligation = _obligation(root, commit_id=commit_id, final=final,
-                             unmeasured_build=None if exists else expected_build)
+                             unmeasured_build=expected_build if measurement is None else None)
     required = obligation == 'required'
-    measurement = check(directory, expected_build=expected_build) if exists else None
     measured = 'missing' if measurement is None else measurement['status']
     # An invalid supplied proof is never hidden by deferral. Valid measured
     # failures remain visible; optimization is due at final acceptance.

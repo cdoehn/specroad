@@ -5,12 +5,12 @@ import gzip
 import pytest
 
 from analyzer_benchmark.verify import load, object_bytes, process_inventory, verify_process_samples
-from test_analyzer_resources import EVIDENCE
+from support.analyzer_observations import reference
 
 
 @pytest.fixture(scope='module')
 def observed():
-    records = load(EVIDENCE)
+    records = load(reference())
     prefix = 'results/run-3/'
     return (object_bytes(records[prefix + 'result.json']),
             object_bytes(records[prefix + 'parent.json']),

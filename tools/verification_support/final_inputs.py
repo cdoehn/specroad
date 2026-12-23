@@ -50,6 +50,8 @@ def operator_coverage(root, operator, cases, build):
 def bind_analyzer_receipt(root, build, candidate, receipt_sha256, resource):
     """Bind a real measurement, or an explicitly unmeasured, owner-waived candidate."""
     from analyzer_benchmark.acceptance import WAIVED
+    from analyzer_benchmark.frozen import build_source
+    from analyzer_benchmark.records import receipt_bytes
     if resource['expected_build_sha256'] != build:
         raise CatalogError('Analyzer assessment differs from the active build')
     if resource['status'] == WAIVED:
@@ -59,8 +61,8 @@ def bind_analyzer_receipt(root, build, candidate, receipt_sha256, resource):
         return
     if resource['status'] != 'passed':
         raise CatalogError('Final analyzer evidence does not pass for the active build')
-    receipt = root / 'verification/fixtures/analyzer-resources-builds' / build / 'receipt.json'
-    if (sha256(receipt.read_bytes()) != receipt_sha256 or
+    source = build_source(root, build)
+    if (source is None or sha256(receipt_bytes(source)) != receipt_sha256 or
             resource['measurement']['reference_package_sha256'] !=
             candidate['addon_sha256'][resource['measurement']['python_minor']]):
         raise CatalogError('Candidate, analyzer package and resource receipt must describe one build')
