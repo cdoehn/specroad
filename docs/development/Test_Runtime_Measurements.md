@@ -26,6 +26,28 @@ Import erzeugt keine neue Testevidenz. Datenbankfehler lassen das Gate scheitern
 Tests werden deshalb weder gelöscht noch als bestanden gewertet. Control,
 Watcher, Testnummern und der Commitrotationsanker bleiben unverändert.
 
+## Eingefrorene Laufzeiten
+
+Ab 1.2.1 speichert [das Werkzeug zum Einfrieren](../../tools/freeze_test_runtime_baseline.py)
+die vollständige JSON-Datei als
+[`verification/test_runtime_baseline.json.xz`](../../verification/test_runtime_baseline.json.xz).
+Das Werkzeug arbeitet mit der vollständigen Messung aus `--measurement`.
+Es startet keine Tests und überschreibt keine vorhandene Baseline.
+
+Der [Leser](../../tools/verification_support/runtime_baseline.py) akzeptiert
+auch die frühere Datei `verification/test_runtime_baseline.json`. Liegen beide
+Formen vor, bricht die Prüfung ab. Fehlen beide Dateien, arbeitet der Leser ohne Baseline. Ein beschädigter, abgeschnittener oder
+zusammengesetzter XZ-Datenstrom ist ungültig. Für die Datei und für das
+dekomprimierte JSON gilt jeweils eine Grenze von 32 MiB. Der XZ-Decoder
+darf höchstens 64 MiB belegen.
+
+Die SHA-256 im Herkunftsnachweis bezieht sich auf die ursprünglichen JSON-Bytes.
+Dadurch bleiben Messwerte, Ausschlüsse und die Zuordnung bereits importierter
+Messungen beim Formatwechsel erhalten. Aktuellere Versuche behalten Vorrang.
+Die getrennten [CI-Schätzwerte](../../verification/ci_runtime_estimates.json)
+helfen bei der [Paketverteilung](Testing.md#verteilung-der-entwicklungstests).
+Sie gelten weiterhin nur für die Planung.
+
 ## Historische Bedienung der ausdrücklich beauftragten Einmessung
 
 Die folgende Anleitung dokumentiert den bisherigen expliziten Messweg. Seine

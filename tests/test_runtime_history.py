@@ -1,12 +1,14 @@
 """Latest attempts, preserved history and actual automatic parallel recording."""
+from hashlib import sha256
 import json
+import lzma
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from verification_support.runtime_history import RuntimeHistory, filter_latest, LOCAL, POLICY
-from verification_support.runtime_baseline import BASELINE, make_baseline, encoded
+from verification_support.runtime_baseline import BASELINE, LEGACY_BASELINE, make_baseline, encoded
 from test_runtime_baseline import measurement
 
 
@@ -69,10 +71,16 @@ def test_late_completion_of_older_attempt_cannot_replace_newer_start(tmp_path):
 
 def test_seeds_are_idempotent_and_never_override_failed_newer_attempt(tmp_path):
     (tmp_path/'verification').mkdir()
-    (tmp_path/BASELINE).write_bytes(encoded(make_baseline(measurement())))
+    raw = encoded(make_baseline(measurement()))
+    (tmp_path / LEGACY_BASELINE).write_bytes(raw)
     with RuntimeHistory(tmp_path) as store:
         store.seed(tmp_path)
+        first = store.snapshot(['case.9', 'new'])
+        (tmp_path / LEGACY_BASELINE).unlink()
+        (tmp_path / BASELINE).write_bytes(lzma.compress(raw, preset=0))
         store.seed(tmp_path)
+        assert store.snapshot(['case.9', 'new']) == first
+        assert store.db.execute('SELECT hash FROM origins').fetchall() == [(sha256(raw).hexdigest(),)]
         assert store.db.execute('SELECT COUNT(*) FROM seeds').fetchone() == (10,)
         run = store.begin('a'*64, 4)
         complete(store, run, 'case.9', failure='call')

@@ -1,17 +1,21 @@
 """One measured full run and a frozen, count-based Apply exclusion list."""
 from hashlib import sha256
+import lzma
 import os
 from pathlib import Path
 import stat
 import tempfile
 
-from .ci_reference import _load_report
+from .ci_reference import _decode_report, _load_report
+from .frozen_inputs import decode_xz
 from .runtime_measurement import (
     RuntimeMeasurements, encoded, _hash, _identity, _timestamp, validate_imports, validate_measurement,
 )
 
 
-BASELINE = "verification/test_runtime_baseline.json"
+LEGACY_BASELINE = "verification/test_runtime_baseline.json"
+BASELINE = LEGACY_BASELINE + ".xz"
+MAX_BASELINE = 32 << 20
 
 
 def make_baseline(measurement):
@@ -73,15 +77,44 @@ def validate_baseline(value):
     return value
 
 
+def _baseline_path(root):
+    """Allow an older checkout or a packed one, never competing inputs."""
+    found = None
+    for name in (BASELINE, LEGACY_BASELINE):
+        path = Path(root) / name
+        try:
+            path.lstat()  # A dangling link is a supplied input.
+        except FileNotFoundError:
+            continue
+        if found is not None:
+            raise ValueError("Ambiguous timing baseline")
+        found = path
+    return found
+
+
+def _baseline_bytes(path):
+    meta = path.lstat()
+    if (not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1
+            or any(parent.is_symlink() for parent in path.parents)):
+        raise ValueError("Timing baseline must be a regular, unlinked file")
+    if meta.st_size > MAX_BASELINE:
+        raise ValueError("Oversized timing baseline")
+    with path.open("rb") as stream:
+        data = stream.read(meta.st_size + 1)
+    if len(data) != meta.st_size:
+        raise ValueError("Timing baseline changed while reading")
+    return data
+
+
 def load_baseline(root):
-    path = Path(root) / BASELINE
-    if not os.path.lexists(path):
+    """Bind the original JSON bytes, independently of the storage format."""
+    path = _baseline_path(root)
+    if path is None:
         return None
-    if not stat.S_ISREG(path.lstat().st_mode):
-        raise ValueError("Timing baseline must be a regular file")
-    raw = path.read_bytes()
-    value = validate_baseline(_load_report(path))
-    if path.read_bytes() != raw:
+    source = _baseline_bytes(path)
+    raw = decode_xz(source, MAX_BASELINE) if path.suffix == ".xz" else source
+    value = validate_baseline(_decode_report(raw.decode("utf-8")))
+    if _baseline_path(root) != path or _baseline_bytes(path) != source:
         raise ValueError("Timing baseline changed while reading")
     return sha256(raw).hexdigest(), value
 
@@ -108,16 +141,28 @@ def filter_partition(selected, baseline):
 def freeze(measurement_path, root):
     """Explicit one-time publication; never overwrite or silently recalibrate."""
     path = Path(root) / BASELINE
-    if not stat.S_ISDIR(path.parent.lstat().st_mode):
+    if not stat.S_ISDIR(path.parent.lstat().st_mode) or any(p.is_symlink() for p in path.parents):
         raise ValueError("Baseline directory must be a real directory")
+    existing = _baseline_path(root)
+    if existing is not None:
+        raise FileExistsError(existing)
     value = make_baseline(_load_report(Path(measurement_path)))
     raw = encoded(value)
+    if len(raw) > MAX_BASELINE:
+        raise ValueError("Oversized timing baseline")
+    packed = lzma.compress(raw, format=lzma.FORMAT_XZ, preset=3)
+    if len(packed) > MAX_BASELINE:
+        raise ValueError("Oversized timing baseline")
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".runtime-baseline-",
                                      delete=False) as stream:
         temporary = Path(stream.name)
         try:
-            stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+            stream.write(packed)
+            stream.flush()
+            os.fsync(stream.fileno())
             os.chmod(temporary, 0o644)
+            if os.path.lexists(Path(root) / LEGACY_BASELINE):
+                raise FileExistsError(LEGACY_BASELINE)
             os.link(temporary, path)
         finally:
             temporary.unlink()

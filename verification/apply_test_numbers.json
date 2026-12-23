@@ -32968,6 +32968,11 @@
     "tests/test_frozen_observations.py::test_unrequested_sets_cannot_hide_invalid_entries[parent]",
     "tests/test_frozen_observations.py::test_unrequested_sets_cannot_hide_invalid_entries[pipe]",
     "tests/test_frozen_observations.py::test_unrequested_sets_cannot_hide_invalid_entries[size]",
-    "tests/test_frozen_observations.py::test_unrequested_sets_cannot_hide_invalid_entries[symlink]"
+    "tests/test_frozen_observations.py::test_unrequested_sets_cannot_hide_invalid_entries[symlink]",
+    "tests/test_runtime_baseline.py::test_freeze_command_preserves_either_existing_generation",
+    "tests/test_runtime_baseline.py::test_storage_change_preserves_exact_json_identity_and_selection[direct]",
+    "tests/test_runtime_baseline.py::test_storage_change_preserves_exact_json_identity_and_selection[imported]",
+    "tests/test_runtime_baseline_right.py::test_invalid_streams_cannot_supply_a_partial_or_duplicate_baseline",
+    "tests/test_runtime_baseline_right.py::test_timing_limits_cover_input_output_and_publication"
   ]
 }

@@ -1,13 +1,14 @@
 """Failures, explicit bypasses and immutable calibration boundaries."""
 from copy import deepcopy
 import json
+import lzma
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from test_runtime_baseline import measurement
-from verification_support.runtime_baseline import (BASELINE, RuntimeMeasurements, encoded,
+from verification_support.runtime_baseline import (BASELINE, LEGACY_BASELINE, RuntimeMeasurements, encoded,
     filter_partition, freeze, load_baseline, make_baseline, validate_baseline)
 
 
@@ -43,8 +44,12 @@ def test_corrupt_baseline_is_rejected_instead_of_silently_excluding_tests(tmp_pa
     elif fault=='timestamp': value['measured_at']='2026-10-28T10:00:00'
     else: value['measurement_sha256']='x'*64
     (tmp_path/'verification').mkdir()
-    (tmp_path/BASELINE).write_bytes(encoded(value))
-    with pytest.raises(ValueError): load_baseline(tmp_path)
+    raw = encoded(value)
+    for name, payload in ((LEGACY_BASELINE, raw), (BASELINE, lzma.compress(raw, preset=0))):
+        (tmp_path / name).write_bytes(payload)
+        with pytest.raises(ValueError):
+            load_baseline(tmp_path)
+        (tmp_path / name).unlink()
 
 
 @pytest.mark.parametrize('duration', [True,-1,float('nan'),float('inf'),1e308])
@@ -56,11 +61,20 @@ def test_invalid_native_duration_cannot_become_a_measurement(duration):
 
 def test_linked_baseline_is_rejected_without_replacing_its_target(tmp_path):
     (tmp_path/'verification').mkdir()
-    target=tmp_path/'outside.json'; target.write_bytes(encoded(make_baseline(measurement())))
-    (tmp_path/BASELINE).symlink_to(target)
-    before=target.read_bytes()
-    with pytest.raises(ValueError): load_baseline(tmp_path)
-    assert target.read_bytes()==before
+    target = tmp_path / 'outside'
+    raw = encoded(make_baseline(measurement()))
+    for name, payload in ((LEGACY_BASELINE, raw), (BASELINE, lzma.compress(raw, preset=0))):
+        target.write_bytes(payload)
+        link = tmp_path / name
+        link.symlink_to(target)
+        with pytest.raises(ValueError):
+            load_baseline(tmp_path)
+        link.unlink()
+        link.hardlink_to(target)
+        with pytest.raises(ValueError):
+            load_baseline(tmp_path)
+        link.unlink()
+        assert target.read_bytes() == payload
 
 
 def test_empty_filtered_group_is_not_a_success_and_retired_entries_never_move_cutoff():
@@ -78,7 +92,7 @@ def fixture_with_excluded_native(root):
     for row,identity in zip(value['tests'],ids):
         row['test_id']=identity
     value['tests'][0]['phase_ns']['call']=10**15
-    (root/BASELINE).write_bytes(encoded(make_baseline(value)))
+    (root/BASELINE).write_bytes(lzma.compress(encoded(make_baseline(value)), preset=0))
     assert NATIVE_IDS[0] in load_baseline(root)[1]['excluded_test_ids']
     return root
 
@@ -137,7 +151,7 @@ def test_baseline_change_during_apply_invalidates_an_otherwise_passing_observati
     registry=thirds(sorted(pairs.values()))
     (root/rotation.REGISTRY).write_text(json.dumps(registry))
     baseline=make_baseline(measured)
-    (root/BASELINE).write_bytes(encoded(baseline))
+    (root/BASELINE).write_bytes(lzma.compress(encoded(baseline), preset=0))
     catalog={'source_sha256':'bound','collected_tests':12,'nodeid_to_test_id':pairs}
     monkeypatch.setattr(rotation,'run_catalog_preflight',lambda r,p:p.write_text(json.dumps(catalog)) or True)
     monkeypatch.setattr(rotation,'commit_context',lambda *a:(NEXT,1,registry))
@@ -150,7 +164,48 @@ def test_baseline_change_during_apply_invalidates_an_otherwise_passing_observati
             'suite_passed':True,'errors':[],'tests_run':len(selected),'pytest_exit_code':0,
             'worker_test_counts':{'gw0':len(selected),'gw1':0}}
         (out/'observations.json').write_text(json.dumps(observed))
-        (root/BASELINE).write_bytes(encoded(baseline)+b' ')
+        (root/BASELINE).write_bytes(lzma.compress(encoded(baseline)+b' ', preset=0))
         return SimpleNamespace(returncode=0)
     result=rotation.run_apply_partition(root,out,runner=execute)
     assert not result['selected_passed'] and result['exit_code']==1
+
+
+def test_invalid_streams_cannot_supply_a_partial_or_duplicate_baseline(tmp_path):
+    (tmp_path / 'verification').mkdir()
+    raw = encoded(make_baseline(measurement()))
+    stream = lzma.compress(raw, preset=0)
+    duplicate = lzma.compress(b'{"workers":4,' + raw[1:], preset=0)
+    damaged = bytearray(stream)
+    damaged[len(stream) // 2] ^= 1
+    for invalid in (raw, damaged, stream[:-1], stream + stream, stream + b'x', duplicate):
+        (tmp_path / BASELINE).write_bytes(invalid)
+        with pytest.raises(ValueError):
+            load_baseline(tmp_path)
+
+
+def test_timing_limits_cover_input_output_and_publication(tmp_path, monkeypatch):
+    from verification_support import runtime_baseline
+
+    (tmp_path / 'verification').mkdir()
+    value = measurement()
+    raw = encoded(make_baseline(value))
+    packed = tmp_path / BASELINE
+    payload = lzma.compress(raw, preset=0)
+    assert len(payload) < len(raw) - 1
+    packed.write_bytes(payload)
+    monkeypatch.setattr(runtime_baseline, 'MAX_BASELINE', len(raw))
+    assert load_baseline(tmp_path)[1] == make_baseline(value)
+    monkeypatch.setattr(runtime_baseline, 'MAX_BASELINE', len(raw) - 1)
+    with pytest.raises(ValueError):
+        load_baseline(tmp_path)
+    packed.unlink()
+    old = tmp_path / LEGACY_BASELINE
+    old.write_bytes(raw)
+    with pytest.raises(ValueError):
+        load_baseline(tmp_path)
+    old.unlink()
+    source = tmp_path / 'measurement.json'
+    source.write_bytes(encoded(value))
+    with pytest.raises(ValueError):
+        freeze(source, tmp_path)
+    assert not list((tmp_path / 'verification').iterdir())

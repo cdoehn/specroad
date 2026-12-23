@@ -1,12 +1,14 @@
 """Frozen test runtimes filter automatic Apply, never explicit or complete runs."""
+from hashlib import sha256
 import json
+import lzma
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from verification_support.runtime_baseline import (
-    BASELINE, RuntimeMeasurements, encoded, filter_partition, freeze, load_baseline,
+    BASELINE, LEGACY_BASELINE, RuntimeMeasurements, encoded, filter_partition, freeze, load_baseline,
     make_baseline, validate_baseline,
 )
 
@@ -50,7 +52,9 @@ def test_explicit_freeze_is_exclusive_and_loading_never_changes_the_baseline(tmp
     source.write_bytes(encoded(measurement()))
     expected = freeze(source, tmp_path)
     before = (tmp_path / BASELINE).read_bytes()
-    assert load_baseline(tmp_path)[1] == expected
+    raw = lzma.decompress(before, format=lzma.FORMAT_XZ)
+    assert raw == encoded(expected)
+    assert load_baseline(tmp_path) == (sha256(raw).hexdigest(), expected)
     with pytest.raises(FileExistsError):
         freeze(source, tmp_path)
     assert (tmp_path / BASELINE).read_bytes() == before
@@ -81,7 +85,7 @@ def test_apply_filters_only_the_numbered_group_and_binds_the_actual_selection(tm
     registry = thirds(sorted(pairs.values()))
     (root / rotation.REGISTRY).write_text(json.dumps(registry))
     baseline = make_baseline(measured)
-    (root / BASELINE).write_bytes(encoded(baseline))
+    (root / BASELINE).write_bytes(lzma.compress(encoded(baseline), preset=0))
     catalog = {"source_sha256": "bound", "collected_tests": 12, "nodeid_to_test_id": pairs}
     monkeypatch.setattr(rotation, "run_catalog_preflight", lambda r,p: p.write_text(json.dumps(catalog)) or True)
     monkeypatch.setattr(rotation, "commit_context", lambda *a: (NEXT, 1, registry))
@@ -130,3 +134,50 @@ def test_real_failed_full_run_never_publishes_a_calibration(tmp_path):
     result = execute(root, "run_tests.py", ["--workers", "2",
                      "--runtime-measurement", str(target)])
     assert result.returncode != 0 and not target.exists()
+
+
+@pytest.mark.parametrize("historical", [False, True], ids=["direct", "imported"])
+def test_storage_change_preserves_exact_json_identity_and_selection(tmp_path, historical):
+    from test_runtime_store_concurrency import imported_measurement
+
+    (tmp_path / "verification").mkdir()
+    value = make_baseline(imported_measurement() if historical else measurement())
+    raw = encoded(value) + b" "  # A re-encoding would lose this byte.
+    old, packed = tmp_path / LEGACY_BASELINE, tmp_path / BASELINE
+    assert load_baseline(tmp_path) is None
+    old.write_bytes(raw)
+    original = load_baseline(tmp_path)
+    assert original == (sha256(raw).hexdigest(), value)
+    selected = {"old": "case.0", "slow": "case.9", "new": "new.case"}
+    expected = filter_partition(selected, original)
+    packed.write_bytes(lzma.compress(raw, preset=0))
+    with pytest.raises(ValueError):
+        load_baseline(tmp_path)
+    old.unlink()
+    restored = load_baseline(tmp_path)
+    assert restored == original
+    assert filter_partition(selected, restored) == expected
+    assert expected[0] == {"old": "case.0", "new": "new.case"}
+    assert expected[1]["baseline_sha256"] == sha256(raw).hexdigest()
+
+
+def test_freeze_command_preserves_either_existing_generation(tmp_path, monkeypatch):
+    import freeze_test_runtime_baseline as command
+
+    monkeypatch.setattr(command, "ROOT", tmp_path)
+    (tmp_path / "verification").mkdir()
+    source = tmp_path / "measurement.json"
+    source.write_bytes(encoded(measurement()))
+    args = ["--measurement", str(source)]
+    old, packed = tmp_path / LEGACY_BASELINE, tmp_path / BASELINE
+    original = encoded(make_baseline(measurement(5)))
+    old.write_bytes(original)
+    assert command.main(args) == 4
+    assert old.read_bytes() == original and not packed.exists()
+    old.unlink()
+    assert command.main(args) == 0
+    before = packed.read_bytes()
+    assert lzma.decompress(before) == encoded(make_baseline(measurement()))
+    source.write_bytes(encoded(measurement(5)))
+    assert command.main(args) == 4
+    assert packed.read_bytes() == before and not old.exists()

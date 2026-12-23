@@ -1,4 +1,7 @@
-"""Freeze one explicitly measured full suite; never run tests or replace a baseline."""
+"""Freeze complete test timings as verification/test_runtime_baseline.json.xz.
+
+Keep existing JSON or XZ baselines intact. This tool runs no tests.
+"""
 import argparse
 from pathlib import Path
 import sys
@@ -16,7 +19,7 @@ def main(argv=None):
     try:
         value = freeze(args.measurement, ROOT)
     except (OSError, ValueError, TypeError, KeyError):
-        print("Baseline was not published; existing data remains unchanged.", file=sys.stderr)
+        print("Baseline publication failed. Existing data remains unchanged.", file=sys.stderr)
         return 4
     print(str(ROOT / BASELINE) + ": " + str(len(value["excluded_test_ids"]))
           + " of " + str(len(value["tests"])) + " measured tests excluded from automatic Apply")

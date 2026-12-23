@@ -1,11 +1,12 @@
 """Read the pinned historical measurement archive without writing any files."""
 from io import BytesIO
-import lzma
 import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
 import tarfile
+
+from verification_support.frozen_inputs import decode_xz
 
 from .records import digest, object_bytes, require
 
@@ -35,18 +36,6 @@ def _pinned(path, limit, expected):
     raw = _regular_bytes(path, limit)
     require(digest(raw) == expected, 'wrong_frozen_digest')
     return raw
-
-
-def decode_xz(raw, limit):
-    """Bound the decoder dictionary and the single stream output separately."""
-    try:
-        decoder = lzma.LZMADecompressor(format=lzma.FORMAT_XZ, memlimit=64 << 20)
-        result = decoder.decompress(raw, max_length=limit + 1)
-    except lzma.LZMAError as error:
-        raise ValueError('invalid_xz_input') from error
-    if len(result) > limit or not decoder.eof or decoder.unused_data:
-        raise ValueError('oversized_incomplete_or_trailing_xz_input')
-    return result
 
 
 def _members(tar_bytes, inventory, only=None):

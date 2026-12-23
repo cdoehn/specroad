@@ -26,9 +26,14 @@ def _unique_object(pairs):
 def _load_report(path):
     if not stat.S_ISREG(path.lstat().st_mode):
         raise ValueError("CI report must be a regular file")
+    return _decode_report(path.read_text(encoding="utf-8"))
+
+
+def _decode_report(text):
+    """Use the same strict JSON rules for text files and decoded snapshots."""
     def invalid_number(value):
         raise ValueError("Non-finite report value")
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object,
+    return json.loads(text, object_pairs_hook=_unique_object,
                       parse_constant=invalid_number)
 
 

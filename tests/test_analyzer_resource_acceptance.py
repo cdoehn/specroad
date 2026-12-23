@@ -154,7 +154,8 @@ def native_gate_inputs(root):
     # Only the real evidence-check CLI and its inert builder are needed.
     paths = ['tools/plan_location.py', 'tools/check_analyzer_resources.py', 'tools/build_core.py', 'tools/core_build_metadata.py',
              'tools/analyzer_benchmark/acceptance.py', 'tools/analyzer_benchmark/records.py',
-             'tools/analyzer_benchmark/verify.py', 'tools/analyzer_benchmark/frozen.py']
+             'tools/analyzer_benchmark/verify.py', 'tools/analyzer_benchmark/frozen.py',
+             'tools/verification_support/__init__.py', 'tools/verification_support/frozen_inputs.py']
     for name in paths:
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)

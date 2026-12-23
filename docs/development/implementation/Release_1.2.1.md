@@ -10,9 +10,9 @@ plan: SR121
 base_commit: 9981446ed68de41203d58566aa1683c18a79e57c
 base_tree: 6b99104784af9e21f3a4490f4d81e0ccb5d224a9
 target_release: "1.2.1"
-confirmed: 3
+confirmed: 4
 planned: 9
-next: SR121-02.W
+next: SR121-02.R
 ```
 
 Follow [the phase rules](../Plan_Workflow.md) and [the direct GitHub workflow](../Testing.md).
@@ -53,6 +53,7 @@ source bindings, licensing evidence and published Git history.
   TAR.XZ and read them without filesystem extraction. Bound decompression,
   reject incomplete, duplicate, foreign, linked or altered entries and
   run the existing receipt and measurement checks across every set.
+  [Confirmed on dev](../archive/history/2026-12-23-SR121-02.W.md).
 - **R · Frozen timing data.** Read and write the frozen JSON baseline through
   bounded XZ storage. Preserve the digest of the original JSON, historical
   input support, stale and invalid input handling and the distinction between

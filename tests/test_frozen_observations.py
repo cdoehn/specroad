@@ -5,8 +5,9 @@ import tarfile
 
 import pytest
 
-from analyzer_benchmark.frozen import BUILDS, REFERENCE, _members, decode_xz
+from analyzer_benchmark.frozen import BUILDS, REFERENCE, _members
 from analyzer_benchmark.records import digest
+from verification_support.frozen_inputs import decode_xz
 
 
 REF = REFERENCE + '/receipt.json'
