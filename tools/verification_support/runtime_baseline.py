@@ -7,7 +7,7 @@ import stat
 import tempfile
 
 from .ci_reference import _decode_report, _load_report
-from .frozen_inputs import decode_xz
+from .frozen_inputs import decode_xz, regular_bytes
 from .runtime_measurement import (
     RuntimeMeasurements, encoded, _hash, _identity, _timestamp, validate_imports, validate_measurement,
 )
@@ -93,17 +93,10 @@ def _baseline_path(root):
 
 
 def _baseline_bytes(path):
-    meta = path.lstat()
-    if (not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1
-            or any(parent.is_symlink() for parent in path.parents)):
-        raise ValueError("Timing baseline must be a regular, unlinked file")
-    if meta.st_size > MAX_BASELINE:
-        raise ValueError("Oversized timing baseline")
-    with path.open("rb") as stream:
-        data = stream.read(meta.st_size + 1)
-    if len(data) != meta.st_size:
-        raise ValueError("Timing baseline changed while reading")
-    return data
+    invalid = "Timing baseline must be a regular, unlinked file"
+    return regular_bytes(path, MAX_BASELINE, linked=invalid, invalid=invalid,
+                         oversized="Oversized timing baseline",
+                         changed="Timing baseline changed while reading")
 
 
 def load_baseline(root):

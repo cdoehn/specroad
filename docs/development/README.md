@@ -42,6 +42,20 @@ Keep [third-party notices](../../THIRD_PARTY.md) and
 with the release. Use the shared inputs in place for offline package checks.
 Keep them out of synthetic projects that only need Python tools.
 
+### Frozen measurements
+
+Use the [analyzer inventory](Analyzer_Resources.md#versionierter-referenznachweis)
+to trace a historical build and the [timing snapshot](Test_Runtime_Measurements.md#eingefrorene-laufzeiten)
+to identify imported observations. The [shared reader](../../tools/verification_support/frozen_inputs.py)
+checks the file type, size and identity before returning bytes. It rejects
+symbolic links, files with multiple hard links and incomplete or concatenated
+XZ streams. The two formats have separate size limits and digest rules.
+
+Keep [scheduling estimates](../../verification/ci_runtime_estimates.json)
+and the [append-only test register](../../verification/apply_test_numbers.json)
+as readable JSON. See the [development workflow](Testing.md) for how current
+observations and mandatory tests affect selection.
+
 ## Earlier measurement work
 
 Die geordneten Abnahmen für den manuellen Auftrag zu Testoptimierungen und

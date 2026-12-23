@@ -5,7 +5,7 @@ import tarfile
 
 import pytest
 
-from analyzer_benchmark.frozen import BUILDS, REFERENCE, _members
+from analyzer_benchmark.frozen import BUILDS, INDEX, REFERENCE, _members, read_frozen
 from analyzer_benchmark.records import digest
 from verification_support.frozen_inputs import decode_xz
 
@@ -61,3 +61,16 @@ def test_the_complete_xz_stream_must_fit_the_bound():
             decode_xz(invalid, 4)
     with pytest.raises(ValueError):
         decode_xz(raw, 3)
+
+
+def test_index_size_is_bounded_before_digest_validation(tmp_path):
+    path = tmp_path / INDEX
+    path.parent.mkdir(parents=True)
+    with path.open('wb') as stream:
+        stream.truncate(256 << 10)
+    with pytest.raises(ValueError, match='wrong_frozen_digest'):
+        read_frozen(tmp_path)
+    with path.open('ab') as stream:
+        stream.write(b'x')
+    with pytest.raises(ValueError, match='invalid_frozen_input'):
+        read_frozen(tmp_path)

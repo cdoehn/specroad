@@ -32973,6 +32973,9 @@
     "tests/test_runtime_baseline.py::test_storage_change_preserves_exact_json_identity_and_selection[direct]",
     "tests/test_runtime_baseline.py::test_storage_change_preserves_exact_json_identity_and_selection[imported]",
     "tests/test_runtime_baseline_right.py::test_invalid_streams_cannot_supply_a_partial_or_duplicate_baseline",
-    "tests/test_runtime_baseline_right.py::test_timing_limits_cover_input_output_and_publication"
+    "tests/test_runtime_baseline_right.py::test_timing_limits_cover_input_output_and_publication",
+    "tests/test_frozen_observations.py::test_index_size_is_bounded_before_digest_validation",
+    "tests/test_runtime_baseline_right.py::test_baseline_rejects_a_linked_parent_for_both_generations",
+    "tests/test_runtime_baseline_right.py::test_swapped_baseline_cannot_pass_even_with_identical_bytes"
   ]
 }

@@ -6,7 +6,7 @@ import re
 import stat
 import tarfile
 
-from verification_support.frozen_inputs import decode_xz
+from verification_support.frozen_inputs import decode_xz, regular_bytes
 
 from .records import digest, object_bytes, require
 
@@ -19,21 +19,8 @@ REFERENCE = 'analyzer-resources-20261121'
 BUILDS = 'analyzer-resources-builds'
 
 
-def _regular_bytes(path, limit):
-    require(not any(p.is_symlink() for p in (path, *path.parents)), 'linked_frozen_input')
-    meta = path.lstat()
-    require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1 and meta.st_size <= limit, 'invalid_frozen_input')
-    with path.open('rb') as stream:
-        raw = stream.read(limit + 1)
-    after = path.lstat()
-    require(len(raw) == meta.st_size and all(getattr(meta, field) == getattr(after, field)
-            for field in ('st_dev', 'st_ino', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns')),
-            'changed_frozen_input')
-    return raw
-
-
 def _pinned(path, limit, expected):
-    raw = _regular_bytes(path, limit)
+    raw = regular_bytes(path, limit)
     require(digest(raw) == expected, 'wrong_frozen_digest')
     return raw
 
@@ -98,7 +85,7 @@ def _declared(root):
     registry = root / 'verification/fixtures.json'
     if not os.path.lexists(registry):
         return False
-    definitions = object_bytes(_regular_bytes(registry, 4 << 20)).get('definitions', {})
+    definitions = object_bytes(regular_bytes(registry, 4 << 20)).get('definitions', {})
     require(isinstance(definitions, dict), 'invalid_fixture_definitions')
     entry = definitions.get('SR-FIX-ANALYZER-RESOURCES-v1', {})
     require(isinstance(entry, dict) and isinstance(entry.get('provider', ''), str), 'invalid_fixture_provider')

@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import lzma
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -209,3 +210,41 @@ def test_timing_limits_cover_input_output_and_publication(tmp_path, monkeypatch)
     with pytest.raises(ValueError):
         freeze(source, tmp_path)
     assert not list((tmp_path / 'verification').iterdir())
+
+
+def test_swapped_baseline_cannot_pass_even_with_identical_bytes(tmp_path, monkeypatch):
+    (tmp_path / 'verification').mkdir()
+    path = tmp_path / BASELINE
+    other = tmp_path / 'other'
+    value = make_baseline(measurement(5))
+    payload = lzma.compress(encoded(value), preset=0)
+    path.write_bytes(payload)
+    other.write_bytes(payload)
+    original_open = os.open
+
+    def swap_after_open(name, *args, **kwargs):
+        fd = original_open(name, *args, **kwargs)
+        if name == path and other.exists():
+            other.replace(path)
+        return fd
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, 'open', swap_after_open)
+        with pytest.raises(ValueError, match='Timing baseline changed while reading'):
+            load_baseline(tmp_path)
+    assert not other.exists()
+    assert load_baseline(tmp_path)[1] == value
+
+
+def test_baseline_rejects_a_linked_parent_for_both_generations(tmp_path):
+    outside = tmp_path / 'original'
+    outside.mkdir()
+    (tmp_path / 'verification').symlink_to(outside, target_is_directory=True)
+    raw = encoded(make_baseline(measurement(5)))
+    for name, payload in ((LEGACY_BASELINE, raw), (BASELINE, lzma.compress(raw, preset=0))):
+        target = outside / Path(name).name
+        target.write_bytes(payload)
+        with pytest.raises(ValueError, match='regular, unlinked file'):
+            load_baseline(tmp_path)
+        assert target.read_bytes() == payload
+        target.unlink()
