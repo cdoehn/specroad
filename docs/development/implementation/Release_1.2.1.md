@@ -10,9 +10,9 @@ plan: SR121
 base_commit: 9981446ed68de41203d58566aa1683c18a79e57c
 base_tree: 6b99104784af9e21f3a4490f4d81e0ccb5d224a9
 target_release: "1.2.1"
-confirmed: 1
+confirmed: 2
 planned: 9
-next: SR121-01.R
+next: SR121-01.C
 ```
 
 Follow [the phase rules](../Plan_Workflow.md) and [the direct GitHub workflow](../Testing.md).
@@ -39,6 +39,7 @@ source bindings, licensing evidence and published Git history.
   missing definitions. Preserve all registrations. In the development
   workflow group a binding change only after verifying both specification
   digests and every other byte. Keep all differences inspectable.
+  [Confirmed on dev](../archive/history/2026-12-23-SR121-01.R.md).
 - **C · Distribution inputs.** Centralize the five offline language package
   inputs under `tools/distribution_assets/language_wheels/`. Preserve exact
   bytes and every interpreter, license and reconstruction check. Keep large

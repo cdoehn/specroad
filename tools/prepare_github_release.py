@@ -15,7 +15,7 @@ if __name__ == '__main__':
 
 from language_packaging import gnu_sources
 from language_packaging.inventory import LANGID, NUMPY
-from language_packaging.wheelhouse import materialize_wheels
+from language_packaging.wheelhouse import WHEEL_INPUTS, materialize_wheels
 from release_packaging.archive import archive_bytes
 from release_packaging.build import build_candidate
 from release_packaging.ubuntu import build_packages
@@ -91,7 +91,7 @@ def prepare(tag, wheel, gnu_archive, output):
         work = Path(name)
         assets = work / 'assets'
         assets.mkdir()
-        wheels = materialize_wheels(ROOT / 'tests/data/language_wheels', work / 'wheels')
+        wheels = materialize_wheels(ROOT / WHEEL_INPUTS, work / 'wheels')
         candidate = assets / candidate_name(version)
         build_candidate(ROOT / 'src', wheels, ASSETS, candidate, expected_version=version)
         core_hash = export_candidate(candidate, assets, version)

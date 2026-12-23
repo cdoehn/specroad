@@ -12,13 +12,13 @@ from language_packaging.inventory import NUMPY, MODEL_SHA256
 from language_packaging.verify import probe_package
 from support.transport_outbound import ROOT, child
 from support.plan_transport import returned
+from support.release_wheels import WHEELS, materialize_wheels
 
 
 @pytest.fixture(scope='module')
 def candidate(tmp_path_factory):
     root = tmp_path_factory.mktemp('release-candidate')
-    from support.release_wheels import materialize_wheels
-    wheelhouse = materialize_wheels(ROOT/'tests/data/language_wheels',root/'wheelhouse')
+    wheelhouse = materialize_wheels(WHEELS, root / 'wheelhouse')
     package = build_candidate(ROOT/'src', wheelhouse,
         ROOT/'tools/distribution_assets/patchharbor201', root/'candidate.zip')
     # Only the two Core routes and the original runtime are needed on disk.

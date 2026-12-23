@@ -31,6 +31,17 @@ indirect integration tests. Use the complete [test policy](Testing.md) to
 determine mandatory coverage. [Fixture definitions](../../verification/fixtures.json)
 name providers and examples for the registered inputs.
 
+### Offline package inputs
+
+The [release builder](../../tools/prepare_github_release.py) and packaging
+tests share the [pinned language inputs](../../tools/distribution_assets/language_wheels/).
+The [wheel reconstruction code](../../tools/language_packaging/wheelhouse.py)
+verifies sources, chunks and final wheels for CPython 3.10 through 3.14.
+Keep [third-party notices](../../THIRD_PARTY.md) and
+[matching sources](../../tools/distribution_assets/gnu-runtime/SOURCES.md)
+with the release. Use the shared inputs in place for offline package checks.
+Keep them out of synthetic projects that only need Python tools.
+
 ## Earlier measurement work
 
 Die geordneten Abnahmen für den manuellen Auftrag zu Testoptimierungen und

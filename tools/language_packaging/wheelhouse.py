@@ -7,6 +7,10 @@ from .inventory import LANGID, NUMPY
 from .wheels import regular_bytes
 
 
+# Relative to the selected source checkout, including isolated release builds.
+WHEEL_INPUTS = Path('tools/distribution_assets/language_wheels')
+
+
 def checked(raw, expected):
     if sha256(raw).hexdigest() != expected:
         raise ValueError('Original wheel input SHA-256 differs')

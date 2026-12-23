@@ -10,8 +10,7 @@ import pytest
 from language_packaging.build import build_language, read_wheels
 from language_packaging.inventory import LANGID, NUMPY, MODEL_SHA256
 from support.portable import ROOT
-
-WHEELS = ROOT / 'tests/data/language_wheels'
+from support.release_wheels import WHEELS
 
 
 @pytest.fixture(scope='module')

@@ -12,6 +12,7 @@ from release_packaging.archive import archive_bytes, publish
 from release_packaging.build import build_candidate, inventory
 from release_packaging.verify import verify_candidate, members
 from language_packaging.archive import encoded
+from support.release_wheels import WHEELS
 from support.transport_outbound import ROOT
 from test_release_candidates import candidate
 
@@ -86,5 +87,5 @@ def test_untrusted_runtime_input_never_yields_a_candidate(tmp_path):
     runtime=tmp_path/'runtime';shutil.copytree(ROOT/'tools/distribution_assets/patchharbor201',runtime)
     (runtime/'patchharbor-2.0.1.pyz').write_bytes(b'not the pinned runtime')
     with pytest.raises(ValueError,match='Unexpected PatchHarbor runtime'):
-        build_candidate(ROOT/'src',ROOT/'tests/data/language_wheels',runtime,tmp_path/'out.zip')
+        build_candidate(ROOT / 'src', WHEELS, runtime, tmp_path / 'out.zip')
     assert not (tmp_path/'out.zip').exists()
