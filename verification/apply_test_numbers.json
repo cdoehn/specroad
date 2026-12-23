@@ -32929,6 +32929,8 @@
     "tests/test_relation_review_transactions_right.py::test_revoked_authority_fails_before_any_decision_is_published",
     "tests/test_analyzer_resource_acceptance.py::test_historical_progress_still_controls_the_gate_without_aliases",
     "tests/test_catalog_check.py::test_collection_binds_exactly_one_regular_specification",
-    "tests/test_clarification_catalog_right.py::test_english_binding_preserves_catalog_bytes_and_rejects_mixed_generations"
+    "tests/test_clarification_catalog_right.py::test_english_binding_preserves_catalog_bytes_and_rejects_mixed_generations",
+    "tests/test_development_gate.py::test_binding_classification_requires_the_two_exact_inputs",
+    "tests/test_development_gate.py::test_mixed_manifest_changes_use_both_git_trees"
   ]
 }

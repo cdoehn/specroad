@@ -57,6 +57,15 @@ den Filter. Überschneidungen laufen einmal. Die Übersicht unter **Actions →
 Development tests** zeigt Gruppe, Umfang und die geschätzte Testzeit je
 Paket. Nach erfolgreicher Abnahme zeigt sie auch die tatsächliche Workerzahl.
 
+### Reviewing verification changes
+
+The development workflow compares the two Git trees. A manifest enters the
+collapsed list only when both specification digests match their actual
+sources and replacing the single literal digest accounts for the complete
+byte change. Any change in names, modes, case data, formatting or binding
+remains visible for review. The summary links the complete diff.
+Classification has no role in the test selection.
+
 ### Verteilung der Entwicklungstests
 
 Der Planungsjob sammelt einmal den gesamten Katalog. Er friert die Auswahl

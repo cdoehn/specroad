@@ -16,6 +16,10 @@
       "kind": "Complete native kernel oracles, exact saved Work tasks and byte outcomes; fresh built module/PYZ, real optional relation-cache hit, profile/soft-window parity and kernel-isolated offline children. Synthetic host inputs grant no product approval.",
       "provider": "tests/test_acceptance_work_matrix.py; tests/test_acceptance_work_processes.py; tests/test_acceptance_work_matrix_right.py; tests/support/acceptance_work.py; tests/support/network_isolation.py"
     },
+    "SR-FIX-ANALYZER-ATTACK-ACCEPTANCE-v1": {
+      "kind": "Instruction-like text and faulting workers in actual analyzer execution.",
+      "provider": "tests/support/analyzer_acceptance.py; tests/test_analyzer_acceptance.py::test_instruction_text_stays_a_bound_subject_through_real_adapter_and_file_evaluation"
+    },
     "SR-FIX-ANALYZER-CLI-v1": {
       "kind": "Actual small native projects and report files with complete independent input bindings; filesystem inventories, native faults and one verified partial. No output-layout or documentation oracle.",
       "provider": "tests/test_analyzer_cli.py:observation_files,outputs"
@@ -23,6 +27,10 @@
     "SR-FIX-ANALYZER-DESCRIPTOR-v1": {
       "kind": "Explicit synthetic passive external descriptor plus the actual shipped builtin metadata. Independent canonical-hash oracle, owned nested data, malformed bytes, dependency and extension inputs. No installed worker, execution authority or package availability is fabricated.",
       "provider": "tests/test_analyzer_descriptors.py:external"
+    },
+    "SR-FIX-ANALYZER-EDGE-ACCEPTANCE-v1": {
+      "kind": "Boundary inputs and unavailable backends with native analyzer requests.",
+      "provider": "tests/support/analyzer_acceptance.py; tests/test_analyzer_acceptance_right.py::test_unavailable_real_backend_keeps_all_short_and_long_subjects"
     },
     "SR-FIX-ANALYZER-ENGINE-IDENTITY-v1": {
       "kind": "Explicit synthetic inventory values and independent hashes, reproducible observation and request/engine continuation boundaries; actual engine evidence remains separately mandatory.",
@@ -107,6 +115,10 @@
     "SR-FIX-AUTOMATIC-RECOVERY-v1": {
       "kind": "Owned native Linux project with policy bound before plan/publication preparation; real building/prepared/partial/complete/committed transactions, independent expected bytes, native locks and durable receipts. Companion helpers capture an old publication observation, load current actual model bytes and launch separate interpreters. Real abrupt writers and selected archival interruptions preserve evidence. Host authorization is test-only; no public CLI or full crash-matrix claim.",
       "provider": "tests/support/automatic_recovery.py:pending"
+    },
+    "SR-FIX-BASELINE-COMPARISON-RIGHT-v1": {
+      "kind": "Selected and missing Git baseline records with independently checked source bindings.",
+      "provider": "tests/support/git_objects.py; tests/test_baseline_comparison_right.py::test_missing_selected_baseline_record_has_a_bound_diagnostic"
     },
     "SR-FIX-BASELINE-COMPARISON-v1": {
       "kind": "Actual archived whole-project snapshots with valid stored domain fields, canonical Baseline IDs or explicit record bytes, binary and JSON resources, successive native Baselines with registry/archive history, independent materialization, missing/tampered bytes and isolated Core/PYZ comparison. Shared field-diff oracle; unsupported opaque resource deltas fail explicitly.",
@@ -412,6 +424,10 @@
       "kind": "Owned native JSON projects with original bytes, explicit synthetic actor/host inputs and direct normal/forced API/CLI outcomes. Complete resource bytes, unparseable targets, negative findings, exact request/receipt bindings and native failure boundaries. No invented host, reviewer or measurement success.",
       "provider": "tests/support/force_cases.py; tests/test_force_contract.py; tests/test_force_native.py; tests/test_force_right.py"
     },
+    "SR-FIX-FORMAT-ROUNDTRIPS-v1": {
+      "kind": "Native and exchange-format intersections with original content and attachment bytes.",
+      "provider": "tests/support/format_roundtrips.py; tests/test_format_roundtrips.py::test_native_intersection_preserves_full_corpus_and_current_review"
+    },
     "SR-FIX-GIT-OBJECT-SOURCE-v1": {
       "kind": "Owned temporary local Git repositories built as raw fixture objects without Git write commands; real system Git reads pinned commits, trees and blobs. Independent exact-byte and no-mutation oracles cover HEAD/refs/index/working/foreign data, raw encodings, hooks/filters/pagers, inherited Git environment, missing/corrupt objects and resource boundaries. No complete model, release approval, network or source execution is claimed.",
       "provider": "tests/support/git_objects.py:GitFixture"
@@ -427,6 +443,18 @@
     "SR-FIX-IMPORT-COMPARISON-v1": {
       "kind": "Synthetic explicit local/source JSON object projections and native import histories for all five comparison cases and four declared strategies. Separate historical hashes, unchanged raw-payload/revision provenance, legacy history, malformed input, real mapping selection with native artifact/relation lookup, detached observations and isolated Core/PYZ evaluation. Only passive decisions and target candidates; no format import, revision, identity allocation, clock, write or human approval is claimed. R adds asymmetric historical baselines, exact prerelease/build/case binding, every incomplete history field, malformed values, safe JSON pointers, numeric equivalence, cycles and shared inputs, foreign hook rejection, prior-observation preservation, actual file bytes/modes and isolated rejection contracts. Existing JSON reader limits remain unchanged.",
       "provider": "tests/support/import_comparison.py:compare,imported; tests/support/relations.py:artifact,edge,external"
+    },
+    "SR-FIX-IMPORT-SECURITY-RIGHT-v1": {
+      "kind": "Hostile imports, size limits and external resolution attempts in isolated adapters.",
+      "provider": "tests/support/import_execution.py; tests/test_import_security_right.py::test_xml_resolution_expansion_and_host_plugins_are_refused_in_all_adapters"
+    },
+    "SR-FIX-IMPORT-SECURITY-v1": {
+      "kind": "Native import under network and converter restrictions.",
+      "provider": "tests/support/import_security.py; tests/test_import_security.py::test_allowed_bytes_reach_real_native_import_with_network_and_converters_disabled"
+    },
+    "SR-FIX-IMPORT-WORK-v1": {
+      "kind": "Resumable work compared with direct import, including incomplete states.",
+      "provider": "tests/support/import_work.py; tests/test_import_work.py::test_every_candidate_plan_and_native_target_equal_direct_execution"
     },
     "SR-FIX-ISOLATED-CPYTHON-v1": {
       "kind": "isolated CPython; closed stdin; no shell or timeout",
@@ -596,9 +624,21 @@
       "kind": "Independently authored real UTF-8 Markdown carriers and native JSON projects, synthetic original measurements and explicit actor/service inputs; exact file effects and receipts. R adds multi-plan references, inherited prerequisites and actual process interruption at writer checkpoints. No production reviewers, measurements or approval claims.",
       "provider": "tests/support/native_plan_authoring.py; tests/support/native_authoring_cases.py; tests/test_native_plan_authoring_right.py; tests/test_native_authoring_regressions.py"
     },
+    "SR-FIX-NATIVE-PLAN-BASELINES-v1": {
+      "kind": "Baseline snapshots preserve complete plan carriers and selected projections.",
+      "provider": "tests/support/plan_baselines.py; tests/test_plan_baselines.py::test_whole_project_archives_one_original_carrier_and_reconstructs_every_projection"
+    },
+    "SR-FIX-NATIVE-PLAN-LANGUAGE-v1": {
+      "kind": "Language subjects and mixed defaults on native plan carriers.",
+      "provider": "tests/support/plan_language.py; tests/test_plan_language.py::test_native_mixed_defaults_bind_separate_full_subjects_and_original_carrier"
+    },
     "SR-FIX-NATIVE-PLAN-MERGE-v1": {
       "kind": "Independent hand-authored native Markdown carriers and complete synthetic Spec projects, source-bound three-way values and exact original spans; native metadata and model validation. No fabricated behavior, review or resource evidence.",
       "provider": "tests/support/plan_merge.py; tests/test_plan_merge.py; tests/test_plan_merge_right.py; tests/support/plan_merge_apply.py; tests/test_plan_merge_apply.py; tests/test_plan_merge_apply_right.py; tests/test_plan_merge_sources.py; tests/support/git_objects.py; tests/test_plan_merge_validation_sources.py"
+    },
+    "SR-FIX-NATIVE-PLAN-VIEWS-v1": {
+      "kind": "Plan progress, stored state and view ownership projections.",
+      "provider": "tests/support/plan_views.py; tests/test_plan_views.py::test_view_reports_stored_parent_checkbox_separately_from_finest_progress"
     },
     "SR-FIX-NDJSON-NATIVE-CODEC-v1": {
       "kind": "Synthetic complete native domain/record objects and prehashed regular Change Plans in explicit three-field NDJSON v1 envelopes. Literal wire/byte oracles, ordered mixed streams, duplicate revisions, detached original-byte observations and malformed envelopes/payloads verify passive processing. I/O/generation/execution traps and isolated Core/PYZ runs do not imply real actor approval or a whole import/export success.",
@@ -628,6 +668,10 @@
       "kind": "Owned temporary Git repositories registered with the real pinned PatchHarbor 1.7.0 public API; original native SpecRoad projects and completed portable receipts. Explicit synthetic runtime-only trust envelopes load only the pinned Core artifact, then real safe exports produce independently checked native Results. Clean/dirty/index/effective layers, isolated module/PYZ execution, original source bytes and Git state, Work continuation and actual process-loss/I/O boundaries are observed. No real human approval, host Apply, full platform matrix or return export is asserted.",
       "provider": "tests/support/transport_outbound.py:register,request,child,tree;tests/test_transport_outbound.py:distribution;tests/test_transport_outbound_edges.py:_export_setup;tests/fixtures/patchharbor170/provenance.json"
     },
+    "SR-FIX-OUTBOUND-SAFE-180-v1": {
+      "kind": "Outbound requests, project binding and runtime identity.",
+      "provider": "tests/support/transport_outbound.py; tests/test_transport_outbound.py::test_native_outbound_binds_exact_project_runtime_and_reference"
+    },
     "SR-FIX-OWNED-TEMP-v1": {
       "kind": "owned byte fixture; not a future-schema project",
       "provider": "tests/support/files.py:temporary_project"
@@ -644,17 +688,45 @@
       "kind": "Original delivered PatchHarbor 1.4.0 PYZ and runtime metadata with pinned SHA-256; explicitly synthetic descriptor-only envelopes, not full Result or snapshot fixtures. Real isolated current-CPython imports and native public patch inspection using module/PYZ SpecRoad builds. Audit hooks reject shell/network/process effects. No host Apply, complete reference validation, proposal lifecycle or unavailable Python/platform success is claimed.",
       "provider": "tests/support/transport_runtime.py:envelope,native_patch,probe;tests/fixtures/patchharbor140/provenance.json"
     },
+    "SR-FIX-PATCHHARBOR-160-SNAPSHOT-v1": {
+      "kind": "Dirty native snapshots compared to Git and disk, with historical facts preserved.",
+      "provider": "tests/support/transport_snapshot201.py; tests/test_transport_snapshots.py::test_complete_native_dirty_snapshot_matches_independent_git_and_disk"
+    },
+    "SR-FIX-PATCHHARBOR-180-RUNTIME-v1": {
+      "kind": "Runtime and distribution inputs for public transport operations.",
+      "provider": "tests/support/transport_runtime.py; tests/test_transport_runtime.py::test_real_public_import_and_native_inspection_from_delivered_artifacts"
+    },
+    "SR-FIX-PLAN-BUNDLES-v1": {
+      "kind": "Full and partial bundles retaining the selected plan carriers.",
+      "provider": "tests/support/plan_bundles.py; tests/test_plan_bundles.py::test_full_bundle_preserves_every_original_carrier_and_native_root"
+    },
+    "SR-FIX-PLAN-CONTEXT-v1": {
+      "kind": "Multi-plan task context, stored state and equivalent selections.",
+      "provider": "tests/support/plan_impact.py; tests/test_plan_context.py::test_complete_two_plan_task_context_preserves_originals_and_stored_states"
+    },
     "SR-FIX-PLAN-COVERAGE-v1": {
       "kind": "Explicit frozen requirement scope and native configuration applicability; distinct assignment/partial/full/current/implemented sets, alternative entry/claim paths, all contributors required, native stale context, R-79 500/1000, invalid and outside references separate, null empty denominator, read-only current source observation. Independent synthetic inputs and original byte comparisons, no human approval or resource benchmark.",
       "provider": "tests/test_plan_coverage.py; tests/test_plan_coverage_right.py; tests/support/plan_coverage.py"
+    },
+    "SR-FIX-PLAN-EXCHANGE-v1": {
+      "kind": "Exchange profiles, source spans and native projections.",
+      "provider": "tests/support/plan_exchange.py; tests/test_plan_exchange.py::test_plan_profiles_preserve_exact_sources_spans_and_projections"
     },
     "SR-FIX-PLAN-GRAPH-v1": {
       "kind": "Small independently authored native Markdown/JSON carriers, exact stored-edge inventories and byte oracles; native synthetic review publication is not a real human approval.",
       "provider": "tests/support/plan_graph.py; tests/test_plan_graph.py; tests/test_plan_graph_right.py"
     },
+    "SR-FIX-PLAN-IMPACT-v1": {
+      "kind": "Direct and indirect plan impact with bound sources.",
+      "provider": "tests/support/plan_impact.py; tests/test_plan_impact.py::test_two_plans_all_places_including_completed_commit_and_indirect_tasks"
+    },
     "SR-FIX-PLAN-MODEL-v1": {
       "kind": "Independently specified synthetic plan fields and identity pools; real public init/migration writer/backup/verification, configuration CLI and native source-byte inventories. No saved success labels, human approval or docs/layout assertions. Right stage adds legacy Baseline/Evidence originals and two actual distributions. Native init original, byte-exact preservation, closed journal grammar and unknown/active operational rejection; no authority inferred from old inode metadata.",
       "provider": "tests/support/plan_models.py; tests/test_plan_model.py; tests/test_config_show.py; tests/test_plan_model_right.py; tests/test_plan_migration_originals.py"
+    },
+    "SR-FIX-PLAN-OUTPUT-v1": {
+      "kind": "Public plan command variants and machine-readable result contracts.",
+      "provider": "tests/test_plan_cli_output.py::test_every_public_command_and_variant_advertises_and_binds_both_presenters"
     },
     "SR-FIX-PLAN-PROGRESS-v1": {
       "kind": "Finest required checkbox points counted once; optional ancestry and work reported separately; stored versus derived parent state with SRV203, null empty denominator, native review context and readiness, exact current source bytes, no Git, writes or implicit completion. Independent synthetic inputs and original byte comparisons, no human approval or resource benchmark.",
@@ -672,6 +744,10 @@
       "kind": "Independently authored native Plan/requirement Markdown and JSON, exact owned bytes and real Work checkpoint/export/restore paths. Explicit counter and build fixtures are not resource or release evidence.",
       "provider": "tests/test_plan_resource_work.py"
     },
+    "SR-FIX-PLANNING-BOUNDARIES-v1": {
+      "kind": "Allowed and forbidden endpoint pairs for planning relations.",
+      "provider": "tests/support/domain.py; tests/test_planning_relations_right.py::test_exact_planning_matrix_preserves_stored_direction_and_identity"
+    },
     "SR-FIX-PLANNING-BUILTIN-VIEWS-v1": {
       "kind": "Native owned Roadmap, Verification coverage and ReleaseReadiness contexts with actual stored/external selections, explicit synthetic host proofs and failed/missing gates. Read-only view adapters, exact source/model mismatch and forbidden-I/O observations. No rendered text or production human approval is an oracle.",
       "provider": "tests/test_planning_builtin_views.py:roadmap_values"
@@ -679,6 +755,10 @@
     "SR-FIX-PLANNING-BUILTIN-WORK-v1": {
       "kind": "Owned native view/Readiness semantic inputs, exact evaluation/scope/time/model binding, fresh native gate and review services, corrupt/missing product inputs, real Work input storage and isolated Core/PYZ processes. Synthetic host observations are explicit fixtures, never production approval; no rendered output oracle.",
       "provider": "tests/test_planning_builtin_work.py:release_case"
+    },
+    "SR-FIX-PLANNING-RELATIONS-v1": {
+      "kind": "Stored planning edges with source and target identities.",
+      "provider": "tests/support/model.py; tests/test_planning_relations.py::test_planning_reuses_exact_existing_identities_and_stored_edge_orientation"
     },
     "SR-FIX-PLANNING-VERIFICATION-CONTEXT-v1": {
       "kind": "Native Capability/Task schema 0.2.0 values, exact Appendix L field projection, metadata/workflow exclusions, configured independent contracts and legacy Evidence hashes. Native freshness/selection/aggregation, no rewriting or audit-hash substitute.",
@@ -751,6 +831,10 @@
     "SR-FIX-PROPOSAL-HUMAN-REVIEW-v1": {
       "kind": "Owned complete native small project, original draft and actual native review-start transaction, configured human quorum before basis preparation, complete retained original contexts and observed review/control rows. Test-only explicit host authority and provenance verifier bind actual stored originals. Real native review writer, journal, completion, duplicate human, nonhuman refusal, stale/failing authority and interrupted staging; no production authentication, detector-based human decision or release approval is fabricated.",
       "provider": "tests/support/proposal_decisions.py:ReviewCase"
+    },
+    "SR-FIX-PROPOSAL-REVIEW-START-v1": {
+      "kind": "Starting proposal review with guarded revisions and dry-run input.",
+      "provider": "tests/support/proposal_validation.py; tests/test_proposal_review_start.py::test_native_review_start_writes_only_one_physical_revision_and_complete_evidence"
     },
     "SR-FIX-PROPOSAL-VALIDATION-PATHS-v1": {
       "kind": "Owned small complete native Proposal projects; external and nested relative operands, explicit project selection, source hashes, full inventories and write-attempt traps.",
@@ -875,6 +959,14 @@
     "SR-FIX-REQUIREMENT-APPROVAL-v1": {
       "kind": "owned loaded requirements and explicitly synthetic trusted-service/human-review observations; no real identity authentication or write approval",
       "provider": "tests/support/approval.py:context"
+    },
+    "SR-FIX-REQUIREMENT-EXCHANGE-RIGHT-v1": {
+      "kind": "Language corpus and explicit imported field values.",
+      "provider": "tests/support/import_planning.py; tests/test_requirement_exchange_right.py::test_full_language_corpus_retains_exact_content_bytes"
+    },
+    "SR-FIX-REQUIREMENT-EXCHANGE-v1": {
+      "kind": "Requirements and mapped content for live export and reimport.",
+      "provider": "tests/support/domain.py; tests/test_requirement_exchange.py::test_requirement_exchange_preserves_explicit_content"
     },
     "SR-FIX-REQUIREMENT-INPUT-v1": {
       "kind": "explicit new requirement drafts; pure in-memory preparation, no publication, ID reservation or approval",
@@ -1056,6 +1148,10 @@
       "kind": "Frozen reviewed original nine-language corpus, 20 long and five additional technical cases per label; MIT corpus notice and exact review bindings.",
       "provider": "verification/fixtures/language_corpus_t10.json"
     },
+    "SR-FIX-TASK-DONE-REVIEW-v1": {
+      "kind": "Human completion evidence and guarded task status transitions.",
+      "provider": "tests/support/model.py; tests/test_task_implementation.py::test_complete_human_review_prepares_only_the_guarded_status_update"
+    },
     "SR-FIX-TRANSACTION-COMMITTING-v1": {
       "kind": "Owned local Linux prepared transactions with native writer lock, real atomic target replacements, journal fsync acknowledgements and preserved before images. Host authority is explicit test-only; no receipts or automatic recovery.",
       "provider": "tests/support/committing.py:staged"
@@ -1099,6 +1195,22 @@
     "SR-FIX-VERIFICATION-COVERAGE-v1": {
       "kind": "Synthetic native whole-project model and explicit descriptor/input/time bindings. Two requirement kinds, eight declared dimensions, exact independent expected counts, current/failed/stale/missing observations and valid waived failure. Immutable coverage, configured exclusion, bound computed query filtering/sorting/paging, source mismatch rejection, no IO and isolated Core/PYZ. No external execution, release or live inventory claim.",
       "provider": "tests/test_verification_coverage.py:coverage_case,prepare"
+    },
+    "SR-FIX-VERIFICATION-EVALUATION-ROLES-v1": {
+      "kind": "Input role manifests and independent byte checks.",
+      "provider": "tests/test_verification_evaluation_right.py::test_exact_input_and_role_binding_is_ready_but_never_verification_success"
+    },
+    "SR-FIX-VERIFICATION-EVALUATION-v1": {
+      "kind": "Evaluation descriptors and actual input bytes.",
+      "provider": "tests/test_verification_evaluation.py::test_descriptor_binds_actual_input_bytes_with_exact_independent_manifest_hash"
+    },
+    "SR-FIX-VERIFICATION-REQUIRED-CHECKS-RIGHT-v1": {
+      "kind": "Strong closure of explicit seeds and individual subject scopes.",
+      "provider": "tests/support/closure.py; tests/test_verification_required_checks_right.py::test_explicit_seeds_resolve_native_strong_closure_before_key_comparison"
+    },
+    "SR-FIX-VERIFICATION-REQUIRED-CHECKS-v1": {
+      "kind": "Independent required keys for each test slot and subject.",
+      "provider": "tests/support/domain.py; tests/test_verification_required_checks.py::test_all_slots_and_direct_tests_of_every_subject_are_independent_required_keys"
     },
     "SR-FIX-VERIFICATION-RUN-REPLACEMENTS-RIGHT-v1": {
       "kind": "Synthetic human/AI declarations and immutable owned Evidence bytes with broken intermediate bindings, changed old sets, excluded configurations, shared subjects and diamond graphs, missing/stale/incomplete/failed terminals, explicit native scope and isolated Core/PYZ parity. No genuine authorization, external execution or aggregate pass is asserted.",

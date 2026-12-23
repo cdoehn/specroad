@@ -200,3 +200,47 @@ def test_development_matrix_rechecks_required_union_and_rejects_mixed_receipts(t
     path.parent.rename(out / 'foreign')
     with pytest.raises(ValueError):
         apply_gate.verify_commit_gate(root, out, **args)
+
+
+def test_binding_classification_requires_the_two_exact_inputs():
+    from support.catalog_project import manifest
+    from verification_support.review_changes import binding_only
+
+    original = json_bytes(manifest())
+    updated = original.replace(b'a' * 64, b'b' * 64)
+    case = 'SR-TC-0001'
+    assert binding_only(case, original, updated, 'a' * 64, 'b' * 64)
+    assert not binding_only('SR-TC-0002', original, updated, 'a' * 64, 'b' * 64)
+    assert not binding_only(case, original, updated, 'f' * 64, 'b' * 64)
+    assert not binding_only(case, original, updated, 'a' * 64, 'f' * 64)
+    for changed in (updated + b'\n', updated.replace(b'test.actual', b'test.other'),
+                    updated.replace(b'"test_ids":', b'"test_ids":[],"test_ids":'), b''):
+        assert not binding_only(case, original, changed, 'a' * 64, 'b' * 64)
+
+
+def test_mixed_manifest_changes_use_both_git_trees(tmp_path):
+    from hashlib import sha256
+    from plan_location import OLD_SPEC_PATH, SPEC_PATH
+    from support.catalog_project import manifest
+    from support.git_objects import GitFixture
+    from verification_support.review_changes import compare
+
+    repo = GitFixture(tmp_path / 'sources')
+    paths = [f'verification/requirements/SR-TC-{i:04d}.json' for i in range(1, 5)]
+
+    def tree(name, content):
+        digest = sha256(content).hexdigest()
+        raw = json_bytes(dict(manifest(), specification_sha256=digest))
+        return {name: content, **{path: raw.replace(b'-0001', f'-{i:04d}'.encode())
+                                  for i, path in enumerate(paths, 1)}}
+
+    old = tree(OLD_SPEC_PATH, b'previous')
+    new = tree(SPEC_PATH, b'current')
+    new[paths[1]] = new[paths[1]].replace(b'test.actual', b'test.other')
+    new[paths[2]] = ('100755', new[paths[2]])
+    del new[paths[3]]
+    before = repo.commit(old)
+    after = repo.commit(new, parent=before)
+    assert compare(repo.root, before, after) == (set(paths[1:]), [paths[0]])
+    ambiguous = repo.commit({**new, OLD_SPEC_PATH: b'previous'}, parent=before)
+    assert compare(repo.root, before, ambiguous) == (set(paths), [])

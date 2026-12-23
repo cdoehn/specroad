@@ -79,6 +79,14 @@ def prepare(out, env):
           f'{len(plan["test_ids"])} individual tests, plus rotation', flush=True)
 
 
+def review(_out, env):
+    from verification_support.review_changes import summary
+
+    report = summary(ROOT, env['SR_BEFORE'], env['GITHUB_SHA'], env['GITHUB_REPOSITORY'])
+    with Path(env['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as stream:
+        print(report, file=stream)
+
+
 def inputs(out, env, *, planning=False):
     """Derive the same union and assignment on every checkout, including the verifier."""
     state, state_hash = read_object(out / 'state.json')
@@ -219,7 +227,8 @@ def aggregate(out, env):
 
 
 if __name__ == '__main__':
-    stages = dict(prepare=prepare, split=split, run=execute, preserve=preserve, aggregate=aggregate)
+    stages = dict(prepare=prepare, review=review, split=split, run=execute,
+                  preserve=preserve, aggregate=aggregate)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=stages)
     stages[parser.parse_args().stage](Path(os.environ['SR_OUT']), os.environ)

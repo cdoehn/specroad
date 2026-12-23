@@ -24,6 +24,9 @@ or [tests](tests/AGENTS.md) before editing those areas.
 | Review relationships | [Acceptance readers](src/specroad/cli/acceptance_readers.py) | [Review set cases](tests/test_relation_review_sets.py) |
 | Test SpecRoad itself | [Development workflow](.github/workflows/development.yml) | [Selection](tools/development_gate.py) and [verification inputs](verification/) |
 
+For focused JSON lookups by command, option anchor, requirement or test topic,
+see [on-demand navigation](docs/development/README.md#on-demand-navigation).
+
 ## Keep the change reviewable
 
 Follow the [phase rules](docs/development/Plan_Workflow.md) and [current test policy](docs/development/Testing.md).

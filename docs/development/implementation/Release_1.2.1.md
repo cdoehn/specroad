@@ -10,9 +10,9 @@ plan: SR121
 base_commit: 9981446ed68de41203d58566aa1683c18a79e57c
 base_tree: 6b99104784af9e21f3a4490f4d81e0ccb5d224a9
 target_release: "1.2.1"
-confirmed: 0
+confirmed: 1
 planned: 9
-next: SR121-01.W
+next: SR121-01.R
 ```
 
 Follow [the phase rules](../Plan_Workflow.md) and [the direct GitHub workflow](../Testing.md).
@@ -31,6 +31,7 @@ source bindings, licensing evidence and published Git history.
   and linked inputs. Keep the scope of each historical package closed.
   Point agents to the operator manual, specification, phase plan and current
   test policy. Verify moves and relative links statically.
+  [Confirmed on dev](../archive/history/2026-12-23-SR121-01.W.md).
 - **R · Navigation and review.** Generate a machine-readable index on demand
   for commands, options, requirements, manifests and test files by topic.
   Bind locations to content and support multiple topics per test. Identify

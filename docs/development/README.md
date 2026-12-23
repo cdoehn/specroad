@@ -8,6 +8,29 @@ for task entry points. Search the [path map](archive/Path_Map.md) for old filena
 Use English for new file and directory names. Preserve external identifiers and
 the wording of historical evidence.
 
+### On-demand navigation
+
+Run from the root of a complete checkout. Omit the option for the full JSON
+index. Keep generated output outside tracked source directories.
+
+```sh
+python3 -IB tools/index_repository.py --command 'release readiness'
+python3 -IB tools/index_repository.py --option opt-external-runs
+python3 -IB tools/index_repository.py --option=--jobs
+python3 -IB tools/index_repository.py --requirement SR-REQ-0281
+python3 -IB tools/index_repository.py --topic graph
+```
+
+Line numbers are one-based and ranges are inclusive. Generate a fresh index
+when the working tree changes. `inputs_sha256` binds the inputs read for that
+lookup. An option needs only the manual. A command also reads the help text.
+Requirement lookups validate the specification against the complete catalog.
+Test topics use the module inventory and direct imports in the test
+sources. A file can appear under several topics. `no_direct_import` includes
+indirect integration tests. Use the complete [test policy](Testing.md) to
+determine mandatory coverage. [Fixture definitions](../../verification/fixtures.json)
+name providers and examples for the registered inputs.
+
 ## Earlier measurement work
 
 Die geordneten Abnahmen für den manuellen Auftrag zu Testoptimierungen und

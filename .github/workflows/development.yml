@@ -41,6 +41,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -I -B tools/development_gate.py prepare
+      - name: Classify verification changes for review
+        run: python -I -B tools/development_gate.py review
       - name: Install isolated development dependencies
         run: |
           python -m pip install uv==0.12.7
