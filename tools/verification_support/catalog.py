@@ -21,6 +21,8 @@ def validate_manifest(value, specification_sha256):
         raise CatalogError("Missing required test binding")
     if type(value["test_case_format_version"]) is not int or value["test_case_format_version"] != 1:
         raise CatalogError("Unsupported test-case format")
+    if "test_numbers" in value or "test_registry" in value:
+        raise CatalogError("Unexpected register fields in an expanded case")
     case_id = value["test_case_id"]
     if not isinstance(case_id, str) or not re.fullmatch(r"SR-TC-[0-9]{4}", case_id):
         raise CatalogError("Invalid primary test-case identity")
@@ -95,17 +97,73 @@ class Catalog:
     complete: bool
 
 
+def registry_binding(register, length):
+    """Bind all registry metadata and a fixed ordered prefix, allowing future appends."""
+    from ._apply_registry import validate_registry_shape
+
+    try:
+        validate_registry_shape(register)
+    except (ValueError, TypeError) as error:
+        raise CatalogError("Invalid numbering register") from error
+    if (register["format_version"] != 2 or type(length) is not int
+            or not 0 < length <= len(register["test_ids"])):
+        raise CatalogError("Invalid register prefix")
+    prefix = dict(register, test_ids=register["test_ids"][:length])
+    return {"length": length, "sha256": sha256(json_bytes(prefix))}
+
+
+def _numbered_prefix(directory, binding, spec):
+    from plan_location import specification_file
+
+    if type(binding) is not dict or set(binding) != {"length", "sha256"}:
+        raise CatalogError("Missing or invalid register binding")
+    if sha256(specification_file(directory.parent).read_bytes()) != spec:
+        raise CatalogError("Stale catalog specification binding")
+    register, _ = read_object(directory / "apply_test_numbers.json")
+    length = binding["length"]
+    if registry_binding(register, length) != binding:
+        raise CatalogError("Wrong register identity or order")
+    return register["test_ids"][:length]
+
+
+def _expand_case(value, spec, prefix):
+    if (type(value.get("test_case_format_version")) is not int
+            or value["test_case_format_version"] != 2
+            or "test_ids" in value or "specification_sha256" in value):
+        raise CatalogError("Conflicting compact manifest fields")
+    numbers = value.get("test_numbers")
+    if (type(numbers) is not list
+            or any(type(i) is not int or not 0 <= i < len(prefix) for i in numbers)
+            or len(set(numbers)) != len(numbers)):
+        raise CatalogError("Invalid stable test numbers")
+    result = dict(value)
+    result.pop("test_numbers")
+    result.update(test_case_format_version=1, specification_sha256=spec,
+                  test_ids=[prefix[i] for i in numbers])
+    return result
+
+
+def expanded_bytes(value):
+    """Encode the effective manifest for review and v2 evidence."""
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2,
+                       allow_nan=False) + "\n").encode("utf-8")
+
+
 def load_catalog(directory):
     directory = Path(directory)
     if not stat.S_ISDIR(directory.lstat().st_mode):
         raise CatalogError("Catalog root must be a real directory")
     index, index_hash = read_object(directory / "catalog.json")
-    if type(index.get("catalog_format_version")) is not int or index["catalog_format_version"] != 1:
+    version = index.get("catalog_format_version")
+    if type(version) is not int or version not in (1, 2):
         raise CatalogError("Unsupported catalog version")
+    if version == 1 and "test_registry" in index:
+        raise CatalogError("Register binding requires catalog v2")
     spec = index.get("specification_sha256")
     ids = index.get("test_case_ids")
     if not _hash(spec) or not _strings(ids, nonempty=True) or type(index.get("complete")) is not bool:
         raise CatalogError("Invalid catalog identity or scope")
+    prefix = _numbered_prefix(directory, index.get("test_registry"), spec) if version == 2 else None
     required_ids = index.get("required_test_case_ids", ids)
     if not _strings(required_ids, nonempty=True) or any(
         not re.fullmatch(r"SR-TC-[0-9]{4}", name) for name in required_ids
@@ -130,10 +188,14 @@ def load_catalog(directory):
         if not re.fullmatch(r"SR-TC-[0-9]{4}", case_id):
             raise CatalogError("Unsafe catalog entry")
         value, file_hash = read_object(case_root / (case_id + ".json"))
+        if prefix is not None:
+            value = _expand_case(value, spec, prefix)
         value = validate_manifest(value, spec)
         if value["test_case_id"] != case_id or not set(value["fixture_ids"]) <= set(fixture_ids):
             raise CatalogError("Manifest identity or fixture registry mismatch")
-        cases.append(Case(value, file_hash))
+        # Evidence identifies the expanded case. The catalog always binds the stored bytes.
+        manifest_hash = file_hash if prefix is None else sha256(expanded_bytes(value))
+        cases.append(Case(value, manifest_hash))
         hashes["requirements/" + case_id + ".json"] = file_hash
     return Catalog(tuple(cases), spec, sha256(json_bytes(hashes)), index["complete"])
 

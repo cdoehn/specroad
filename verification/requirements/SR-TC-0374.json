@@ -97,7 +97,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
+  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Publish independently prepared target bytes through the shared writer; compare exact file inventory, native root, full validation and matching transaction/request receipts.",
     "Change relation/Evidence context and inspect fresh native classifications without rewriting their historical records. Check actual external code bytes without executing code.",

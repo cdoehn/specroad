@@ -10,9 +10,9 @@ plan: SR121
 base_commit: 9981446ed68de41203d58566aa1683c18a79e57c
 base_tree: 6b99104784af9e21f3a4490f4d81e0ccb5d224a9
 target_release: "1.2.1"
-confirmed: 5
+confirmed: 6
 planned: 9
-next: SR121-02.C
+next: SR121-03.W
 ```
 
 Follow [the phase rules](../Plan_Workflow.md) and [the direct GitHub workflow](../Testing.md).
@@ -63,6 +63,7 @@ source bindings, licensing evidence and published Git history.
 - **C · Shared storage rules.** Consolidate bounded reads and immutable
   identity checks. Leave mutable runtime estimates and the append-only
   register readable. Report actual tracked sizes and restored identities.
+  [Confirmed on dev](../archive/history/2026-12-24-SR121-02.C.md).
 
 ## SR121-03 · Compact the internal verification catalog
 

@@ -92,7 +92,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
+  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance.",
     "Compare canonical value bindings, field deltas and all immediate relation neighbours without I/O."

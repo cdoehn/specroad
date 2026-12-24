@@ -18,6 +18,7 @@ python3 -IB tools/index_repository.py --command 'release readiness'
 python3 -IB tools/index_repository.py --option opt-external-runs
 python3 -IB tools/index_repository.py --option=--jobs
 python3 -IB tools/index_repository.py --requirement SR-REQ-0281
+python3 -IB tools/index_repository.py --case SR-TC-0281
 python3 -IB tools/index_repository.py --topic graph
 ```
 
@@ -30,6 +31,25 @@ sources. A file can appear under several topics. `no_direct_import` includes
 indirect integration tests. Use the complete [test policy](Testing.md) to
 determine mandatory coverage. [Fixture definitions](../../verification/fixtures.json)
 name providers and examples for the registered inputs.
+
+### Inspect a test case
+
+Use `--requirement` for the specification line and manifest location.
+Use `--case` for the effective JSON manifest alone, with named tests in
+their original order, the specification hash, the oracle and open items.
+Both lookups check the complete catalog and its specification binding.
+Neither runs tests or grants acceptance. A missing case or invalid input
+stops the lookup before it emits a manifest.
+
+The [catalog reader](../../tools/verification_support/catalog.py) accepts
+the original named manifests and the numbered format specified in
+[section 15.7.1](../specification/SpecRoad_Specification.md). In the numbered
+format, use the [test register](../../verification/apply_test_numbers.json)
+to resolve zero-based positions. Keep the existing sequence, including
+retired entries. New IDs go at the end. Extend the prefix binding in
+[the catalog](../../verification/catalog.json) before referencing new
+positions. Changes to the storage or specification require fresh evidence.
+See the [development workflow](Testing.md) for collection and test selection.
 
 ### Offline package inputs
 

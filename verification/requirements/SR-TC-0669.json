@@ -88,7 +88,7 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "2e227463295e9f16371c668370e29ca75f61bc8b5e5ecde96452a5e090695be0",
+  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Read bound package resources; create UTF-8 requirements; inspect metadata and portable distribution behavior.",
     "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."

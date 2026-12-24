@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == '__main__':
     sys.path.insert(0, str(ROOT / 'tools'))
 from plan_location import specification_file
-from verification_support.catalog import load_catalog
+from verification_support.catalog import expanded_bytes, load_catalog
 
 
 def command_index(lines, help_text):
@@ -93,6 +93,23 @@ def test_topics(read):
     return topics, sorted(modules)
 
 
+def _current_catalog(spec_digest):
+    catalog = load_catalog(ROOT / 'verification')
+    if not catalog.complete or catalog.specification_sha256 != spec_digest:
+        raise ValueError('Incomplete catalog or stale specification binding')
+    return catalog
+
+
+def expanded_case(case_id):
+    """Validate the entire catalog before returning the requested manifest."""
+    catalog = _current_catalog(sha256(specification_file(ROOT).read_bytes()).hexdigest())
+    for case in catalog.cases:
+        data = case.data
+        if data['test_case_id'] == case_id:
+            return expanded_bytes(data)
+    raise ValueError(f'Unknown test case {case_id!r}')
+
+
 def index(field=None):
     # A flag lookup only needs the reference, not the catalog or the test tree.
     paths, inputs = {}, {}
@@ -115,9 +132,7 @@ def index(field=None):
         spec = specification_file(ROOT).relative_to(ROOT).as_posix()
         paths['specification'] = spec
         lines = read(spec).splitlines()
-        catalog = load_catalog(ROOT / 'verification')
-        if not catalog.complete or catalog.specification_sha256 != inputs[spec]:
-            raise ValueError('Incomplete catalog or stale specification binding')
+        catalog = _current_catalog(inputs[spec])
         result['catalog_sha256'] = inputs['catalog_sha256'] = catalog.catalog_sha256
         result['requirements'] = requirement_index(lines, catalog)
     if field in (None, 'test_topics'):
@@ -132,18 +147,22 @@ def main():
     lookup.add_argument('--command', dest='commands', help='command name, e.g. "release readiness"')
     lookup.add_argument('--option', dest='options', help='anchor or literal flag, e.g. opt-jobs or --option=--jobs')
     lookup.add_argument('--requirement', dest='requirements', help='primary requirement, e.g. SR-REQ-0281')
+    lookup.add_argument('--case', help='print just the expanded test manifest, e.g. SR-TC-0001')
     lookup.add_argument('--topic', dest='test_topics', help='direct import topic, e.g. graph')
     field, key = next(((f, k) for f, k in vars(parser.parse_args()).items() if k is not None), (None, None))
     if field == 'options' and key.startswith('--'):
         key = 'opt-' + key[2:]
     try:
+        if field == 'case':
+            sys.stdout.buffer.write(expanded_case(key))
+            return
         result = index(field)
         if field:
             if key not in result[field]:
                 parser.error(f'Unknown {field} key {key!r}')
             result[field] = {key: result[field][key]}
         print(json.dumps(result, indent=2, sort_keys=True))
-    except (OSError, KeyError, ValueError, SyntaxError, IndexError, TypeError, StopIteration) as error:
+    except (OSError, KeyError, ValueError, SyntaxError, IndexError, TypeError, StopIteration, RecursionError) as error:
         parser.error(f'Cannot index this working tree ({error})')
 
 

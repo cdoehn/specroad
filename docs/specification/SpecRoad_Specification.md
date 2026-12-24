@@ -1,17 +1,17 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.127
+## Version 0.2.128
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.127` |
+| Dokumentversion | `0.2.128` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 21. Dezember 2026 |
+| Stand | 24. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.127 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.128 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
-| Vorgängerversion | Repository-Spezifikation v0.2.126. Historische Nachweise behalten ihre ursprüngliche Bindung. |
+| Vorgängerversion | Repository-Spezifikation v0.2.127. Historische Nachweise behalten ihre ursprüngliche Bindung. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
 | Änderungsart | Implementierungs-/Commitpläne im gemeinsamen Modell, Markdownquelle, allgemeine Text-/JSON-Ergebnisse und explizites Force; technischer Rest vor gemeinsamer menschlicher Endabnahme. |
 
@@ -8713,7 +8713,7 @@ Die folgende Matrix ist der exakte Mindestumfang jedes End-to-End-Szenarios. Ein
 
 ### 15.7 Requirement-Testfall-Katalog
 
-Der primäre Testfall zu `SR-REQ-NNNN` heißt `SR-TC-NNNN`. Im Implementierungsrepository liegt sein versioniertes Manifest unter `verification/requirements/SR-TC-NNNN.json`. Es enthält mindestens:
+Der primäre Testfall zu `SR-REQ-NNNN` heißt `SR-TC-NNNN`. Im Implementierungsrepository liegt sein versioniertes Manifest unter `verification/requirements/SR-TC-NNNN.json`. Das nach 15.7.1 gelesene Manifest enthält mindestens die folgenden Angaben.
 
 - `test_case_format_version`;
 - `test_case_id`, `requirement_id` und erwartete Requirement-Revision beziehungsweise Spezifikationsdokumenthash;
@@ -8724,6 +8724,64 @@ Der primäre Testfall zu `SR-REQ-NNNN` heißt `SR-TC-NNNN`. Im Implementierungsr
 - erzeugte Evidence-Art und Bindung an Plattform-/Konfigurationshash soweit anwendbar.
 
 Ein Testfall gilt nur dann als bestanden, wenn seine aktuelle Evidence exakt Manifesthash, Requirement-ID, Spezifikationshash und Tool-Build bindet. Die 790 Zuordnungen in dieser Dokumentversion definieren Soll-Testfälle; sie sind kein Bericht über bereits ausgeführte Produkttests. Für SR-TC-0549 bis SR-TC-0650 gelten zusätzlich Kapitel 14.6–14.8 und Anhang N bis R.
+
+#### 15.7.1 Ablage und Bindung des internen Entwicklungskatalogs
+
+Die folgenden Regeln gelten für den Testkatalog im Implementierungsrepository.
+Das Projektschema und die Austauschformate für Anwender bleiben unverändert.
+`verification/catalog.json` legt mit `catalog_format_version` eine einzige
+Ablageversion für alle dort aufgeführten Primärfälle fest. Die Versionswerte
+sind ganze Zahlen. `specification_sha256` im Katalog bindet die exakten
+Dateibytes der aktuellen Produktspezifikation. Für eine aktuelle Prüfung
+oder eine lesbare Ausgabe muss diese Quelle eindeutig vorliegen und zum
+Digest passen. Doppelte JSON-Schlüssel, widersprüchliche Bindungen und
+gemischte Ablageversionen sind unzulässig.
+
+- **Version 1.** Jedes Manifest trägt `test_case_format_version` 1, den
+  identischen `specification_sha256` und die geordnete Liste `test_ids`.
+  Für historische Bestände bleibt diese Ablage ohne Register lesbar.
+- **Version 2.** Jedes Manifest trägt `test_case_format_version` 2 und
+  `test_numbers`. Die Bindungen `specification_sha256` und `test_registry`
+  stehen ausschließlich im Katalog. `test_ids` entfällt im gespeicherten
+  Manifest. Alle übrigen Felder, einschließlich Oracle, offener Punkte und
+  historischer Angaben, bleiben vollständig erhalten.
+
+`test_registry` besteht in Version 2 genau aus `length` und `sha256`.
+Es bindet die ersten `length` Einträge von `test_ids` in
+`verification/apply_test_numbers.json`. Das vollständige Register muss
+dem bestehenden Registerformat 2 entsprechen und eindeutige Test-IDs
+enthalten. Für die Prüfsumme wird allein die Liste `test_ids` auf diese
+ersten Einträge gekürzt. Formatversion, beide Commit-Anker und
+`partition_count` bleiben Teil des Objekts. Maßgeblich ist SHA-256 über
+dessen UTF-8-Bytes nach der bestehenden Entwicklerkodierung `json_bytes`
+(sortierte Schlüssel, ASCII-Escapes, Trennzeichen `,` und `:`, keine
+zusätzlichen Leerzeichen oder abschließende Zeilenschaltung).
+Die Länge ist eine positive ganze Zahl bis einschließlich der vorhandenen
+Listenlänge. Spätere gültige Anhänge ändern die Zuordnung im gebundenen
+Präfix nicht. Zum Referenzieren eines Anhangs ist die Bindung zu erweitern.
+
+`test_numbers` enthält eindeutige ganze Zahlen von null bis `length - 1`.
+Wahrheitswerte sind weder Nummern noch Versions- oder Längenangaben.
+Jede Nummer bezeichnet genau die Test-ID an dieser Position im gebundenen
+Präfix. Die Expansion übernimmt die Reihenfolge des Manifests, ersetzt
+`test_numbers` durch `test_ids`, ergänzt `specification_sha256` und setzt
+`test_case_format_version` auf 1. Die bisherigen Regeln für leere Listen und
+alle fachlichen Prüfungen gelten weiter. Die expandierten Test-IDs sind
+mit der tatsächlichen Testsammlung abzugleichen. Ein Registereintrag
+allein belegt keine Ausführung.
+
+Für Version 1 bleibt `manifest_sha256` der Hash der ursprünglichen
+Dateibytes. Für Version 2 bindet er das expandierte Manifest als UTF-8-JSON
+mit sortierten Schlüsseln, zwei Leerzeichen Einrückung, direkter
+Unicode-Ausgabe und einem abschließenden LF
+(`json.dumps(..., sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)`
+zuzüglich LF). Diese Darstellung muss für jeden Fall lesbar abrufbar sein.
+Vor der Umstellung muss sie das bisherige Manifest bytegenau reproduzieren.
+Unabhängig davon bindet `catalog_sha256` wie bisher die Rohdateihashes
+von Index, Fixture-Verzeichnisdatei und allen gespeicherten Manifesten
+unter ihren relativen Pfaden. Die Quellbindung umfasst auch das vollständige
+Register. Eine Änderung der Spezifikation, des Katalogs oder der Quellen
+erlaubt keine Übernahme älterer Prüfergebnisse als aktuellen Nachweis.
 
 ---
 
@@ -9263,6 +9321,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.128 | 2026-12-24 | Interner Testfallkatalog | Versionierte Ablage, Registerbindung und lesbare Expansion nach 15.7.1 und Anhang M. |
 | 0.2.127 | 2026-12-21 | Gemeinsame Relationsprüfung | Auswahlgrenzen, Herkunft von KI-Befunden, Ablehnung und Wiederholung nach 11.13.1. |
 | 0.2.126 | 2026-12-06 | Voraussetzungen im HTML-Planexport | Planinterne Sprungziele und qualifizierte Verweise nach X.10.2. |
 | 0.2.125 | 2026-12-06 | Kompakter Planfortschritt | Kurzausgabe mit Pflichtzählern und eindeutigen Blockern nach X.6. |
@@ -11616,6 +11675,11 @@ zu `passed`; ein Waiver bleibt eine Ausnahme und erfüllt das Readiness-Gate
 ---
 
 # Anhang M — Normativer Requirement-Testfall-Manifestvertrag
+
+Die Felder beschreiben das fachliche Manifest. Für die Ablage im internen
+Entwicklungskatalog, seine ganzzahligen Versionskennungen und die
+Rekonstruktion der Testnamen gilt ergänzend 15.7.1. Die nachstehende
+Beispieldarstellung behält ihre eigene Versionskennung.
 
 ```json
 {
