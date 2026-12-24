@@ -51,7 +51,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.2.0](#upgrade-120) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.2.1](#upgrade-121) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -3232,8 +3232,9 @@ then submit it through your normal guarded writer or proposal process.
 For a switch, replace the entire `review_profile` object. For rollback,
 restore the reviewed previous policy with a fresh revision guard. Recheck
 the release, including any affected native reviews. Changing a policy,
-version or build invalidates earlier bindings. A release using `1.2.0`
-always returns `profile_decision`, even without a preview.
+version or build invalidates earlier bindings. A release with
+`readiness_policy.format_version` set to `1.2.0` always returns
+`profile_decision`, even without a preview.
 
 **Host authority.** A stored selection needs a current human `activation`
 for that exact profile and target. The standalone reader has no default
@@ -5494,14 +5495,14 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.2.0](https://github.com/cdoehn/specroad/releases/tag/v1.2.0)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.2.1](https://github.com/cdoehn/specroad/releases/tag/v1.2.1)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v1.2.0
+tag=v1.2.1
 deb="specroad_${tag#v}-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
@@ -5557,11 +5558,21 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 <a id="upgrade-110" name="upgrade-110"></a>
 <a id="upgrade-111" name="upgrade-111"></a>
 <a id="upgrade-120" name="upgrade-120"></a>
-### Upgrade to 1.2.0
+<a id="upgrade-121" name="upgrade-121"></a>
+### Upgrade to 1.2.1
 
 Check `specroad version --format json` and keep the previous distribution
 until you have verified the new one. Use the same installation method and
 account. An upgrade of the program does not rewrite a project.
+
+**From 1.2.0.** No project migration is required. CLI commands, project
+schemas and export formats are unchanged. Generated files that include
+the tool version can have new hashes.
+
+If your agent works in the SpecRoad source tree, start with the
+[repository guide](AGENTS.md). Use the [path map](docs/development/archive/Path_Map.md)
+to update references to renamed files. To find a command, requirement
+or test case, use the [repository index](docs/development/README.md#on-demand-navigation).
 
 **From 1.1.1.** Existing projects need no migration. Your usual
 `release readiness` command still uses the stored evidence. The result
