@@ -57,9 +57,17 @@ def sample(tmp_path):
 
 def test_expansion_preserves_order_case_identity_and_actual_collection_scope(sample):
     root, data, files = sample
+    files["catalog.json"]["automation_policy"] = {"excluded": ["manual"]}
     store(root, files)
     catalog = load_catalog(root)
+    catalog.automation_policy["excluded"].clear()
+    assert catalog.automation_policy == {"excluded": ["manual"]}
+    assert catalog.fixture_registry_sha256 == sha256((root / "fixtures.json").read_bytes()).hexdigest()
     case, = catalog.cases
+    assert case.data == data
+    exposed = case.data
+    exposed["test_ids"].reverse()
+    exposed["fixture_ids"].clear()
     assert case.data == data
     assert case.manifest_sha256 == sha256(encoded(data)).hexdigest()
     pairs = [("one", LEGACY_ID), ("two", NATIVE_IDS[1])]

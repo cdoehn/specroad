@@ -9,7 +9,7 @@ import stat
 from .common import CatalogError, _hash, _strings, json_bytes, read_object, sha256
 
 
-def validate_manifest(value, specification_sha256):
+def _check_manifest(value, specification_sha256):
     """Validate executable data contracts, never wording, Markdown or layout."""
     required = {
         "test_case_format_version", "test_case_id", "requirement_id", "specification_sha256",
@@ -69,24 +69,52 @@ def validate_manifest(value, specification_sha256):
     for pointer in value["json_pointers"]:
         if not pointer.startswith("/"):
             raise CatalogError("Invalid JSON pointer")
+
+
+def validate_manifest(value, specification_sha256):
+    """Return a detached copy of a validated, expanded manifest."""
+    _check_manifest(value, specification_sha256)
     return json.loads(json_bytes(value))
 
 
 @dataclass(frozen=True, init=False)
 class Case:
+    """Immutable bindings shared by discovery, evidence, navigation and review."""
+
     _encoded: bytes
     manifest_sha256: str
+    test_case_id: str
+    requirement_id: str
+    specification_sha256: str
+    implementation_status: str
+    evidence_kind: str
+    test_ids: tuple[str, ...]
 
-    def __init__(self, data, manifest_sha256):
+    def __init__(self, data, manifest_sha256, *, specification_sha256=None, registry_prefix=None):
         if not _hash(manifest_sha256):
             raise CatalogError("Invalid manifest hash")
-        checked = validate_manifest(data, data.get("specification_sha256"))
-        object.__setattr__(self, "_encoded", json_bytes(checked))
+        if specification_sha256 is None:
+            specification_sha256 = data.get("specification_sha256")
+        if registry_prefix is not None:
+            data = _expand_case(data, specification_sha256, registry_prefix)
+        _check_manifest(data, specification_sha256)
+        if registry_prefix is not None:
+            # Evidence binds the expansion. The catalog binds the stored bytes.
+            manifest_sha256 = sha256(expanded_bytes(data))
         object.__setattr__(self, "manifest_sha256", manifest_sha256)
+        for key in ("test_case_id", "requirement_id", "specification_sha256",
+                    "implementation_status", "evidence_kind"):
+            object.__setattr__(self, key, data[key])
+        # Share the register's immutable strings. Keep nested data private and
+        # retain the test_ids key's position in the canonical snapshot.
+        object.__setattr__(self, "test_ids", tuple(data["test_ids"]))
+        object.__setattr__(self, "_encoded", json_bytes(dict(data, test_ids=None)))
 
     @property
     def data(self):
-        return json.loads(self._encoded)
+        snapshot = json.loads(self._encoded)
+        snapshot["test_ids"] = list(self.test_ids)
+        return snapshot
 
 
 @dataclass(frozen=True)
@@ -95,6 +123,12 @@ class Catalog:
     specification_sha256: str
     catalog_sha256: str
     complete: bool
+    fixture_registry_sha256: str | None = None
+    _encoded_policy: bytes = b"null"
+
+    @property
+    def automation_policy(self):
+        return json.loads(self._encoded_policy)
 
 
 def registry_binding(register, length):
@@ -175,6 +209,7 @@ def load_catalog(directory):
     fixture_ids = fixtures.get("fixture_ids")
     if type(fixtures.get("fixture_format_version")) is not int or fixtures["fixture_format_version"] != 1 or not _strings(fixture_ids, nonempty=True):
         raise CatalogError("Invalid fixture registry")
+    available_fixtures = set(fixture_ids)
     cases = []
     hashes = {"catalog.json": index_hash, "fixtures.json": fixture_hash}
     case_root = directory / "requirements"
@@ -188,15 +223,12 @@ def load_catalog(directory):
         if not re.fullmatch(r"SR-TC-[0-9]{4}", case_id):
             raise CatalogError("Unsafe catalog entry")
         value, file_hash = read_object(case_root / (case_id + ".json"))
-        if prefix is not None:
-            value = _expand_case(value, spec, prefix)
-        value = validate_manifest(value, spec)
-        if value["test_case_id"] != case_id or not set(value["fixture_ids"]) <= set(fixture_ids):
+        case = Case(value, file_hash, specification_sha256=spec, registry_prefix=prefix)
+        if case.test_case_id != case_id or not available_fixtures.issuperset(value["fixture_ids"]):
             raise CatalogError("Manifest identity or fixture registry mismatch")
-        # Evidence identifies the expanded case. The catalog always binds the stored bytes.
-        manifest_hash = file_hash if prefix is None else sha256(expanded_bytes(value))
-        cases.append(Case(value, manifest_hash))
+        cases.append(case)
         hashes["requirements/" + case_id + ".json"] = file_hash
-    return Catalog(tuple(cases), spec, sha256(json_bytes(hashes)), index["complete"])
+    return Catalog(tuple(cases), spec, sha256(json_bytes(hashes)), index["complete"],
+                   fixture_hash, json_bytes(index.get("automation_policy")))
 
 

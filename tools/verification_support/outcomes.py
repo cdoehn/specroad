@@ -14,11 +14,15 @@ def bind_test_ids(catalog, test_ids):
     ids = tuple(test_ids)
     if not ids or any(not isinstance(name, str) or not name for name in ids) or len(ids) != len(set(ids)):
         raise CatalogError("Test discovery is empty or ambiguous")
+    require_available(catalog, ids)
+    return ids
+
+
+def require_available(catalog, ids):
     available = set(ids)
     for case in catalog.cases:
-        if not set(case.data["test_ids"]) <= available:
-            raise CatalogError("Manifest names an unavailable real test: " + case.data["test_case_id"])
-    return ids
+        if not available.issuperset(case.test_ids):
+            raise CatalogError("Manifest names an unavailable real test: " + case.test_case_id)
 
 
 @dataclass

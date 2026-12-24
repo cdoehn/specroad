@@ -18,10 +18,10 @@ def validate_binding(binding):
         raise CatalogError("Evidence has missing or invalid input hashes")
 
 
-def _case_status(data, statuses):
+def _case_status(case, statuses):
     allowed = {"passed", "failed", "error", "unexpected_success", "expected_failure", "skipped",
                "running", "not_run"}
-    if not isinstance(statuses, dict) or set(statuses) != set(data["test_ids"]) or any(
+    if not isinstance(statuses, dict) or set(statuses) != set(case.test_ids) or any(
         not isinstance(value, str) or value not in allowed for value in statuses.values()
     ):
         raise CatalogError("Invalid actual test outcomes")
@@ -29,21 +29,24 @@ def _case_status(data, statuses):
         return "failed"
     if not statuses or any(value != "passed" for value in statuses.values()):
         return "open"
-    if data["implementation_status"] != "implemented":
+    if case.implementation_status != "implemented":
         return "partial"
     return "passed"
 
 
-def case_evidence(case, binding, outcomes):
+def _case_binding(case, binding):
     validate_binding(binding)
-    data = case.data
-    statuses = {name: outcomes.get(name, "not_run") for name in data["test_ids"]}
     return {
-        "evidence_kind": data["evidence_kind"], "test_case_id": data["test_case_id"],
-        "requirement_id": data["requirement_id"], "specification_sha256": data["specification_sha256"],
+        "evidence_kind": case.evidence_kind, "test_case_id": case.test_case_id,
+        "requirement_id": case.requirement_id, "specification_sha256": case.specification_sha256,
         "manifest_sha256": case.manifest_sha256, **binding,
-        "test_outcomes": statuses, "status": _case_status(data, statuses),
     }
+
+
+def case_evidence(case, binding, outcomes):
+    fields = _case_binding(case, binding)
+    statuses = {name: outcomes.get(name, "not_run") for name in case.test_ids}
+    return {**fields, "test_outcomes": statuses, "status": _case_status(case, statuses)}
 
 
 def current_evidence_status(case, binding, evidence):
@@ -52,15 +55,13 @@ def current_evidence_status(case, binding, evidence):
     Digests do not authenticate an author. This is not a signature verifier or
     product release approval, and is not used to import arbitrary external reports.
     """
-    validate_binding(binding)
-    expected = case_evidence(case, binding, {})
-    if not isinstance(evidence, dict) or set(evidence) != set(expected):
+    expected = _case_binding(case, binding)
+    if not isinstance(evidence, dict) or set(evidence) != expected.keys() | {"test_outcomes", "status"}:
         return "invalid"
-    for name in set(expected) - {"test_outcomes", "status"}:
-        if evidence[name] != expected[name]:
-            return "stale"
+    if any(evidence[name] != value for name, value in expected.items()):
+        return "stale"
     try:
-        status = _case_status(case.data, evidence["test_outcomes"])
+        status = _case_status(case, evidence["test_outcomes"])
     except CatalogError:
         return "invalid"
     return status if evidence["status"] == status else "invalid"

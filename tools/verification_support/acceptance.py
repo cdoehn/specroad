@@ -6,12 +6,11 @@ or rewritten to fit a new specification, source, fixture or runtime binding.
 """
 from pathlib import Path
 
-from .catalog import load_catalog
-from .catalog_contract import validate_preflight_report
+from .catalog_contract import preflight_catalog
 from .analyzer_matrix import analyzer_matrix
 from .multilingual import multilingual_report
 from .scenarios import load_scenarios, scenario_report
-from .common import CatalogError, json_bytes, read_object, sha256
+from .common import CatalogError, json_bytes, sha256
 from .acceptance_evidence import selected_run_status
 from .regressions import load_regressions, regression_report
 from .identity import source_identity
@@ -27,11 +26,9 @@ This report is a development inventory, never a release authorization.
 """
     root = Path(root)
     source = source_identity(root)
-    if not validate_preflight_report(root, collection, source):
+    catalog = preflight_catalog(root, collection, source)
+    if catalog is None:
         raise CatalogError('Current complete native collection is required')
-    catalog = load_catalog(root / 'verification')
-    index, _ = read_object(root / 'verification/catalog.json')
-    _, fixture_hash = read_object(root / 'verification/fixtures.json')
     regressions = load_regressions(root, collection)
     integration = load_integration_matrix(root, collection)
     status, outcomes = selected_run_status(catalog, collection, source, binding, report)
@@ -60,28 +57,29 @@ This report is a development inventory, never a release authorization.
             **({'legacy_acceptance': data['legacy_acceptance']} if 'legacy_acceptance' in data else {}),
         })
     scenarios = load_scenarios(root, collection, rows, integration[0] if integration else None)
-    if (source_identity(root) != source or load_catalog(root / 'verification') != catalog
-            or not validate_preflight_report(root, collection, source)):
+    if source_identity(root) != source or preflight_catalog(root, collection, source) != catalog:
         raise CatalogError('Acceptance inputs changed during assembly')
+    collection_hash = sha256(json_bytes(collection))
+    report_hash = sha256(json_bytes(report)) if report is not None else None
     result = {
         'format_version': 1, 'purpose': 'development_acceptance_inventory',
         'source_sha256': source, 'specification_sha256': catalog.specification_sha256,
-        'catalog_sha256': catalog.catalog_sha256, 'fixture_registry_sha256': fixture_hash,
-        'collection_sha256': sha256(json_bytes(collection)),
-        'evidence_sha256': sha256(json_bytes(report)) if report is not None else None,
+        'catalog_sha256': catalog.catalog_sha256, 'fixture_registry_sha256': catalog.fixture_registry_sha256,
+        'collection_sha256': collection_hash,
+        'evidence_sha256': report_hash,
         'selected_run': dict(binding) if binding is not None else None, 'run_status': status,
         'catalog_complete': catalog.complete, 'mapped_requirements': len(rows),
         'collected_tests': len(nodes), 'mapped_tests': len(mapped),
         'unmapped_test_ids': sorted(set(nodes) - mapped), 'cases': rows,
         'requirement_counts': {s: sum(r['status'] == s for r in rows)
                                for s in ('open', 'partial', 'failed', 'passed', 'stale', 'invalid')},
-        'automation_policy': index.get('automation_policy'),
+        'automation_policy': catalog.automation_policy,
         'regressions': regression_report(regressions, status, report),
         'integration_matrix': integration_report(integration, status, report, evidence_binding={
             'source_sha256': source, 'specification_sha256': catalog.specification_sha256,
             'catalog_sha256': catalog.catalog_sha256,
-            'collection_sha256': sha256(json_bytes(collection)),
-            'report_sha256': sha256(json_bytes(report)) if report is not None else None,
+            'collection_sha256': collection_hash,
+            'report_sha256': report_hash,
             'selected_run': dict(binding) if binding is not None else None}),
         'behavior_evidence_complete': catalog.complete and bool(rows) and all(r['status'] == 'passed' for r in rows),
         'original_specification_accepted': False, 'release_approved': False,

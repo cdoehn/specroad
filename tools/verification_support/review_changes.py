@@ -1,14 +1,17 @@
 """Classify mechanical specification bindings without filtering the test gate."""
 from hashlib import sha256
 from io import BytesIO
-import json
 from pathlib import Path
 import re
 import subprocess
 
 from plan_location import OLD_SPEC_PATH, SPEC_PATH
-from .catalog import validate_manifest
-from .common import _object, _reject_constant
+from .catalog import Case
+from .common import decode_object
+
+
+SHARED_INPUTS = ('verification/catalog.json', 'verification/apply_test_numbers.json',
+                 'verification/fixtures.json')
 
 
 def binding_only(case_id, previous, current, old_digest, new_digest):
@@ -16,9 +19,9 @@ def binding_only(case_id, previous, current, old_digest, new_digest):
         return False
     try:
         for raw, digest in ((previous, old_digest), (current, new_digest)):
-            data = json.loads(raw.decode('utf-8'), object_pairs_hook=_object, parse_constant=_reject_constant)
-            validate_manifest(data, digest)
-            if data['test_case_id'] != case_id:
+            # Only a self-contained legacy manifest can have a digest-only edit.
+            case = Case(decode_object(raw), sha256(raw).hexdigest(), specification_sha256=digest)
+            if case.test_case_id != case_id:
                 return False
     except (ValueError, RecursionError, TypeError):
         return False
@@ -36,7 +39,8 @@ def _git(root, *args, data=b''):
 def _tree(root, revision):
     if not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('Expected an exact commit')
-    tree = _git(root, 'ls-tree', '-rz', revision, '--', SPEC_PATH, OLD_SPEC_PATH, 'verification/requirements')
+    tree = _git(root, 'ls-tree', '-rz', revision, '--', SPEC_PATH, OLD_SPEC_PATH,
+                'verification/requirements', *SHARED_INPUTS)
     return {path.decode('utf-8', 'surrogateescape'): info.split() for info, path in
             (row.split(b'\t', 1) for row in tree.split(b'\0') if row)}
 
@@ -60,7 +64,8 @@ def _blobs(root, ids):
 def compare(root, base, head):
     left, right = _tree(root, base), _tree(root, head)
     changed = {path for path in left.keys() | right.keys()
-               if path.startswith('verification/requirements/') and left.get(path) != right.get(path)}
+               if (path in SHARED_INPUTS or path.startswith('verification/requirements/'))
+               and left.get(path) != right.get(path)}
     candidates = sorted(path for path in changed if re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', path)
                         and path in left and path in right and left[path][:2] == right[path][:2] == [b'100644', b'blob'])
     specs = []
@@ -83,10 +88,10 @@ def summary(root, base, head, repository):
         raise ValueError('Expected repository owner and name')
     other, mechanical = compare(root, base, head)
     diff = f'https://github.com/{repository}/compare/{base}...{head}'
-    lines = ['## Verification changes', '', f'[Full diff]({diff}) · {len(other)} manifests to inspect · '
+    lines = ['## Verification changes', '', f'[Full diff]({diff}) · {len(other)} catalog files to inspect · '
              f'{len(mechanical)} verified digest-only changes', '']
     for path in sorted(other):
-        if re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', path):
+        if path in SHARED_INPUTS or re.fullmatch(r'verification/requirements/SR-TC-[0-9]{4}\.json', path):
             lines.append('- `' + path + '`')
         else:
             lines.append('- Unrecognized path. See the full diff.')
@@ -94,5 +99,5 @@ def summary(root, base, head, repository):
         lines.extend(['', '<details><summary>Verified digest-only changes</summary>', ''])
         lines.extend('- `' + path + '`' for path in mechanical)
         lines.extend(['', '</details>'])
-    lines.extend(['', f'Full patch locally with `git diff {base} {head} -- verification/requirements`.', ''])
+    lines.extend(['', f'Full patch locally with `git diff {base} {head} -- verification`.', ''])
     return '\n'.join(lines)

@@ -39,6 +39,11 @@ def read_object(path):
     if not stat.S_ISREG(path.lstat().st_mode):
         raise CatalogError("Manifest must be a regular file")
     raw = path.read_bytes()
+    return decode_object(raw), sha256(raw)
+
+
+def decode_object(raw):
+    """Apply the same strict decoder to stored files and historical Git blobs."""
     try:
         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_object,
                            parse_constant=_reject_constant)
@@ -46,7 +51,7 @@ def read_object(path):
         raise CatalogError("Invalid manifest JSON") from error
     if not isinstance(value, dict):
         raise CatalogError("Manifest must be an object")
-    return value, sha256(raw)
+    return value
 
 
 def _strings(value, *, nonempty=False):

@@ -63,7 +63,11 @@ The development workflow compares the two Git trees. A manifest enters the
 collapsed list only when both specification digests match their actual
 sources and replacing the single literal digest accounts for the complete
 byte change. Any change in names, modes, case data, formatting or binding
-remains visible for review. The summary links the complete diff.
+remains visible for review. This exception applies only to legacy cases.
+Review changes to numbered cases, the catalog index, the number register
+and the fixture registry in full. To see the test names and the effective
+specification digest, [expand the case](README.md#inspect-a-test-case)
+in each checkout. The summary links the complete diff.
 Classification has no role in the test selection.
 
 ### Verteilung der Entwicklungstests

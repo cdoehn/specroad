@@ -72,17 +72,16 @@ def selected_run_status(catalog, collection, source, binding, report):
         if report['suite_passed'] is not passed or observed['suite_passed'] is not passed:
             return 'invalid', {}
         by_case = {item['test_case_id']: item for item in cases}
-        if len(by_case) != len(cases) or set(by_case) != {c.data['test_case_id'] for c in catalog.cases}:
+        if len(by_case) != len(cases) or set(by_case) != {c.test_case_id for c in catalog.cases}:
             return 'invalid', {}
         statuses = {}
         for case in catalog.cases:
-            data = case.data
-            evidence = by_case[data['test_case_id']]
+            evidence = by_case[case.test_case_id]
             status = current_evidence_status(case, binding, evidence)
             if (status in ('stale', 'invalid') or evidence['test_outcomes'] !=
-                    {name: outcomes[name] for name in data['test_ids']}):
+                    {name: outcomes[name] for name in case.test_ids}):
                 return 'invalid', {}
-            statuses[data['test_case_id']] = status
+            statuses[case.test_case_id] = status
         expected_counts = {s: sum(v == s for v in statuses.values())
                            for s in ('open', 'partial', 'failed', 'passed')}
         if report['requirement_counts'] != expected_counts:

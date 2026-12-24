@@ -223,6 +223,7 @@ def test_mixed_manifest_changes_use_both_git_trees(tmp_path):
     from plan_location import OLD_SPEC_PATH, SPEC_PATH
     from support.catalog_project import manifest
     from support.git_objects import GitFixture
+    from test_catalog_storage import numbered
     from verification_support.review_changes import compare
 
     repo = GitFixture(tmp_path / 'sources')
@@ -244,3 +245,23 @@ def test_mixed_manifest_changes_use_both_git_trees(tmp_path):
     assert compare(repo.root, before, after) == (set(paths[1:]), [paths[0]])
     ambiguous = repo.commit({**new, OLD_SPEC_PATH: b'previous'}, parent=before)
     assert compare(repo.root, before, ambiguous) == (set(paths), [])
+
+    # A numbered case and its shared inputs always need review, even when
+    # the only edit to the index is the new specification binding.
+    def numbered_tree(content, test, *, append=False):
+        data = dict(manifest(test_ids=[test]), specification_sha256=sha256(content).hexdigest())
+        inputs = numbered(data, ['test.actual', 'test.other'])
+        if append:
+            inputs['apply_test_numbers.json']['test_ids'].append('test.appended')
+            inputs['fixtures.json']['fixture_ids'].append('temporary-v2')
+        return {SPEC_PATH: content, **{'verification/' + path: json_bytes(value)
+                                      for path, value in inputs.items()}}
+
+    previous = repo.commit(numbered_tree(b'old', 'test.actual'))
+    current = repo.commit(numbered_tree(b'new', 'test.other', append=True), parent=previous)
+    assert compare(repo.root, previous, current) == ({
+        paths[0], 'verification/catalog.json', 'verification/apply_test_numbers.json',
+        'verification/fixtures.json',
+    }, [])
+    rebound = repo.commit(numbered_tree(b'new', 'test.actual'), parent=previous)
+    assert compare(repo.root, previous, rebound) == ({'verification/catalog.json'}, [])

@@ -2,6 +2,7 @@
 
 import unittest
 from .common import CatalogError
+from .outcomes import require_available
 
 
 def flatten_suite(suite):
@@ -17,10 +18,7 @@ def bind_tests(catalog, suite):
     ids = [test.id() for test in tests]
     if not ids or len(ids) != len(set(ids)):
         raise CatalogError("Test discovery is empty or ambiguous")
-    available = set(ids)
-    for case in catalog.cases:
-        if not set(case.data["test_ids"]) <= available:
-            raise CatalogError("Manifest names an unavailable real test: " + case.data["test_case_id"])
+    require_available(catalog, ids)
     return tuple(ids)
 
 

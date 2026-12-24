@@ -22,8 +22,11 @@ def collection_contract(catalog, pairs):
     if len(set(nodes)) != len(nodes) or len(set(aliases)) != len(aliases):
         errors.append("ambiguous_test_identity")
     available = set(aliases)
-    missing = {case.data["test_case_id"]: sorted(set(case.data["test_ids"]) - available)
-               for case in catalog.cases if not set(case.data["test_ids"]) <= available}
+    missing = {}
+    for case in catalog.cases:
+        absent = set(case.test_ids) - available
+        if absent:
+            missing[case.test_case_id] = sorted(absent)
     if missing:
         errors.append("unavailable_test_reference")
     return {"collected_tests": len(rows), "nodeid_to_test_id": dict(rows),
@@ -32,6 +35,11 @@ def collection_contract(catalog, pairs):
 
 def validate_preflight_report(root, report, expected_source):
     """Fail closed on malformed, stale or execution-shaped collection reports."""
+    return preflight_catalog(root, report, expected_source) is not None
+
+
+def preflight_catalog(root, report, expected_source):
+    """Return the catalog verified against this collection, or None."""
     fields = {"format_version", "purpose", "catalog_valid", "tests_run", "full_suite_passed",
               "collected_tests", "nodeid_to_test_id", "missing_test_ids", "errors",
               "source_sha256", "specification_sha256", "catalog_sha256", "collection_exit_code"}
@@ -44,15 +52,15 @@ def validate_preflight_report(root, report, expected_source):
             or type(report["collection_exit_code"]) is not int or report["collection_exit_code"] != 0
             or report["source_sha256"] != expected_source
             or type(report["collected_tests"]) is not int or report["collected_tests"] < 1):
-        return False
+        return None
     catalog = load_catalog(Path(root) / "verification")
     pairs = report["nodeid_to_test_id"]
     if type(pairs) is not dict:
-        return False
+        return None
     checked = collection_contract(catalog, pairs.items())
-    return (not checked["errors"] and checked["collected_tests"] == report["collected_tests"]
+    valid = (not checked["errors"] and checked["collected_tests"] == report["collected_tests"]
             and checked["missing_test_ids"] == report["missing_test_ids"]
             and report["catalog_sha256"] == catalog.catalog_sha256
             and report["specification_sha256"] == catalog.specification_sha256
             == sha256(specification_file(root).read_bytes()))
-
+    return catalog if valid else None

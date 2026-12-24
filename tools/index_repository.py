@@ -72,11 +72,10 @@ def requirement_index(lines, catalog):
                 raise ValueError(f'Duplicate requirement {match[1]}')
             locations[match[1]] = number
     for case in catalog.cases:
-        data = case.data
-        req = data['requirement_id']
+        req = case.requirement_id
         requirements[req] = dict(spec_line=locations[req],
-                                 manifest='verification/requirements/' + data['test_case_id'] + '.json',
-                                 test_references=len(data['test_ids']))
+                                 manifest='verification/requirements/' + case.test_case_id + '.json',
+                                 test_references=len(case.test_ids))
     if requirements.keys() != locations.keys():
         raise ValueError('Specification and catalog differ')
     return requirements
@@ -104,9 +103,8 @@ def expanded_case(case_id):
     """Validate the entire catalog before returning the requested manifest."""
     catalog = _current_catalog(sha256(specification_file(ROOT).read_bytes()).hexdigest())
     for case in catalog.cases:
-        data = case.data
-        if data['test_case_id'] == case_id:
-            return expanded_bytes(data)
+        if case.test_case_id == case_id:
+            return expanded_bytes(case.data)
     raise ValueError(f'Unknown test case {case_id!r}')
 
 

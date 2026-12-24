@@ -130,9 +130,9 @@ class VerificationSession:
             self.catalog = load_catalog(ROOT / "verification")
             if sha256(self.specification.read_bytes()) != self.catalog.specification_sha256:
                 raise CatalogError("Catalog is not bound to the current specification bytes")
-            if any(case.data["evidence_kind"] != "specroad-dev-pytest-v1" for case in self.catalog.cases):
+            if any(case.evidence_kind != "specroad-dev-pytest-v1" for case in self.catalog.cases):
                 raise CatalogError("Current pytest evidence needs migrated manifests")
-            self.required_ids = {name for case in self.catalog.cases for name in case.data["test_ids"]}
+            self.required_ids = {name for case in self.catalog.cases for name in case.test_ids}
             self.source = source_identity(ROOT)
             self.runtime = platform_identity()
             self.execution = {"engine": "pytest", "pytest": pytest.__version__,
