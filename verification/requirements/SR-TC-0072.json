@@ -86,16 +86,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Assess a detached in_review requirement under an explicit effective profile and service observations.",
     "Require a current separately verified human review; compare structured findings, input bindings and unchanged original data."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0072",
-  "test_ids": [
-    "tests/test_requirement_approval.py::test_rationale_is_required_in_hypothetical_approved_schema",
-    "tests/test_requirement_approval_right.py::test_core_placeholders_block_even_with_claimed_passed_services",
-    "tests/test_validation_phases.py::test_formal_keeps_valid_and_invalid_hypothetical_maturities_separate"
+  "test_numbers": [
+    7719,
+    7732,
+    32397
   ]
 }

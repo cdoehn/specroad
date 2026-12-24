@@ -92,16 +92,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Capture own immutable data; evaluate literal or reject invalid declarations without side effects."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0286",
-  "test_ids": [
-    "test_srx_context.SrxContextWorkTests.test_literal_object_preserves_nested_values",
-    "test_srx_context.SrxContextWorkTests.test_unsupported_operator_is_not_false",
-    "test_srx_context_right.SrxContextRightTests.test_raw_program_preserves_original_bytes",
-    "test_srx_context_right.SrxContextRightTests.test_duplicate_literal_key_rejected"
+  "test_numbers": [
+    2497,
+    2511,
+    2543,
+    2521
   ]
 }

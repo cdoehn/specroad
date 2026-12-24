@@ -87,29 +87,28 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Create and independently publish real supported Work; inspect continuation under write/process/network traps and compare complete retained byte inventories.",
     "Execute the selected known host operation separately with its real explicit inputs, then inspect the next persisted state.",
     "Exercise hostile data, incompatible state and changing proof as applicable; require actual refusal without authorization, execution or fabricated completion."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0625",
-  "test_ids": [
-    "tests/test_work_prompt.py::test_foreign_project_instructions_and_secrets_do_not_enter_continuation",
-    "tests/test_work_prompt.py::test_native_next_step_requires_original_inputs_and_fresh_authority[0]",
-    "tests/test_work_prompt.py::test_native_next_step_requires_original_inputs_and_fresh_authority[1]",
-    "tests/test_work_prompt.py::test_native_next_step_requires_original_inputs_and_fresh_authority[2]",
-    "tests/test_work_prompt.py::test_real_process_loss_never_becomes_a_new_write_authorization[cleanup]",
-    "tests/test_work_prompt.py::test_real_process_loss_never_becomes_a_new_write_authorization[committed]",
-    "tests/test_work_prompt.py::test_real_process_loss_never_becomes_a_new_write_authorization[first_target]",
-    "tests/test_work_prompt.py::test_real_process_loss_never_becomes_a_new_write_authorization[prepared]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[capabilities]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[command.describe]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[help]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[schema.list]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[schema.show]",
-    "tests/test_work_prompt.py::test_real_read_only_steps_are_selected_without_executing_them[version]",
-    "tests/test_work_prompt.py::test_work_location_is_typed_data_and_cannot_select_or_run_an_operation"
+  "test_numbers": [
+    9459,
+    9468,
+    9469,
+    9470,
+    9472,
+    9473,
+    9474,
+    9475,
+    9476,
+    9477,
+    9478,
+    9479,
+    9480,
+    9481,
+    9484
   ]
 }

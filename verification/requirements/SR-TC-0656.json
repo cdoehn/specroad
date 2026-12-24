@@ -86,14 +86,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare a new requirement from explicit inputs and inspect stored values; reject incomplete or conflicting inputs."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0656",
-  "test_ids": [
-    "test_requirement.RequirementWorkTests.test_four_forces_are_exact_independent_values",
-    "test_requirement_right.RequirementRightTests.test_all_forces_independent_of_all_priorities"
+  "test_numbers": [
+    1797,
+    1826
   ]
 }

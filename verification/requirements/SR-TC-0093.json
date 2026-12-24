@@ -93,16 +93,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Construct and validate findings; preserve all observed machine locations and identities.",
     "Apply an explicit threshold without rerunning rules and inspect structured counts and failure class."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0093",
-  "test_ids": [
-    "test_diagnostics.DiagnosticWorkTests.test_warning_fails_at_warning_threshold_without_promotion",
-    "test_validation_diagnostics.ValidationDiagnosticWorkTests.test_warning_threshold_only_changes_decision",
-    "test_validation_diagnostics_right.ValidationDiagnosticRightTests.test_assessment_never_reexecutes_gate_when_threshold_changes"
+  "test_numbers": [
+    393,
+    2969,
+    2971
   ]
 }

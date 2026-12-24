@@ -99,15 +99,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate the declaration or compose the explicitly activated language resources."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0663",
-  "test_ids": [
-    "tests/test_language_policy.py::test_complete_defaults_and_owned_materialization",
-    "tests/test_language_policy.py::test_nested_partial_defaults_without_overwriting_explicit_values",
-    "tests/test_language_policy_right.py::test_effective_defaults_are_not_writes_or_locale_defaults"
+  "test_numbers": [
+    5067,
+    5078,
+    5112
   ]
 }

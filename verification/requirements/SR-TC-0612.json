@@ -89,7 +89,6 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Begin an active measurement window, including a soft target already exceeded before execution; attempt a complete supported Core handler and inspect its durably confirmed result.",
     "Reuse the saved result across new resource profiles and fresh compatible processes without recomputing the handler or generating an empty checkpoint.",
@@ -97,26 +96,26 @@
     "Use labelled native resource failures at actual resume/publication boundaries; inspect the retained checkpoint after early and late errors, then explicitly resume after remedy without recomputing confirmed units.",
     "Reject self-hashed duplicate units and empty checkpoint generations before handler execution; keep observation, safety, compatibility and usage failures distinct from resource blockers."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0612",
-  "test_ids": [
-    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[context]",
-    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[coverage]",
-    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[impact]",
-    "tests/test_plan_resource_work.py::test_complete_native_result_matches_uninterrupted_read_and_preserves_every_source[progress]",
-    "tests/test_plan_resource_work.py::test_native_plan_graph_frontier_survives_multiple_windows_without_empty_result",
-    "tests/test_plan_resource_work.py::test_scan_checkpoint_contains_incomplete_original_carrier_without_admitting_projection",
-    "tests/test_plan_resource_work_right.py::test_deep_native_lists_keep_all_ancestors_and_original_spans",
-    "tests/test_plan_resource_work_right.py::test_metadata_itself_checkpoints_before_any_projection_and_keeps_all_original_bytes",
-    "tests/test_work_progress.py::test_new_built_process_reuses_small_window_result_after_relocation[module]",
-    "tests/test_work_progress.py::test_new_built_process_reuses_small_window_result_after_relocation[zipapp]",
-    "tests/test_work_progress.py::test_new_resource_profile_reuses_confirmed_result_without_an_empty_generation",
-    "tests/test_work_progress.py::test_window_projections_are_detached_and_cannot_change_confirmed_work",
-    "tests/test_work_progress_right.py::test_complete_unit_or_reused_result_is_separate_from_global_work_completion",
-    "tests/test_work_progress_right.py::test_error_after_pointer_replacement_reports_new_actual_generation_without_rollback",
-    "tests/test_work_progress_right.py::test_observed_memory_refusal_does_not_reexecute_until_a_new_explicit_call",
-    "tests/test_work_progress_right.py::test_projection_failure_keeps_confirmed_bytes_and_propagates_instead_of_faking_blocker",
-    "tests/test_work_progress_right.py::test_self_hashed_duplicate_or_empty_progress_cannot_become_a_new_window[duplicate_unit]",
-    "tests/test_work_progress_right.py::test_self_hashed_duplicate_or_empty_progress_cannot_become_a_new_window[empty_generation]"
+  "test_numbers": [
+    31579,
+    31580,
+    31581,
+    31582,
+    31584,
+    31586,
+    31598,
+    31601,
+    9418,
+    9419,
+    9420,
+    9428,
+    9429,
+    9430,
+    9437,
+    9448,
+    9449,
+    9450
   ]
 }

@@ -98,19 +98,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Replay an identical normalized operation sequence.",
     "Reuse the same ID with different operations and inspect the code-6 conflict.",
     "Compare real publication count, file hashes and artifact revision."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0385",
-  "test_ids": [
-    "tests/test_normative_idempotency_right.py::test_conflict_reports_both_hashes_and_no_recovery_or_write",
-    "tests/test_normative_idempotency_right.py::test_count_hash_and_revision_prove_exactly_one_model_write",
-    "tests/test_normative_idempotency_right.py::test_operation_order_is_significant",
-    "tests/test_normative_idempotency_right.py::test_analysis_correlation_object_is_not_coerced",
-    "tests/test_normative_idempotency_preplanning.py::test_conflict_is_decided_before_attempting_a_new_plan"
+  "test_numbers": [
+    5424,
+    5426,
+    5436,
+    5419,
+    5415
   ]
 }

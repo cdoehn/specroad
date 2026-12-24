@@ -92,21 +92,20 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Invoke actual native requests and observe policy refusals, current review requirements, exact original file effects and durable receipts.",
     "Compare owned external resources and Git bytes/modes where present; observe forbidden execution attempts."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0201",
-  "test_ids": [
-    "test_security.SafetyWorkTests.test_project_execution_declarations_fail_before_handler",
-    "test_security.SafetyWorkTests.test_unimplemented_executor_is_never_loaded",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[entrypoint]",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[execution]",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[executor]",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[hooks]",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[plugin]",
-    "tests/test_proposal_policy_right.py::test_project_execution_declarations_fail_before_any_proposal_inspection[plugins]"
+  "test_numbers": [
+    2366,
+    2370,
+    28176,
+    28177,
+    28178,
+    28179,
+    28180,
+    28181
   ]
 }

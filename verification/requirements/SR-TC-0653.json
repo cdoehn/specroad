@@ -88,18 +88,17 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load valid per-type drafts, reject invalid field values, and compare original data and relevant status axes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0653",
-  "test_ids": [
-    "test_domain_schemas.DomainWorkTests.test_no_normative_force_inferred_from_text_or_priority",
-    "test_requirement.RequirementWorkTests.test_no_force_default",
-    "test_requirement.RequirementWorkTests.test_defaults_do_not_use_default_locale",
-    "test_requirement_right.RequirementRightTests.test_no_host_metadata_sources",
-    "test_requirement_right.RequirementRightTests.test_analyzer_extension_is_passive",
-    "test_requirement_right.RequirementRightTests.test_kind_does_not_determine_force"
+  "test_numbers": [
+    451,
+    1805,
+    1794,
+    1849,
+    1827,
+    1839
   ]
 }

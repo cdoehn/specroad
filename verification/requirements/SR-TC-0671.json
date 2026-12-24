@@ -90,16 +90,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Canonicalize valid values and hash the resulting UTF-8 bytes; reject invalid and lossy data without altering inputs."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0671",
-  "test_ids": [
-    "test_canonical.CanonicalWorkTests.test_unicode_scalars_are_not_normalized",
-    "test_canonical.CanonicalWorkTests.test_original_text_newlines_are_not_normalized",
-    "test_canonical_right.CanonicalRightTests.test_nfc_nfd_keys_remain_separate",
-    "test_canonical_right.CanonicalRightTests.test_valid_escaped_surrogate_pair_matches_literal_scalar"
+  "test_numbers": [
+    192,
+    186,
+    208,
+    224
   ]
 }

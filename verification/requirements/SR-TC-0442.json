@@ -98,25 +98,24 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Recompute ordered lifecycle candidates and their metadata, verify saved plan/base/target hashes, validate every supplied target artifact and inspect diff and direct impact."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0442",
-  "test_ids": [
-    "tests/test_change_target.py::test_target_hash_diff_and_single_revision_are_recomputed",
-    "tests/test_change_target.py::test_false_result_metadata_with_recomputed_hash_does_not_pass",
-    "tests/test_change_target.py::test_damaged_plan_self_hash_is_rejected_again",
-    "tests/test_change_target.py::test_resource_content_change_invalidates_old_base_root",
-    "tests/test_change_target.py::test_preconditions_use_actual_source_bytes",
-    "tests/test_change_target.py::test_old_gate_result_is_not_reused_for_another_plan",
-    "tests/test_change_target.py::test_original_input_and_returned_values_are_independent",
-    "tests/test_change_target_right.py::test_advertised_expected_root_cannot_be_swapped_for_another_valid_plan",
-    "tests/test_change_target_right.py::test_historical_and_reserved_ids_remain_reserved",
-    "tests/test_change_target_right.py::test_source_document_objects_are_owned_snapshots",
-    "tests/test_change_target_right.py::test_different_raw_profile_layout_keeps_root_but_invalidates_old_gate_evidence",
-    "tests/test_change_target_right.py::test_missing_and_same_length_changed_attachment_bytes_are_rejected",
-    "tests/test_change_target_right.py::test_shifted_portable_distributions_run_target_validation"
+  "test_numbers": [
+    4275,
+    4261,
+    4256,
+    4272,
+    4269,
+    4267,
+    4268,
+    4278,
+    4304,
+    4320,
+    4293,
+    4307,
+    4319
   ]
 }

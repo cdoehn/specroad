@@ -92,22 +92,21 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate any/all/none in array order using lexical item binding, strict Boolean predicates and empty-array identities.",
     "Execute versioned positive, negative, boundary and diagnostic vectors against real SRX APIs; compare typed values and exact error pointers, never presentation strings.",
     "Repeat the full conformance corpus, including all Annex U decisions, under changed Decimal current/default contexts, object-key order, execution order and fresh process defaults; compare machine values/errors and preserve process state."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0298",
-  "test_ids": [
-    "test_srx_quantifiers.SrxQuantifierTests.test_boolean_truth_tables_up_to_six_elements",
-    "test_srx_quantifiers.SrxQuantifierTests.test_versioned_positive_negative_and_empty_vectors",
-    "test_srx_conformance.SrxConformanceWorkTests.test_operator_positive_vectors",
-    "test_srx_conformance.SrxConformanceWorkTests.test_operator_negative_vectors",
-    "test_srx_conformance.SrxConformanceWorkTests.test_operator_boundary_vectors",
-    "test_srx_conformance.SrxConformanceWorkTests.test_every_supported_operator_has_all_four_case_classes",
-    "test_srx_conformance_right.SrxConformanceRightTests.test_all_vectors_survive_reordered_execution_and_object_keys",
-    "test_srx_conformance_right.SrxConformanceRightTests.test_corpus_in_fresh_processes_with_distinct_hash_seeds_and_locales"
+  "test_numbers": [
+    2800,
+    2826,
+    2455,
+    2454,
+    2452,
+    2447,
+    2459,
+    2462
   ]
 }

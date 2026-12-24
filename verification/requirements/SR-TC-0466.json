@@ -89,23 +89,22 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare the full eligible JSON scope or explicit byte-bound operations; observe complete values, metadata, protected originals, actual write-free checks and native publication/recovery effects."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0466",
-  "test_ids": [
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[approved-approved]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[checked-proposed]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[draft-draft]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[in_review-in_review]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[validated-proposed]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[baseline-None-None]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[evidence-None-None]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[proposal-applied-approved]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[proposal-rejected-rejected]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[proposal-stale-retired]",
-    "tests/test_normalization_scope.py::test_protected_records_are_excluded_and_explicit_operations_refused[relation_review-None-None]"
+  "test_numbers": [
+    5341,
+    5342,
+    5343,
+    5344,
+    5345,
+    5358,
+    5359,
+    5360,
+    5361,
+    5362,
+    5363
   ]
 }

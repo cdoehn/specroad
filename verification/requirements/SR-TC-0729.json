@@ -93,17 +93,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate actual numeric expressions and inspect values/structured errors.",
     "Exercise every U.3 decision under changed process decimal defaults, alongside exact score thresholds and declared regional/script metadata."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0729",
-  "test_ids": [
-    "tests/test_multilingual_regression.py::test_decimal_context_does_not_change_u3_or_region_and_script_decisions",
-    "tests/test_srx_arithmetic.py::test_nonfinite_direct_operands_have_numeric_diagnostic",
-    "tests/test_srx_arithmetic_right.py::test_all_vectors_survive_modified_process_decimal_defaults",
-    "tests/test_srx_arithmetic_right.py::test_context_raw_number_failure_is_not_expression_data"
+  "test_numbers": [
+    32131,
+    8080,
+    8085,
+    8087
   ]
 }

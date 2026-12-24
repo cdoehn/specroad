@@ -94,24 +94,23 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Capture own immutable data; evaluate literal or reject invalid declarations without side effects.",
     "Evaluate any/all/none in array order using lexical item binding, strict Boolean predicates and empty-array identities.",
     "Execute versioned positive, negative, boundary and diagnostic vectors against real SRX APIs; compare typed values and exact error pointers, never presentation strings.",
     "Repeat the full conformance corpus, including all Annex U decisions, under changed Decimal current/default contexts, object-key order, execution order and fresh process defaults; compare machine values/errors and preserve process state."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0297",
-  "test_ids": [
-    "test_srx_context.SrxContextWorkTests.test_error_keeps_machine_context",
-    "test_srx_context_right.SrxContextRightTests.test_nested_context_pointer_escapes",
-    "test_srx_context_right.SrxContextRightTests.test_diagnostics_are_repeatable_without_input_values",
-    "test_srx_quantifiers.SrxQuantifierTests.test_scalar_predicates_must_be_boolean",
-    "test_srx_quantifiers.SrxQuantifierTests.test_invalid_array_index_retains_error",
-    "test_srx_conformance.SrxConformanceWorkTests.test_operator_error_vectors_and_pointers",
-    "test_srx_conformance.SrxConformanceWorkTests.test_numeric_repairs_remain_disjoint",
-    "test_srx_conformance_right.SrxConformanceRightTests.test_machine_diagnostics_never_embed_operand_values",
-    "test_srx_conformance_right.SrxConformanceRightTests.test_corpus_in_fresh_processes_with_distinct_hash_seeds_and_locales"
+  "test_numbers": [
+    2486,
+    2533,
+    2518,
+    2821,
+    2807,
+    2453,
+    2451,
+    2470,
+    2462
   ]
 }

@@ -99,17 +99,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate the declaration or compose the explicitly activated language resources."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0667",
-  "test_ids": [
-    "tests/test_language_policy.py::test_all_matching_packages_follow_activation_order_not_catalogue_order",
-    "tests/test_language_policy.py::test_named_literal_resources_coalesce_with_provenance_without_execution",
-    "tests/test_language_policy_right.py::test_profiles_allow_different_declared_content_languages",
-    "tests/test_language_policy_right.py::test_only_matching_activated_package_payloads_are_opened",
-    "tests/test_language_policy_right.py::test_bound_register_and_package_versions_change_semantic_profile_hash"
+  "test_numbers": [
+    5030,
+    5077,
+    5137,
+    5128,
+    5106
   ]
 }

@@ -103,17 +103,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Compare dry-run/direct/saved results, fail-on-change, fresh transaction inputs, exact receipt/readback binding and actual file effects in owned test storage."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0489",
-  "test_ids": [
-    "tests/test_change_execution.py::test_dry_run_preserves_actual_inventory_and_creates_no_receipt",
-    "tests/test_change_execution.py::test_dry_run_ignores_even_an_unusable_backend",
-    "tests/test_change_execution_right.py::test_dry_run_of_readonly_files_leaves_modes_and_inventory_unchanged",
-    "tests/test_change_execution_right.py::test_saved_dryrun_does_not_invoke_clock_environment_or_file_access",
-    "tests/test_change_execution_right.py::test_shifted_module_and_zipapp_support_saved_dry_run"
+  "test_numbers": [
+    3919,
+    3918,
+    3949,
+    3979,
+    3980
   ]
 }

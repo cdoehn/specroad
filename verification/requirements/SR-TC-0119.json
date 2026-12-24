@@ -90,7 +90,6 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load valid per-type drafts, reject invalid field values, and compare original data and relevant status axes.",
     "Check stored non-draft field gates and malformed statuses without inferring approval or evidence outcomes.",
@@ -99,26 +98,26 @@
     "Reject invalid/missing planning endpoints and milestone cardinality, enforce canonical graph storage, and preserve actual files when native publication refuses an invalid target.",
     "Require an incoming Requirement/Decision implementation relation for approved Tasks in the common minimum, model, lint and writer gates; permissive profiles and successful host gates do not bypass the core obligation."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0119",
-  "test_ids": [
-    "test_domain_schemas.DomainWorkTests.test_milestone_has_exactly_one_release_relation",
-    "test_domain_schemas.DomainRightTests.test_local_milestone_cardinality_has_precise_error_location",
-    "tests/test_planning_relations.py::test_common_creation_preserves_one_milestone_owner_and_release_link",
-    "tests/test_planning_relations.py::test_milestone_never_selects_an_arbitrary_release[0]",
-    "tests/test_planning_relations.py::test_milestone_never_selects_an_arbitrary_release[2]",
-    "tests/test_planning_relations.py::test_planning_reuses_exact_existing_identities_and_stored_edge_orientation",
-    "tests/test_planning_relations.py::test_release_milestone_owner_criteria_and_task_subjects_are_original_facts",
-    "tests/test_planning_relations_right.py::test_exact_planning_matrix_preserves_stored_direction_and_identity[milestone-part_of-release]",
-    "tests/test_planning_relations_right.py::test_milestone_cannot_use_a_non_release_parent",
-    "tests/test_planning_relations_right.py::test_missing_planning_endpoints_are_not_synthesized[milestone-part_of-release]",
-    "tests/test_planning_relations_right.py::test_missing_planning_endpoints_are_not_synthesized[requirement-implemented_by-task]",
-    "tests/test_planning_relations_right.py::test_missing_planning_endpoints_are_not_synthesized[requirement-scheduled_for-release]",
-    "tests/test_planning_relations_right.py::test_native_writer_rejects_invalid_planning_without_authorization_or_file_changes[missing_release]",
-    "tests/test_planning_relations_right.py::test_native_writer_rejects_invalid_planning_without_authorization_or_file_changes[missing_target]",
-    "tests/test_planning_relations_right.py::test_native_writer_rejects_invalid_planning_without_authorization_or_file_changes[multiple_release]",
-    "tests/test_planning_relations_right.py::test_native_writer_rejects_invalid_planning_without_authorization_or_file_changes[wrong_schedule]",
-    "tests/test_planning_relations_right.py::test_two_milestone_links_are_not_deduplicated_or_arbitrarily_selected[1]",
-    "tests/test_planning_relations_right.py::test_two_milestone_links_are_not_deduplicated_or_arbitrarily_selected[2]"
+  "test_numbers": [
+    449,
+    429,
+    16157,
+    16164,
+    16165,
+    16168,
+    16175,
+    16199,
+    16217,
+    16220,
+    16221,
+    16222,
+    16223,
+    16224,
+    16225,
+    16226,
+    16239,
+    16240
   ]
 }

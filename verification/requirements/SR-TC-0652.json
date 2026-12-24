@@ -86,19 +86,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare a new requirement from explicit inputs and inspect stored values; reject incomplete or conflicting inputs."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0652",
-  "test_ids": [
-    "test_requirement.RequirementWorkTests.test_explicit_project_default_is_materialized",
-    "test_requirement.RequirementWorkTests.test_argument_language_materialized",
-    "test_requirement.RequirementWorkTests.test_argument_force_materialized",
-    "test_requirement.RequirementWorkTests.test_conflicting_force_is_rejected_without_changing_input",
-    "test_requirement.RequirementWorkTests.test_conflicting_language_is_rejected",
-    "test_requirement_right.RequirementRightTests.test_mutating_caller_config_does_not_change_draft",
-    "test_requirement_right.RequirementRightTests.test_invalid_project_default_is_not_repaired"
+  "test_numbers": [
+    1796,
+    1791,
+    1790,
+    1792,
+    1793,
+    1846,
+    1837
   ]
 }

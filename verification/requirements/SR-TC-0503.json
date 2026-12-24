@@ -99,21 +99,20 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Construct and parse the actual 1.2.0 plan; preserve ordered operations and bound values.",
     "Exercise real operation field contracts and generic-specialized routing; compare original inputs and structured rejections.",
     "Verify supplied result ownership, immutable record consistency and non-bypassable generic routes; do not claim that live state was checked."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0503",
-  "test_ids": [
-    "tests/test_change_plans.py::test_unknown_operation_and_external_loader_declaration_rejected_without_io",
-    "tests/test_change_plans.py::test_generic_create_cannot_fabricate_special_records[evidence]",
-    "tests/test_change_plans.py::test_generic_create_cannot_fabricate_special_records[baseline]",
-    "tests/test_change_plans.py::test_generic_create_cannot_fabricate_special_records[proposal]",
-    "tests/test_change_plans.py::test_generic_create_cannot_fabricate_special_records[relation_review]",
-    "tests/test_change_plans_right.py::test_normalization_cannot_target_immutable_or_operational_files",
-    "tests/test_change_plans_right.py::test_declared_special_workflow_is_not_an_authorization_token"
+  "test_numbers": [
+    4180,
+    4147,
+    4146,
+    4148,
+    4149,
+    4219,
+    4191
   ]
 }

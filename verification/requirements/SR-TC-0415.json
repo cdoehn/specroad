@@ -86,16 +86,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Resolve stored directed relations against exactly the provided artifact set; validate endpoint types and reject self-links or missing targets."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0415",
-  "test_ids": [
-    "test_relation_references.RelationReferenceWorkTests.test_one_accepted_pair_for_each_core_relation",
-    "test_relation_references.RelationReferenceWorkTests.test_same_type_requirement_for_supersedes_and_duplicates",
-    "test_relation_references_right.RelationReferenceRightTests.test_all_13328_type_combinations_match_independent_contract",
-    "test_relation_references_right.RelationReferenceRightTests.test_unlisted_pairs_fail_in_resolved_value_constructor"
+  "test_numbers": [
+    1589,
+    1598,
+    1602,
+    1623
   ]
 }

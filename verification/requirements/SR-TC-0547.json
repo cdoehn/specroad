@@ -90,28 +90,27 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Add an applicability expression to an otherwise valid root or child configuration.",
     "Resolve the selected configuration and require the unknown-field error at /applicability.",
     "Reject every present applicability field on roots, intermediate parents and selected children, including null, Boolean and malformed object values."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0547",
-  "test_ids": [
-    "test_configuration_inheritance.ConfigurationInheritanceWorkTests.test_child_configuration_cannot_have_applicability",
-    "test_configuration_inheritance.ConfigurationInheritanceWorkTests.test_root_configuration_cannot_have_applicability",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[False-0]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[False-1]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[False-2]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[None-0]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[None-1]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[None-2]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability2-0]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability2-1]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability2-2]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability3-0]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability3-1]",
-    "tests/test_configuration_inheritance_right.py::test_any_present_applicability_field_in_the_chain_is_rejected[applicability3-2]"
+  "test_numbers": [
+    9999,
+    10019,
+    10028,
+    10029,
+    10030,
+    10031,
+    10032,
+    10033,
+    10034,
+    10035,
+    10036,
+    10037,
+    10038,
+    10039
   ]
 }

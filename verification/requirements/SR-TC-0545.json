@@ -93,14 +93,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Exercise the single-root read boundary and reject prohibited execution before any handler."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0545",
-  "test_ids": [
-    "test_security.SafetyWorkTests.test_project_metadata_path_runs_without_git_network_or_processes",
-    "test_security.SafetyWorkTests.test_bootstrap_remains_usable_when_project_declarations_are_hostile"
+  "test_numbers": [
+    2367,
+    2359
   ]
 }

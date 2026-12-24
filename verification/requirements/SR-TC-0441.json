@@ -91,29 +91,28 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare the full eligible JSON scope or explicit byte-bound operations; observe complete values, metadata, protected originals, actual write-free checks and native publication/recovery effects."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0441",
-  "test_ids": [
-    "test_representation.RepresentationWorkTests.test_values_and_audit_fields_survive_normalization",
-    "test_representation.RepresentationWorkTests.test_full_value_hash_is_unchanged",
-    "test_representation.RepresentationWorkTests.test_candidate_keeps_exact_source_bytes",
-    "test_representation_right.RepresentationRightTests.test_original_text_utf8_bytes_are_not_normalized",
-    "test_representation_right.RepresentationRightTests.test_all_active_proposal_states_preserve_control_and_content_metadata",
-    "tests/test_normalization_target.py::test_target_preserves_complete_values_metadata_and_model_root",
-    "tests/test_normalization_target.py::test_existing_execution_backend_checks_normalized_bytes_on_readback",
-    "tests/test_normalization_transactions.py::test_native_writer_normalizes_only_selected_artifact_and_finalizes_real_receipts",
-    "tests/test_normalization_transactions.py::test_partial_normalization_rolls_back_to_exact_original_bytes",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[approved-approved]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[checked-proposed]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[draft-draft]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[in_review-in_review]",
-    "tests/test_normalization_scope.py::test_active_proposals_preserve_control_and_content_metadata[validated-proposed]",
-    "tests/test_normalization_scope.py::test_complete_scope_has_exact_bytehashes_and_preserves_every_value",
-    "tests/test_normalization_scope.py::test_execution_readback_accepts_only_the_exact_changed_resource_binding",
-    "tests/test_normalization_scope_transactions.py::test_full_scope_is_published_and_cleaned_without_value_or_metadata_changes"
+  "test_numbers": [
+    1741,
+    1727,
+    1722,
+    1760,
+    1742,
+    5394,
+    5383,
+    5399,
+    5400,
+    5341,
+    5342,
+    5343,
+    5344,
+    5345,
+    5347,
+    5348,
+    5371
   ]
 }

@@ -90,16 +90,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare the full eligible JSON scope or explicit byte-bound operations; observe complete values, metadata, protected originals, actual write-free checks and native publication/recovery effects."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0465",
-  "test_ids": [
-    "tests/test_normalization_target.py::test_direct_and_saved_check_share_plan_and_are_strictly_read_only",
-    "tests/test_normalization_target.py::test_normalized_input_has_no_byte_change_or_fail_on_change",
-    "tests/test_normalization_scope.py::test_complete_format_check_never_creates_project_or_operational_files",
-    "tests/test_normalization_scope_transactions.py::test_second_format_plan_is_a_real_noop_after_native_publication"
+  "test_numbers": [
+    5382,
+    5386,
+    5346,
+    5374
   ]
 }

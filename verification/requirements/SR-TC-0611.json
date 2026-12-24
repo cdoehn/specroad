@@ -87,20 +87,19 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Persist original plan and authoring bindings in initial and successive work data; perform a fresh read-only normative resume diagnostic without executing a handler.",
     "Check retained original bytes and IDs, reject changed current identity or actual target basis, and require the separate final native-lock writer gate."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0611",
-  "test_ids": [
-    "tests/test_work_resume_right.py::test_changed_actual_target_is_code_six_and_never_rebases_or_loses_work[bytes]",
-    "tests/test_work_resume_right.py::test_changed_actual_target_is_code_six_and_never_rebases_or_loses_work[configuration]",
-    "tests/test_work_resume_right.py::test_changed_actual_target_is_code_six_and_never_rebases_or_loses_work[extra_json]",
-    "tests/test_work_resume_right.py::test_changed_actual_target_is_code_six_and_never_rebases_or_loses_work[missing]",
-    "tests/test_work_resume_right.py::test_changed_reconstructed_model_is_a_conflict_before_any_target_publication",
-    "tests/test_work_resume_right.py::test_relocated_current_target_uses_a_fresh_binding_and_the_original_plan",
-    "tests/test_work_resume_right.py::test_unprotected_current_target_cannot_be_promoted_by_a_resume_check"
+  "test_numbers": [
+    9594,
+    9595,
+    9596,
+    9597,
+    9598,
+    9622,
+    9637
   ]
 }

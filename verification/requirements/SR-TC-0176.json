@@ -82,17 +82,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Invoke actual native requests and observe policy refusals, current review requirements, exact original file effects and durable receipts.",
     "Compare owned external resources and Git bytes/modes where present; observe forbidden execution attempts."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0176",
-  "test_ids": [
-    "tests/test_proposal_policy.py::test_approved_agent_apply_without_git_uses_native_authority_and_receipts[ai]",
-    "tests/test_proposal_policy.py::test_approved_agent_apply_without_git_uses_native_authority_and_receipts[ci]",
-    "tests/test_proposal_policy_right.py::test_agent_draft_publication_leaves_git_history_and_original_targets_unchanged",
-    "tests/test_proposal_policy_right.py::test_full_proposal_lifecycle_preserves_git_and_external_files"
+  "test_numbers": [
+    28140,
+    28141,
+    28165,
+    28175
   ]
 }

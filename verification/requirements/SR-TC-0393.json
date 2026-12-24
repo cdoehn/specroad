@@ -98,19 +98,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Exercise the single-root read boundary and reject prohibited execution before any handler.",
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0393",
-  "test_ids": [
-    "test_security.SafetyWorkTests.test_boundary_accepts_exactly_one_root",
-    "test_security.SafetyWorkTests.test_multiple_project_declarations_are_not_accepted",
-    "test_model_root.ModelRootWorkTests.test_configuration_identity_is_bound",
-    "test_model_root.ModelRootWorkTests.test_wrong_expected_project_is_rejected",
-    "test_model_root_right.ModelRootRightTests.test_foreign_project_id_inside_resource_rejected",
-    "test_model_root_right.ModelRootRightTests.test_foreign_project_profile_projection_rejected"
+  "test_numbers": [
+    2360,
+    2364,
+    889,
+    914,
+    934,
+    935
   ]
 }

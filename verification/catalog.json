@@ -16,7 +16,7 @@
     "not_automated_by_user_policy": "TD-001",
     "policy_id": "TD-001"
   },
-  "catalog_format_version": 1,
+  "catalog_format_version": 2,
   "complete": true,
   "required_test_case_ids": [
     "SR-TC-0001",
@@ -1602,5 +1602,9 @@
     "SR-TC-0788",
     "SR-TC-0789",
     "SR-TC-0790"
-  ]
+  ],
+  "test_registry": {
+    "length": 33006,
+    "sha256": "f0136b20fc19aa1546013b1964ef51d882d0624674fa5f2907478052af056c6e"
+  }
 }

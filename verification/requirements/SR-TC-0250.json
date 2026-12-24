@@ -86,18 +86,17 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Exercise the real model contracts and invalid input; preserve exact input values and resource bytes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0250",
-  "test_ids": [
-    "test_identity_history.IdentityHistoryTests.test_changed_content_with_same_origin_is_same_history",
-    "test_identity_history.IdentityHistoryTests.test_equal_ids_and_bytes_without_origin_do_not_prove_a_copy",
-    "test_identity_history.IdentityHistoryTests.test_identical_bound_copy_is_recognized",
-    "test_identity_history_right.IdentityHistoryRightTests.test_artifact_observation_is_bound_to_exact_bytes_and_identity",
-    "test_identity_history_right.IdentityHistoryRightTests.test_equal_audit_metadata_does_not_establish_history",
-    "test_identity_history_right.IdentityHistoryRightTests.test_relation_observation_binds_source_and_bytes"
+  "test_numbers": [
+    535,
+    537,
+    538,
+    546,
+    549,
+    557
   ]
 }

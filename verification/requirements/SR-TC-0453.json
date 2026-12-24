@@ -88,31 +88,30 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load complete relation fields and inspect exact preserved data, identity and read-only effects.",
     "14.b.W reads explicit import history on native relation candidates and resolves the exact source-bound relation owner without a writer.",
     "14.b.R roundtrips relation external identities and unknown nested extensions and keeps exact document namespaces separate."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0453",
-  "test_ids": [
-    "test_relations.RelationWorkTests.test_complete_relation_retains_external_identity_and_extensions",
-    "test_relations.RelationWorkTests.test_full_import_binding_is_retained_not_verified",
-    "test_relations.RelationWorkTests.test_relation_owns_input_and_returned_data",
-    "tests/test_import_identity_history.py::test_actual_mapping_output_can_be_recorded_on_artifact_and_relation_candidates",
-    "tests/test_import_identity_history.py::test_native_model_roundtrip_keeps_history_and_includes_it_in_model_root",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[-False]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[-True]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[007-False]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[007-True]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[None-False]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[None-True]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[e\\u0301/\\u6771\\u4eac-False]",
-    "tests/test_import_identity_history_right.py::test_full_native_roundtrip_preserves_identity_and_unknown_extensions_at_each_level[e\\u0301/\\u6771\\u4eac-True]",
-    "tests/test_native_identity_index.py::test_artifact_and_relation_with_same_external_key_have_distinct_owners",
-    "tests/test_native_identity_index.py::test_duplicate_external_identity_across_objects_rejects_ambiguous_inventory[relation]",
-    "tests/test_native_identity_index_right.py::test_changed_mapping_revision_or_history_cannot_hide_a_duplicate_external_key[relation]",
-    "tests/test_native_identity_index_right.py::test_reordered_sources_and_equal_ids_in_distinct_documents_keep_separate_history[relation]"
+  "test_numbers": [
+    1669,
+    1677,
+    1689,
+    17133,
+    17171,
+    17210,
+    17211,
+    17212,
+    17213,
+    17214,
+    17215,
+    17216,
+    17217,
+    17176,
+    17182,
+    17238,
+    17278
   ]
 }

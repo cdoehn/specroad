@@ -86,25 +86,24 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Publish a complete saved Generic set, resolve exact original inputs before planning, reject changed bound requests with code 6, diagnose all semantic duplicate occurrences, and exercise target replacement failures and abrupt process exits through native rollback/completion/cleanup. Compare subjects, sources, created IDs and durable replay."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0534",
-  "test_ids": [
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[configuration]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[environment]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[produced_at]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[producer]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[product]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[result]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[run]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[subject]",
-    "tests/test_evidence_import_transaction_right.py::test_distinct_measurements_are_not_silently_merged[tool]",
-    "tests/test_evidence_import_transaction_right.py::test_duplicate_detection_ignores_import_packaging_and_audit_but_retains_all_matches",
-    "tests/test_evidence_import_transaction_right.py::test_equal_occurrences_in_one_new_source_remain_two_records",
-    "tests/test_evidence_import_transaction_right.py::test_semantic_duplicate_reports_each_observation_and_original_ids[None]",
-    "tests/test_evidence_import_transaction_right.py::test_semantic_duplicate_reports_each_observation_and_original_ids[different-request]"
+  "test_numbers": [
+    14721,
+    14722,
+    14723,
+    14724,
+    14725,
+    14726,
+    14727,
+    14728,
+    14729,
+    14730,
+    14731,
+    14745,
+    14746
   ]
 }

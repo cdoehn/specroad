@@ -93,22 +93,21 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Validate full executable AST against positive node/depth limits before evaluation.",
     "Evaluate to completion beyond soft expression/quantifier/graph targets and inspect owned work observations.",
     "Observe first soft overruns without hiding later actual errors; reject inactive forbidden expressions and foreign conversion hooks before execution."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0295",
-  "test_ids": [
-    "tests/test_srx_resources.py::test_exact_node_boundary_passes",
-    "tests/test_srx_resources.py::test_node_boundary_reports_first_overflow_pointer",
-    "tests/test_srx_resources.py::test_depth_boundary_is_hard_even_with_large_work_targets",
-    "tests/test_srx_resources.py::test_project_recheck_occurs_before_operator_execution",
-    "tests/test_srx_resources.py::test_semantic_configuration_excludes_only_soft_srx_targets",
-    "tests/test_srx_resources_right.py::test_wide_ast_stops_at_small_limit_before_late_unknown_operator",
-    "tests/test_srx_resources_right.py::test_deep_ast_is_validated_without_python_recursion",
-    "tests/test_srx_resources_right.py::test_large_valid_ast_is_not_limited_by_work_target"
+  "test_numbers": [
+    8142,
+    8161,
+    8139,
+    8165,
+    8168,
+    8224,
+    8180,
+    8208
   ]
 }

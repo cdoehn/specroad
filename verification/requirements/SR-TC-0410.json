@@ -86,17 +86,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Validate descriptor, select exact seeds and verify bound page membership and order."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0410",
-  "test_ids": [
-    "test_scope_seeds.ScopeSeedTests.test_query_preserves_page_order_without_repagination",
-    "test_scope_seeds.ScopeSeedTests.test_query_page_from_changed_source_rejected",
-    "test_scope_seeds.ScopeSeedTests.test_query_limit_zero_has_no_items",
-    "test_scope_seeds_right.ScopeRightTests.test_query_more_than_default_hundred_not_clipped",
-    "test_scope_seeds_right.ScopeRightTests.test_query_page_duplicate_or_foreign_id_is_rejected"
+  "test_numbers": [
+    2286,
+    2283,
+    2281,
+    2320,
+    2322
   ]
 }

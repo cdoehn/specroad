@@ -93,24 +93,23 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Run the shared pipeline and compare structure, dependency coverage, unavailability and actual gate outcomes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0084",
-  "test_ids": [
-    "test_model_validation.ModelValidationTests.test_default_checks_every_loaded_artifact",
-    "test_model_validation.ModelValidationTests.test_source_order_does_not_change_result",
-    "test_model_validation_right.ModelValidationRightTests.test_deep_dependency_chain_terminates",
-    "test_model_validation_right.ModelValidationRightTests.test_invalid_schema_in_unselected_source_still_blocks",
-    "test_model_validation_right.ModelValidationRightTests.test_multiple_parse_failures_are_retained",
-    "tests/test_evidence_jobs.py::test_cli_parallel_full_report_matches_uncached_and_serial_bytes",
-    "tests/test_validation_indexes.py::test_cli_native_reports_and_exit_codes[complete]",
-    "tests/test_validation_indexes.py::test_package_paths_keep_plan_carrier_separate_and_recheck_original_bytes",
-    "tests/test_validation_jobs.py::test_cli_full_report_and_exit_match_with_disjoint_native_inputs",
-    "tests/test_validation_phases.py::test_cli_formal_same_complete_output_and_exit[full]",
-    "tests/test_validation_reuse.py::test_cli_full_report_matches_uncached_path_with_one_partition_per_source",
-    "tests/test_validation_work.py::test_cli_same_bytes_and_exit_with_weighted_workers[full]"
+  "test_numbers": [
+    957,
+    984,
+    989,
+    1009,
+    1011,
+    32327,
+    32366,
+    32371,
+    32336,
+    32395,
+    32352,
+    32377
   ]
 }

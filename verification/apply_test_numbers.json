@@ -33009,6 +33009,12 @@
     "tests/test_catalog_storage.py::test_unbound_or_mixed_inputs_are_rejected[rotation]",
     "tests/test_catalog_storage.py::test_unbound_or_mixed_inputs_are_rejected[short]",
     "tests/test_catalog_storage.py::test_unbound_or_mixed_inputs_are_rejected[stale_spec]",
-    "tests/test_catalog_storage.py::test_unbound_or_mixed_inputs_are_rejected[unknown_fixture]"
+    "tests/test_catalog_storage.py::test_unbound_or_mixed_inputs_are_rejected[unknown_fixture]",
+    "tests/test_catalog_storage.py::test_empty_manual_case_stays_open_alongside_an_automated_case",
+    "tests/test_catalog_storage.py::test_unused_prefix_positions_are_still_bound[replaced]",
+    "tests/test_catalog_storage.py::test_unused_prefix_positions_are_still_bound[truncated]",
+    "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[oracle]",
+    "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[order]",
+    "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[specification]"
   ]
 }

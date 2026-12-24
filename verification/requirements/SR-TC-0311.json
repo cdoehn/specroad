@@ -88,30 +88,29 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Run the mapped native behavior tests in the current Apply gate and retain its exact observed subset.",
     "Bundle 880: retain all original low-resource and portable Work checks; reopen the real saved Work chain after source removal and read original Markdown plans in live document readers. Reject invalid or changed sources without writes or partial success; compare only machine-readable observations."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0311",
-  "test_ids": [
-    "tests/test_acceptance_read_formats.py::test_document_option_selects_the_same_native_document_and_rejects_ambiguity",
-    "tests/test_document_project_plans.py::test_document_reader_cannot_ignore_an_invalid_plan_source[document]",
-    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[add-document]",
-    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[prose-document]",
-    "tests/test_document_project_plans.py::test_late_plan_source_change_prevents_publishing_document_success[remove-document]",
-    "tests/test_document_project_plans.py::test_public_document_readers_keep_the_complete_native_plan_observation[document]",
-    "tests/test_plan_html_export.py::test_external_markdown_and_stale_html_leave_existing_sources_intact",
-    "tests/test_plan_html_export.py::test_optional_office_adapter_converts_one_short_plan_or_reports_the_missing_runtime[docx]",
-    "tests/test_plan_html_export.py::test_optional_office_adapter_converts_one_short_plan_or_reports_the_missing_runtime[pdf]",
-    "tests/test_plan_html_export.py::test_plan_file_contains_exactly_the_inline_bytes_and_cannot_replace_an_existing_file",
-    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[csv]",
-    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[json]",
-    "tests/test_plan_html_export.py::test_text_file_formats_preserve_the_carrier_or_complete_projected_records[md]",
-    "tests/test_plan_html_export.py::test_unavailable_office_and_occupied_destination_do_not_create_output",
-    "tests/test_plan_prerequisite_links.py::test_local_prerequisite_links_to_a_later_heading_by_entry_identity",
-    "tests/test_plan_prerequisite_links.py::test_standalone_file_resolves_local_targets_and_keeps_foreign_reference_qualified",
-    "tests/test_plan_prerequisite_links.py::test_unresolved_or_wrongly_qualified_identity_stays_text"
+  "test_numbers": [
+    31609,
+    32029,
+    32033,
+    32037,
+    32041,
+    32045,
+    32159,
+    32151,
+    32152,
+    32154,
+    32155,
+    32156,
+    32157,
+    32163,
+    32173,
+    32174,
+    32175
   ]
 }

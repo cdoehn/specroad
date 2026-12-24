@@ -41,15 +41,46 @@ Both lookups check the complete catalog and its specification binding.
 Neither runs tests or grants acceptance. A missing case or invalid input
 stops the lookup before it emits a manifest.
 
-The [catalog reader](../../tools/verification_support/catalog.py) accepts
-the original named manifests and the numbered format specified in
-[section 15.7.1](../specification/SpecRoad_Specification.md). In the numbered
-format, use the [test register](../../verification/apply_test_numbers.json)
-to resolve zero-based positions. Keep the existing sequence, including
-retired entries. New IDs go at the end. Extend the prefix binding in
-[the catalog](../../verification/catalog.json) before referencing new
-positions. Changes to the storage or specification require fresh evidence.
-See the [development workflow](Testing.md) for collection and test selection.
+The [active catalog](../../verification/catalog.json) uses version 2.
+Each entry in `test_numbers` is a zero-based position in the `test_ids`
+array of the [test register](../../verification/apply_test_numbers.json).
+For example, `[2, 0]` selects the third test and then the first. Preserve
+that order. The [reader](../../tools/verification_support/catalog.py)
+also accepts version 1 catalogs with named tests.
+
+### Change a test mapping
+
+1. Follow the [development workflow](Testing.md) to collect the real test
+   IDs. Append new IDs at the end of the register. Keep retired positions.
+2. Check `test_registry.length` in the catalog. Only positions below this
+   limit are available. An append alone leaves the binding intact. When a
+   case needs a new position, review the register diff first, then calculate
+   the extended binding with the command below and replace `test_registry`
+   in `verification/catalog.json` with the result.
+3. Change `test_numbers` in the affected manifests. The specification digest
+   belongs in the catalog. Keep it current when the specification changes.
+4. Check the expanded case with `--case` and run the complete collection
+   check. The register includes retired IDs, so it cannot establish that a
+   test still exists. Changes to the inputs require fresh evidence.
+
+This command prints the binding for the entire current register without
+writing files. See [section 15.7.1](../specification/SpecRoad_Specification.md)
+for the storage and evidence contracts.
+
+```sh
+python3 -IB - <<'BINDING'
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path("tools").resolve()))
+from verification_support.catalog import registry_binding
+from verification_support.common import read_object
+
+register, _ = read_object(Path("verification/apply_test_numbers.json"))
+print(json.dumps(registry_binding(register, len(register["test_ids"])), indent=2))
+BINDING
+```
 
 ### Offline package inputs
 

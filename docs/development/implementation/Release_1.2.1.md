@@ -10,9 +10,9 @@ plan: SR121
 base_commit: 9981446ed68de41203d58566aa1683c18a79e57c
 base_tree: 6b99104784af9e21f3a4490f4d81e0ccb5d224a9
 target_release: "1.2.1"
-confirmed: 6
+confirmed: 7
 planned: 9
-next: SR121-03.W
+next: SR121-03.R
 ```
 
 Follow [the phase rules](../Plan_Workflow.md) and [the direct GitHub workflow](../Testing.md).
@@ -72,6 +72,7 @@ source bindings, licensing evidence and published Git history.
   and its active verification contracts. Bind the exact register prefix
   including its length, identity and order. Permit later appends. Keep
   historical v1 support. Provide a readable expansion for reviewers.
+  [Confirmed on dev](../archive/history/2026-12-24-SR121-03.W.md).
 - **R · Migrate and prove equivalence.** Convert all 790 cases only after
   proving a lossless expansion, with all test IDs in order, oracles and
   case metadata intact. Reject invalid numbers, reordered, foreign or

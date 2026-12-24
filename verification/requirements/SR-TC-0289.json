@@ -91,19 +91,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate static fields and exists; classify value types; reject malformed operands without coercion or side effects.",
     "Evaluate any/all/none in array order using lexical item binding, strict Boolean predicates and empty-array identities."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0289",
-  "test_ids": [
-    "test_srx_fields.SrxFieldTests.test_object_field",
-    "test_srx_fields.SrxFieldTests.test_slash_and_tilde_escaping",
-    "test_srx_fields_right.SrxFieldRightTests.test_rfc6901_string_examples",
-    "test_srx_quantifiers.SrxQuantifierTests.test_top_level_array_expression_has_no_item_binding",
-    "test_srx_quantifiers.SrxQuantifierTests.test_escaped_item_pointer",
-    "test_srx_quantifiers.SrxQuantifierTests.test_array_element_pointer"
+  "test_numbers": [
+    2576,
+    2586,
+    2624,
+    2823,
+    2805,
+    2798
   ]
 }

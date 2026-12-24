@@ -88,17 +88,16 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load valid per-type drafts, reject invalid field values, and compare original data and relevant status axes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0071",
-  "test_ids": [
-    "test_domain_schemas.DomainWorkTests.test_should_metadata_required_from_draft",
-    "test_requirement.RequirementWorkTests.test_should_requires_both_deviation_fields",
-    "test_requirement.RequirementWorkTests.test_should_accepts_structured_authority",
-    "test_requirement_right.RequirementRightTests.test_empty_deviation_values_rejected",
-    "test_requirement_right.RequirementRightTests.test_invalid_authority_actor_rejected"
+  "test_numbers": [
+    461,
+    1813,
+    1812,
+    1834,
+    1836
   ]
 }

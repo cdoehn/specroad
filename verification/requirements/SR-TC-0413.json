@@ -92,32 +92,31 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Capture selected bytes, assemble a semantic manifest and compare hashes or observe rejection of mismatched project provenance.",
     "Compare canonical value bindings, field deltas and all immediate relation neighbours without I/O."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0413",
-  "test_ids": [
-    "test_model_root.ModelRootWorkTests.test_scope_descriptor_changes_are_bound",
-    "test_model_root.ModelRootWorkTests.test_artifact_order_is_independent_of_path_input_order",
-    "test_model_root.ModelRootWorkTests.test_required_seed_missing_is_not_a_partial_success",
-    "test_model_root.ModelRootWorkTests.test_included_attachment_hashes_actual_bytes",
-    "test_model_root_right.ModelRootRightTests.test_boundary_content_and_origin_hash_change_both_hashes",
-    "test_model_root_right.ModelRootRightTests.test_boundary_order_uses_utf8_source_relation_target",
-    "test_model_root_right.ModelRootRightTests.test_closed_scope_rejects_boundaries",
-    "test_model_root_right.ModelRootRightTests.test_strong_relation_cannot_be_weakened_to_boundary",
-    "test_scope_comparison.ScopeComparisonTests.test_scope_hash_binds_transitive_members",
-    "test_scope_comparison.ScopeComparisonTests.test_scope_hash_preserves_existing_manifest_contract",
-    "test_scope_comparison.ScopeComparisonTests.test_scope_hash_ignores_unselected_unconnected_artifact",
-    "test_scope_comparison.ScopeComparisonTests.test_boundary_target_hash_changes_partial_scope_hash",
-    "test_scope_comparison.ScopeComparisonTests.test_source_iteration_order_is_not_semantic",
-    "test_scope_comparison.ScopeComparisonTests.test_scope_hash_is_sha256_of_the_defined_scope_projection",
-    "test_scope_comparison_right.ScopeComparisonRightTests.test_stale_closure_does_not_produce_a_hash",
-    "test_scope_comparison_right.ScopeComparisonRightTests.test_tampered_closure_member_is_not_trusted",
-    "test_scope_comparison_right.ScopeComparisonRightTests.test_selected_attachment_binds_size_media_type_and_bytes",
-    "test_scope_comparison_right.ScopeComparisonRightTests.test_query_scope_preserves_bound_pagination",
-    "test_scope_comparison_right.ScopeComparisonRightTests.test_archived_model_is_not_replaced_by_archive_zip_digest"
+  "test_numbers": [
+    910,
+    886,
+    907,
+    897,
+    916,
+    918,
+    924,
+    951,
+    2132,
+    2135,
+    2133,
+    2111,
+    2137,
+    2134,
+    2192,
+    2197,
+    2188,
+    2182,
+    2145
   ]
 }

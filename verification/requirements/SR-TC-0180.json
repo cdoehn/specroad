@@ -92,7 +92,6 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Build complete native inputs and actual bound requests.",
     "Observe exact result bytes, refusal codes, original file effects and native receipt evidence.",
@@ -101,24 +100,24 @@
     "SR110-07.W Check option scope and reject unknown profile names in structured requests.",
     "SR110 batch qualification. Check positive worker bounds and reject invalid limits before writing."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0180",
-  "test_ids": [
-    "tests/test_agent_contracts.py::test_all_current_descriptions_supply_valid_requests_and_actual_result_schemas",
-    "tests/test_agent_contracts.py::test_human_review_and_approved_apply_have_distinct_machine_prerequisites",
-    "tests/test_agent_contracts.py::test_proposal_version_requires_an_actual_registered_native_reader",
-    "tests/test_agent_contracts_right.py::test_declared_human_only_review_really_refuses_nonhuman_requests[ai]",
-    "tests/test_agent_contracts_right.py::test_declared_human_only_review_really_refuses_nonhuman_requests[ci]",
-    "tests/test_agent_contracts_right.py::test_description_mutation_never_creates_permission_or_registers_a_command",
-    "tests/test_agent_contracts_right.py::test_each_variant_exposes_the_fields_accepted_by_its_actual_binding",
-    "tests/test_agent_contracts_right.py::test_unimplemented_writer_and_unbound_permission_fields_stay_usage_errors",
-    "tests/test_batch_qualification.py::test_batch_jobs_rejects_bad_limits_before_any_write",
-    "tests/test_batch_qualification.py::test_batch_preview_preserves_full_wire_and_exit_on_workers_and_fallback",
-    "tests/test_evidence_jobs.py::test_validate_jobs_has_one_positive_decimal_cli_and_request_contract",
-    "tests/test_release_profile_preview.py::test_preview_is_an_optional_read_only_argument_of_readiness_alone",
-    "tests/test_release_profile_preview.py::test_unknown_profile_cannot_silently_select_a_different_policy",
-    "tests/test_validation_live_progress.py::test_progress_options_publish_only_explicit_write_effects",
-    "tests/test_validation_live_progress_right.py::test_status_rejects_directory_alias_and_keeps_link_target",
-    "tests/test_validation_progress_delivery.py::test_external_status_cannot_be_a_code_or_cache_input"
+  "test_numbers": [
+    28132,
+    28133,
+    28134,
+    28135,
+    28136,
+    28137,
+    28138,
+    28139,
+    32821,
+    32820,
+    32335,
+    32763,
+    32762,
+    32738,
+    32746,
+    32753
   ]
 }

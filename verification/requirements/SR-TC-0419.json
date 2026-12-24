@@ -95,20 +95,19 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Compose the selected chain and compare actual field/rule effects and canonical identities.",
     "Supply deliberate conflicts; require a structured failure without any effective profile or success hash.",
     "Compose explicit hard-limit, scalar-policy and typed language bindings; test conflicts, isolation and portable results."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0419",
-  "test_ids": [
-    "test_profile_composition.ProfileCompositionWorkTests.test_core_first_in_exact_order",
-    "test_profile_composition.ProfileCompositionWorkTests.test_core_version_is_exact_not_latest",
-    "test_profile_composition.ProfileCompositionWorkTests.test_missing_core_does_not_fall_back",
-    "test_profile_composition.ProfileCompositionWorkTests.test_duplicate_active_profile_identity_is_invalid",
-    "test_profile_composition_right.ProfileCompositionRightTests.test_unselected_profiles_are_not_hash_inputs",
-    "test_profile_composition_right.ProfileCompositionRightTests.test_tampered_profile_metadata_is_detected"
+  "test_numbers": [
+    1131,
+    1133,
+    1148,
+    1137,
+    1209,
+    1205
   ]
 }

@@ -88,16 +88,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load valid per-type drafts, reject invalid field values, and compare original data and relevant status axes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0067",
-  "test_ids": [
-    "test_domain_schemas.DomainWorkTests.test_empty_required_text_is_rejected",
-    "test_requirement.RequirementWorkTests.test_indicative_statement_without_modal_word",
-    "test_requirement_right.RequirementRightTests.test_prose_is_not_semantically_rewritten",
-    "test_requirement_right.RequirementRightTests.test_unicode_statement_bytes_remain_distinct"
+  "test_numbers": [
+    446,
+    1798,
+    1851,
+    1857
   ]
 }

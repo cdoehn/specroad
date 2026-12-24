@@ -88,31 +88,30 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Load supported stored records, reject malformed local fields and compare original bytes without executing referenced operations.",
     "Resolve every declared slot for an explicit subject/contract verified_by pair; bind actual contract/test bytes and inspect passive metadata without executing code. Prepare only new draft defaults when no additional dimension is declared.",
     "Resolve direct verified_by tests into implicit overall contracts bound to original Test records. Preserve explicit-contract results and reject incomplete contracts, invalid identities and changed source bindings without file access or test execution."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0129",
-  "test_ids": [
-    "test_record_schemas.RecordWorkTests.test_all_verification_methods_are_data_only",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[analysis]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[audit]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[automated_test]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[formal_proof]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[inspection]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[manual_test]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[measurement]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[monitoring]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[review]",
-    "tests/test_verification_contracts.py::test_all_normative_methods_preserve_procedure_oracle_and_configuration_policy[simulation]",
-    "tests/test_verification_contracts.py::test_invalid_local_contract_values_preserve_native_field_rejection[change0]",
-    "tests/test_verification_contracts.py::test_invalid_local_contract_values_preserve_native_field_rejection[change1]",
-    "tests/test_verification_contracts.py::test_invalid_local_contract_values_preserve_native_field_rejection[change2]",
-    "tests/test_verification_contracts.py::test_invalid_local_contract_values_preserve_native_field_rejection[change3]",
-    "tests/test_verification_contracts.py::test_invalid_local_contract_values_preserve_native_field_rejection[change4]",
-    "tests/test_verification_contracts_right.py::test_explicit_target_delegates_without_changing_existing_contract_results"
+  "test_numbers": [
+    1376,
+    13018,
+    13019,
+    13020,
+    13021,
+    13022,
+    13023,
+    13024,
+    13025,
+    13026,
+    13027,
+    13051,
+    13052,
+    13053,
+    13054,
+    13055,
+    13097
   ]
 }

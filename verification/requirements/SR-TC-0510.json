@@ -86,15 +86,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Exercise the real model contracts and invalid input; preserve exact input values and resource bytes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0510",
-  "test_ids": [
-    "test_identity_history.IdentityHistoryTests.test_independent_origins_conflict_even_with_equal_content",
-    "test_identity_history_right.IdentityHistoryRightTests.test_different_namespaces_with_same_event_are_not_equivalent",
-    "test_identity_history_right.IdentityHistoryRightTests.test_origin_event_distinguishes_independent_creation_in_one_namespace"
+  "test_numbers": [
+    539,
+    548,
+    552
   ]
 }

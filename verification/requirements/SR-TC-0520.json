@@ -91,20 +91,19 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate supported operators in documented order; check strict types, Missing and Boolean short circuit."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0520",
-  "test_ids": [
-    "test_srx_fields.SrxFieldTests.test_missing_cannot_be_serialized_as_null",
-    "test_srx_fields.SrxFieldTests.test_null_is_not_missing",
-    "test_srx_fields_right.SrxFieldRightTests.test_missing_is_not_null_operand",
-    "test_srx_logic.SrxLogicTests.test_eq_missing_is_false",
-    "test_srx_logic.SrxLogicTests.test_eq_null",
-    "test_srx_logic_right.SrxLogicRightTests.test_missing_in_nested_json_is_rejected",
-    "tests/test_python310_compatibility.py::test_missing_copy_keeps_identity_inside_owned_containers",
-    "tests/test_python310_compatibility.py::test_copied_missing_is_not_null_boolean_or_serializable_json"
+  "test_numbers": [
+    2570,
+    2575,
+    2604,
+    2720,
+    2721,
+    2768,
+    6066,
+    6057
   ]
 }

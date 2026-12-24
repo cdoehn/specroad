@@ -91,15 +91,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Inspect the existing recovery blocker and available metadata with write-attempt traps; preserve all original files and keep the canonical model unloaded."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0560",
-  "test_ids": [
-    "tests/test_transaction_preflight.py::test_broken_model_and_configuration_do_not_prevent_metadata_diagnosis",
-    "tests/test_transaction_preflight.py::test_clean_gate_does_not_read_artifact_or_receipt_history",
-    "tests/test_transaction_preflight.py::test_more_than_sixteen_active_entries_block_without_full_scan_or_journal_read"
+  "test_numbers": [
+    8504,
+    8505,
+    8512
   ]
 }

@@ -99,19 +99,18 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Commit a native transaction and store its linked receipts.",
     "Repeat the normative request and compare the stored result, identities and unchanged files."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0384",
-  "test_ids": [
-    "tests/test_normative_idempotency.py::test_identical_retry_returns_exact_stored_result_without_any_write",
-    "tests/test_normative_idempotency.py::test_created_ids_are_reused_not_allocated_again",
-    "tests/test_normative_idempotency.py::test_retry_survives_completed_work_cleanup",
-    "tests/test_normative_idempotency.py::test_native_new_writer_cannot_reuse_a_completed_request_id",
-    "tests/test_normative_idempotency_preplanning.py::test_replay_needs_no_plan_id_time_basis_or_current_target_model",
-    "tests/test_normative_idempotency_preplanning.py::test_saved_plan_and_preplanning_intent_have_identical_results"
+  "test_numbers": [
+    5409,
+    5407,
+    5414,
+    5410,
+    5417,
+    5418
   ]
 }

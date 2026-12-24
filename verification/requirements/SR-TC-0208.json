@@ -89,14 +89,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Canonicalize valid values and hash the resulting UTF-8 bytes; reject invalid and lossy data without altering inputs."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0208",
-  "test_ids": [
-    "test_canonical.CanonicalWorkTests.test_raw_whitespace_and_escapes_have_equal_hashes",
-    "test_canonical_right.CanonicalRightTests.test_numeric_spellings_are_normalized_but_text_is_not"
+  "test_numbers": [
+    189,
+    209
   ]
 }

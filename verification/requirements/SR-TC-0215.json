@@ -93,16 +93,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Execute each listed unittest once in the current full suite.",
     "Observe the declared file effects, returned data and exit statuses without matching human text."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0215",
-  "test_ids": [
-    "test_support.FixtureWorkTests.test_public_operation_and_cli_preserve_real_project_bytes",
-    "test_support.FixtureWorkTests.test_entropy_has_reproducible_finite_values",
-    "test_support.FixtureRobustnessTests.test_context_exception_cleans_up_but_propagates"
+  "test_numbers": [
+    2958,
+    2956,
+    2946
   ]
 }

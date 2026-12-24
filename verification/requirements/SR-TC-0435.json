@@ -86,14 +86,13 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Fold operations on private intermediate values, assign one final metadata set per changed identity, and compare returned data and canonical hashes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0435",
-  "test_ids": [
-    "tests/test_change_metadata.py::test_all_result_authorizations_stay_false",
-    "tests/test_change_metadata_right.py::test_saved_plan_binding_is_preserved_and_declared_results_are_checked"
+  "test_numbers": [
+    4062,
+    4124
   ]
 }

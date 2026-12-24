@@ -86,15 +86,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Compare stable relation keys and propose metadata changes; reject each changed identity field."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0418",
-  "test_ids": [
-    "test_relations_right.RelationRightTests.test_each_identity_key_update_is_rejected_without_changing_input",
-    "test_relations_right.RelationRightTests.test_valid_metadata_update_preserves_keys",
-    "test_relations_right.RelationRightTests.test_source_revision_comparison_rejects_retained_edge_retarget"
+  "test_numbers": [
+    1695,
+    1719,
+    1718
   ]
 }

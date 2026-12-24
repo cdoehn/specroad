@@ -90,15 +90,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Evaluate static fields and exists; classify value types; reject malformed operands without coercion or side effects."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0518",
-  "test_ids": [
-    "test_srx_fields.SrxFieldTests.test_dynamic_pointer_rejected",
-    "test_srx_fields.SrxFieldTests.test_relative_pointer_rejected",
-    "test_srx_fields_right.SrxFieldRightTests.test_field_never_opens_paths"
+  "test_numbers": [
+    2559,
+    2582,
+    2599
   ]
 }

@@ -95,23 +95,22 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Prepare declared actor and normative request binding.",
     "Observe routing, a test-backend publication or a pre-write refusal."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0543",
-  "test_ids": [
-    "tests/test_change_authoring.py::test_ci_apply_with_id_uses_same_backend_boundary",
-    "tests/test_change_authoring.py::test_ai_dry_run_is_only_a_preview_without_request_receipt",
-    "tests/test_change_authoring.py::test_actual_agent_write_requires_id[ai]",
-    "tests/test_change_authoring.py::test_actual_agent_write_requires_id[ci]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[direct-ai]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[direct-ci]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[saved-ai]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[saved-ci]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[bytes-ai]",
-    "tests/test_change_authoring_right.py::test_missing_agent_request_id_denied_before_any_publication[bytes-ci]"
+  "test_numbers": [
+    3836,
+    3829,
+    3823,
+    3824,
+    3874,
+    3875,
+    3876,
+    3877,
+    3872,
+    3873
   ]
 }

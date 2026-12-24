@@ -86,18 +86,17 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Read ISO designator durations or quantities with supported explicit UCUM time atoms; preserve values and reject unsupported/unitless forms."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0076",
-  "test_ids": [
-    "test_requirement_right.RequirementDurationTests.test_iso_durations_preserved_without_unit_conversion",
-    "test_requirement_right.RequirementDurationTests.test_quantity_requires_explicit_supported_time_unit",
-    "test_requirement_right.RequirementDurationTests.test_unitless_and_invalid_values_rejected",
-    "test_requirement_right.RequirementDurationTests.test_invalid_iso_designators_rejected",
-    "test_requirement_right.RequirementDurationTests.test_unknown_units_report_unsupported_not_validated",
-    "test_requirement_right.RequirementDurationTests.test_explicit_duration_can_be_used_in_requirement_semantics"
+  "test_numbers": [
+    1821,
+    1823,
+    1824,
+    1820,
+    1825,
+    1819
   ]
 }

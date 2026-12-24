@@ -97,15 +97,14 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Read and recheck explicitly bound original files."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0660",
-  "test_ids": [
-    "tests/test_language_policy_right.py::test_register_bytes_are_not_updated_from_distribution",
-    "tests/test_language_policy_right.py::test_missing_registry_copy_is_hard_error_not_empty_success",
-    "tests/test_language_policy_right.py::test_registry_change_after_package_read_invalidates_combined_observation"
+  "test_numbers": [
+    5141,
+    5124,
+    5142
   ]
 }

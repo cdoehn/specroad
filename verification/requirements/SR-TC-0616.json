@@ -87,28 +87,27 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Persist original plan and authoring bindings in initial and successive work data; perform a fresh read-only normative resume diagnostic without executing a handler.",
     "Check retained original bytes and IDs, reject changed current identity or actual target basis, and require the separate final native-lock writer gate."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0616",
-  "test_ids": [
-    "tests/test_work_resume_right.py::test_current_actor_cannot_relabel_the_saved_normative_work[actor0]",
-    "tests/test_work_resume_right.py::test_current_actor_cannot_relabel_the_saved_normative_work[actor1]",
-    "tests/test_work_resume_right.py::test_current_actor_cannot_relabel_the_saved_normative_work[actor2]",
-    "tests/test_work_resume_right.py::test_current_project_identity_must_match_the_saved_work",
-    "tests/test_work_resume_right.py::test_normative_plan_requires_the_exact_original_bytes[changed]",
-    "tests/test_work_resume_right.py::test_normative_plan_requires_the_exact_original_bytes[missing]",
-    "tests/test_work_resume_right.py::test_normative_resume_preserves_original_plan_and_authoring_without_write_authority[False]",
-    "tests/test_work_resume_right.py::test_normative_resume_preserves_original_plan_and_authoring_without_write_authority[True]",
-    "tests/test_work_resume_right.py::test_normative_resume_requires_a_compatible_current_registered_contract",
-    "tests/test_work_resume_right.py::test_normative_successor_keeps_all_original_ids_plan_bytes_and_operation_binding",
-    "tests/test_work_resume_right.py::test_rehashed_normative_metadata_cannot_override_original_plan_bytes[actor]",
-    "tests/test_work_resume_right.py::test_rehashed_normative_metadata_cannot_override_original_plan_bytes[normalized_arguments]",
-    "tests/test_work_resume_right.py::test_rehashed_normative_metadata_cannot_override_original_plan_bytes[operations_sha256]",
-    "tests/test_work_resume_right.py::test_rehashed_normative_metadata_cannot_override_original_plan_bytes[plan_binding]",
-    "tests/test_work_resume_right.py::test_rehashed_normative_metadata_cannot_override_original_plan_bytes[request_id]"
+  "test_numbers": [
+    9599,
+    9600,
+    9601,
+    9602,
+    9607,
+    9608,
+    9609,
+    9610,
+    9611,
+    9612,
+    9617,
+    9618,
+    9619,
+    9620,
+    9621
   ]
 }

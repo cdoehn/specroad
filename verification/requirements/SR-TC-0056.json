@@ -89,31 +89,30 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Resolve stored directed relations against exactly the provided artifact set; validate endpoint types and reject self-links or missing targets.",
     "Execute all bound original and new behavior cases in this stage gate; compare exact identities, original bytes, native diagnostics and absence of unrelated writes."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0056",
-  "test_ids": [
-    "test_relation_references.RelationReferenceWorkTests.test_self_links_rejected",
-    "test_relation_references_right.RelationReferenceRightTests.test_self_link_forbidden_for_all_types_and_all_stored_relations",
-    "tests/test_plan_graph.py::test_checkbox_publishes_only_plan_status_and_keeps_task_requirement_bytes",
-    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-IPLAN-0000000000000000000000000A-1001]",
-    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-100]",
-    "tests/test_plan_graph.py::test_native_review_context_and_status_include_derived_and_task_edges[SR-PENTRY-00000000000000000000000001-103]",
-    "tests/test_plan_graph.py::test_public_show_and_both_trace_directions_include_markdown_and_json",
-    "tests/test_plan_graph.py::test_shared_inventory_has_exact_stored_edges_and_one_carrier_binding",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_id]",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[duplicate_key]",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[missing_target]",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[qualified_owner]",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[stored_derived]",
-    "tests/test_plan_graph_right.py::test_ambiguous_or_invalid_graph_never_returns_partial_success[wrong_task_direction]",
-    "tests/test_plan_graph_right.py::test_index_hint_reloads_changed_markdown_and_configured_copy_keeps_all_edges",
-    "tests/test_plan_graph_right.py::test_native_move_keeps_parent_edge_id_and_changes_inverse_owner",
-    "tests/test_plan_graph_right.py::test_recorded_contains_review_uses_native_publication_and_turns_suspect_after_edit",
-    "tests/test_plan_graph_right.py::test_requirements_tasks_code_tests_evidence_have_exact_forward_and_inverse_paths"
+  "test_numbers": [
+    1599,
+    1621,
+    30756,
+    30757,
+    30758,
+    30759,
+    30760,
+    30761,
+    30762,
+    30763,
+    30764,
+    30765,
+    30766,
+    30767,
+    30768,
+    30769,
+    30770,
+    30771
   ]
 }

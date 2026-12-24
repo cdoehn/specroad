@@ -95,30 +95,29 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Exercise the single-root read boundary and reject prohibited execution before any handler.",
     "20.g: run actual Core/PYZ under unprivileged kernel network denial, retaining positive native access and structured path refusal; secret reads/process/network attempts and project code execution are separately forbidden."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0199",
-  "test_ids": [
-    "test_security.SafetyWorkTests.test_external_and_dangling_links_are_rejected_before_read",
-    "test_security.SafetyRobustnessTests.test_directory_link_cannot_cross_the_root_boundary",
-    "test_security.SafetyRobustnessTests.test_internal_links_are_conservatively_rejected",
-    "tests/test_acceptance_security.py::test_allowed_native_work_ignores_project_python_and_secret_environment[module]",
-    "tests/test_acceptance_security.py::test_allowed_native_work_ignores_project_python_and_secret_environment[specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[../private.txt-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[../private.txt-specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[/outside/secret-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[/outside/secret-specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[C:/secret-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[C:/secret-specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[a/../../private.txt-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[a/../../private.txt-specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[a\\\\secret-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[a\\\\secret-specroad.pyz]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[escape-module]",
-    "tests/test_acceptance_security.py::test_native_path_boundary_refuses_hostile_names_without_reading_a_secret[escape-specroad.pyz]"
+  "test_numbers": [
+    2362,
+    2347,
+    2352,
+    30130,
+    30131,
+    30132,
+    30133,
+    30134,
+    30135,
+    30136,
+    30137,
+    30138,
+    30139,
+    30140,
+    30141,
+    30142,
+    30143
   ]
 }

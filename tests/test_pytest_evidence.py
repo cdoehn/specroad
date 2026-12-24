@@ -1,6 +1,8 @@
 """Behavior of collection/outcome accounting, not terminal reporting."""
 
 import argparse
+from hashlib import sha256
+import json
 from pathlib import Path
 
 import pytest
@@ -54,9 +56,45 @@ def test_failed_subtest_is_not_overwritten_by_parent_success():
     assert not result.result(0).wasSuccessful()
 
 
+def _digest(obj):
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return sha256(raw).hexdigest()
+
+
 def test_catalog_legacy_test_identifiers_are_still_bound():
-    catalog = load_catalog(ROOT / "verification")
-    real_ids = sorted({name for case in catalog.cases for name in case.data["test_ids"]})
+    directory = ROOT / "verification"
+    catalog = load_catalog(directory)
+    # Derive the expected selection directly from the checked-in numbers.
+    # This full-catalog check reuses the checkout without copying a project.
+    index = json.loads((directory / "catalog.json").read_bytes())
+    register = json.loads((directory / "apply_test_numbers.json").read_bytes())
+    binding = index["test_registry"]
+    prefix = register["test_ids"][:binding["length"]]
+    assert len(prefix) == binding["length"]
+    assert _digest(dict(register, test_ids=prefix)) == binding["sha256"]
+    hashes = {name: sha256((directory / name).read_bytes()).hexdigest()
+              for name in ("catalog.json", "fixtures.json")}
+    mapped = set()
+    resolved = set()
+    for name, case in zip(index["test_case_ids"], catalog.cases, strict=True):
+        path = f"requirements/{name}.json"
+        raw = (directory / path).read_bytes()
+        hashes[path] = sha256(raw).hexdigest()
+        stored = json.loads(raw)
+        numbers = stored.pop("test_numbers")
+        assert all(type(i) is int and 0 <= i < len(prefix) for i in numbers)
+        names = [prefix[i] for i in numbers]
+        mapped.update(names)
+        expanded = dict(stored, test_case_format_version=1, test_ids=names,
+                        specification_sha256=index["specification_sha256"])
+        actual = case.data
+        assert expanded == actual
+        resolved.update(actual["test_ids"])
+        original = json.dumps(expanded, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+        assert sha256(original.encode()).hexdigest() == case.manifest_sha256
+    assert _digest(hashes) == catalog.catalog_sha256
+    assert mapped == resolved
+    real_ids = sorted(resolved)
     assert bind_test_ids(catalog, real_ids) == tuple(real_ids)
     with pytest.raises(CatalogError):
         bind_test_ids(catalog, real_ids[:-1])

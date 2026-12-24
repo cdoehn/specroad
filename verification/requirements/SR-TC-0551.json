@@ -91,16 +91,15 @@
     "harness_test_timeout": null,
     "owned_temporary_files": true
   },
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
   "steps": [
     "Execute the named behavior tests in the current complete suite.",
     "Observe returned data, file effects, module loads and exit status; never human-readable output."
   ],
-  "test_case_format_version": 1,
+  "test_case_format_version": 2,
   "test_case_id": "SR-TC-0551",
-  "test_ids": [
-    "test_bootstrap.BootstrapWorkTests.test_bootstrap_does_not_require_current_directory",
-    "test_bootstrap.BootstrapWorkTests.test_help_runs_without_project_or_distribution_identity_services",
-    "test_bootstrap.BootstrapRobustnessTests.test_bootstrap_remains_available_beside_corrupt_project_metadata"
+  "test_numbers": [
+    125,
+    130,
+    113
   ]
 }

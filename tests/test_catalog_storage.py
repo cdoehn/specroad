@@ -1,14 +1,18 @@
 """Behavior of the numbered development catalog and its evidence bindings."""
 from hashlib import sha256
 import json
+from uuid import uuid4
 
 import pytest
 
 from plan_location import SPEC_PATH
 from support.catalog_project import LEGACY_ID, NATIVE_IDS, effects, execute, make_catalog_project, manifest
+from verification_support.acceptance_evidence import selected_run_status
 from verification_support.catalog import load_catalog, registry_binding
 from verification_support.catalog_contract import collection_contract
 from verification_support.common import CatalogError
+from verification_support.evidence import case_evidence, current_evidence_status
+from verification_support.identity import source_identity
 
 
 CASE = "requirements/SR-TC-0001.json"
@@ -178,11 +182,80 @@ def test_missing_linked_and_duplicate_key_registers_are_invalid(sample):
         load_catalog(root)
 
 
+@pytest.mark.parametrize("suffix", [[], ["different"]], ids=["truncated", "replaced"])
+def test_unused_prefix_positions_are_still_bound(sample, suffix):
+    root, data, _ = sample
+    files = numbered(data, [*data["test_ids"], "retired"])
+    store(root, files)
+    assert load_catalog(root).cases[0].data == data
+    # Every reference still resolves, but the committed prefix has changed.
+    files[REGISTER]["test_ids"][2:] = suffix
+    store(root, files)
+    with pytest.raises(CatalogError):
+        load_catalog(root)
+
+
+@pytest.fixture
+def binding():
+    return dict(run_id=str(uuid4()), tool_build_sha256="b" * 64,
+                platform_sha256="c" * 64, configuration_sha256="d" * 64)
+
+
+@pytest.mark.parametrize("edit", ["order", "oracle", "specification"])
+def test_valid_edits_retire_prior_case_evidence(sample, binding, edit):
+    root, data, files = sample
+    store(root, files)
+    original, = load_catalog(root).cases
+    evidence = case_evidence(original, binding, dict.fromkeys(data["test_ids"], "passed"))
+    assert current_evidence_status(original, binding, evidence) == "passed"
+
+    if edit == "order":
+        files[CASE]["test_numbers"].reverse()
+    elif edit == "oracle":
+        files[CASE]["oracle"]["contract"] = "also preserve the original length"
+    else:
+        spec = root.parent / SPEC_PATH
+        spec.write_bytes(b"revised specification")
+        with pytest.raises(CatalogError):
+            load_catalog(root)
+        files["catalog.json"]["specification_sha256"] = sha256(spec.read_bytes()).hexdigest()
+    store(root, files)
+    revised, = load_catalog(root).cases
+    assert set(revised.data["test_ids"]) == set(data["test_ids"])
+    assert revised.manifest_sha256 != original.manifest_sha256
+    assert current_evidence_status(revised, binding, evidence) == "stale"
+
+
+def test_empty_manual_case_stays_open_alongside_an_automated_case(sample, binding):
+    root, data, files = sample
+    manual = dict(files[CASE], test_case_id="SR-TC-0002", requirement_id="SR-REQ-0002",
+                  primary_verification_id="SR-VER-0002", test_numbers=[], implementation_status="open",
+                  method="manual_presentation", oracle={"kind": "manual_presentation"},
+                  open_items=["review required"], not_automated_by_user_policy="TD-001")
+    files["requirements/SR-TC-0002.json"] = manual
+    files["catalog.json"]["test_case_ids"].insert(0, manual["test_case_id"])
+    store(root, files)
+    catalog = load_catalog(root)
+    review, automatic = catalog.cases
+    assert review.data["test_ids"] == [] and review.data["not_automated_by_user_policy"] == "TD-001"
+    assert automatic.data == data
+    pairs = [("one", LEGACY_ID), ("two", NATIVE_IDS[1])]
+    assert not collection_contract(catalog, pairs)["errors"]
+    outcomes = dict.fromkeys(data["test_ids"], "passed")
+    assert case_evidence(review, binding, outcomes)["status"] == "open"
+    assert case_evidence(automatic, binding, outcomes)["status"] == "passed"
+    manual["test_numbers"] = [0]
+    store(root, files)
+    with pytest.raises(CatalogError):
+        load_catalog(root)
+
+
 def test_review_and_native_run_use_the_same_expanded_case(tmp_path):
     root = make_catalog_project(tmp_path)
     directory = root / "verification"
     data = json.loads((directory / CASE).read_bytes())
     (directory / CASE).write_bytes(encoded(data))
+    previous = load_catalog(directory)
     args = ["--case", data["test_case_id"]]
     legacy = execute(root, "index_repository.py", args)
     assert legacy.returncode == 0 and json.loads(legacy.stdout) == data
@@ -203,6 +276,20 @@ def test_review_and_native_run_use_the_same_expanded_case(tmp_path):
     assert case["specification_sha256"] == data["specification_sha256"]
     assert case["test_outcomes"] == {name: "passed" for name in data["test_ids"]}
     assert case["status"] == "partial"
+
+    current = load_catalog(directory)
+    assert previous.cases == current.cases and previous.catalog_sha256 != current.catalog_sha256
+    binding = {k: report[k] for k in ("run_id", "tool_build_sha256", "platform_sha256", "configuration_sha256")}
+    source = source_identity(root)
+    collection = {"nodeid_to_test_id": report["observation"]["nodeid_to_test_id"]}
+    status, outcomes = selected_run_status(current, collection, source, binding, report)
+    assert status == "current" and outcomes == {data["test_case_id"]: "partial"}
+    # Isolate the catalog digest, then the source digest of an unbound append.
+    assert selected_run_status(previous, collection, source, binding, report) == ("stale", {})
+    files[REGISTER]["test_ids"].append("future")
+    store(directory, files)
+    assert load_catalog(directory) == current
+    assert selected_run_status(current, collection, source_identity(root), binding, report) == ("stale", {})
 
     files[REGISTER]["test_ids"].reverse()
     store(directory, files)
