@@ -41,9 +41,10 @@ def outbound_options(options):
 
 
 def outbound_contract(base):
+    from ..transport._contract import ARTIFACT_FILENAME, ARTIFACT_SHA256
     example = CommandRequest('bundle.create', {'--profile': ['ai-runtime'], '--direction': 'outbound',
-        '--project': '/project', '--patchharbor-pyz': '/trusted/patchharbor-2.0.1.pyz',
-        '--patchharbor-pyz-sha256': '1' * 64, '--specroad-pyz': '/trusted/specroad.pyz',
+        '--project': '/project', '--patchharbor-pyz': '/trusted/' + ARTIFACT_FILENAME,
+        '--patchharbor-pyz-sha256': ARTIFACT_SHA256, '--specroad-pyz': '/trusted/specroad.pyz',
         '--specroad-pyz-sha256': '2' * 64, '--output-root': '/output', '--output': 'outbound.zip'})
     protocol = replace(base.protocol, example=example, handler_exit_codes=(*base.protocol.handler_exit_codes, 8),
         diagnostic_codes=tuple(dict.fromkeys((*base.protocol.diagnostic_codes, 'CORE_USAGE'))), work=WorkContract('source_safe_outbound_pyz_export',

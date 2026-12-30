@@ -33015,6 +33015,13 @@
     "tests/test_catalog_storage.py::test_unused_prefix_positions_are_still_bound[truncated]",
     "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[oracle]",
     "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[order]",
-    "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[specification]"
+    "tests/test_catalog_storage.py::test_valid_edits_retire_prior_case_evidence[specification]",
+    "tests/test_github_release_sources.py::test_chatbot_sealing_rejects_mismatched_standalone_bytes[patchharbor-2.0.6.pyz]",
+    "tests/test_transport_exact_version.py::test_same_result_format_requires_exact_product_version[2.0.1]",
+    "tests/test_transport_exact_version.py::test_same_task_format_requires_exact_product_version[2.0.1]",
+    "tests/test_transport_receive_right.py::test_host_rejects_untrusted_inventory_before_any_payload[chat-output]",
+    "tests/test_transport_receive_right.py::test_state_and_execute_result_cannot_substitute_for_each_other",
+    "tests/test_transport_snapshots.py::test_runtime_reuse_rejects_changed_api_contract_and_origin[bundle-kind]",
+    "tests/test_transport_snapshots.py::test_runtime_reuse_rejects_changed_api_contract_and_origin[error-type]"
   ]
 }

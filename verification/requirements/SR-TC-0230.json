@@ -73,7 +73,7 @@
     "scope": "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash."
   },
   "preconditions": [
-    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.1 product transport artifact; Git/entrypoint only on host transport side."
+    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.6 product transport artifact; Git/entrypoint only on host transport side."
   ],
   "primary_verification_id": "SR-VER-0027",
   "required_environment": {

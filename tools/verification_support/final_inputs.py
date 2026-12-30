@@ -74,6 +74,7 @@ def assessed_inputs(root, cases, commit_id):
     from release_packaging.archive import archive_bytes
     from release_packaging.build import literal, runtime_contents
     from reviews.repository import load_repository
+    from wheel_distribution import PATCHHARBOR_INPUTS
 
     directory = root / 'verification/fixtures/final-acceptance'
     inputs, inputs_sha = read_object(directory / 'inputs.json')
@@ -83,7 +84,7 @@ def assessed_inputs(root, cases, commit_id):
     core = core_contents(root / 'src')
     build = literal(core['adapter/specroad/_build.py'], 'BUILD_METADATA')['build_sha256']
     core_members = {name.removeprefix('adapter/'): raw for name, raw in core.items()}
-    runtime = runtime_contents(root / 'tools/distribution_assets/patchharbor201')
+    runtime = runtime_contents(root / PATCHHARBOR_INPUTS)
     if (candidate['core_build_sha256'] != build or
             candidate['zipapp_sha256'] != sha256(archive_bytes(core_members)) or
             candidate['patchharbor_runtime_sha256'] not in {sha256(raw) for raw in runtime.values()}):

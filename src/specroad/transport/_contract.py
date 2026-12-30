@@ -3,26 +3,26 @@
 import re
 
 
-VERSION = '2.0.1'
-ARTIFACT_SHA256 = '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
+VERSION = '2.0.6'
+ARTIFACT_SHA256 = 'e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6'
 PYTHONS = ((3, 10), (3, 11), (3, 12), (3, 13), (3, 14))
 REQUIRES_PYTHON = '>=3.10'
 PROFILE = 'patchharbor-core-no-watcher-v1'
-ARTIFACT_FILENAME = 'patchharbor-2.0.1.pyz'
-ARTIFACT_SIZE = 1184449
+ARTIFACT_FILENAME = 'patchharbor-2.0.6.pyz'
+ARTIFACT_SIZE = 1305721
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
-CONTENT_ID = 'ef0326b8a3e99941f83943ab68e7e8789c3222108e1b8b3e0e5ad14ad964dc0f'
-SOURCE_COMMIT = '90452415be3d0e522730ad22f07c0be28453734d'
+CONTENT_ID = 'c49f9e030fdc93b6f439d57caccdd8f73e3e447d501eb1b66f4c336fe36494d1'
+SOURCE_COMMIT = 'f094950c8896ee41140a776c1dec53edb10fc8c3'
 API_VERSIONS = (('contract_version', 2), ('snapshot_contract_version', 2),
                 ('guarded_execute_contract_version', 2))
 SAFE_REFERENCE_VERSION = 1
 SAFE_OPERATIONS = ('context', 'prepare_reference_export', 'repositories', 'configuration')
 OPERATIONS = ('bundle', 'inspect_task', 'validate_task', 'pack_task', 'execute', 'execute_guarded',
-              'integration_capabilities', 'read_result_snapshot', 'export_runtime')
+              'integration_capabilities', 'read_reference_snapshot', 'export_runtime')
 
 
 def valid_digest(value):
-    """Both runtime trust and passive Result inputs require a complete digest."""
+    """Runtime trust and passive State/Result inputs require a complete digest."""
     return type(value) is str and re.fullmatch(r'[0-9a-f]{64}', value) is not None
 
 

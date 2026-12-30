@@ -1,17 +1,17 @@
 # SpecRoad — Produktspezifikation
-## Version 0.2.128
+## Version 0.2.129
 
 | Feld | Wert |
 |---|---|
 | Dokument-ID | `SR-SPEC-0001` |
-| Dokumentversion | `0.2.128` |
+| Dokumentversion | `0.2.129` |
 | Zielrelease | `SpecRoad Single-Repository Workbench 0.2.0` |
 | Status | **Fachlich konsolidierte Arbeitsgrundlage; technische Reviewentscheidung gesondert dokumentiert, formale Baseline-Freigabe und Produktabnahme nicht durch dieses Dokument erklärt** |
-| Stand | 24. Dezember 2026 |
+| Stand | 30. Dezember 2026 |
 | Sprache | Deutsch; technische Feldnamen, Enum-Werte und CLI-Kommandos Englisch |
-| Fachliche Quelle | **Diese Repositoryfassung v0.2.128 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
+| Fachliche Quelle | **Diese Repositoryfassung v0.2.129 ist die aktive fachliche Arbeitsgrundlage; eine entsprechende PDF wird hiermit nicht veröffentlicht.** |
 | Bearbeitbare Satzquelle | Diese Datei; eine spätere PDF muss denselben versionierten Inhalt wiedergeben. |
-| Vorgängerversion | Repository-Spezifikation v0.2.127. Historische Nachweise behalten ihre ursprüngliche Bindung. |
+| Vorgängerversion | Repository-Spezifikation v0.2.128. Historische Nachweise behalten ihre ursprüngliche Bindung. |
 | Prüf- und Entscheidungsgrundlage | IMPLEMENTATION-PLANS-791: ausdrücklicher Nutzerauftrag und konsolidierte Entscheidungen vom 22. November 2026; frühere E-Mail-Ideen gelten nur soweit nicht ersetzt. |
 | Änderungsart | Implementierungs-/Commitpläne im gemeinsamen Modell, Markdownquelle, allgemeine Text-/JSON-Ergebnisse und explizites Force; technischer Rest vor gemeinsamer menschlicher Endabnahme. |
 
@@ -8047,11 +8047,11 @@ benötigten öffentlichen API-Fähigkeiten. Diese Anforderungen sind noch offen.
 |---|---|---|---|---|
 | SR-REQ-0731 | Die Transportintegration MUSS PatchHarbor ausschließlich über die dokumentierte öffentliche Python-API ansprechen und fehlende erforderliche API-Fähigkeiten ohne CLI-Fallback, private Core-Imports oder eigene Nachbildung des PatchHarbor-Formats als nicht verfügbar melden. | SR-NEED-0008, SR-NEED-0012 | SR-VER-0051 | SR-TC-0731 |
 | SR-REQ-0732 | Das Transportprofil MUSS mit einer gebundenen, CPython 3.10 bis 3.14 unterstützenden PatchHarbor-Distribution offline nutzbar sein, ohne deren Laden oder Installation für die übrigen Core-Befehle vorauszusetzen. | SR-NEED-0008, SR-NEED-0012 | SR-VER-0051 | SR-TC-0732 |
-| SR-REQ-0733 | Der Hinexport MUSS ein vollständiges Paket nach W.2 mit SpecRoad-Distribution, unverändertem PatchHarbor-Result einschließlich dessen Runtime, verifiziertem Vollprojektbundle und einem lückenlosen Größen-/Hashinventar erzeugen. | SR-NEED-0008, SR-NEED-0009 | SR-VER-0051 | SR-TC-0733 |
-| SR-REQ-0734 | Der Hinexport MUSS Projekt-ID, Scope, Modellwurzel und alle Projektbytes an denselben vollständig geprüften Result-Zustand nach W.3 binden und bei Abweichung oder unvollständiger Closure ohne gültiges Hinpaket abbrechen. | SR-NEED-0003, SR-NEED-0009 | SR-VER-0051 | SR-TC-0734 |
+| SR-REQ-0733 | Der Hinexport MUSS ein vollständiges Paket nach W.2 mit SpecRoad-Distribution, unverändertem PatchHarbor-State einschließlich dessen Runtime, verifiziertem Vollprojektbundle und einem lückenlosen Größen-/Hashinventar erzeugen. | SR-NEED-0008, SR-NEED-0009 | SR-VER-0051 | SR-TC-0733 |
+| SR-REQ-0734 | Der Hinexport MUSS Projekt-ID, Scope, Modellwurzel und alle Projektbytes an denselben vollständig geprüften PatchHarbor-State nach W.3 binden und bei Abweichung oder unvollständiger Closure ohne gültiges Hinpaket abbrechen. | SR-NEED-0003, SR-NEED-0009 | SR-VER-0051 | SR-TC-0734 |
 | SR-REQ-0735 | Das Öffnen eines Hinpakets MUSS die Vertrauens-, Versions-, Plattform- und Integritätsprüfungen aus W.4 vor dem Laden einer mitgelieferten Runtime durchführen. | SR-NEED-0008, SR-NEED-0011 | SR-VER-0051 | SR-TC-0735 |
 | SR-REQ-0736 | Die Materialisierung in der Sandbox MUSS ohne Git, Shell, Netzwerk oder Paketinstallation einen neuen, vollständig geprüften Projektroot nach W.4 erzeugen und vorhandene Ziele sowie Partial-Bundle-Schreibgrenzen erhalten. | SR-NEED-0008, SR-NEED-0011 | SR-VER-0051 | SR-TC-0736 |
-| SR-REQ-0737 | Hin- und Rückexport MÜSSEN denselben Befehl `bundle create --profile ai-runtime` mit expliziter Richtung verwenden; der Rückexport MUSS seine PatchHarbor-Bindungswerte unverändert aus dem ursprünglichen Result übernehmen. | SR-NEED-0001, SR-NEED-0008 | SR-VER-0051 | SR-TC-0737 |
+| SR-REQ-0737 | Hin- und Rückexport MÜSSEN denselben Befehl `bundle create --profile ai-runtime` mit expliziter Richtung verwenden; der Rückexport MUSS seine PatchHarbor-Bindungswerte unverändert aus dem ursprünglichen State übernehmen. | SR-NEED-0001, SR-NEED-0008 | SR-VER-0051 | SR-TC-0737 |
 | SR-REQ-0738 | Der Rückexport MUSS nach W.5 ausschließlich einen vollständig ausgewiesenen Proposal samt benötigten passiven Daten und einem vertrauenswürdig vorgegebenen Entrypoint über `patchharbor.api.pack_task` verpacken. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0738 |
 | SR-REQ-0739 | Der lokale Integrationsadapter MUSS Paketintegrität, Referenzbindung, zulässigen Payload, Entrypoint und aktuelles Ziel vor dem ersten PatchHarbor-Payloadwrite prüfen und erst nach ausdrücklicher Übernahmeautorisierung die öffentliche Apply-API (mit `patchharbor.api.execute_guarded` nach W.5.1) aufrufen. | SR-NEED-0003, SR-NEED-0011 | SR-VER-0051 | SR-TC-0739 |
 | SR-REQ-0740 | Die lokale Rückübernahme MUSS Fachänderungen im Normalmodus bis zum gültigen Review nach der Projektpolicy und Proposal-Apply unveröffentlicht lassen; ausdrückliches Force folgt X.12. Transporterfolg, importierter Proposal und erzwungene Anwendung DÜRFEN NICHT als menschliche Freigabe oder bestandene Verification gelten. | SR-NEED-0003, SR-NEED-0008 | SR-VER-0051 | SR-TC-0740 |
@@ -9239,8 +9239,8 @@ Kataloghashbindungen werden fortgeschrieben.
 `TRANSPORT-OPEN-543`, delegiert gemäß SPECROAD-DECISION-1 unter dem ausdrücklich
 erlaubten Control-Vertrag 3, schließt in W.4.1 die Runtime-/Prüfbereichseingaben,
 die vollständige native Innenprüfung, das dauerhafte Sandbox-Referenzinventar
-und die getrennten maschinenlesbaren Ergebnisse. Die direkte kanonische
-PatchHarbor-2.0.1-PYZ bleibt die einzige Codequelle; es gibt keinen Result-
+und die getrennten maschinenlesbaren Ergebnisse. Die nach W.1.1 gebundene
+PatchHarbor-PYZ bleibt die einzige Codequelle; es gibt keinen Result-
 Bootstrap, impliziten Projektwrite oder Herkunfts-/Freigabeersatz. Bestehende
 Paketformate, Anhang-E-Verträge, menschliche Reviews und Originalnachweise
 bleiben erhalten. Umsetzung und Modul-/PYZ-/Offline-/Abbruchabnahmen bleiben
@@ -9321,6 +9321,7 @@ Die Umsetzung folgt im bestehenden Plan als 18.s–18.x nach 18.k.C.
 
 | Version | Datum | Status | Änderung |
 |---|---|---|---|
+| 0.2.129 | 2026-12-30 | Transport für SpecRoad 1.2.2 | PatchHarbor 2.0.6 mit State als Ausgangsstand und Execute-Result als Wiederholungsbeleg nach Anhang W. |
 | 0.2.128 | 2026-12-24 | Interner Testfallkatalog | Versionierte Ablage, Registerbindung und lesbare Expansion nach 15.7.1 und Anhang M. |
 | 0.2.127 | 2026-12-21 | Gemeinsame Relationsprüfung | Auswahlgrenzen, Herkunft von KI-Befunden, Ablehnung und Wiederholung nach 11.13.1. |
 | 0.2.126 | 2026-12-06 | Voraussetzungen im HTML-Planexport | Planinterne Sprungziele und qualifizierte Verweise nach X.10.2. |
@@ -13420,7 +13421,7 @@ Planträger und gemischte Proposals gehören nach X.10 zum vollständigen Projek
 ## W.1 Verantwortungsgrenzen und öffentliche API
 
 SpecRoad bestimmt Projektclosure, fachliche Validierung, Proposals, menschliche
-Reviews und transaktionale Änderungen. PatchHarbor bestimmt seine Result- und
+Reviews und transaktionale Änderungen. PatchHarbor bestimmt seine State-, Result- und
 Taskformate, Zustandsbindung und lokale Paketübernahme. Die Integration verwendet
 `from patchharbor import api`; CLI-Subprozesse und private PatchHarbor-Module sind
 kein Ersatz. Die separat verteilte, mit CPython 3.10 bis 3.14 kompatible Runtime
@@ -13432,34 +13433,48 @@ Die Zuständigkeiten der öffentlichen Aufrufe sind fest:
 |---|---|
 | Lokalen Referenzstand erfassen | Ausschließlich die öffentliche Safe-Folge aus W.1.1: `api.context(..., capture_mode="safe")`, `api.prepare_reference_export(...)`, Grenzprüfung und `api.bundle(..., capture_mode="safe", export_plan=...)`. Bereits registriertes Repository mit HEAD; keine implizite Registrierung oder Remoteaktion. |
 | Rückpaket erzeugen | `api.pack_task(..., reference_bundle=..., entrypoint=...)`; SpecRoad bereitet den vollständigen Payload und den festen Entrypoint vor. PatchHarbor wählt keine Änderungen aus und erzeugt keinen Proposal. |
-| Rückpaket prüfen | `api.inspect_task` und `api.validate_task` mit ursprünglichem Result; lokale Zielbindung wird zusätzlich gegen das registrierte Ziel geprüft. Ein gültiges Paket ist keine Freigabe seiner Fachänderungen. |
+| Rückpaket prüfen | `api.inspect_task` und `api.validate_task` mit ursprünglichem State als Referenz, lokale Zielbindung wird zusätzlich gegen das registrierte Ziel geprüft. Ein gültiges Paket ist keine Freigabe seiner Fachänderungen. |
 | Lokal übernehmen | Ausschließlich der bewusst aufgerufene lokale Integrationsadapter verwendet `api.execute_guarded` mit explizitem geprüftem Paket und Repository. Keine automatische Auswahl fremder Pakete, Watcher oder rekursiven Apply-/Bundle-Aufrufe. |
-| Result prüfen und Snapshot liefern | `api.read_result_snapshot(..., expected_sha256=...)` mit `integration_capabilities().snapshot_contract_version == 2`; vollständige Resultprüfung und schreibfreie Ausgabe der Base-/Index-/Worktree-/Untracked-/Effective-Inventare. Die in 15.m nachgewiesene 1.6.0-Bindung bleibt historisch erhalten; für alle aktiven Adapter gilt die konkrete direkte 2.0.1-Bindung aus W.1.1, die bei jedem Aufruf geprüft wird. |
+| State oder Result prüfen und Snapshot liefern | `api.read_reference_snapshot(..., expected_sha256=...)` mit `integration_capabilities().snapshot_contract_version == 2`; vollständige Referenzprüfung und schreibfreie Ausgabe der Base-/Index-/Worktree-/Untracked-/Effective-Inventare. Die in 15.m nachgewiesene 1.6.0-Bindung bleibt historisch erhalten; für alle aktiven Adapter gilt die konkrete direkte 2.0.6-Bindung aus W.1.1, die bei jedem Aufruf geprüft wird. |
 
 Die letzte Zeile ist eine ausdrückliche Integrationsvoraussetzung. Sie umfasst
 Manifest, Kontext, Runtime, Base, staged/unstaged Änderungen und untracked Daten
 einschließlich Pfad-/Typ-/Hashprüfung. Eine Versionsangabe allein oder ein
 erfolgreicher Runtime-Bootstrap beweist diese Vollprüfung nicht. Vor Freigabe des
 Hinexports muss die Fähigkeit in PatchHarbor öffentlich dokumentiert, ausgeliefert
-und mit SpecRoad nachgewiesen sein. SpecRoad baut keinen privaten Resultreader,
+und mit SpecRoad nachgewiesen sein. SpecRoad baut keinen privaten Referenzreader,
 Patchinterpreter oder eigenen PatchHarbor-Formatvalidator als Umgehung.
 
 ### W.1.1 Sichere Referenzerzeugung und direkte Runtimebindung (TRANSPORT-PYZ-541)
 
-Der aktive Transport bindet die veröffentlichte Core-PYZ von PatchHarbor 2.0.1.
-Ihre SHA-256 ist `9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50`,
-ihre Größe 1.184.449 Bytes. Das Profil heißt `patchharbor-core-no-watcher-v1`
-und benötigt Python ab 3.10. Das Release v2.0.1 stammt aus Commit
-`90452415be3d0e522730ad22f07c0be28453734d`, Content-ID
-`ef0326b8a3e99941f83943ab68e7e8789c3222108e1b8b3e0e5ad14ad964dc0f`.
-Die SHA-256 des veröffentlichten Runtime-Manifests ist
-`512c08c89260889bdeda11f5bd2d2169628864e7d055da9e820d545c6bbb5c0d`.
-Für Runtime, Task und Result ist genau die Produzentenversion 2.0.1 erforderlich.
-Ein numerisch passendes Format einer anderen Produktversion wird abgelehnt.
-Der Verbraucher liest native Results im Format 5 und erzeugt Tasks im Format 3.
-Der Execute-Bericht hat Version 2. Ältere Results behalten ihren Beweiswert für
-ihren ursprünglichen Stand. Für einen neuen Transport wird ein frisches Result
-mit der gebundenen Runtime erzeugt.
+Der aktive Transport bindet die veröffentlichte Core-PYZ von PatchHarbor 2.0.6.
+Ihre SHA-256 ist `e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6`,
+ihre Größe 1.305.721 Bytes. Das Profil heißt `patchharbor-core-no-watcher-v1`
+und benötigt Python ab 3.10. Das Release v2.0.6 stammt aus Commit
+`f094950c8896ee41140a776c1dec53edb10fc8c3`, Content-ID
+`c49f9e030fdc93b6f439d57caccdd8f73e3e447d501eb1b66f4c336fe36494d1`.
+Die SHA-256 des veröffentlichten Runtime-Manifests im Format 2 ist
+`9f5499c3a2148a289b8d23d9b48c63892b57bad6978c6711f0a1bb8c08689a53`.
+Für Runtime, State, Task und Result ist genau die Produzentenversion 2.0.6
+erforderlich. Die Versionsbindung gilt auch bei identischen Formatnummern.
+Historische Belege behalten ihren ursprünglichen Geltungsbereich. Für einen
+neuen Transport erzeugt der Absender mit dieser Runtime einen frischen State.
+
+`api.read_reference_snapshot` liefert nach vollständiger Prüfung einen
+`ReferenceSnapshot` im Referenzformat 5. Ausschließlich dessen `bundle_kind`
+bestimmt die Rolle. Hinexport und Öffnen verlangen `ReferenceBundleKind.STATE`
+aus einem erfolgreichen `bundle` ohne Dry-Run. Der Wiederholungsbeleg nach
+W.5.1 verlangt `ReferenceBundleKind.RESULT` aus einem erfolgreichen echten
+`execute`. Dateinamen, passende Hashes und eine identische Projektbasis können
+die jeweils andere Rolle nicht zulassen. Ein falscher Hinpakettyp ergibt
+`handoff_state_required` mit Exit 3, ein ungeeigneter Wiederholungsbeleg
+`return_prior_result_not_successful` mit Exit 6. Bei `ReferenceSnapshotError`
+bleibt der native Code einschließlich `invalid_reference` erhalten. Für
+`invalid_reference` gilt Exit 3 mit dem bestehenden I/O-Vorrang. SpecRoad
+aktiviert keine Ausnahme von nativen Größenbeschränkungen.
+
+Das Taskformat bleibt 3. Der native Execute-Bericht hat Version 3.
+Die Integrations- und Snapshotvertragsnummern sind davon unabhängig.
 
 Die Codequelle ist ausschließlich eine explizite reguläre PYZ-Datei mit extern
 übergebenem vollständigem SHA-256 **und** der fest gebundenen Artefaktidentität.
@@ -13467,7 +13482,7 @@ Konstruktion und Beschreibung des Adapters lesen keine Runtime und laden kein
 PatchHarbor. Erst ausdrücklich angefordertes Laden prüft Host/Python, sichere
 Pfade, Dateityp, harte Größenbegrenzung und Hash vor dem ersten Codeimport.
 Links, Hardlinks, Sonderdateien und Traversal sind keine gültigen Eingaben.
-Ein Result-ZIP oder ein selbstdeklarierter Manifesthash erfüllt den Vertrag
+Ein Referenz-ZIP oder ein selbstdeklarierter Manifesthash erfüllt den Vertrag
 nicht; andere, auch ältere authentische PYZ-Versionen werden verweigert.
 
 Die geprüften Bytes werden exklusiv in ein neues privates Verzeichnis kopiert
@@ -13481,16 +13496,16 @@ ein fehlgeschlagener Ladeversuch benötigt einen frischen Prozess. Eigene
 Teilartefakte bleiben als tatsächlicher Fehlerzustand erhalten; fremde
 Verzeichnisse und vorhandene Dateien werden nicht ersetzt.
 
-Kein Result-Bootstrap, CLI-Unterprozess, pip/Installer, Download, Suchpfad-
+Kein Bootstrap aus State oder Result, CLI-Unterprozess, pip/Installer, Download, Suchpfad-
 Fallback oder Import aus der Hostinstallation wird angeboten. Die öffentliche
-PatchHarbor-API bleibt die einzige fachliche Schnittstelle; ein Resultreader
+PatchHarbor-API bleibt die einzige fachliche Schnittstelle; ein Referenzreader
 oder privater PatchHarbor-Provider wird nicht nachgebaut. Beschreibung nennt
 `runtime_source=standalone_pyz` und `source_artifact_sha256` sowie die konkrete
 Version/Hash/Content-ID/Herkunft und Fähigkeiten. `full_reference_valid=false`
-bleibt bis zur gesonderten nativen Resultprüfung wahrheitsgemäß.
+bleibt bis zur gesonderten nativen Referenzprüfung wahrheitsgemäß.
 
-Diese Bindung ersetzt die aktive 1.6.0-/1.7.0-Ladebindung. Historische Fixtures,
-Resultbytes, Originalhashes und Nachweise bleiben als historische Belege erhalten. Eine andere Runtime benötigt eine neue ausdrückliche Bindung.
+Diese Bindung ersetzt die bisherige 2.0.1-Ladebindung. Historische Fixtures,
+Referenzbytes, Originalhashes und Nachweise bleiben als historische Belege erhalten. Eine andere Runtime benötigt eine neue ausdrückliche Bindung.
 
 Vor jeder Quellaufnahme verlangt der Adapter von
 `api.integration_capabilities()` exakt die Ganzzahl `2` für
@@ -13531,15 +13546,15 @@ Die Hinexportfolge ist verbindlich und verwendet nur die öffentliche API:
    oder rekonstruiert ihn nicht. Ein neuer Prozess bereitet nach Prüfung
    derselben erwarteten Quelle einen neuen Plan vor. Work-Checkpoints ersetzen
    weder den Plan noch die erneute Prüfung und erlauben keine neue Quellbindung.
-5. Der Adapter erfasst die tatsächlich veröffentlichten Resultbytes stabil,
+5. Der Adapter erfasst die tatsächlich veröffentlichten State-Bytes stabil,
    berechnet ihren vollständigen externen SHA-256 und liest sie mit
-   `api.read_result_snapshot(..., expected_sha256=...)`. Resultkontext,
-   `BundleResult.context` und freigegebener Plankontext müssen in allen vier
+   `api.read_reference_snapshot(..., expected_sha256=...)`. State-Kontext,
+   `StateBundleResult.context` und freigegebener Plankontext müssen in allen vier
    Bindungswerten übereinstimmen. Danach gelten W.2.1/W.3.1 unverändert für
    Projektprojektion, Abdeckung und äußere Paketveröffentlichung.
 
 Der sichere Aufruf darf ausschließlich seine beiden PH-Locks, eine exklusive
-temporäre ZIP samt fertigem Resultnamen und eigene private Diagnosebytes im
+temporäre ZIP samt fertigem State-Dateinamen und eigene private Diagnosebytes im
 freigegebenen Ausgabebereich schreiben. Er führt keine Exchange-Suche,
 Recovery, Archivierung, Replayänderung, Apply-, Watcher- oder Dienstaktion aus.
 Das konfigurierte Exchange wird als beobachtete Grenze ausgewiesen, auch wenn
@@ -13557,7 +13572,7 @@ besondere Indexzustände, Links, Submodule und unvollständige Objektspeicher
 wirksam. Keine Probeausführung eines vermeintlich harmlosen Filters und kein
 Rückfall auf `capture_mode="git"`. Die sicheren Clean-/Dirty-Fälle samt
 binären/leeren Dateien, Rename/Löschung und Modi behalten die native
-Result-5-/state-v1-Semantik. Ignorierte Pflichtdaten bleiben nach W.3.1 ein
+State-5-/state-v1-Semantik. Ignorierte Pflichtdaten bleiben nach W.3.1 ein
 Abdeckungsfehler; dieser Vertrag macht sie nicht nachträglich verfügbar.
 
 Fehler werden anhand öffentlicher semantischer Felder nach 11.8/W.6 umgesetzt,
@@ -13572,18 +13587,18 @@ nicht durch Wiederverwendung numerischer PatchHarbor-CLI-Exitcodes:
 | `unsupported_conversion`, `unsafe_path`, harte `resource_limit` | 7 |
 
 Ein tatsächlich zugrunde liegender I/O-Fehler behält den vorhandenen Vorrang
-von Exit 5. Native Result-/Modelldatenfehler folgen weiter den bestehenden
+von Exit 5. Native Referenz-/Modelldatenfehler folgen weiter den bestehenden
 W.6-/Snapshotverträgen; ein unerwarteter interner Fehler wird nicht zu Erfolg.
 Der ursprüngliche semantische Fehler, `emergency_diagnostics_path`,
 `emergency_diagnostics_failed` und ein vorhandener `published_path` bleiben
 im maschinenlesbaren Fehlerbefund erhalten. Lokale Diagnose-/Lockpfade gehören
 nicht in `handoff.json` oder Projektpayloads.
 
-Ein erst nach fertiger Resultveröffentlichung gemeldeter Cleanup-/Abbruchfehler
-bleibt ein fehlgeschlagener Hinexport. Das veröffentlichte PH-Result und eigene
+Ein erst nach fertiger Veröffentlichung des State-Bundles gemeldeter Cleanup-/Abbruchfehler
+bleibt ein fehlgeschlagener Hinexport. Das veröffentlichte State-Bundle und eigene
 notwendige Diagnosebytes werden erhalten; keine automatische Wiederholung und
 kein als vollständig erfolgreich behauptetes äußeres Hinpaket. Nach hartem
-Prozessabbruch sind versteckte `.tmp`-Bytes kein fertiges Result. Vor Fortsetzung
+Prozessabbruch sind versteckte `.tmp`-Bytes kein fertiges State-Bundle. Vor Fortsetzung
 müssen tatsächlicher Teilzustand und unveränderte Auftragsbindung geprüft
 werden; Anhang P erteilt keine Umgehung dieser Prüfung.
 
@@ -13612,30 +13627,31 @@ Befehlsweg in einer eigenständigen Testumgebung.
 ## W.2 Paketformat und Runtimeprofile
 
 Das Hinpaket ist ein eigenes äußeres ZIP mit Formatkennung
-`specroad-ai-handoff-v1`. Es ist weder ein PatchHarbor-Result noch ein
-SpecRoad-Projektbundle. Es enthält genau:
+`specroad-ai-handoff-v1`. Der bestehende Membername `reference/result.zip`
+bleibt im äußeren Format und in der Sandbox erhalten. Er bezeichnet seit
+dieser Bindung ausschließlich das native State-Bundle. Das Hinpaket enthält
 
 - `handoff.json`, das Manifest des äußeren Pakets;
 - `runtime/specroad.pyz`, eine vertrauenswürdig ausgelieferte SpecRoad-Zipapp;
-- `reference/result.zip`, die unveränderten Bytes des maßgeblichen Results;
+- `reference/result.zip`, die unveränderten Bytes des maßgeblichen State-Bundles;
 - `project/project.zip`, ein kanonisches `kind=project`, `scope=project`,
   `closure_mode=closed`, schreibbares Vollprojektbundle nach Anhang E;
 - nur bei explizit gewähltem, unterstütztem Profil `python-bundled` zusätzlich
   `runtime/python-runtime.zip`, eine vollständig gebundene CPython-Distribution.
 
-Die PatchHarbor-PYZ bleibt innerhalb ihres ursprünglichen Result-Runtimeeintrags.
-Fremde SpecRoad-Dateien werden nicht in den geschlossenen PatchHarbor-Result-
+Die PatchHarbor-PYZ bleibt innerhalb ihres ursprünglichen State-Runtimeeintrags.
+Fremde SpecRoad-Dateien werden nicht in den geschlossenen PatchHarbor-State-
 Memberraum eingefügt. Gewöhnliche Projekt-/Teilbundles nach Anhang E behalten ihre
 eigene Bedeutung und enthalten durch diese Erweiterung keine ausführbare Runtime.
 Die Moduldistribution kann dasselbe Hinpaket bedienen wie `specroad.pyz`.
 
 `handoff.json` bindet nach W.2.1 Formatversion, Paket-ID, `project_id`, relativen
-Projektpfad im Result, Scope Descriptor, Modellwurzel, die vollständige Result-
+Projektpfad im State, Scope Descriptor, Modellwurzel, die vollständige State-
 SHA-256 sowie unveränderte `repo_id`, `base_commit`, `state_fingerprint` und
 `fingerprint_algorithm`. Für alle äußeren Payloads stehen Pfad, Größe und SHA-256
 in einer exakten, sortierten Inventarliste; das Manifest nimmt sich nicht selbst
 auf. Runtimeeinträge binden Toolversion, Artefakthash, unterstützte CPython-
-Versionen, Plattformprofil und gegebenenfalls den inneren Result-Memberpfad.
+Versionen, Plattformprofil und gegebenenfalls den inneren State-Memberpfad.
 Der vollständige äußere ZIP-Hash wird außerhalb des ZIP ausgegeben.
 
 Die zugehörigen Optionen sind `--runtime-profile python-present|python-bundled`
@@ -13711,12 +13727,12 @@ Runtimeeingaben nicht. Das bereits vorhandene, getrennte Ausgabeverzeichnis
 liegt außerhalb des registrierten Repositorys und des Projekts. `--output` ist
 relativ dazu und folgt den vorhandenen sicheren Ausgabepfadregeln; vorhandene
 Ziele werden nicht ersetzt. Eigene private Arbeitsverzeichnisse für Bootstrap,
-Result und Snapshotprojektion dürfen nur in diesem ausgewiesenen externen
+State und Snapshotprojektion dürfen nur in diesem ausgewiesenen externen
 Bereich entstehen, ohne fremde Inhalte zu löschen oder ungebundene alte
 Versuche zu übernehmen.
 
 Der direkte PYZ-Adapter lädt für den Hinexport ausschließlich die
-nach W.1.1 gebundene PatchHarbor-2.0.1-Distribution. Die explizite PYZ liefert Bibliothekscode,
+nach W.1.1 gebundene PatchHarbor-2.0.6-Distribution. Die explizite PYZ liefert Bibliothekscode,
 nicht die neue Projektbasis: Das neue `reference/result.zip` entsteht durch den
 expliziten öffentlichen sicheren `api.bundle`-Aufruf nach W.1.1. Das sichere
 `api.context(..., capture_mode="safe")` liefert für den gewählten Projektroot
@@ -13760,7 +13776,7 @@ Booleans gelten nicht als Zahlen; `null` ersetzt keinen Pflichtwert.
 | `direction` | String `outbound`. |
 | `runtime_profile` | String `python-present` für diese verfügbare v1-Ausprägung. |
 | `project_id` | Exakte gültige Projekt-ID des geprüften Vollprojektbundles und seiner `specroad.json`. |
-| `project_path` | Relativer NFC-POSIX-Pfad des Projektroots im geprüften Result; ausschließlich für den Repositoryroot der String `.`. Sonst gelten die sicheren Pfadsegmentregeln aus E.2. Kein Hostpfad. |
+| `project_path` | Relativer NFC-POSIX-Pfad des Projektroots im geprüften State; ausschließlich für den Repositoryroot der String `.`. Sonst gelten die sicheren Pfadsegmentregeln aus E.2. Kein Hostpfad. |
 | `scope_descriptor` | Vollständiger unveränderter Anhang-E-Descriptor: `scope_kind=project`, leerer Selector, `configuration_id=null`, geschlossene Boundary-Policy. |
 | `model_root_sha256` | Exakter SHA-256 sowohl der Ursprungs- als auch der Bundlemodellwurzel des verifizierten `project/project.zip`. |
 | `reference` | Das unten geschlossene Referenzobjekt. |
@@ -13771,7 +13787,7 @@ Booleans gelten nicht als Zahlen; `null` ersetzt keinen Pflichtwert.
 `state_fingerprint`, `fingerprint_algorithm`. `path` ist
 `reference/result.zip`; `sha256` ist der vollständige Hash dieser unveränderten
 Bytes und stimmt mit `entries` überein. Die vier weiteren Werte werden exakt
-als öffentliche native Resultwerte übernommen, einschließlich Git-Objektformat
+als öffentliche native State-Werte übernommen, einschließlich Git-Objektformat
 und Fingerprint-Algorithmus; kein Commit wird gekürzt oder neu abgeleitet.
 
 `runtimes.specroad` enthält exakt `path`, `tool_version`, `artifact_sha256`,
@@ -13787,16 +13803,16 @@ keine Aussage über ungetestete weitere Profile.
 `artifact_sha256`, `requires_python`, `distribution_profile`,
 `supported_cpython`, `platform_profile`, `integration_contract_version`,
 `snapshot_contract_version`. `path` ist `reference/result.zip`; `member_path`
-ist der tatsächliche vom nativen Resultvertrag gebundene innere PYZ-Memberpfad.
+ist der tatsächliche vom nativen State-Vertrag gebundene innere PYZ-Memberpfad.
 Er wird nicht zu einem zusätzlichen äußeren Member. Version, voller
 Artefakthash, Pythonanforderung und Distributionsprofil müssen sowohl dem
-nativ geprüften Result als auch der tatsächlich verwendeten, in W.1.1
-gebundenen 2.0.1-Runtime entsprechen. Die zusätzliche sichere Fähigkeit wird
+nativ geprüften State als auch der tatsächlich verwendeten, in W.1.1
+gebundenen 2.0.6-Runtime entsprechen. Die zusätzliche sichere Fähigkeit wird
 nach W.1.1 zur Ausführung geprüft; sie erzeugt kein zusätzliches Feld in diesem
 geschlossenen v1-Manifest. Die beiden hier gespeicherten Vertragsversionen sind die
 geprüften öffentlichen Ganzzahlwerte 2, keine Booleans.
 `supported_cpython` und `platform_profile` haben die zuvor beschriebenen
-gebundenen Werte. Ein verfügbarer Bootstrap allein ist keine Resultprüfung.
+gebundenen Werte. Ein verfügbarer Bootstrap allein ist keine Referenzprüfung.
 
 `entries` enthält genau `project/project.zip`, `reference/result.zip` und
 `runtime/specroad.pyz`, in dieser UTF-8-Pfadreihenfolge. Jeder `size`-Wert ist
@@ -13811,23 +13827,23 @@ vermindert und RFC-8785-kanonisch serialisiert. Der Hashinput ist die
 UTF-8-Bytefolge `specroad-ai-handoff-v1`, ein einzelnes Nullbyte und danach
 diese kanonische Projektion. Zeitstempel, Hostpfade und äußere ZIP-SHA gehören
 nicht hinein. Identische gebundene Inhalte ergeben dieselbe Paket-ID und
-kanonische äußere ZIP; ein neuer Resultstand darf eine neue Identität ergeben.
+kanonische äußere ZIP; ein neuer State darf eine neue Identität ergeben.
 Die Paket-ID ist ein Inhaltsbezug, keine Signatur, Freigabe oder Replayquittung.
 Der Hash über die gesamten fertigen ZIP-Bytes bleibt ausschließlich außerhalb
 des ZIP im strukturierten Ausgabeergebnis.
 
 ## W.3 Einheitlicher Ausgangsstand
 
-Der Hinexport erfasst das Result über W.1 und erzeugt das Projektbundle aus
+Der Hinexport erfasst den State über W.1 und erzeugt das Projektbundle aus
 **dessen geprüftem effektivem Snapshot**, nicht durch einen zweiten ungebundenen
 Scan des veränderlichen Working Tree. Die Zuordnung umfasst genau einen
 Projektroot und dessen vollständige normative und portable betriebliche Closure
 einschließlich erforderlicher Receipts und Objektbytes nach Anhang E.
-Gitignorierte Pflichtdaten fehlen gegebenenfalls im Result; der Export darf sie
+Gitignorierte Pflichtdaten fehlen gegebenenfalls im State; der Export darf sie
 nicht nachträglich aus einem anderen Stand ergänzen oder als optional ausgeben.
 Er meldet die fehlende Abdeckung und erzeugt kein erfolgreiches Hinpaket.
 
-Ein Result mit staged/unstaged/untracked Inhalten ist nur zulässig, wenn die
+Ein State mit staged/unstaged/untracked Inhalten ist nur zulässig, wenn die
 öffentliche Snapshot-API alle diese Schichten vollständig und deterministisch
 rekonstruiert. Git-Metadaten, Hooks und Laufzeitcaches werden nicht zum
 Projektinhalt. Offene Transaktionen, unklare Snapshotzustände, falsche Projekt-ID,
@@ -13837,8 +13853,8 @@ Die Bestandteile bleiben während der Prüfung an stabile Bytes gebunden.
 
 ### W.3.1 Vollständigkeit, Betriebsgrenze und Veröffentlichung des Hinexports
 
-Der Export MUSS das neu erzeugte Result vollständig über
-`api.read_result_snapshot` prüfen. Die Originalresultbytes und alle für das
+Der Export MUSS den neu erzeugten State vollständig über
+`api.read_reference_snapshot` prüfen. Die unveränderten State-Bytes und alle für das
 Projekt ausgewählten effektiven Snapshotdateien werden als stabile Eingaben
 gehalten. Die Projektprojektion benutzt die vorhandenen nativen Anhang-E-
 Prüfer einschließlich Closure, geschützter Geschichte und abgeschlossener
@@ -13850,7 +13866,7 @@ Lesende Inventar-/Frischevergleiche am ursprünglichen Projekt sind zulässig
 und erforderlich, soweit sie die Vollständigkeit der erfassten Pflichtdaten
 und die unveränderte Zuordnung nachweisen. Sie sind nur Abdeckungsbelege:
 Fehlende oder inzwischen geänderte Bytes werden niemals daraus nachgeliefert.
-Insbesondere darf ein im Result leer erscheinendes, tatsächlich gitignoriertes
+Insbesondere darf ein im State leer erscheinendes, tatsächlich gitignoriertes
 Receiptverzeichnis nicht als belegte leere portable Geschichte ausgegeben
 werden. Ignorierte Pflichtdaten, ungelöste Transaktionen, Partial-Root-Marker
 und abweichende Projekt-/Inventarbindungen verhindern den erfolgreichen Export.
@@ -13879,11 +13895,11 @@ nur den fertigen Hinexport; `approval_granted=false` und
 noch Proposalprüfung, Fachanwendung, CI- oder Releasefreigabe.
 
 Bei Fehler/Abbruch wird keine unvollständige Datei am endgültigen ZIP-Ziel
-veröffentlicht. Bereits abgeschlossene PH-Resultate, tatsächliche zulässige Betriebs-
+veröffentlicht. Bereits veröffentlichte State-Bundles, tatsächliche zulässige Betriebs-
 wirkungen und notwendige private Diagnosebytes werden nicht als ungeschehen
 ausgegeben oder blind gelöscht. Ein neuer Exportversuch braucht einen
 expliziten Auftrag; gültig gebundene Work-Fortsetzung nach Anhang P bleibt
-erhalten. Er darf weder fremde Ausgaben ersetzen noch das frühere Result
+erhalten. Er darf weder fremde Ausgaben ersetzen noch den früheren State
 unbemerkt neu binden. Fehlerklassifikation und Erhaltungsregeln aus W.6 gelten.
 
 ## W.4 Öffnen in der internen Python-Laufzeitumgebung
@@ -13894,7 +13910,7 @@ aus einer bereits vertrauenswürdigen Quelle stammen; Selbsthashes innerhalb
 eines beliebig austauschbaren ZIP sind kein Herkunftsbeweis. Prüfung von Manifest,
 Runtimehashes, Plattform und Pythonversion geht jedem Laden mitgelieferten Codes
 voraus. Der direkte Adapter aus W.1.1 lädt die separat bereitgestellte und
-geprüfte PatchHarbor-PYZ; er verlangt dafür kein Result. Ein im Hinpaket
+geprüfte PatchHarbor-PYZ; er verlangt dafür kein Referenzarchiv. Ein im Hinpaket
 mitgeliefertes Artefakt muss vor seiner ausdrücklichen Bereitstellung dieselbe
 Vertrauens- und Hashprüfung erfüllen. Projektpfade dürfen keine Module unterschieben.
 
@@ -13902,7 +13918,7 @@ Vertrauens- und Hashprüfung erfüllen. Projektpfade dürfen keine Module unters
 oder veröffentlichten Sandboxpfade. Der ausdrücklich angeforderte neue externe
 Prüfbereich nach W.4.1 ist davon getrennt; es gibt keine impliziten Betriebswrites.
 `bundle extract --profile ai-runtime` prüft zuerst das vollständige Hinpaket,
-Result und Projektbundle und veröffentlicht anschließend ausschließlich einen
+State und Projektbundle und veröffentlicht anschließend ausschließlich einen
 neuen Zielroot mit getrennten `runtime/`, `reference/` und `project/`-Bereichen.
 Die Referenz wird byteidentisch aufbewahrt und bei jedem Rückexport neu geprüft;
 ein kopierter Marker genügt nicht. Das Modell im Projektbereich muss dieselbe
@@ -13920,7 +13936,7 @@ ein gesonderter, nach Anhang P geprüfter Vertrag.
 ### W.4.1 Geschlossener Öffnungsvertrag (TRANSPORT-OPEN-543)
 
 Diese Detailentscheidung konkretisiert 15.o unter SPECROAD-DECISION-1.
-Das Hinformat aus W.2.1 und die direkte 2.0.1-Codequelle aus W.1.1 bleiben
+Das Hinformat aus W.2.1 und die direkte 2.0.6-Codequelle aus W.1.1 bleiben
 unverändert. Die folgenden Varianten bedienen ausschließlich vollständige
 `outbound`-Pakete mit `runtime_profile=python-present`; sie sind weder
 Rückpaketannahme noch Proposalübernahme oder Projektmigration.
@@ -13992,19 +14008,19 @@ Codevertrauensgrenze auch beim optionalen äußeren Erwartungshash.
 Erst nach diesen passiven Vorprüfungen darf der ausdrücklich angeforderte
 Prüfbereich exklusiv entstehen. Er enthält ausschließlich die geprüfte private
 Runtimekopie nach W.1.1 und eigene passive Prüfdateien, insbesondere die
-unveränderten Resultbytes für die pfadbasierte öffentliche Snapshot-API.
+unveränderten State-Bytes für die pfadbasierte öffentliche Snapshot-API.
 Verzeichnisse haben POSIX 0700, private Dateien 0600. Eingaben, vorhandene
 Runtimeverteilungen und Projekt-/Sandboxpfade bleiben dabei unverändert.
 Es gibt keinen Import direkt aus `reference/result.zip`, keine Runtimegewinnung
-aus diesem Result als Voraussetzung des Imports und keinen Hostimportfallback.
+aus diesem State als Voraussetzung des Imports und keinen Hostimportfallback.
 Nur die ausdrücklich getrennt gelieferte und gebundene PYZ liefert PH-Code.
 
-Die vollständige innere Resultprüfung MUSS über
-`api.read_result_snapshot(..., expected_sha256=...)` erfolgen. Ein eigener
-Resultreader oder eine bloße Manifest-/Bootstrapprüfung ersetzt sie nicht.
-Result-SHA, alle vier nativen Zustandsbindungen und die native Runtimebindung
+Die vollständige innere State-Prüfung MUSS über
+`api.read_reference_snapshot(..., expected_sha256=...)` erfolgen. Ein eigener
+Referenzreader oder eine bloße Manifest-/Bootstrapprüfung ersetzt sie nicht.
+State-SHA, alle vier nativen Zustandsbindungen und die native Runtimebindung
 müssen mit `handoff.json` übereinstimmen. Der tatsächlich gebundene innere
-Runtime-Member muss bytegleich zur separaten 2.0.1-PYZ sein; er wird als Daten
+Runtime-Member muss bytegleich zur separaten 2.0.6-PYZ sein; er wird als Daten
 geprüft, nicht als alternative Codequelle benutzt.
 
 `project/project.zip` MUSS vollständig nach Anhang E geprüft werden. Zulässig
@@ -14036,9 +14052,9 @@ Nutzlast wird unter genau einem Sandboxroot veröffentlicht:
 | Relativer Pfad | Unveränderter Inhalt beziehungsweise Bedeutung |
 |---|---|
 | `runtime/specroad.pyz` | Vollständig geprüfte Originalbytes des äußeren Runtime-Members. |
-| `runtime/patchharbor-2.0.1.pyz` | Originalbytes der separat geprüften PYZ; zuvor nachgewiesen bytegleich zum nativen Result-Member. |
+| `runtime/patchharbor-2.0.6.pyz` | Originalbytes der separat geprüften PYZ; zuvor nachgewiesen bytegleich zum nativen State-Member. |
 | `reference/outbound.zip` | Byteidentisches vollständiges Eingangs-Hinpaket; maßgeblicher späterer `--reference`-Eingang nach W.5. |
-| `reference/result.zip` | Byteidentisches inneres Originalresult; seine Bindung wird niemals aus dem später veränderten Projekt neu abgeleitet. |
+| `reference/result.zip` | Byteidentisches ursprüngliches State-Bundle. Seine Bindung wird niemals aus dem später veränderten Projekt neu abgeleitet. |
 | `project/` | Vollständig geprüfter Projektpayload samt ursprünglichem `bundle-manifest.json`, portablen Originalreceipts und den bestehenden lokalen Extraktionsnachweisen nach Anhang E. |
 
 Transport-/Runtimebytes und der äußere Bootstrapnachweis gehören nicht in die
@@ -14086,7 +14102,7 @@ Beide Erfolgsschemas enthalten genau die folgenden gemeinsamen Pflichtfelder:
 | `validation_scope` | Exakt `ai_runtime_outbound_complete`. |
 | `container_verified`, `full_reference_valid`, `model_root_verified`, `closure_verified`, `runtime_binding_verified` | Jeweils exakt `true`, erst nach den zugehörigen vollständigen Prüfungen. |
 | `external_hash_verified` | Boolean; genau dann `true`, wenn ein externer äußerer Erwartungshash angegeben und geprüft wurde. |
-| `runtime_source` | Exakt `standalone_pyz`; kein Result als Codequelle. |
+| `runtime_source` | Exakt `standalone_pyz`; keine Referenz als Codequelle. |
 | `runtime_workspace` | Der tatsächlich verwendete absolute private Prüfpfad, ausschließlich im lokalen Ausgabeergebnis. |
 | `creator_authenticated`, `approval_granted`, `full_semantic_validation`, `write_authorized` | Jeweils exakt `false`; das Paket verleiht keine fachlichen Freigaben oder Schreibrechte. |
 
@@ -14115,7 +14131,7 @@ Offline-, Receipt-, Negativ- und Abbruchnachweise bleiben 15.o.W/R/C zugeordnet.
 Hinpaket und einen explizit ausgewählten Proposal. Der Befehl prüft Referenz,
 Projekt-ID und Proposalbasis erneut. Das Ergebnis ist genau eine native
 PatchHarbor-Task-ZIP, kein neues Result und keine erneute äußere Runtime-ZIP.
-Alle PatchHarbor-Bindungswerte stammen unverändert aus dem Referenzresult. Das
+Alle PatchHarbor-Bindungswerte stammen unverändert aus dem ursprünglichen State. Das
 Hinpaket darf nicht anhand späterer KI-Änderungen neu gebunden werden.
 
 SpecRoad erzeugt vor `pack_task` ein vollständiges passives Rückgabeinventar:
@@ -14176,6 +14192,13 @@ Proposal-Fold aus der ursprünglichen Basis rekonstruiert, nicht vom Arbeitsbaum
 abgeschrieben. Ein strukturell gültiger leerer oder wertgleicher Plan liefert
 `no_changes` ohne Patch-Datei. Semantische Prüfung und Freigabe folgen lokal.
 
+Der öffentliche Task-Packer legt die passiven Metadaten unter
+`PATCHHARBOR_META/` ab. Zu `environment.json` im Format 3 gehören
+`CHAT_INSTRUCTIONS.md`, `tools/pyz_bootstrap.py` und `tools/chat_output.py`.
+Die öffentliche Taskprüfung muss das vollständige native Inventar samt
+Helfergrößen und Hashes validieren. Diese Einträge bleiben vom SpecRoad-Payload
+getrennt und werden weder installiert noch ausgeführt.
+
 `specroad-proposal-return-v1` ist der geschlossene passive Inhalt innerhalb der
 nativen PatchHarbor-ZIP. Alle SpecRoad-Einträge liegen unter
 `.specroad-return/<return_id>/`: `return.json`, `proposal.json`, `receive.sh`
@@ -14183,7 +14206,7 @@ und für jede erzeugte/geänderte Zieldatei `data/<sha256>`. `return_id` ist SHA
 über ASCII `specroad-proposal-return-v1`, ein Nullbyte und die kanonischen
 Manifestbytes ohne `return_id`. Das Manifest enthält exakt `format_version`,
 `outbound_sha256`, `outbound_package_id`, `reference` (die vier ursprünglichen
-Bindungswerte plus `sha256` des inneren Results), `project_id`, `project_path`,
+Bindungswerte plus `sha256` des inneren State-Bundles), `project_id`, `project_path`,
 `proposal` (`path`, vollständiger Datei-Hash, native `binding`),
 `target_model_root_sha256`, `entrypoint_sha256`, `delta` und `return_id`.
 `delta` ist nach Projektpfad sortiert und enthält exakt `path`, `before_sha256`
@@ -14246,14 +14269,20 @@ schreibt keinen zweiten Draft. Ohne vollständige Belege wird der vorhandene
 Zustand unverändert als nicht erneut anwendbar abgewiesen.
 Fehlender/abweichender Beleg, veränderte Basis, Prozessverlust oder unbekannter
 Publikationsausgang wird nicht durch einen automatischen zweiten Apply geheilt.
-Der tatsächliche Draft-Abschluss wird getrennt vom nativen PatchHarbor-RunReport
-und dessen Result-Publikationsstatus ausgegeben. `proposal_received` attestiert
+Der Hostadapter meldet den Draft-Abschluss getrennt vom PatchHarbor-RunReport.
+Bei vorliegendem Bericht übernimmt er `success`, `process_exit_code`, den
+primären Ausgang, den Result-Publikationsstatus sowie unter
+`patchharbor.attempt_persistence` den Status der Versuchsspeicherung
+(`not_attempted`, `recorded` oder `failed`). Bei einer schreibfreien
+Wiederholungsbeobachtung bleibt dieses Feld `null`. Ein fehlgeschlagener
+Speichervorgang darf keinen Transporterfolg vortäuschen.
+`proposal_received` attestiert
 nur den Draft; Fach-Apply bleibt ausschließlich dem späteren unabhängigen
 Validate/Check/Review/Apply-Pfad vorbehalten. Kein Commit, Push oder Teststart.
 
 ## W.6 Fehler, Wiederholung und Aussagen über Erfolg
 
-Falsche `repo_id`, Projekt-ID, Modellwurzel, Result-SHA oder geänderte Zielbasis
+Falsche `repo_id`, Projekt-ID, Modellwurzel, Referenz-SHA oder geänderte Zielbasis
 verhindern eine schreibende Übernahme. Es gibt kein stilles Rebase und kein
 Ersetzen der Referenz. Benutzer können einen neuen aktuellen Hinexport erstellen
 und Änderungen über die vorhandenen Merge-/Proposalverträge erneut bewerten.
@@ -14289,15 +14318,16 @@ SpecRoad-Arbeitsbudgets und sichere Fortsetzung ändern diese Formatgrenzen nich
 SR-VER-0051 und SR-E2E-0013 prüfen reale ausgelieferte SpecRoad- und
 PatchHarbor-Artefakte, keine nachgebaute Transportimplementierung:
 
-Zusätzlich für TRANSPORT-PYZ-541: direkter Import ohne Result in Modul- und
+Zusätzlich für TRANSPORT-PYZ-541: direkter Import ohne Referenz in Modul- und
 PYZ-Distribution; bytegleicher öffentlicher Runtime-Export; fehlende/falsche/
 ältere Runtime, Link-/Pfad-/Größenfehler, bereits belegtes Ziel, Fremdimports,
 Quell-/Kopiewechsel auch bei identischen Bytes, widerrufene private Rechte,
 Abbruch/Teilimport und falsche Fähigkeiten. Native Hinpakete müssen genau
-die gebundene 2.0.1-PYZ im tatsächlichen Result-Member enthalten. Neue Work-
+die gebundene 2.0.6-PYZ im tatsächlichen State-Member enthalten. Neue Work-
 Aufträge werden über Prozessgrenzen fortgesetzt; alte Result-Aufrufe und alte
 Work-Bindungen werden weder akzeptiert noch still umgedeutet. Historische
-Results bleiben native schreibfreie Eingaben mit unveränderten Originalfakten.
+Results bleiben unveränderte Belege. Ein Rollentausch zwischen State und
+Execute-Result muss auch bei neu gebundenen äußeren Hashes scheitern.
 
 
 1. Registriertes lokales Repository → Hinexport → frische netzwerkisolierte

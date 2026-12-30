@@ -26,6 +26,7 @@ def test_receive_preserves_all_fachbytes_and_requires_later_local_review(tmp_pat
     assert outcome['status']=='proposal_received',diagnostic(outcome)
     assert outcome['patchharbor']['success'],diagnostic(outcome)
     assert outcome['patchharbor']['result_status']=='created'
+    assert outcome['patchharbor']['attempt_persistence']=='not_attempted'
     assert not (handoff['repository']/'PATCHHARBOR_META').exists()
     assert not outcome['applied'] and not outcome['approval_granted']
     now=InspectionSnapshot(handoff['origin'],None).model.source_files

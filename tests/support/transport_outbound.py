@@ -11,7 +11,7 @@ from support.transport_runtime import runtime_artifact
 
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / 'tools/distribution_assets/patchharbor201'
+FIXTURE = ROOT / 'tools/distribution_assets/patchharbor206'
 
 
 def child(root, body, *, source=None, python=None):
@@ -31,7 +31,7 @@ def register(root, repository, *, python=None, provider=None):
     return child(root, '''
 import json, subprocess
 from pathlib import Path
-sys.path.insert(0, ''' + repr(str(provider or FIXTURE/'patchharbor-2.0.1.pyz')) + ''')
+sys.path.insert(0, ''' + repr(str(provider or FIXTURE/'patchharbor-2.0.6.pyz')) + ''')
 from patchharbor import api
 repo = Path(''' + repr(str(repository)) + ''')
 def git(*args):

@@ -49,10 +49,10 @@ def test_dirty_native_snapshot_preserves_binary_empty_deleted_and_historical_rec
     parsed=child(tmp_path, '''
 import json
 from pathlib import Path
-sys.path.insert(0, '''+repr(str(FIXTURE/'patchharbor-2.0.1.pyz'))+''')
+sys.path.insert(0, '''+repr(str(FIXTURE/'patchharbor-2.0.6.pyz'))+''')
 from patchharbor import api
 p=Path('''+repr(str(source))+''')
-s=api.read_result_snapshot(p, expected_sha256='''+repr(sha256(source.read_bytes()).hexdigest())+''')
+s=api.read_reference_snapshot(p, expected_sha256='''+repr(sha256(source.read_bytes()).hexdigest())+''')
 print(json.dumps({n:f.content.hex() for n,f in s.effective.files.items() if n.endswith('.bin')}))
 ''')
     assert parsed['new-name.bin']==b'base'.hex() and 'renamed.bin' not in parsed and 'deleted.bin' not in parsed

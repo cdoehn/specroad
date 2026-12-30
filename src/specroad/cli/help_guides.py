@@ -116,11 +116,16 @@ NOTES = {
     "bundle": ("A complete project bundle can serve as a backup. A partial bundle records its selection and boundary. "
                "Verify the original bytes, full digest and closure before extracting into a new directory.",),
     "bundle.create": ("For an outbound AI runtime supply both release zipapps and their independent full hashes. "
+                      "The outbound carries a PatchHarbor State. Keep the entire ZIP unchanged. "
                       "For a return use the original outbound archive, its hash, the explicit proposal, the sandbox "
                       "project and the trusted PatchHarbor zipapp. Supply an external output root and a relative output name.",
                       "A created return identifies one ZIP and its digest. A no_changes result produces no patch. "
                       "A registered receiving host can accept a draft. Validation, check, review and proposal apply "
                       "are separate steps. When delivery is uncertain, first verify the original receipt and package."),
+    "bundle.verify": ("For ai-runtime, verify the original outbound ZIP with the matching trusted zipapp "
+                      "and a fresh private workspace. A PatchHarbor Execute Result cannot replace its State.",),
+    "bundle.extract": ("For ai-runtime, use a fresh private workspace and a separate new sandbox. "
+                       "Preserve reference/outbound.zip for the return. The inner reference/result.zip holds a State.",),
     "change.apply": ("Retain the original change plan and the pre-write backup. After lost stdout, inspect the "
                      "receipt for that exact request before retrying. An interrupted writer leaves its marker in place. "
                      "Keep the original root for diagnosis and validate a separate complete checkout before further work.",),

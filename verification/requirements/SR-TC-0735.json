@@ -85,10 +85,10 @@
   "oracle": {
     "kind": "behavior",
     "requirement_contract": "Das Öffnen eines Hinpakets MUSS die Vertrauens-, Versions-, Plattform- und Integritätsprüfungen aus W.4 vor dem Laden einer mitgelieferten Runtime durchführen.",
-    "scope": "OFFPLAN-INSTALL-PH201. Verify the current 2.0.1 outbound and opening contracts, exact artifacts, independent input hashes and writing boundaries. Prior receipts retain their original scope."
+    "scope": "SR122-01. Verify the current 2.0.6 outbound and opening contracts, exact artifacts, independent input hashes and writing boundaries. Prior receipts retain their original scope."
   },
   "preconditions": [
-    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 2.0.1 PYZ and external hash, actual closed outbound package and fresh private workspace.",
+    "Linux x86-64 CPython, explicit trusted standalone PatchHarbor 2.0.6 PYZ and external hash, actual closed outbound package and fresh private workspace.",
     "Use only owned native test roots with actual backup/original evidence. No historical success record authorizes replay or restoration of a protected partial publication."
   ],
   "primary_verification_id": "SR-VER-0051",
@@ -110,7 +110,8 @@
     "Validate the public command-description schema for opening and outbound variants, including nullable budget metadata; refuse unknown fields, missing mandatory fields and false types.",
     "Verify metadata preserves runtime-budget-v2 for bundle.verify and null for bundle.extract in normal and transport contracts; retain all closed-schema rejection checks.",
     "Preserve real PYZ directory members when constructing altered Core and build-record inputs; require their specific passive security rejection before runtime loading or workspace creation.",
-    "Interrupt actual sandbox publication; preserve the parent-bound outer guard and all actual payload/workspace bytes. Opening again, including through an already extracted inner project, never completes an interrupted sandbox."
+    "Interrupt actual sandbox publication; preserve the parent-bound outer guard and all actual payload/workspace bytes. Opening again, including through an already extracted inner project, never completes an interrupted sandbox.",
+    "Reject a State in place of the successful Execute Result on replay and a genuine Result inside a rehashed outbound package. Preserve the existing draft and leave the sandbox absent."
   ],
   "test_case_format_version": 2,
   "test_case_id": "SR-TC-0735",
@@ -291,6 +292,7 @@
     23086,
     23087,
     23088,
-    23089
+    23089,
+    33016
   ]
 }

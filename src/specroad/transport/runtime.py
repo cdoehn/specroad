@@ -1,6 +1,6 @@
-"""Explicit, lazy use of the hash-pinned public PatchHarbor 2.0.1 API.
+"""Explicit, lazy use of the hash-pinned public PatchHarbor 2.0.6 API.
 
-Only the selected standalone PYZ supplies code. Results are passive snapshot
+Only the selected standalone PYZ supplies code. State and Result are passive snapshot
 inputs, never a bootstrap or fallback. No installer or external process runs.
 """
 import importlib
@@ -52,6 +52,15 @@ def _check_api(api, *, safe_reference=False):
     for name in _contract.OPERATIONS + (_contract.SAFE_OPERATIONS if safe_reference else ()):
         if not callable(getattr(api, name, None)):
             raise TransportUnavailable('api_capability_unavailable', capability=name)
+    base = getattr(api, 'PatchHarborError', None)
+    if not isinstance(base, type) or not issubclass(base, Exception):
+        raise TransportUnavailable('api_capability_unavailable', capability='PatchHarborError')
+    error = getattr(api, 'ReferenceSnapshotError', None)
+    if not isinstance(error, type) or not issubclass(error, base):
+        raise TransportUnavailable('api_capability_unavailable', capability='ReferenceSnapshotError')
+    kinds = getattr(api, 'ReferenceBundleKind', None)
+    if getattr(kinds, 'STATE', None) != 'state' or getattr(kinds, 'RESULT', None) != 'result':
+        raise TransportUnavailable('api_capability_unavailable', capability='ReferenceBundleKind')
     capabilities = api.integration_capabilities()
     for name, expected in _contract.API_VERSIONS:
         if type(getattr(capabilities, name, None)) is not int or getattr(capabilities, name) != expected:
@@ -161,9 +170,9 @@ The immutable distribution pin is additional to the caller's expected digest.
         return api
 
     def read_snapshot(self, result, *, expected_sha256):
-        """Validate a passive Result using separately prepared public code."""
+        """Validate a passive State or Result using separately prepared public code."""
         from .snapshots import read_snapshot
         if self._api is None or self._failed:
             raise TransportUnavailable('explicit_runtime_load_required')
-        api = self.load_api(required=('read_result_snapshot',))
+        api = self.load_api(required=('read_reference_snapshot',))
         return read_snapshot(api, result, expected_sha256=expected_sha256)

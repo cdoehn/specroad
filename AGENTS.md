@@ -8,7 +8,7 @@ or [tests](tests/AGENTS.md) before editing those areas.
 
 - Use the [operator manual](README.md) for CLI syntax, examples and supported behavior.
 - Use the [product specification](docs/specification/SpecRoad_Specification.md) for requirements and data contracts.
-- Use the [1.2.1 plan](docs/development/implementation/Release_1.2.1.md) for scope and acceptance.
+- Use the [1.2.2 plan](docs/development/implementation/Release_1.2.2.md) for scope and acceptance.
 - Read [package metadata](src/specroad/_metadata.py) for the application version.
   Specification revisions, the initial target release and project schemas have independent versions.
 - For earlier records use the [archive](docs/development/archive/README.md) and [filename map](docs/development/archive/Path_Map.md).

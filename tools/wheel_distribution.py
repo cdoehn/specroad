@@ -9,8 +9,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from build_core import build_core
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'tools' / 'distribution_assets' / 'patchharbor201'
-MANIFEST_SHA256 = '512c08c89260889bdeda11f5bd2d2169628864e7d055da9e820d545c6bbb5c0d'
+PATCHHARBOR_INPUTS = Path('tools/distribution_assets/patchharbor206')
+ASSETS = ROOT / PATCHHARBOR_INPUTS
+MANIFEST_SHA256 = '9f5499c3a2148a289b8d23d9b48c63892b57bad6978c6711f0a1bb8c08689a53'
 
 
 def assets_for_wheel():

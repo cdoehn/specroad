@@ -2,7 +2,7 @@
 
 ## Start here
 
-Use the [1.2.1 implementation plan](implementation/Release_1.2.1.md) for this release,
+Use the [1.2.2 implementation plan](implementation/Release_1.2.2.md) for this release,
 the [current test workflow](Testing.md) for delivery, and the [agent guide](../../AGENTS.md)
 for task entry points. Search the [path map](archive/Path_Map.md) for old filenames.
 Use English for new file and directory names. Preserve external identifiers and

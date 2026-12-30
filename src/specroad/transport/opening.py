@@ -80,7 +80,7 @@ class SandboxOpening:
             require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o600,
                     'opening_reference_not_private')
         if self.runtime is not None:
-            self.runtime.load_api(required=('read_result_snapshot',))
+            self.runtime.load_api(required=('read_reference_snapshot',))
 
     def _workspace(self):
         self.verify_current()
@@ -123,12 +123,12 @@ class SandboxOpening:
         self._workspace()
         self.runtime = PatchHarborRuntime(self.pyz.path, trusted_artifact_sha256=self.pyz.sha256,
             workspace=self.workspace / 'code', safe_reference=True)
-        self.runtime.load_api(required=('read_result_snapshot',))
+        self.runtime.load_api(required=('read_reference_snapshot',))
         snapshot = self.runtime.read_snapshot(self.reference.path, expected_sha256=self.reference.sha256)
+        member = reference_runtime_member(snapshot)
         expected = self.container.manifest['reference']
         require(binding(snapshot.context) == {k: expected[k] for k in binding(snapshot.context)}
                 and snapshot.sha256 == self.reference.sha256, 'handoff_native_reference_binding', 3)
-        member = reference_runtime_member(snapshot)
         with ZipFile(BytesIO(self.reference.raw)) as archive:
             require(archive.read(member) == self.pyz.raw, 'handoff_native_runtime_bytes')
         verify_projection(snapshot, self.container)

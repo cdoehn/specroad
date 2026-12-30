@@ -81,7 +81,7 @@ OPTIONS = {
     "release": "Select the release identity.",
     "runtime-profile": "Select the runtime environment expected after transport. Default: python-present.",
     "runtime-workspace": "Fresh external workspace for verifying or opening the delivered runtime.",
-    "patchharbor-pyz": "Absolute path to the separately trusted PatchHarbor runtime.",
+    "patchharbor-pyz": "Absolute path to the separately trusted PatchHarbor 2.0.6 zipapp. Use the same release at both ends.",
     "specroad-pyz": "Absolute path to the separately trusted SpecRoad zipapp.",
     "direction": "Select the direction of traversal or transport.",
     "reference": "Original outbound reference archive used to bind a return.",
@@ -334,6 +334,8 @@ def option_note(command_id, flag):
             return note
     if command_id == "artifact.create" and field in FIELD_MEANINGS:
         return FIELD_MEANINGS[field]
+    if name == "patchharbor-pyz-sha256":
+        return "Full SHA-256 of the trusted PatchHarbor zipapp from the release checksums, as 64 lowercase hexadecimal digits."
     if name.endswith("sha256"):
         subject = name.removesuffix("-sha256").removeprefix("expected-").replace("-", " ")
         if subject == "expected":

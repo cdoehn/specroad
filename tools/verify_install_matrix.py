@@ -30,13 +30,14 @@ assert json.loads((resources / 'profile_data' / 'core.json').read_bytes())
 assert json.loads((resources / 'language_data' / 'packages' / 'de.json').read_bytes())
 assets = Path(str(resources)) / '_installed'
 manifest = json.loads((assets / 'runtime-manifest.json').read_bytes())
-pin = '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
-source = assets / 'patchharbor-2.0.1.pyz'
+assert manifest['format_version'] == 2 and manifest['version'] == '2.0.6'
+pin = 'e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6'
+source = assets / 'patchharbor-2.0.6.pyz'
 assert sha256(source.read_bytes()).hexdigest() == pin == manifest['runtime']['sha256']
 portable = core_identity((assets / 'specroad.pyz').read_bytes())
 with TemporaryDirectory() as work:
     runtime = PatchHarborRuntime(source, trusted_artifact_sha256=pin, workspace=Path(work)/'runtime')
-    api = runtime.load_api(required=('pack_task','inspect_task','validate_task','execute_guarded'))
+    api = runtime.load_api(required=('read_reference_snapshot','pack_task','inspect_task','validate_task','execute_guarded'))
     assert api.integration_capabilities().guarded_execute_contract_version == 2
 if sys.argv[1] == 'language':
     import py3langid.langid, numpy
@@ -118,7 +119,7 @@ def verify_variant(manager, scope, accounts, previous, current, media, root, lan
     features = as_account(reader, [env_python,'-I','-c',INSTALLED_CHECK,'language' if language else 'core'],
                           cwd,json_output=True)
     if (features['uid'] != reader.pw_uid or features['package'] != current['version']
-            or features['build'] != upgraded['build_sha256'] or features['transport'] != '2.0.1'):
+            or features['build'] != upgraded['build_sha256'] or features['transport'] != '2.0.6'):
         raise ValueError('Unexpected installed package identity or reader')
     if inventory(cwd) != before:
         raise ValueError('Upgrade changed user data')

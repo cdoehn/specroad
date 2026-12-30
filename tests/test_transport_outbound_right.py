@@ -20,7 +20,7 @@ def intervene(method, mutation):
 
 
 def references(root):
-    return sorted((root/'output').glob('*_Result_*.zip'))
+    return sorted((root/'output').glob('*_State_Bundle_*.zip'))
 
 
 @pytest.mark.parametrize('method', ('capture', 'assemble', 'publish'))

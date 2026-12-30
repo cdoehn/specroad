@@ -99,7 +99,7 @@
   },
   "preconditions": [
     "Trusted development source and an isolated CPython process.",
-    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.1 product transport artifact; Git/entrypoint only on host transport side."
+    "Explicit hash-verified CPython 3.10–3.14 test runtimes, Linux x86-64 nonprivileged seccomp-capable host, built native Core and PH 2.0.6 product transport artifact; Git/entrypoint only on host transport side."
   ],
   "primary_verification_id": "SR-VER-0027",
   "required_environment": {
@@ -118,7 +118,7 @@
     "20.h: actual CPython 3.10–3.14 module/PYZ entrypoints and native offline PH roundtrip, separate real host receive/synthetic review/dry-run/apply and independent target hash.",
     "20.h.R: full six-reader CLI/request parity in fresh cwd for both distributions/all minors; real no-pip unactivated venvs, structured missing-input failures and unavailable python-bundled profiles; all W cases retained.",
     "20.h correction: each real Python/module-or-PYZ row validates a native goal-only input completely; the unchanged document/configuration roundtrip input must refuse completeness with exactly its unavailable semantic gates. All transport, synthetic review, dry-run/apply and independent target-hash checks remain required.",
-    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged Result and public native return validation; no dev-build renaming or inferred release evidence."
+    "20.m: build actual deterministic 0.2.0 candidates, check native resources and all five original ABI packages, then offline Core starts and real mixed W transport with unchanged State and public native return validation; no dev-build renaming or inferred release evidence."
   ],
   "test_case_format_version": 2,
   "test_case_id": "SR-TC-0392",

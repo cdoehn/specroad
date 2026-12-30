@@ -51,7 +51,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 6. **[Option and input-field reference](#option-reference)**
    - [Options by task](#option-groups) · [Typed artifact fields](#artifact-fields) · [Required fields by artifact kind](#artifact-kinds)
 7. **[Installation details and troubleshooting](#operations)**
-   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.2.1](#upgrade-121) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
+   - [Ubuntu packages and APT](#ubuntu-packages) · [Release downloads](#release-downloads) · [Upgrade to 1.2.2](#upgrade-122) · [Offline and system-wide installation, upgrade and removal](#install-management) · [Troubleshooting](#troubleshooting) · [Offline help, licensing and contributor resources](#project-documents)
 
 <a id="quickstart" name="quickstart"></a>
 ## 1. Quickstart
@@ -63,7 +63,7 @@ Extract the attached specroad-chatbot.zip into a fresh folder in your Python wor
 
 On Linux x86-64, check `python3 --version` for CPython 3.10–3.14. The portable CLI needs only this interpreter. For a managed installation, use uv or pipx. To build from source, open the checkout for the same branch or tag as this README. [Get SpecRoad](https://github.com/cdoehn/specroad) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-**Run the portable CLI.** Download `specroad.pyz` and `SHA256SUMS` from the same release. From their directory run `sha256sum --check --ignore-missing SHA256SUMS`, then `python3 specroad.pyz --help`. For project exchange, the same release provides the standalone `patchharbor-2.0.1.pyz`. [GitHub Releases](https://github.com/cdoehn/specroad/releases) · [Choose release downloads](#release-downloads)
+**Run the portable CLI.** Download `specroad.pyz` and `SHA256SUMS` from the same release. From their directory run `sha256sum --check --ignore-missing SHA256SUMS`, then `python3 specroad.pyz --help`. For project exchange, the same release provides the standalone `patchharbor-2.0.6.pyz`. [GitHub Releases](https://github.com/cdoehn/specroad/releases) · [Choose release downloads](#release-downloads)
 
 **From a source checkout with uv**, run the following in the directory containing `pyproject.toml`. The first command builds and installs the checkout into a personal tool environment. The second prints its version and build identity.
 
@@ -3993,6 +3993,11 @@ Choose native transport when preserving a project or runtime, and interchange wh
 
 This walkthrough starts in a clean Git checkout registered with PatchHarbor. You keep the checkout at its exported state while the chatbot revises the specification. You will bring back the actual requirements, relationships and native Markdown implementation plan. You need Git and Bash on the host. The remote workspace needs CPython 3.10–3.14 on Linux x86-64. [Get the chatbot tools](#chatbot-start)
 
+Use the same SpecRoad release at both ends. The trusted PatchHarbor file for
+this release is `patchharbor-2.0.6.pyz` (SHA-256
+`e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6`). Check it
+against the release checksums independently of the project archive.
+
 **1. Export on the original host.** Start at the directory containing `specroad.json`. The project can be the repository root or a subdirectory. Put the release ZIP and the independently obtained `SHA256SUMS` from its trusted tag in a private directory **outside** the repository. The following commands share one Bash shell.
 
 ```bash
@@ -4008,8 +4013,7 @@ mkdir "$TOOLS" "$X/send" "$X/receive"
 cp /path/to/downloads/{specroad-chatbot.zip,SHA256SUMS} "$X/"
 (cd "$X" && sha256sum --check --ignore-missing SHA256SUMS)
 unzip -q "$X/specroad-chatbot.zip" -d "$TOOLS"
-PH="$(basename "$(find "$TOOLS" -maxdepth 1 -name 'patchharbor-*.pyz' -print -quit)")"
-export PH
+export PH=patchharbor-2.0.6.pyz
 SR_HASH=$(awk '$2=="specroad.pyz" {print $1}' "$X/SHA256SUMS")
 PH_HASH=$(awk -v name="$PH" '$2==name {print $1}' "$X/SHA256SUMS")
 (cd "$TOOLS" && printf '%s  %s\n' "$SR_HASH" specroad.pyz "$PH_HASH" "$PH" | sha256sum -c -)
@@ -4021,6 +4025,12 @@ sr bundle create --project "$PROJECT" --profile ai-runtime --direction outbound 
 export OUT_SHA="$(sha256sum "$X/send/outbound.zip" | cut -d' ' -f1)"
 sha256sum "$X/specroad-chatbot.zip" "$X/send/outbound.zip"
 ```
+
+The export writes a PatchHarbor **State** ZIP and the complete **`outbound.zip`**.
+The latter already includes the State under the existing path
+`reference/result.zip`. Send the complete outbound archive. A State records
+the repository snapshot. A **Result** records an execution and cannot stand
+in for that snapshot.
 
 Retain the original `outbound.zip`. Its manifest binds the registered repository ID, base commit, working-tree fingerprint and fingerprint algorithm, the project’s location in that repository and its model root. The full archive digest identifies this particular handoff. Inspect the outbound scope before sharing a repository snapshot. Upload **specroad-chatbot.zip** and **outbound.zip**. Supply the four full digests for the starter ZIP, outbound ZIP and two PYZs separately from the uploaded files. The recipient checks them against these trusted values.
 
@@ -4259,6 +4269,13 @@ receiver = ReturnReceiver(proposal_zip, expected_sha256=proposal_sha, reference=
 receipt = receiver.receive()
 ```
 
+Check `receipt["patchharbor"]["success"]` separately from the draft status.
+After a guarded execution, `result_status` describes Result publication and
+`attempt_persistence` reports whether PatchHarbor saved an automatic attempt.
+For a repeat observation, supply the successful non-dry-run Execute Result and
+its independent digest as `prior_result` and `prior_result_sha256`. Keep the
+original draft receipt. Never retry a write solely because a report is missing.
+
 The host refuses a stale bound return. Preserve the package and original reference if the checkout changed. A `proposal_received` receipt establishes a local draft. Run `proposal validate` and `proposal check`, inspect its diff, obtain the reviews and approvals required by project policy, then run `proposal apply` through the local writer. [Proposal commands](#family-changes) · [Host receiver contract](docs/development/Transport_Return.md)
 
 <a id="group-bundle" name="group-bundle"></a>
@@ -4286,8 +4303,8 @@ Choose a complete or partial scope according to what the recipient needs. For an
 
 ```sh
 specroad bundle create --scope project --output generated/project.zip --format json
-specroad bundle create --profile ai-runtime --direction outbound --project /project --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 1111111111111111111111111111111111111111111111111111111111111111 --specroad-pyz /trusted/specroad.pyz --specroad-pyz-sha256 2222222222222222222222222222222222222222222222222222222222222222 --output-root /output --output outbound.zip
-specroad bundle create --profile ai-runtime --direction return --project /sandbox/project --reference /sandbox/reference/outbound.zip --expected-sha256 1111111111111111111111111111111111111111111111111111111111111111 --proposal /sandbox/proposal.json --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 2222222222222222222222222222222222222222222222222222222222222222 --output-root /output --output return.zip
+specroad bundle create --profile ai-runtime --direction outbound --project /project --patchharbor-pyz /trusted/patchharbor-2.0.6.pyz --patchharbor-pyz-sha256 e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6 --specroad-pyz /trusted/specroad.pyz --specroad-pyz-sha256 2222222222222222222222222222222222222222222222222222222222222222 --output-root /output --output outbound.zip
+specroad bundle create --profile ai-runtime --direction return --project /sandbox/project --reference /sandbox/reference/outbound.zip --expected-sha256 1111111111111111111111111111111111111111111111111111111111111111 --proposal /sandbox/proposal.json --patchharbor-pyz /trusted/patchharbor-2.0.6.pyz --patchharbor-pyz-sha256 e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6 --output-root /output --output return.zip
 ```
 
 **Inputs and effects.** Requires readable project data. Inputs: project configuration, current project inventory, completed receipt inventory. Creates the declared output outside the normative project data. Structured command ID `bundle.create`, result schema `bundle-create-v1`.
@@ -4319,7 +4336,7 @@ Verify the original bytes before extraction. Check the declared scope, closure, 
 
 ```sh
 specroad bundle verify --format json project.zip
-specroad bundle verify --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 0000000000000000000000000000000000000000000000000000000000000000 --runtime-workspace /scratch/new-verification /input/outbound.zip
+specroad bundle verify --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.6.pyz --patchharbor-pyz-sha256 e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6 --runtime-workspace /scratch/new-verification /input/outbound.zip
 ```
 
 | Positional argument | Meaning |
@@ -4354,7 +4371,7 @@ Select a fresh destination and verify the source archive and declared scope. Ins
 
 ```sh
 specroad bundle extract --output project --format json project.zip
-specroad bundle extract --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.1.pyz --patchharbor-pyz-sha256 0000000000000000000000000000000000000000000000000000000000000000 --runtime-workspace /scratch/new-verification --output /sandbox/new-project /input/outbound.zip
+specroad bundle extract --profile ai-runtime --patchharbor-pyz /trusted/patchharbor-2.0.6.pyz --patchharbor-pyz-sha256 e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6 --runtime-workspace /scratch/new-verification --output /sandbox/new-project /input/outbound.zip
 ```
 
 | Positional argument | Meaning |
@@ -5238,7 +5255,7 @@ Options are scoped to a command. Follow the links in chapter 5 to see which are 
 | <a id="opt-fail-on-loss" name="opt-fail-on-loss"></a>`--fail-on-loss` (switch) | Have a completed interchange operation report a failure for the selected loss policy. Read the loss details before editing a mapping or accepting the import. |
 | <a id="opt-reference" name="opt-reference"></a>`--reference` (value) | Use the original outbound reference archive when constructing or checking a return. Preserve its bytes and expected hash across the round trip. |
 | <a id="opt-proposal" name="opt-proposal"></a>`--proposal` (value) | Identify the explicit proposal file to include in a return package. Review it against the reference and the sandbox project. |
-| <a id="opt-patchharbor-pyz" name="opt-patchharbor-pyz"></a>`--patchharbor-pyz` (value) | Supply the absolute path of the independently trusted PatchHarbor zipapp required by the transport operation. Obtain it from the intended distribution. |
+| <a id="opt-patchharbor-pyz" name="opt-patchharbor-pyz"></a>`--patchharbor-pyz` (value) | Supply the absolute path to the independently trusted `patchharbor-2.0.6.pyz` from the same distribution. Use it for creation, verification and extraction. |
 | <a id="opt-patchharbor-pyz-sha256" name="opt-patchharbor-pyz-sha256"></a>`--patchharbor-pyz-sha256` (value) | Bind that trusted PatchHarbor executable to its full release digest before handing a package to another environment. |
 | <a id="opt-specroad-pyz" name="opt-specroad-pyz"></a>`--specroad-pyz` (value) | Supply the absolute path of the trusted SpecRoad zipapp for the delivered runtime. A project directory or an arbitrary Python command cannot substitute for that file. |
 | <a id="opt-specroad-pyz-sha256" name="opt-specroad-pyz-sha256"></a>`--specroad-pyz-sha256` (value) | Bind the exact SpecRoad zipapp independently of the project archive digest. Verify both artifacts when reproducing a handoff. |
@@ -5473,7 +5490,7 @@ Use the assets on the tag you intend to run. The two executable Python zipapps s
 | What you want to do | What to download |
 | --- | --- |
 | Run SpecRoad directly | `specroad.pyz`. Run `python3 specroad.pyz --help`. |
-| Run the transport directly | `patchharbor-2.0.1.pyz`. Run `python3 patchharbor-2.0.1.pyz --help`. Both standalone zipapps are also included in the SpecRoad wheel. |
+| Run the transport directly | `patchharbor-2.0.6.pyz`. Run `python3 patchharbor-2.0.6.pyz --help`. Both standalone zipapps are also included in the SpecRoad wheel. |
 | Install the Core using uv or pipx | `specroad-<version>-py3-none-any.whl`. |
 | Start an external chatbot | `specroad-chatbot.zip` contains both tagged zipapps, the startup guide, the local Git diff helper and license notices. [Chatbot quickstart](#chatbot-start) |
 | Install offline, including language detection | `specroad-<version>-wheelhouse-linux-x86_64.zip`. Extract it and run `python3 install_specroad.py install --manager uv --scope user --wheelhouse ./wheels --language`. The archive contains the installer, SpecRoad, py3langid and the pinned NumPy wheels for all five supported Python minors. The installer is also available individually. |
@@ -5495,14 +5512,14 @@ Starting with 0.2.2, each supported Ubuntu LTS release has one complete system-w
 | 24.04 LTS | noble | 3.12 |
 | 26.04 LTS | resolute | 3.14 |
 
-**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.2.1](https://github.com/cdoehn/specroad/releases/tag/v1.2.1)
+**Install a release file.** The following Bash commands select the correct file for the current host and check its published digest and GitHub build provenance. They use a current GitHub CLI with `gh attestation verify`. You can also download the same DEB and `SHA256SUMS` from the tag's release page. Once the declared Ubuntu system dependencies are installed, the DEB works offline, including language detection. [Release 1.2.2](https://github.com/cdoehn/specroad/releases/tag/v1.2.2)
 
 ```bash
 set -e
 . /etc/os-release
 [[ "$ID" == ubuntu && $(dpkg --print-architecture) == amd64 ]]
 case "$VERSION_ID" in 22.04|24.04|26.04) ;; *) echo "Unsupported Ubuntu series"; exit 1 ;; esac
-tag=v1.2.1
+tag=v1.2.2
 deb="specroad_${tag#v}-1ubuntu${VERSION_ID}.1_amd64.deb"
 mkdir -p specroad-download && cd specroad-download
 gh release download "$tag" --repo cdoehn/specroad --pattern "$deb" --pattern SHA256SUMS
@@ -5544,7 +5561,7 @@ specroad version
 
 Use `sudo apt update && sudo apt upgrade` for subsequent updates. Use `sudo apt-mark hold specroad` to keep one host on its current package and `sudo apt-mark unhold specroad` to resume updates. `apt-cache policy specroad` shows the installed and candidate Debian versions. The revision after the first hyphen can increase independently of the Core version printed by `specroad version`. Pages keeps the two newest stable packaging versions per suite. Older release files remain on their GitHub tags.
 
-**Installed paths.** Run `specroad` or `man specroad`. Bash completion offers command groups, subcommands and their options. For explicit transport bindings, the Core PYZ and pinned PatchHarbor PYZ live under `/usr/lib/specroad/specroad/_installed/` alongside their `SHA256SUMS`. Invoke the private runtime directly with `python3 -ISB /usr/lib/specroad/specroad/_installed/patchharbor-2.0.1.pyz --help`. Read `/usr/share/doc/specroad/copyright` and its `licenses/` directory for component licenses and the matching GitHub source companion.
+**Installed paths.** Run `specroad` or `man specroad`. Bash completion offers command groups, subcommands and their options. For explicit transport bindings, the Core PYZ and pinned PatchHarbor PYZ live under `/usr/lib/specroad/specroad/_installed/` alongside their `SHA256SUMS`. Invoke the private runtime directly with `python3 -ISB /usr/lib/specroad/specroad/_installed/patchharbor-2.0.6.pyz --help`. Read `/usr/share/doc/specroad/copyright` and its `licenses/` directory for component licenses and the matching GitHub source companion.
 
 Minimized Ubuntu images can omit manuals and documentation when `dpkg` unpacks an archive. To retain these files, run the following command before installing or reinstalling the DEB.
 
@@ -5559,14 +5576,22 @@ printf '%s\n' 'path-include=/usr/share/man/man1/specroad.1.gz' 'path-include=/us
 <a id="upgrade-111" name="upgrade-111"></a>
 <a id="upgrade-120" name="upgrade-120"></a>
 <a id="upgrade-121" name="upgrade-121"></a>
-### Upgrade to 1.2.1
+<a id="upgrade-122" name="upgrade-122"></a>
+### Upgrade to 1.2.2
 
 Check `specroad version --format json` and keep the previous distribution
 until you have verified the new one. Use the same installation method and
 account. An upgrade of the program does not rewrite a project.
 
-**From 1.2.0.** No project migration is required. CLI commands, project
-schemas and export formats are unchanged. Generated files that include
+**From 1.2.1.** Existing projects need no migration. For AI exchange, update
+both ends to SpecRoad 1.2.2 with [PatchHarbor 2.0.6](https://github.com/cdoehn/patchharbor/releases/tag/v2.0.6).
+Complete an outstanding round trip with its original tools or export a fresh
+[bound handoff](#chatbot-round-trip) from the original checkout. Keep earlier
+packages and receipts with their original tools. Renaming a ZIP or replacing
+the nested runtime breaks its binding. Ordinary project bundles are unchanged.
+
+**From 1.2.0.** The 1.2.1 repository changes required no project migration.
+Follow the transport upgrade above as well. Generated files that include
 the tool version can have new hashes.
 
 If your agent works in the SpecRoad source tree, start with the

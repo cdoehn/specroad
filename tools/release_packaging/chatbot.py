@@ -7,6 +7,7 @@ import tempfile
 from zipfile import ZipFile
 
 from specroad.transport._contract import ARTIFACT_FILENAME
+from wheel_distribution import ASSETS
 from .archive import archive_bytes
 
 FILENAME = 'specroad-chatbot.zip'
@@ -28,6 +29,9 @@ Record the version actually printed. These two programs run directly with Python
 For a new specification, run `python3 specroad.pyz init my-project`, then
 `python3 specroad.pyz validate --project my-project`. For an existing project,
 ask for its separate outbound.zip and independently supplied hashes before editing.
+Use the included `{ARTIFACT_FILENAME}` and the matching external SHA-256.
+The outbound contains a State capture. Keep it intact for the return task.
+If the sender used an older runtime, ask them to export again with this release.
 The tools archive contains no user project.
 
 [Open, edit and return an existing project](https://github.com/cdoehn/specroad#chatbot-round-trip)
@@ -39,7 +43,7 @@ The tools archive contains no user project.
             'START-HERE.md': guide.encode('utf-8'), 'SpecRoad-LICENSE': (notices / 'LICENSE').read_bytes(),
             'NOTICE.txt': (notices / 'NOTICE.txt').read_bytes(), 'IANA-CC0.txt': (notices / 'IANA-CC0.txt').read_bytes(),
             'Corpus-LICENSE': (ROOT / 'reviews/licenses/language-corpus-MIT.txt').read_bytes(),
-            'PatchHarbor-LICENSE': (ROOT / 'tools/distribution_assets/patchharbor201/LICENSE').read_bytes()}
+            'PatchHarbor-LICENSE': (ASSETS / 'LICENSE').read_bytes()}
 
 
 def build_chatbot(assets, version):

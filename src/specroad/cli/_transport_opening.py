@@ -29,9 +29,10 @@ def opening_options(options):
 
 
 def opening_contract(base):
+    from ..transport._contract import ARTIFACT_FILENAME, ARTIFACT_SHA256
     extract = base.command_id == 'bundle.extract'
-    options = {'--profile': ['ai-runtime'], '--patchharbor-pyz': '/trusted/patchharbor-2.0.1.pyz',
-        '--patchharbor-pyz-sha256': '0' * 64, '--runtime-workspace': '/scratch/new-verification'}
+    options = {'--profile': ['ai-runtime'], '--patchharbor-pyz': '/trusted/' + ARTIFACT_FILENAME,
+        '--patchharbor-pyz-sha256': ARTIFACT_SHA256, '--runtime-workspace': '/scratch/new-verification'}
     if extract:
         options['--output'] = '/sandbox/new-project'
     protocol = replace(base.protocol,

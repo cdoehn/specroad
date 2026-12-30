@@ -145,7 +145,7 @@ def test_release_set_requires_both_zipapps_all_five_abis_and_matching_checksums(
 
     directory, version, expected = release_downloads
     abis = ('cp310', 'cp311', 'cp312', 'cp313', 'cp314')
-    assert set(expected) == {'specroad-chatbot.zip', 'specroad.pyz', 'patchharbor-2.0.1.pyz', 'install_specroad.py',
+    assert set(expected) == {'specroad-chatbot.zip', 'specroad.pyz', 'patchharbor-2.0.6.pyz', 'install_specroad.py',
         f'specroad-{version}-py3-none-any.whl', f'specroad-{version}-offline-linux-x86_64.zip',
         f'specroad-{version}-wheelhouse-linux-x86_64.zip', 'SHA256SUMS', gnu.ARCHIVE_NAME,
         *(f'specroad-language-{version}-{abi}-linux-x86_64.zip' for abi in abis),
@@ -277,11 +277,21 @@ def test_chatbot_download_runs_the_exact_release_runtimes_in_isolation(tmp_path)
     smoke_chatbot(tmp_path, __version__)
 
 
-@pytest.mark.parametrize('modified', ['specroad.pyz', 'patchharbor-2.0.1.pyz'])
+@pytest.mark.parametrize('modified', ['specroad.pyz', 'patchharbor-2.0.1.pyz', 'patchharbor-2.0.6.pyz'])
 def test_chatbot_sealing_rejects_mismatched_standalone_bytes(release_downloads, modified):
     from release_packaging.github_assets import release_inventory
 
     directory, version, expected = release_downloads
+    if modified == 'patchharbor-2.0.1.pyz':
+        # A previous standalone download cannot replace the pinned release member.
+        (directory / 'patchharbor-2.0.6.pyz').rename(directory / modified)
+        with pytest.raises(ValueError, match='Release files differ'):
+            release_inventory(directory, version)
+        (directory / 'SHA256SUMS').unlink()
+        with pytest.raises(ValueError, match='Release files differ'):
+            release_inventory(directory, version, seal=True)
+        assert not (directory / 'SHA256SUMS').exists()
+        return
     replacement = b'another build'
     (directory / modified).write_bytes(replacement)
     sums = directory / 'SHA256SUMS'

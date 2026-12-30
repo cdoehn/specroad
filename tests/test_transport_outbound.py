@@ -60,12 +60,14 @@ def test_native_outbound_binds_exact_project_runtime_and_reference(tmp_path,dist
         assert manifest['reference']['base_commit']==registered['base_commit']
         frozen={k:v for k,v in manifest.items() if k!='package_id'}
         assert manifest['package_id']==sha256(b'specroad-ai-handoff-v1\0'+canonical_json_bytes(frozen)).hexdigest()
-        assert manifest['runtimes']['patchharbor']['tool_version']=='2.0.1'
-        assert manifest['runtimes']['patchharbor']['artifact_sha256']=='9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
+        assert manifest['runtimes']['patchharbor']['tool_version']=='2.0.6'
+        assert manifest['runtimes']['patchharbor']['artifact_sha256']=='e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6'
         assert z.read('reference/result.zip')==Path(result['transport']['reference_published']).read_bytes()
         with ZipFile(BytesIO(z.read('reference/result.zip'))) as reference:
+            assert json.loads(reference.read('manifest.json'))['marker'] == 'patch-harbor-state-bundle'
+            assert json.loads(reference.read('environment.json'))['bundle_type'] == 'State'
             member=manifest['runtimes']['patchharbor']['member_path']
-            assert member=='runtime/patchharbor-2.0.1.pyz'
+            assert member=='runtime/patchharbor-2.0.6.pyz'
             assert sha256(reference.read(member)).hexdigest()==manifest['runtimes']['patchharbor']['artifact_sha256']
     assert result['file']['sha256']==sha256(raw).hexdigest()
     assert result['approval_granted'] is result['write_authorized'] is False
@@ -122,12 +124,12 @@ def test_work_resumes_same_source_across_processes_without_second_reference(tmp_
     before=tree(root)
     first=run_request(tmp_path,value,source=source)
     assert first['code']==8, first
-    assert not list((tmp_path/'output').glob('*Result*.zip'))
+    assert not list((tmp_path/'output').glob('*.zip'))
     resume={'command_id':'work.resume','arguments':{'work_dir':str(tmp_path/'work')}}
     second=run_request(tmp_path,resume,source=source)
     assert second['code']==8,second
     references=list((tmp_path/'output').glob('*.zip'))
-    assert len(references)==1
+    assert len(references)==1 and '_State_Bundle_' in references[0].name
     third=run_request(tmp_path,resume,source=source)
     assert third['code']==0,third
     assert len(list((tmp_path/'output').glob('*.zip')))==2

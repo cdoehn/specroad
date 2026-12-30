@@ -145,7 +145,8 @@ class ReturnReceiver:
             return {'status':'proposal_received', 'proposal_id':self.local_draft.binding.proposal_id,
                 'package_sha256':self.source.sha256, 'draft_completion':prior, 'replayed':True,
                 'applied':False, 'approval_granted':False, 'receiver_failure':None,
-                'patchharbor':{'success':None,'result_status':'not_reapplied','result_path':None}}
+                'patchharbor':{'success':None,'result_status':'not_reapplied','result_path':None,
+                               'attempt_persistence':None}}
         self._fresh_stage()
         _api_call(self.api, self.api.validate_task, self.source.path, repository=self.repository.root)
         failure = None
@@ -165,5 +166,6 @@ class ReturnReceiver:
             'approval_granted': False, 'patchharbor': (failure if report is None else {'success': report.success,
                 'process_exit_code': report.process_exit_code, 'primary_result': report.primary_result.kind.value,
                 'result_status': report.result_bundle.status.value,
+                'attempt_persistence': report.attempt_persistence.status.value,
                 'result_path': None if report.result_bundle.path is None else str(report.result_bundle.path)}),
             'receiver_failure': None if outcome['error'] is None else getattr(outcome['error'], 'reason', 'return_host_failed')}

@@ -20,7 +20,7 @@ def candidate(tmp_path_factory):
     root = tmp_path_factory.mktemp('release-candidate')
     wheelhouse = materialize_wheels(WHEELS, root / 'wheelhouse')
     package = build_candidate(ROOT/'src', wheelhouse,
-        ROOT/'tools/distribution_assets/patchharbor201', root/'candidate.zip')
+        ROOT/'tools/distribution_assets/patchharbor206', root/'candidate.zip')
     # Only the two Core routes and the original runtime are needed on disk.
     # Add-on bytes remain in their separate archives until explicitly probed.
     with ZipFile(package) as archive:
@@ -35,8 +35,12 @@ def candidate(tmp_path_factory):
 def test_actual_candidate_resources_and_separate_abi_packages_start_offline(candidate, tmp_path):
     root, package, manifest = candidate
     assert manifest['program_version'] == __version__
-    assert manifest['patchharbor']['version'] == '2.0.1'
-    assert manifest['patchharbor']['runtime']['sha256'] == '9aece282a0a68f791929113ca9bc9baeeb5e65e34bfde04e07c31d9fd77fea50'
+    assert manifest['patchharbor']['format_version'] == 2
+    assert manifest['patchharbor']['version'] == '2.0.6'
+    assert manifest['patchharbor']['source_commit'] == 'f094950c8896ee41140a776c1dec53edb10fc8c3'
+    assert manifest['patchharbor']['runtime']['size'] == 1305721
+    assert manifest['patchharbor']['runtime']['filename'] == 'patchharbor-2.0.6.pyz'
+    assert manifest['patchharbor']['runtime']['sha256'] == 'e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6'
     assert manifest['release_approved'] is False
     assert manifest['human_acceptance'] == manifest['resource_acceptance'] == 'pending'
     assert manifest['python_support']['tested_minors'] == []
@@ -127,7 +131,7 @@ def test_delivered_artifacts_produce_original_result_and_validate_mixed_return(c
 import json
 from pathlib import Path
 from specroad.transport import PatchHarborRuntime
-runtime=PatchHarborRuntime(Path('''+repr(str(root/'runtime/patchharbor-2.0.1.pyz'))+'''),
+runtime=PatchHarborRuntime(Path('''+repr(str(root/'runtime/patchharbor-2.0.6.pyz'))+'''),
     trusted_artifact_sha256='''+repr(manifest['patchharbor']['runtime']['sha256'])+''',
     workspace=Path('''+repr(str(tmp_path/'remote/validation-runtime'))+'''))
 api=runtime.load_api(required=('inspect_task','validate_task'))
@@ -146,5 +150,5 @@ print(json.dumps(dict(hash=inspected.package_sha256, snapshot=caps.snapshot_cont
 
 def test_missing_abi_prevents_any_candidate_publication(tmp_path):
     with pytest.raises(ValueError,match='Missing offline wheel'):
-        build_candidate(ROOT/'src',tmp_path,ROOT/'tools/distribution_assets/patchharbor201',tmp_path/'candidate.zip')
+        build_candidate(ROOT/'src',tmp_path,ROOT/'tools/distribution_assets/patchharbor206',tmp_path/'candidate.zip')
     assert not (tmp_path/'candidate.zip').exists()

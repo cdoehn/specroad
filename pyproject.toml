@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Single-repository specification workbench"
 requires-python = ">=3.10"
 license = "MIT AND CC0-1.0"
-license-files = ["LICENSE", "src/specroad/IANA-CC0.txt", "tools/distribution_assets/patchharbor201/LICENSE"]
+license-files = ["LICENSE", "src/specroad/IANA-CC0.txt", "tools/distribution_assets/patchharbor206/LICENSE"]
 dependencies = []
 
 [project.optional-dependencies]

@@ -1,4 +1,4 @@
-"""Public Result snapshots and independent SpecRoad failure classifications."""
+"""Public State/Result snapshots and independent SpecRoad failure classifications."""
 
 from pathlib import Path
 
@@ -55,7 +55,7 @@ def api_failure(api, error):
     """Use documented semantic fields, never CLI numbers or error text."""
     if isinstance(error, api.PatchHarborError):
         facts = {'reason': error.reason.value, 'kind': error.error_kind.value,
-                 'code': error.code.value if isinstance(error, api.ResultSnapshotError) else None}
+                 'code': error.code.value if isinstance(error, api.ReferenceSnapshotError) else None}
         code = _semantic_exit_code(facts)
         safe_error = getattr(api, 'SafeExportError', None)
         if safe_error is not None and isinstance(error, safe_error):
@@ -81,10 +81,10 @@ def read_snapshot(api, result, *, expected_sha256):
     """Delegate capture, validation and all five layers to the public API."""
     try:
         if not valid_digest(expected_sha256):
-            raise ValueError('a complete expected Result SHA-256 is required')
+            raise ValueError('a complete expected reference SHA-256 is required')
         path = Path(result)
         if not path.is_absolute():
-            raise ValueError('an absolute Result path is required')
-        return api.read_result_snapshot(path, expected_sha256=expected_sha256)
+            raise ValueError('an absolute reference path is required')
+        return api.read_reference_snapshot(path, expected_sha256=expected_sha256)
     except (api.PatchHarborError, OSError, TypeError, ValueError) as error:
         raise api_failure(api, error) from error

@@ -24,7 +24,7 @@ from test_bundle_receipts import receipts, retry
 
 
 def test_opening_result_schemas_pin_both_released_transport_versions():
-    release = ROOT / 'tools' / 'distribution_assets' / 'patchharbor201' / 'runtime-manifest.json'
+    release = ROOT / 'tools' / 'distribution_assets' / 'patchharbor206' / 'runtime-manifest.json'
     capabilities = json.loads(release.read_bytes())['integration_capabilities']
     versions = {
         'integration_contract_version': capabilities['contract_version'],
@@ -91,7 +91,7 @@ def test_extract_publishes_exact_originals_and_native_project(tmp_path, distribu
     with ZipFile(handoff['source']) as archive:
         assert (target / 'reference/result.zip').read_bytes() == archive.read('reference/result.zip')
         assert (target / 'runtime/specroad.pyz').read_bytes() == archive.read('runtime/specroad.pyz')
-    assert (target / 'runtime/patchharbor-2.0.1.pyz').read_bytes() == handoff['runtime'].read_bytes()
+    assert (target / 'runtime/patchharbor-2.0.6.pyz').read_bytes() == handoff['runtime'].read_bytes()
     for name, raw in handoff['expected'].files.items():
         assert (target / 'project' / name).read_bytes() == raw
     assert (target / 'project/bundle-manifest.json').read_bytes() == handoff['expected'].manifest_bytes
@@ -99,7 +99,7 @@ def test_extract_publishes_exact_originals_and_native_project(tmp_path, distribu
     assert (target / 'project/.specroad/recovery/bundle-bootstrap/journal.json').is_file()
     assert not (target / '.specroad-bootstrap').exists()
     assert {p['path'] for p in data['files']} == {
-        'runtime/specroad.pyz', 'runtime/patchharbor-2.0.1.pyz', 'reference/outbound.zip', 'reference/result.zip',
+        'runtime/specroad.pyz', 'runtime/patchharbor-2.0.6.pyz', 'reference/outbound.zip', 'reference/result.zip',
         'project/bundle-manifest.json', *('project/' + p for p in handoff['expected'].files)}
     for row in data['files']:
         raw = (target / row['path']).read_bytes()
@@ -125,7 +125,7 @@ def test_receipts_keep_native_historical_replay_after_project_move(tmp_path, dis
         assert retry(moved / 'project', handoff['selected']) == outcome
     # A fresh process derives references only from the preserved original files.
     again = tmp_path / 'second-offline'; again.mkdir()
-    package = {'source': moved / 'reference/outbound.zip', 'runtime': moved / 'runtime/patchharbor-2.0.1.pyz'}
+    package = {'source': moved / 'reference/outbound.zip', 'runtime': moved / 'runtime/patchharbor-2.0.6.pyz'}
     checked = offline(again, moved / 'runtime/specroad.pyz', opening_request(again, package))
     assert checked['code'] == 0 and checked['outcome']['result']['manifest'] == result['outcome']['result']['manifest']
 

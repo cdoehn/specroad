@@ -1,7 +1,7 @@
 include THIRD_PARTY.md tests/data/RFC-NOTICES.txt reviews/licenses/language-corpus-MIT.txt
 include tools/build_core.py tools/core_build_metadata.py tools/wheel_distribution.py
-include tools/distribution_assets/patchharbor201/LICENSE
-include tools/distribution_assets/patchharbor201/runtime-manifest.json
-include tools/distribution_assets/patchharbor201/patchharbor-2.0.1.pyz
+include tools/distribution_assets/patchharbor206/LICENSE
+include tools/distribution_assets/patchharbor206/runtime-manifest.json
+include tools/distribution_assets/patchharbor206/patchharbor-2.0.6.pyz
 include tools/install_specroad.py README.md
 include tools/verify_install_matrix.py tools/distribution_assets/install-test.Containerfile

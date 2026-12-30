@@ -35,10 +35,11 @@ def return_options(options):
 
 
 def return_contract(base):
+    from ..transport._contract import ARTIFACT_FILENAME, ARTIFACT_SHA256
     example = CommandRequest('bundle.create', {'--profile': ['ai-runtime'], '--direction': 'return',
         '--project': '/sandbox/project', '--reference': '/sandbox/reference/outbound.zip',
         '--expected-sha256': '1' * 64, '--proposal': '/sandbox/proposal.json',
-        '--patchharbor-pyz': '/trusted/patchharbor-2.0.1.pyz', '--patchharbor-pyz-sha256': '2' * 64,
+        '--patchharbor-pyz': '/trusted/' + ARTIFACT_FILENAME, '--patchharbor-pyz-sha256': ARTIFACT_SHA256,
         '--output-root': '/output', '--output': 'return.zip'})
     return replace(base, command_class=CommandClass.GENERATED_OUTPUT, effect_scope=EffectScope.EXTERNAL_OUTPUT,
         requires_git=False, protocol=replace(base.protocol, example=example,

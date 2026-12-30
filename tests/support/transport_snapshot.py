@@ -1,4 +1,4 @@
-"""Build a real format-5 Result from independently recorded Git layers inside Apply."""
+"""Build a real format-5 State from independently recorded Git layers."""
 import json
 from pathlib import Path
 import subprocess
@@ -7,7 +7,7 @@ from support.transport_outbound import child, register
 from support.transport_runtime import FIXTURE, RUNTIME_FIXTURE
 
 
-def current_dirty_result(root):
+def current_dirty_state(root):
     root.mkdir()
     repo = root / 'repo'
     repo.mkdir()
@@ -30,10 +30,11 @@ def current_dirty_result(root):
         (repo / name).unlink()
     populate('worktree')
     populate('untracked')
-    provider = RUNTIME_FIXTURE / 'patchharbor-2.0.1.pyz'
+    provider = RUNTIME_FIXTURE / 'patchharbor-2.0.6.pyz'
     body = ('import json\nfrom pathlib import Path\n'
             + 'sys.path.insert(0, ' + repr(str(provider)) + ')\n'
             + 'from patchharbor import api\n'
-            + 'result = api.bundle(Path.cwd()/"repo", output_directory=Path.cwd()/"exchange")\n'
-            + 'print(json.dumps(str(result.path)))')
+            + 'state = api.bundle(Path.cwd()/"repo", output_directory=Path.cwd()/"exchange")\n'
+            + 'assert isinstance(state, api.StateBundleResult)\n'
+            + 'print(json.dumps(str(state.path)))')
     return Path(child(root, body))

@@ -2,7 +2,7 @@
 
 Live project observations are coverage/currentness witnesses only. The project
 payload is produced exclusively from native effective snapshot bytes. No PH
-Result, Git patch, receipt or canonical model format is interpreted here.
+State, Git patch, receipt or canonical model format is interpreted here.
 """
 import os
 from hashlib import sha256

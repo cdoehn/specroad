@@ -25,12 +25,14 @@ def repack(path, change):
 
 
 @pytest.mark.parametrize('fault', ('entrypoint','data','extra','missing','normative','review','delete','rename',
-                                   'handoff-extra','handoff-format'))
+                                   'handoff-extra','handoff-format','chat-output'))
 def test_host_rejects_untrusted_inventory_before_any_payload(tmp_path,distribution,fault):
     handoff,package,_=returned(tmp_path,distribution)
     with ZipFile(package) as z:
         key=next(n.rsplit('/',1)[0] for n in z.namelist() if n.endswith('/return.json'))
     def change(entry,raw):
+        if fault=='chat-output' and entry.filename=='PATCHHARBOR_META/tools/chat_output.py':
+            return raw + b'\n# modified\n'
         if fault=='handoff-format' and entry.filename=='PATCHHARBOR_META/environment.json':return b'{}'
         if fault=='entrypoint' and entry.filename.endswith('/receive.sh'):return b'#!/bin/bash\nexit 0\n'
         if fault=='data' and '/data/' in entry.filename:return b'foreign data'
@@ -75,7 +77,33 @@ def test_same_patch_replay_requires_actual_native_completion_and_writes_nothing(
     assert json.loads(receipt.read_bytes())['completion']==historical
     assert second['draft_completion']['completion']==historical
     assert second['patchharbor']['result_status']=='not_reapplied'
+    assert second['patchharbor']['attempt_persistence'] is None
     assert tree(handoff['repository'])==before
+
+
+def test_state_and_execute_result_cannot_substitute_for_each_other(tmp_path, distribution):
+    from pathlib import Path
+    from support.transport_opening import opening_request, offline
+    from test_transport_opening_right import members, own_package, rebound
+
+    handoff, package, _ = returned(tmp_path, distribution)
+    first = receive(handoff, package, distribution[0])
+    assert first['status'] == 'proposal_received' and first['patchharbor']['success'], first
+    before = tree(handoff['repository'])
+    files = members(handoff['source'].read_bytes())
+    state = tmp_path / 'prior-result.zip'
+    state.write_bytes(files['reference/result.zip'])
+    replay = receive(handoff, package, distribution[1], name='retry', prior_result=state)
+    assert replay == {'status': 'refused', 'reason': 'return_prior_result_not_successful', 'exit_code': 6}
+    assert tree(handoff['repository']) == before
+
+    # A real successful Result with recomputed outer hashes cannot serve as a State.
+    files['reference/result.zip'] = Path(first['patchharbor']['result_path']).read_bytes()
+    forged = own_package(tmp_path, handoff, rebound(files))
+    opened = offline(tmp_path, distribution[0], opening_request(tmp_path, forged, extract=True))
+    assert opened['code'] == 3, opened
+    assert opened['outcome']['summary']['transport_failure']['reason'] == 'handoff_state_required'
+    assert not (tmp_path / 'sandbox').exists()
 
 
 @pytest.mark.parametrize('fault', ('missing-receipt','forged-receipt','changed-proposal','extra-stage','symlink-stage'))

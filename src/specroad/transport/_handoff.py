@@ -14,11 +14,13 @@ MAX_BYTES = 512 * 1024 * 1024
 
 
 def reference_runtime_member(snapshot):
-    """Map the fully validated native Result-5 contract to its canonical member.
+    """Map the fully validated native State-5 contract to its canonical member.
 
-    No Result bytes are interpreted here. The public snapshot reader has already
-    verified the inner artifact inventory; these are the consumer's pinned facts.
+    The historical v1 member name reference/result.zip carries a State.
+    Only the public snapshot reader establishes its role and inventory.
     """
+    require(snapshot.bundle_kind.value == 'state' and not snapshot.dry_run
+            and snapshot.primary_result.success, 'handoff_state_required', 3)
     runtime = snapshot.runtime
     require(snapshot.format_version == 5 and runtime.status == 'embedded'
             and runtime.version == _contract.VERSION

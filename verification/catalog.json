@@ -810,7 +810,7 @@
     "SR-TC-0789",
     "SR-TC-0790"
   ],
-  "specification_sha256": "04c4e70bf0ecb2a2bf7d378142db7c2a38cca9ad522d837b465878e10f9a6f7f",
+  "specification_sha256": "013cd673cbd84c7af4716c0f08514f51b32ae17b3d077d7eb241392231f8a7ac",
   "test_case_ids": [
     "SR-TC-0001",
     "SR-TC-0002",
@@ -1604,7 +1604,7 @@
     "SR-TC-0790"
   ],
   "test_registry": {
-    "length": 33006,
-    "sha256": "f0136b20fc19aa1546013b1964ef51d882d0624674fa5f2907478052af056c6e"
+    "length": 33019,
+    "sha256": "50218871d17d483b1bc44a8d3743cd23b131c10226058ee925699df87f2b9734"
   }
 }

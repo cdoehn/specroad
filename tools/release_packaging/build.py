@@ -17,10 +17,8 @@ from language_packaging.gnu_sources import companion_descriptor
 from language_packaging.wheels import regular_bytes
 from specroad._metadata import __version__
 from specroad.transport import _contract
+from wheel_distribution import MANIFEST_SHA256 as RUNTIME_MANIFEST_SHA256
 from .archive import archive_bytes, publish
-
-
-RUNTIME_MANIFEST_SHA256 = '512c08c89260889bdeda11f5bd2d2169628864e7d055da9e820d545c6bbb5c0d'
 
 
 def literal(raw, name):
