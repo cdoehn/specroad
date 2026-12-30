@@ -1,6 +1,7 @@
 """Explicit ai-runtime Verify/Extract variants; metadata never loads code."""
 from dataclasses import replace
 
+from .._metadata import PATCHHARBOR_PYZ, PATCHHARBOR_PYZ_SHA256
 from .contracts import CommandUsageError, EffectScope, WorkContract
 from .requests import CommandRequest
 
@@ -29,10 +30,9 @@ def opening_options(options):
 
 
 def opening_contract(base):
-    from ..transport._contract import ARTIFACT_FILENAME, ARTIFACT_SHA256
     extract = base.command_id == 'bundle.extract'
-    options = {'--profile': ['ai-runtime'], '--patchharbor-pyz': '/trusted/' + ARTIFACT_FILENAME,
-        '--patchharbor-pyz-sha256': ARTIFACT_SHA256, '--runtime-workspace': '/scratch/new-verification'}
+    options = {'--profile': ['ai-runtime'], '--patchharbor-pyz': '/trusted/' + PATCHHARBOR_PYZ,
+        '--patchharbor-pyz-sha256': PATCHHARBOR_PYZ_SHA256, '--runtime-workspace': '/scratch/new-verification'}
     if extract:
         options['--output'] = '/sandbox/new-project'
     protocol = replace(base.protocol,

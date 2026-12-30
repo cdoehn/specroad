@@ -1,5 +1,7 @@
 """Usage notes for public CLI parameters, alongside the registry's type constraints."""
 
+from .._metadata import PATCHHARBOR_VERSION
+
 ARGUMENTS = {
     "additional_ids": "Additional artifact identities in the explicit validation scope.",
     "artifact_type": "The artifact kind whose native field schema the input must satisfy.",
@@ -81,7 +83,7 @@ OPTIONS = {
     "release": "Select the release identity.",
     "runtime-profile": "Select the runtime environment expected after transport. Default: python-present.",
     "runtime-workspace": "Fresh external workspace for verifying or opening the delivered runtime.",
-    "patchharbor-pyz": "Absolute path to the separately trusted PatchHarbor 2.0.6 zipapp. Use the same release at both ends.",
+    "patchharbor-pyz": f"Absolute path to the separately trusted PatchHarbor {PATCHHARBOR_VERSION} zipapp. Use the same release at both ends.",
     "specroad-pyz": "Absolute path to the separately trusted SpecRoad zipapp.",
     "direction": "Select the direction of traversal or transport.",
     "reference": "Original outbound reference archive used to bind a return.",

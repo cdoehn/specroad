@@ -5,6 +5,13 @@ MINIMUM_PYTHON = (3, 10)
 
 # Declaration, not an assertion that these runtimes passed release verification.
 DECLARED_CPYTHON_MINORS = ("3.10", "3.11", "3.12", "3.13", "3.14")
+
+# The command registry needs these pins even for project-free commands.
+# Keep them available without importing the optional transport package.
+PATCHHARBOR_VERSION = "2.0.6"
+PATCHHARBOR_PYZ = f"patchharbor-{PATCHHARBOR_VERSION}.pyz"
+PATCHHARBOR_PYZ_SHA256 = "e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6"
+
 # Pure contract identities shared by validators and bootstrap self-description.
 # Keep this module free of model/evaluator imports and environment observation.
 MODEL_SCHEMA_VERSION = "0.2.0"
